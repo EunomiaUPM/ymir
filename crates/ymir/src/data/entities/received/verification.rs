@@ -16,7 +16,7 @@
  */
 
 use crate::services::repo::postgres::IntoOverwriteActive;
-use crate::types::vcs::VcType;
+use crate::types::vcs::VcRequirement;
 use crate::types::verification::VerificationStatus;
 use chrono::{DateTime, Utc};
 use rand::Rng;
@@ -34,7 +34,7 @@ pub struct Model {
     pub state: String, // RANDOM
     pub nonce: String, // RANDOM
     #[sea_orm(column_type = "JsonBinary")]
-    pub vc_type: Vec<VcType>, // REQUEST
+    pub vc_type: Vec<VcRequirement>, // REQUEST
     pub audience: String, // SEMI-RANDOM
     pub holder: Option<String>, // RESPONSE
     pub vpt: Option<String>, // RESPONSE
@@ -49,7 +49,7 @@ pub struct Model {
 pub struct Plan {
     pub grant_id: String,     // REQUEST
     pub audience: String,     // SEMI-RANDOM
-    pub vc_type: Vec<VcType>, // REQUEST
+    pub vc_type: Vec<VcRequirement>, // REQUEST
 }
 
 impl IntoOverwriteActive<ActiveModel> for Plan {

@@ -32,9 +32,9 @@ use crate::services::verifier::validators::{PresentedVc, check_bindings, validat
 use crate::types::dids::Did;
 use crate::types::jwt::{Jwt, JwtHeaderTrait};
 use crate::types::vps::{VpPayload};
-use crate::types::vcs::{VPDef, VcType, W3cDataModelVersion};
+use crate::types::vcs::{VPDef, VcRequirement, VcType, W3cDataModelVersion};
 use crate::types::verification::VerificationStatus;
-use crate::utils::{Verified};
+use crate::utils::Verified;
 
 /// Verifiable Presentation verification service backed by an OpenID4VP implementation.
 ///
@@ -53,12 +53,18 @@ impl VerifierService {
 
 #[async_trait]
 impl VerifierTrait for VerifierService {
-    fn build_vp_plan(&self, grant_id: &str, vcs: &[VcType]) -> Outcome<Plan> {
+    fn build_vp_plan(&self, grant_id: &str, vcs: &[VcRequirement]) -> Outcome<Plan> {
         info!("Managing OIDC4VP");
 
         if vcs.is_empty() {
             return Err(Errors::unauthorized(
                 "Unable to verify following oidc4vp",
+                None,
+            ));
+        }
+        if vcs.iter().any(|vc| vc.single().is_none()) {
+            return Err(Errors::not_impl(
+                "Alternative credential types are only asked for with OpenID4VP 1.0",
                 None,
             ));
         }
@@ -97,11 +103,9 @@ impl VerifierTrait for VerifierService {
     fn generate_vpd(&self, verification: &Model) -> Outcome<VPDef> {
         info!("Generating VP definition");
 
-        Ok(VPDef::new(
-            &verification.id,
-            &verification.vc_type,
-            W3cDataModelVersion::default(),
-        ))
+        let vc_types: Vec<VcType> =
+            verification.vc_type.iter().filter_map(VcRequirement::single).cloned().collect();
+        Ok(VPDef::new(&verification.id, &vc_types, W3cDataModelVersion::default()))
     }
 
     async fn verify_all(&self, model: &mut Model, vp_token: &str) -> Outcome<Verified<Jwt<VpPayload>>> {

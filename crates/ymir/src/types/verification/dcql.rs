@@ -21,7 +21,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::types::vcs::{VcFormat, VcType};
+use crate::types::vcs::{VcFormat, VcRequirement, VcType};
+use crate::utils::OneOrMany;
 
 /// A DCQL query (§6): the credentials requested and, optionally, which combinations of them
 /// satisfy the request.
@@ -80,12 +81,43 @@ pub struct CredentialSetQuery {
 }
 
 impl DcqlQuery {
-    /// One `jwt_vc_json` query per requested type, all of them required.
-    pub fn for_types(types: &[VcType]) -> Self {
-        Self {
-            credentials: types.iter().map(CredentialQuery::for_type).collect(),
-            credential_sets: None,
+    /// One `jwt_vc_json` query per requirement, its types `type_values` alternatives. With
+    /// `one_of`, one query per type of its options too, and a required credential set (§6.2) per
+    /// requirement, whose options are the queries each needs.
+    pub fn for_types(requirements: &[VcRequirement]) -> Self {
+        let mut credentials: Vec<CredentialQuery> = Vec::new();
+        let mut sets = Vec::new();
+        for requirement in requirements {
+            let options = match requirement {
+                VcRequirement::AnyOf(types) => {
+                    vec![vec![Self::add(&mut credentials, CredentialQuery::for_alternatives(types))]]
+                }
+                VcRequirement::OneOf { one_of } => one_of
+                    .iter()
+                    .map(|option| {
+                        option
+                            .iter()
+                            .map(|t| Self::add(&mut credentials, CredentialQuery::for_type(t)))
+                            .collect()
+                    })
+                    .collect(),
+            };
+            sets.push(CredentialSetQuery { options, required: true });
         }
+        let packages = requirements.iter().any(|r| matches!(r, VcRequirement::OneOf { .. }));
+        Self {
+            credentials,
+            credential_sets: packages.then_some(sets),
+        }
+    }
+
+    /// Adds `query` unless one with its id is there; its id.
+    fn add(credentials: &mut Vec<CredentialQuery>, query: CredentialQuery) -> String {
+        let id = query.id.clone();
+        if !credentials.iter().any(|c| c.id == id) {
+            credentials.push(query);
+        }
+        id
     }
 
     /// The query with `id`, if any.
@@ -97,13 +129,19 @@ impl DcqlQuery {
 impl CredentialQuery {
     /// A single `jwt_vc_json` credential of type `vc_type`, presented with holder binding.
     pub fn for_type(vc_type: &VcType) -> Self {
-        let type_name = vc_type.to_string();
+        Self::for_alternatives(&OneOrMany::One(vc_type.clone()))
+    }
+
+    /// A single `jwt_vc_json` credential of any of `vc_types`, presented with holder binding. Its
+    /// id joins the type names with `_or_`.
+    pub fn for_alternatives(vc_types: &OneOrMany<VcType>) -> Self {
+        let names: Vec<String> = vc_types.iter().map(VcType::to_string).collect();
         Self {
-            id: Self::id_for(&type_name),
+            id: Self::id_for(&names.join("_or_")),
             format: VcFormat::JwtVcJson,
             multiple: false,
             meta: CredentialQueryMeta {
-                type_values: Some(vec![vec![type_name]]),
+                type_values: Some(names.into_iter().map(|name| vec![name]).collect()),
                 extra: Default::default(),
             },
             claims: None,
@@ -148,7 +186,10 @@ mod tests {
     /// The query for a type is a single required `jwt_vc_json` credential with that type.
     #[test]
     fn builds_one_query_per_type() {
-        let query = DcqlQuery::for_types(&[VcType::DataspaceParticipant, VcType::GxLabel]);
+        let query = DcqlQuery::for_types(&[
+            VcType::DataspaceParticipant.into(),
+            VcType::GxLabel.into(),
+        ]);
         let json = serde_json::to_value(&query).unwrap();
         assert_eq!(
             json,

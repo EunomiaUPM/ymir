@@ -25,7 +25,9 @@ use crate::data::entities::wallet::{did, key, vc};
 use crate::errors::Outcome;
 use crate::types::dids::{Did, DidDocument};
 use crate::types::verification::PresentationRequest;
-use crate::types::wallet::{ComplianceRequest, DidSearch, Identity, WalletInfo};
+use crate::types::wallet::{
+    ComplianceRequest, DidSearch, Identity, PresentationChoice, PresentationPreview, WalletInfo,
+};
 
 pub struct WaltIdService {}
 
@@ -141,7 +143,15 @@ impl WalletTrait for WaltIdService {
         todo!()
     }
 
-    async fn present_oid4vp(&self, _uri: &str) -> Outcome<Option<String>> {
+    async fn preview_oid4vp(&self, _uri: &str) -> Outcome<PresentationPreview> {
+        todo!()
+    }
+
+    async fn present_oid4vp(
+        &self,
+        _uri: &str,
+        _choice: Option<PresentationChoice>,
+    ) -> Outcome<Option<String>> {
         todo!()
     }
 

@@ -30,7 +30,10 @@ use crate::types::dids::{Did, DidBuilder, DidDocument, DidService};
 use crate::types::http::HttpBody;
 use crate::types::secrets::{PemHelper, StringHelper};
 use crate::types::verification::{PresentationRequest, UNTRUSTED_REQUEST};
-use crate::types::wallet::{ComplianceRequest, DidSearch, Identity, KeyRef, OidcUri, WalletInfo};
+use crate::types::wallet::{
+    ComplianceRequest, DidSearch, Identity, KeyRef, OidcUri, PresentRequest, PresentationChoice,
+    PresentationPreview, WalletInfo,
+};
 use crate::utils::{ResponseExt, expect_from_env, http_client, json_headers, protocol_client};
 
 use async_trait::async_trait;
@@ -407,8 +410,25 @@ impl WalletTrait for FafnirService {
         Err(Errors::wallet(&url, "POST", Some(status), "unexpected http status", None))
     }
 
-    async fn present_oid4vp(&self, uri: &str) -> Outcome<Option<String>> {
-        let (res, url) = self.post_uri("vp/present", uri).await?;
+    async fn preview_oid4vp(&self, uri: &str) -> Outcome<PresentationPreview> {
+        let (res, url) = self.post_uri("vp/preview", uri).await?;
+        if !res.status().is_success() {
+            return Err(Self::wallet_error(res, &url, "POST").await);
+        }
+        res.parse_json().await
+    }
+
+    async fn present_oid4vp(
+        &self,
+        uri: &str,
+        choice: Option<PresentationChoice>,
+    ) -> Outcome<Option<String>> {
+        let url = format!("{}/vp/present", self.config.get_wallet_api_url(HostType::Http));
+        let body = HttpBody::json(&PresentRequest {
+            uri: uri.to_string(),
+            choice,
+        })?;
+        let res = protocol_client().post(&url, Some(json_headers()), body).await?;
         Self::redirect_or_fail(res, &url, "POST").await
     }
 

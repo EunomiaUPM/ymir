@@ -16,7 +16,7 @@
  */
 
 use crate::config::types::VerifyReqConfig;
-use crate::types::vcs::VcType;
+use crate::types::vcs::VcRequirement;
 use crate::types::verification::RequestPassing;
 
 /// Shared behavior for evaluation contexts demanding data space verification checks.
@@ -39,7 +39,7 @@ pub trait VerifyReqConfigTrait {
     }
 
     /// Recovers the precise array of requested Verifiable Credential taxonomy schemas.
-    fn get_requested_vcs(&self) -> &[VcType] {
+    fn get_requested_vcs(&self) -> &[VcRequirement] {
         &self.verify_req_config().vcs_requested
     }
     fn get_request_passing(&self) -> &RequestPassing {

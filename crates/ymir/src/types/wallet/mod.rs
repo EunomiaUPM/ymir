@@ -22,6 +22,7 @@ mod did_search;
 mod identity;
 mod key_ref;
 mod oidc_uri;
+mod presentation_choice;
 mod wallet_info;
 pub mod waltid;
 
@@ -30,6 +31,9 @@ pub use did_search::DidSearch;
 pub use identity::Identity;
 pub use key_ref::KeyRef;
 pub use oidc_uri::OidcUri;
+pub use presentation_choice::{
+    HeldCredential, PresentRequest, PresentationChoice, PresentationPreview,
+};
 pub use wallet_info::WalletInfo;
 
 #[derive(Serialize, Deserialize, Default, Clone, Debug)]
