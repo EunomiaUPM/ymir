@@ -189,7 +189,7 @@ impl VcDocumentBuilder<Present, Present, Present> {
             subject.insert("type".to_string(), Value::String(vc_type.clone()));
         }
         VcDocument {
-            context: self.context,
+            context: self.context.into_iter().map(Value::String).collect(),
             id: self.id.unwrap(),
             // r#type: self.r#type,
             r#type: OneOrMany::Many(self.r#type),

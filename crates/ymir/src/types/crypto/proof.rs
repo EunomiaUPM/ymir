@@ -20,7 +20,6 @@ use crate::errors::{BadFormat, Errors, Outcome};
 use crate::types::crypto::{Canon, HashAlg};
 use crate::types::dids::kid::Kid;
 use crate::types::keys::Cryptosuite;
-use crate::utils::OneOrMany;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -36,7 +35,7 @@ pub struct Proof {
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct ProofOptions {
     #[serde(rename = "@context", skip_serializing_if = "Option::is_none")]
-    pub context: Option<OneOrMany<String>>,
+    pub context: Option<serde_json::Value>,
     pub r#type: String,
     pub cryptosuite: Cryptosuite,
     #[serde(rename = "proofPurpose")]

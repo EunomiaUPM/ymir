@@ -25,8 +25,9 @@ use std::str::FromStr;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct VcDocument {
+    /// URLs or embedded contexts (VC DM 2.0 §4.3).
     #[serde(rename = "@context")]
-    pub context: Vec<String>,
+    pub context: Vec<Value>,
     pub id: String,
     // pub r#type: Vec<String>,
     /// One or more types (VC DM §4.5): a string or an array.

@@ -17,13 +17,12 @@
 
 use crate::errors::{Errors, Outcome};
 use crate::types::crypto::HashAlg;
-use crate::utils::OneOrMany;
 use serde::Serialize;
 use sha2::{Digest, Sha256, Sha384, Sha512};
 
 pub struct Canon {
     value: String,
-    context: Option<OneOrMany<String>>,
+    context: Option<serde_json::Value>,
 }
 
 impl Canon {
@@ -33,13 +32,8 @@ impl Canon {
     {
         let json = serde_json::to_value(value)?;
 
-        let context = json
-            .get("@context")
-            .map(|ctx| {
-                serde_json::from_value::<OneOrMany<String>>(ctx.clone())
-                    .map_err(|e| Errors::parse("invalid @context", Some(Box::new(e))))
-            })
-            .transpose()?;
+        // Copied as it is: URLs or embedded contexts.
+        let context = json.get("@context").cloned();
 
         let value = json_canon::to_string(&json)
             .map_err(|e| Errors::parse("canonicalization failed", Some(Box::new(e))))?;
@@ -60,7 +54,7 @@ impl Canon {
     pub fn as_bytes(&self) -> &[u8] {
         self.value.as_bytes()
     }
-    pub fn context(&self) -> Option<&OneOrMany<String>> {
+    pub fn context(&self) -> Option<&serde_json::Value> {
         self.context.as_ref()
     }
     /// The raw hash of the canonical form; callers format it (SRI, hex, ...).
