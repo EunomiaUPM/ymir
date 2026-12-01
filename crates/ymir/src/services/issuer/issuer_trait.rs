@@ -73,6 +73,9 @@ pub trait IssuerTrait: Send + Sync + 'static {
     /// Formulates a valid access [`IssuingToken`] package containing session lifetimes.
     fn get_token(&self, model: &issuance::Model) -> IssuingToken;
 
+    /// A fresh `c_nonce` for the Nonce Endpoint (OIDC4VCI 1.0 §7): five minutes, one use.
+    fn new_nonce(&self) -> String;
+
     /// Checks the request's token and proof of possession: the holder's DID (who proved holding
     /// its key) and the configuration to issue.
     async fn validate_cred_req(

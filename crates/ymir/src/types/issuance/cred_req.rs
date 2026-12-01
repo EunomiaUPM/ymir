@@ -65,7 +65,7 @@ pub struct CredentialRequest {
 pub enum CredReqProof {
     /// JWT proof (OIDC4VCI 1.0 §8.2.1.1). Header `typ` MUST be
     /// `openid4vci-proof+jwt`. Payload MUST contain `aud`, `iat`, and `nonce`
-    /// (echoing the `c_nonce` from the token response).
+    /// (the `c_nonce` of the Nonce Endpoint, or of the token response in the drafts).
     Jwt { jwt: String },
 
     /// W3C Linked-Data Proof carried inside a Verifiable Presentation.

@@ -72,7 +72,7 @@ impl HasProofPurpose for VcPayload {
 }
 
 /// VC DM 1.1 §6.3.1: `JWT`; VC-JOSE-COSE §3.1.1 (VC DM 2.0): `vc+jwt` + `cty: vc`. Also reads
-/// Gaia-X 24.07's `vc+ld+json+jwt`.
+/// Gaia-X 24.07's `vc+ld+json+jwt` and the Gaia-X Notary's `vc+ld+jwt`.
 impl HasJwtType for VcPayload {
     const TYP: JwtType = JwtType::Vc;
     const CTY: Option<&'static str> = Some("vc");

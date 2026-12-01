@@ -27,7 +27,7 @@ use urlencoding::encode;
 
 use super::super::VerifierTrait;
 use super::VerifierConfig;
-use crate::capabilities::{Signer, VcStatusCheck, Verifier};
+use crate::capabilities::{Signer, Verifier};
 use crate::config::traits::HostsConfigTrait;
 use crate::config::types::HostType;
 use crate::data::entities::received::verification::{Model, Plan};
@@ -35,14 +35,13 @@ use crate::errors::{BadFormat, Errors, Outcome};
 use crate::http::routes::{base, fill, verifier};
 use crate::services::vault::{VaultService, VaultTrait};
 use crate::services::verifier::validators::{
-    validate_nonce, validate_valid_from, validate_valid_until, validate_vc_id, validate_vc_issuer,
-    validate_vc_sub, validate_vp_holder,
+    PresentedVc, check_bindings, validate_nonce, validate_vp_holder,
 };
 use crate::types::dids::Did;
 use crate::types::jwt::{Jwt, JwtClaims, JwtHeaderTrait};
 use crate::types::keys::{Alg, PrivateKey, SigningCtx};
 use crate::types::secrets::PemHelper;
-use crate::types::vcs::{VPDef, VcFormat, VcPayload, VcType};
+use crate::types::vcs::{VPDef, VcFormat, VcRequirement};
 use crate::types::verification::request_object::SELF_ISSUED_AUDIENCE;
 use crate::types::verification::{CredentialQuery, DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, DcqlQuery, REDIRECT_URI_PREFIX, RequestObjectPayload, RequestPassing, VerificationStatus};
 use crate::types::vps::VpPayload;
@@ -87,7 +86,7 @@ impl VerifierService {
 impl VerifierTrait for VerifierService {
     /// The plan's audience is the response URI without the state, which [`Plan`]'s conversion
     /// appends: once stored, `audience` is the verification's response URI.
-    fn build_vp_plan(&self, grant_id: &str, vcs: &[VcType]) -> Outcome<Plan> {
+    fn build_vp_plan(&self, grant_id: &str, vcs: &[VcRequirement]) -> Outcome<Plan> {
         info!("Managing OpenID4VP 1.0");
 
         if vcs.is_empty() {
@@ -262,15 +261,18 @@ impl VerifierService {
         check_only_requested(&query, &presentations)?;
 
         let mut vps: Vec<Verified<Jwt<VpPayload>>> = Vec::new();
-        for credential in &query.credentials {
+        let mut presented: Vec<PresentedVc> = Vec::new();
+        for credential in queries_to_check(&query, &presentations)? {
             for presentation in answers_to(credential, &presentations)? {
                 let vp = self
-                    .verify_presentation(model, &client_id, credential, presentation)
+                    .verify_presentation(model, &client_id, credential, presentation, &mut presented)
                     .await?;
                 check_same_holder(vps.first(), &vp)?;
                 vps.push(vp);
             }
         }
+        // Across presentations: with DCQL each credential query has its own.
+        check_bindings(&presented)?;
 
         let first = vps
             .into_iter()
@@ -288,6 +290,7 @@ impl VerifierService {
         client_id: &str,
         credential: &CredentialQuery,
         presentation: &str,
+        presented: &mut Vec<PresentedVc>,
     ) -> Outcome<Verified<Jwt<VpPayload>>> {
         let vp = Jwt::<VpPayload>::parse(presentation)?;
         let vp = self.verify_vp(model, client_id, vp).await?;
@@ -295,8 +298,9 @@ impl VerifierService {
 
         let mut answers = false;
         for vc in vp.claims().vp_doc().credential_jwts()? {
-            let types = self.verify_vc(&vc, &holder).await?;
-            answers |= credential.matches_types(&types);
+            let checked = self.verify_vc(&vc, &holder).await?;
+            answers |= credential.matches_types(&checked.types());
+            presented.push(checked);
             model.vcs.push(vc);
         }
         if !answers {
@@ -324,27 +328,13 @@ impl VerifierService {
         Ok(jwt_v)
     }
 
-    /// One credential of a presentation. Returns its types, to match against the query.
-    async fn verify_vc(&self, vc_token: &str, holder_did: &Did) -> Outcome<Vec<String>> {
-        info!("Verifying vc");
-
-        let vc = Jwt::<VcPayload>::parse(vc_token)?;
-        let vc = Verifier::verify_enveloped(vc, None).await?;
-
-        validate_vc_issuer(&vc)?;
-        validate_vc_id(&vc)?;
-        validate_vc_sub(&vc, holder_did)?;
-        // TODO: trusted-issuer list once available (DCQL trusted_authorities)
-        validate_valid_from(&vc)?;
-        validate_valid_until(&vc)?;
-        VcStatusCheck::check(&vc).await?;
-
-        info!("VC verification successful");
-        Ok(vc.claims().vc_doc().r#type.as_slice().to_vec())
+    /// One credential of a presentation, and how it is tied to the holder.
+    async fn verify_vc(&self, vc_token: &str, holder_did: &Did) -> Outcome<PresentedVc> {
+        crate::services::verifier::validators::verify_vc(vc_token, holder_did).await
     }
 }
 
-/// The DCQL query of a verification: one credential query per requested type.
+/// The DCQL query of a verification: one credential query per requested credential.
 fn dcql_query(model: &Model) -> DcqlQuery {
     DcqlQuery::for_types(&model.vc_type)
 }
@@ -390,8 +380,26 @@ fn check_only_requested(
     }
 }
 
-/// The presentations answering `credential`: required (there are no credential_sets, §6.4.2),
-/// and only one unless the query allows `multiple` (§8.1).
+/// The queries the `vp_token` has to answer: all of them or, with `credential_sets` (§6.4.2), the
+/// ones it answers, once each required set has an option it answers whole.
+fn queries_to_check<'a>(
+    query: &'a DcqlQuery,
+    presentations: &HashMap<String, Vec<String>>,
+) -> Outcome<Vec<&'a CredentialQuery>> {
+    let Some(sets) = &query.credential_sets else {
+        return Ok(query.credentials.iter().collect());
+    };
+    let answered = |id: &String| presentations.get(id).is_some_and(|vps| !vps.is_empty());
+    for set in sets.iter().filter(|set| set.required) {
+        if !set.options.iter().any(|option| option.iter().all(answered)) {
+            return Err(Rejection::CredentialMissing.error(format!("credential set {:?}", set.options)));
+        }
+    }
+    Ok(query.credentials.iter().filter(|q| answered(&q.id)).collect())
+}
+
+/// The presentations answering `credential`: required, and only one unless the query allows
+/// `multiple` (§8.1).
 fn answers_to<'a>(
     credential: &CredentialQuery,
     presentations: &'a HashMap<String, Vec<String>>,

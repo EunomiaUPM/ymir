@@ -15,7 +15,7 @@
  * along with this program.  ISSf not, see <https://www.gnu.org/licenses/>.
  */
 
-use super::super::{VcIssuer, VcType, W3cDataModelVersion};
+use super::super::{GAIA_X_CONTEXT, VcIssuer, VcType, W3cDataModelVersion};
 use super::{VcEvidence, VcRefreshService, VcSchema, VcStatus, VcDocument};
 use crate::utils::{Missing, OneOrMany, Present};
 use chrono::{DateTime, Utc};
@@ -43,8 +43,12 @@ pub struct VcDocumentBuilder<ID, ISS, CS> {
 
 impl VcDocumentBuilder<Missing, Missing, Missing> {
     pub fn new(vc_type: &VcType, model: W3cDataModelVersion) -> Self {
+        let mut context = vec![model.context().to_string()];
+        if vc_type.is_gaia_x() {
+            context.push(GAIA_X_CONTEXT.to_string());
+        }
         VcDocumentBuilder {
-            context: vec![model.context().to_string()],
+            context,
             id: None,
             r#type: vec!["VerifiableCredential".to_string(), vc_type.to_string()],
             name: None,
@@ -174,22 +178,32 @@ impl<ID, ISS, CS> VcDocumentBuilder<ID, ISS, CS> {
 
 impl VcDocumentBuilder<Present, Present, Present> {
     pub fn build(self) -> VcDocument {
+        let mut credential_subject = self.credential_subject.unwrap();
+        // A Gaia-X subject described by value carries its type (ICAM 25.11 §5.3.3).
+        if self.context.iter().any(|c| c == GAIA_X_CONTEXT)
+            && let (Some(subject), Some(vc_type)) =
+                (credential_subject.as_object_mut(), self.r#type.last())
+            && !subject.contains_key("type")
+            && !subject.contains_key("@type")
+        {
+            subject.insert("type".to_string(), Value::String(vc_type.clone()));
+        }
         VcDocument {
-            context: self.context,
+            context: self.context.into_iter().map(Value::String).collect(),
             id: self.id.unwrap(),
             // r#type: self.r#type,
             r#type: OneOrMany::Many(self.r#type),
             name: self.name,
             description: self.description,
             issuer: self.issuer.unwrap(),
-            credential_subject: self.credential_subject.unwrap(),
+            credential_subject,
             valid_from: self.valid_from,
             valid_until: self.valid_until,
             credential_status: self.credential_status,
             credential_schema: self.credential_schema,
             refresh_service: self.refresh_service,
             terms_of_use: self.terms_of_use,
-            evidence: self.evidence,
+            evidence: self.evidence.and_then(|e| serde_json::to_value(e).ok()),
         }
     }
 }

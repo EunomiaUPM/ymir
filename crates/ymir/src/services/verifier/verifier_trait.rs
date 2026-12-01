@@ -17,7 +17,7 @@
 
 use crate::data::entities::received::verification::{Model, Plan};
 use crate::errors::{Errors, Outcome};
-use crate::types::vcs::{VPDef, VcType};
+use crate::types::vcs::{VPDef, VcRequirement};
 use async_trait::async_trait;
 use crate::types::jwt::Jwt;
 use crate::types::vps::VpPayload;
@@ -35,7 +35,7 @@ pub trait VerifierTrait: Send + Sync + 'static {
     ///
     /// The resulting [`Plan`] establishes the expected cryptographic audience
     /// (the Verifier's endpoint) and the VC types to ask for, `vcs`, which the caller decides.
-    fn build_vp_plan(&self, grant_id: &str, vcs: &[VcType]) -> Outcome<Plan>;
+    fn build_vp_plan(&self, grant_id: &str, vcs: &[VcRequirement]) -> Outcome<Plan>;
 
     /// Generates the wallet-facing verification URI used to
     /// initiate the presentation flow.

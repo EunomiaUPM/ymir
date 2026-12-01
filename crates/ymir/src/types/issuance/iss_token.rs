@@ -19,6 +19,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::utils::create_opaque_token;
 
+/// Nonce Response (OIDC4VCI 1.0 §7.2): only the challenge for the proof.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NonceResponse {
+    pub c_nonce: String,
+}
+
 /// Token Response returned by the AS Token Endpoint (OIDC4VCI 1.0 §6.2).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IssuingToken {
@@ -33,8 +39,8 @@ pub struct IssuingToken {
     /// Lifetime of `access_token` in seconds. RECOMMENDED.
     pub expires_in: u32,
 
-    /// Nonce the wallet MUST include in its JWT proof at the Credential Endpoint.
-    /// OPTIONAL — required only if the issuer mandates proof of possession.
+    /// Nonce for the JWT proof, as the drafts gave it; OIDC4VCI 1.0 gets it from the Nonce
+    /// Endpoint ([`NonceResponse`]). Still sent for draft wallets.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub c_nonce: Option<String>,
 

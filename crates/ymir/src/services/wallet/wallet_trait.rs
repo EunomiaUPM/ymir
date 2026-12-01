@@ -19,7 +19,9 @@ use crate::data::entities::wallet::{did, key, vc};
 use crate::errors::Outcome;
 use crate::types::dids::{Did, DidDocument};
 use crate::types::verification::PresentationRequest;
-use crate::types::wallet::{DidSearch, Identity, WalletInfo};
+use crate::types::wallet::{
+    ComplianceRequest, DidSearch, Identity, PresentationChoice, PresentationPreview, WalletInfo,
+};
 use async_trait::async_trait;
 use std::sync::Arc;
 use tokio::sync::RwLock;
@@ -116,15 +118,27 @@ pub trait WalletTrait: Send + Sync + 'static {
     /// Processes an OID4VCI issuance flow from a URI.
     async fn process_oid4vci(&self, uri: &str) -> Outcome<()>;
 
-    /// Processes an OID4VP presentation flow from a URI.
-    async fn process_oid4vp(&self, uri: &str) -> Outcome<()>;
+    /// Processes an OID4VP presentation flow from a URI. Returns where the verifier sends the
+    /// holder next (`redirect_uri`), if anywhere: a Gaia-X Dispatcher sends its credential offer.
+    async fn process_oid4vp(&self, uri: &str) -> Outcome<Option<String>>;
 
     /// Resolves an OID4VP request without answering it; a security error if it is not authentic.
     async fn resolve_oid4vp(&self, uri: &str) -> Outcome<PresentationRequest>;
 
-    /// Presents to the OID4VP request at `uri`.
-    async fn present_oid4vp(&self, uri: &str) -> Outcome<()>;
+    /// What the wallet holds for the OID4VP request at `uri` and what it presents by default.
+    async fn preview_oid4vp(&self, uri: &str) -> Outcome<PresentationPreview>;
+
+    /// Presents to the OID4VP request at `uri` the credentials of `choice`, or the wallet's own
+    /// without it; returns the verifier's `redirect_uri`, if any.
+    async fn present_oid4vp(
+        &self,
+        uri: &str,
+        choice: Option<PresentationChoice>,
+    ) -> Outcome<Option<String>>;
 
     /// Tells the verifier of the OID4VP request at `uri` that the wallet will not present.
     async fn refuse_oid4vp(&self, uri: &str) -> Outcome<()>;
+
+    /// Asks a Gaia-X compliance service for a credential by plain POST, and stores it.
+    async fn request_compliance(&self, request: &ComplianceRequest) -> Outcome<vc::Model>;
 }

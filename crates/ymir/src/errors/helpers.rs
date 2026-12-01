@@ -48,6 +48,7 @@ impl Errors {
             Errors::ReadError { info, .. } => info.details = details,
             Errors::WriteError { info, .. } => info.details = details,
             Errors::FormatError { info, .. } => info.details = details,
+            Errors::CredentialRequestError { info, .. } => info.details = details,
             Errors::UnauthorizedError { info, .. } => info.details = details,
             Errors::ForbiddenError { info, .. } => info.details = details,
             Errors::SecurityError { info, .. } => info.details = details,
@@ -90,6 +91,7 @@ impl Errors {
             Errors::ReadError { info, .. } => info,
             Errors::WriteError { info, .. } => info,
             Errors::FormatError { info, .. } => info,
+            Errors::CredentialRequestError { info, .. } => info,
             Errors::UnauthorizedError { info, .. } => info,
             Errors::ForbiddenError { info, .. } => info,
             Errors::SecurityError { info, .. } => info,
@@ -223,6 +225,12 @@ impl Errors {
                 backtrace,
                 ..
             }
+            | Errors::CredentialRequestError {
+                reason,
+                source,
+                backtrace,
+                ..
+            }
             | Errors::UnauthorizedError {
                 reason,
                 source,
@@ -307,6 +315,7 @@ impl Errors {
             | Errors::ReadError { reason, .. }
             | Errors::WriteError { reason, .. }
             | Errors::FormatError { reason, .. }
+            | Errors::CredentialRequestError { reason, .. }
             | Errors::UnauthorizedError { reason, .. }
             | Errors::ForbiddenError { reason, .. }
             | Errors::SecurityError { reason, .. }

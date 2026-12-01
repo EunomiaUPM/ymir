@@ -24,6 +24,7 @@ use std::str::FromStr;
 
 #[derive(Debug, Clone, Hash, PartialEq, Eq, FromJsonQueryResult)]
 pub enum VcType {
+    CountryCompanyNumber,
     Eori,
     Euid,
     LeiCode,
@@ -33,8 +34,11 @@ pub enum VcType {
     DataspaceParticipant,
     DataspacePremium,
     LegalPerson,
-    TermsAndConditions,
+    /// `gx:Issuer`: accepts the Gaia-X terms and conditions.
+    GxIssuer,
     GxLabel,
+    /// `gx:ParticipantComplianceCredential`: the label without a level, read like [`VcType::GxLabel`].
+    ParticipantCompliance,
     Other(String),
 }
 
@@ -43,6 +47,7 @@ impl FromStr for VcType {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_ascii_lowercase().as_str() {
+            "gx:countrycompanynumber" => Ok(VcType::CountryCompanyNumber),
             "gx:eori" => Ok(VcType::Eori),
             "gx:euid" => Ok(VcType::Euid),
             "gx:leicode" => Ok(VcType::LeiCode),
@@ -52,8 +57,9 @@ impl FromStr for VcType {
             "dataspaceparticipant" => Ok(VcType::DataspaceParticipant),
             "dataspacepremium" => Ok(VcType::DataspacePremium),
             "gx:legalperson" => Ok(VcType::LegalPerson),
-            "gx:termsandconditions" => Ok(VcType::TermsAndConditions),
+            "gx:issuer" => Ok(VcType::GxIssuer),
             "gx:labelcredential" => Ok(VcType::GxLabel),
+            "gx:participantcompliancecredential" => Ok(VcType::ParticipantCompliance),
             other => Ok(VcType::Other(other.to_string())),
         }
     }
@@ -62,17 +68,19 @@ impl FromStr for VcType {
 impl Display for VcType {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         let s = match self {
-            VcType::Eori => "gx:Eori",
-            VcType::Euid => "gx:Euid",
+            VcType::CountryCompanyNumber => "gx:CountryCompanyNumber",
+            VcType::Eori => "gx:EORI",
+            VcType::Euid => "gx:EUID",
             VcType::LeiCode => "gx:LeiCode",
             VcType::LocalRegistrationNumber => "gx:LocalRegistrationNumber",
-            VcType::TaxId => "gx:TaxId",
-            VcType::VatId => "gx:VatId",
+            VcType::TaxId => "gx:TaxID",
+            VcType::VatId => "gx:VatID",
             VcType::DataspaceParticipant => "DataSpaceParticipant",
             VcType::DataspacePremium => "DataSpacePremium",
             VcType::LegalPerson => "gx:LegalPerson",
-            VcType::TermsAndConditions => "gx:TermsAndConditions",
+            VcType::GxIssuer => "gx:Issuer",
             VcType::GxLabel => "gx:LabelCredential",
+            VcType::ParticipantCompliance => "gx:ParticipantComplianceCredential",
             VcType::Other(other) => other,
         };
 
@@ -83,6 +91,7 @@ impl Display for VcType {
 impl VcType {
     pub fn supported() -> Vec<VcType> {
         vec![
+            VcType::CountryCompanyNumber,
             VcType::Eori,
             VcType::Euid,
             VcType::LeiCode,
@@ -92,14 +101,16 @@ impl VcType {
             VcType::DataspaceParticipant,
             VcType::DataspacePremium,
             VcType::LegalPerson,
-            VcType::TermsAndConditions,
+            VcType::GxIssuer,
             VcType::GxLabel,
+            VcType::ParticipantCompliance,
         ]
     }
     pub fn is_legal_registration_number(&self) -> bool {
         matches!(
             self,
             VcType::VatId
+                | VcType::CountryCompanyNumber
                 | VcType::LeiCode
                 | VcType::TaxId
                 | VcType::LocalRegistrationNumber
@@ -107,5 +118,12 @@ impl VcType {
                 | VcType::Euid
         )
     }
+    /// Whether it is a Gaia-X type, which needs [`GAIA_X_CONTEXT`].
+    pub fn is_gaia_x(&self) -> bool {
+        self.to_string().starts_with("gx:")
+    }
 }
 impl_serde_via_str!(VcType);
+
+/// The `@context` of the Gaia-X ontology the `gx:` terms come from (2.5.0).
+pub const GAIA_X_CONTEXT: &str = "https://w3id.org/gaia-x/2.5.0#";

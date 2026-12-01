@@ -203,6 +203,7 @@ pub fn errors_to_error_code(e: &Errors) -> ErrorCode {
     match e {
         // Client-side: Malformed or unmappable inputs
         Errors::FormatError { .. } => ErrorCode::InvalidRequest,
+        Errors::CredentialRequestError { .. } => ErrorCode::InvalidRequest,
         Errors::ParseError { .. } => ErrorCode::InvalidRequest,
         Errors::FeatureNotImplError { .. } => ErrorCode::InvalidRequest,
 

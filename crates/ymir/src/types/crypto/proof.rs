@@ -16,12 +16,10 @@
  */
 
 use super::ProofPurpose;
-use crate::capabilities::DigestSRI;
 use crate::errors::{BadFormat, Errors, Outcome};
 use crate::types::crypto::{Canon, HashAlg};
 use crate::types::dids::kid::Kid;
 use crate::types::keys::Cryptosuite;
-use crate::utils::OneOrMany;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -37,7 +35,7 @@ pub struct Proof {
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct ProofOptions {
     #[serde(rename = "@context", skip_serializing_if = "Option::is_none")]
-    pub context: Option<OneOrMany<String>>,
+    pub context: Option<serde_json::Value>,
     pub r#type: String,
     pub cryptosuite: Cryptosuite,
     #[serde(rename = "proofPurpose")]
@@ -51,8 +49,8 @@ impl ProofOptions {
     /// `vc-di-eddsa` §3.3 — the proof configuration hashed first, then the document.
     pub fn hash_data(&self, canon_doc: &Canon) -> Outcome<Vec<u8>> {
         let canon_options = Canon::new(self)?;
-        let opt_digest = DigestSRI::digest(&canon_options, HashAlg::Sha256);
-        let doc_digest = DigestSRI::digest(canon_doc, HashAlg::Sha256);
+        let opt_digest = canon_options.digest(HashAlg::Sha256);
+        let doc_digest = canon_doc.digest(HashAlg::Sha256);
         Ok([opt_digest, doc_digest].concat())
     }
 }

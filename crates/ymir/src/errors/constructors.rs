@@ -15,7 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use super::{AnyError, BadFormat, ErrorInfo, ErrorReason, Errors, MissingAction, PetitionFailure};
+use super::{
+    AnyError, BadFormat, CredentialErrorCode, ErrorInfo, ErrorReason, Errors, MissingAction,
+    PetitionFailure,
+};
 use axum::http::StatusCode;
 use std::backtrace::Backtrace;
 
@@ -248,6 +251,23 @@ impl Errors {
             }),
             reason: reason.into(),
             source,
+            backtrace: Box::new(Backtrace::capture()),
+        }
+    }
+
+    /// A refused Credential Request (OID4VCI 1.0 §8.3.1.2): 400 with its code.
+    pub fn credential_request(code: CredentialErrorCode, reason: impl Into<String>) -> Self {
+        Errors::CredentialRequestError {
+            info: Box::new(ErrorInfo {
+                message: "Credential Request Error".to_string(),
+                error_code: 3130,
+                status_code: StatusCode::BAD_REQUEST,
+                details: None,
+                reasons: Vec::new(),
+            }),
+            code,
+            reason: reason.into(),
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }

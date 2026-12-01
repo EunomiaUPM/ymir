@@ -15,6 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+mod country_company_number;
 mod eori;
 mod euid;
 mod leicode;
@@ -22,6 +23,7 @@ mod local_reg_number;
 mod taxid;
 mod vatid;
 
+pub use country_company_number::*;
 pub use eori::*;
 pub use euid::*;
 pub use leicode::*;

@@ -18,7 +18,7 @@
 use std::backtrace::Backtrace;
 use std::fmt::{Display, Formatter};
 
-use super::{AnyError, ErrorInfo, HttpContext, MissingAction, PetitionFailure};
+use super::{AnyError, CredentialErrorCode, ErrorInfo, HttpContext, MissingAction, PetitionFailure};
 
 /// Centralized Operational Error Taxonomy for the Identity and Data Space Ecosystem.
 ///
@@ -113,6 +113,14 @@ pub enum Errors {
         source: Option<AnyError>,
         backtrace: Box<Backtrace>,
     },
+    /// A Credential Request refused, answered with its OID4VCI code.
+    CredentialRequestError {
+        info: Box<ErrorInfo>,
+        code: CredentialErrorCode,
+        reason: String,
+        source: Option<AnyError>,
+        backtrace: Box<Backtrace>,
+    },
     /// Client request lacks proper credentials or identity authentication indicators.
     UnauthorizedError {
         info: Box<ErrorInfo>,
@@ -196,6 +204,7 @@ impl Display for Errors {
             Errors::MissingActionError { info, .. } => write!(f, "{}\n", info.message),
             Errors::MissingResourceError { info, .. } => write!(f, "{}\n", info.message),
             Errors::FormatError { info, .. } => write!(f, "{}\n", info.message),
+            Errors::CredentialRequestError { info, .. } => write!(f, "{}\n", info.message),
             Errors::UnauthorizedError { info, .. } => write!(f, "{}\n", info.message),
             Errors::ForbiddenError { info, .. } => write!(f, "{}\n", info.message),
             Errors::SecurityError { info, .. } => write!(f, "{}\n", info.message),

@@ -15,11 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use serde::de::{self, Deserializer};
 use serde::{Deserialize, Serialize};
 
 use crate::config::traits::VerifyReqConfigTrait;
-use crate::types::vcs::VcType;
+use crate::types::vcs::VcRequirement;
 use crate::types::verification::RequestPassing;
 
 /// Verification compliance matrix specifying required credential parameters and trust anchors.
@@ -29,9 +28,9 @@ pub struct VerifyReqConfig {
     pub is_cert_allowed: bool,
     /// Toggle specifying if structural certificate authorization skips administrative queues.
     pub auto_approve_cert: bool,
-    /// Collection of required target credential formats mapped via string parsing.
-    #[serde(deserialize_with = "deserialize_vc_type_vec")]
-    pub vcs_requested: Vec<VcType>,
+    /// The credentials asked for, every entry: a type, `[A, B]` (any one), or `one_of` options
+    /// (an option of several types needs all of them).
+    pub vcs_requested: Vec<VcRequirement>,
     #[serde(default)]
     pub request_passing: RequestPassing
 }
@@ -40,18 +39,4 @@ impl VerifyReqConfigTrait for VerifyReqConfig {
     fn verify_req_config(&self) -> &VerifyReqConfig {
         self
     }
-}
-
-// ===== MODULE LOCAL HELPER PROCEDURES ============================================================
-
-/// Deserializes a string collection into concrete taxonomy types leveraging internal [`FromStr`](std::str::FromStr) hooks.
-fn deserialize_vc_type_vec<'de, D>(deserializer: D) -> Result<Vec<VcType>, D::Error>
-where
-    D: Deserializer<'de>,
-{
-    let strings: Vec<String> = Vec::deserialize(deserializer)?;
-    strings
-        .into_iter()
-        .map(|s| s.parse::<VcType>().map_err(de::Error::custom))
-        .collect()
 }
