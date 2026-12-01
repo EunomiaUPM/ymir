@@ -15,8 +15,11 @@
 * along with this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 use tokio::sync::RwLock;
+
+use chrono::{DateTime, Duration, Utc};
 
 use async_trait::async_trait;
 use tracing::info;
@@ -43,7 +46,10 @@ use crate::types::secrets::PemHelper;
 use crate::types::oauth::RolePath;
 use crate::types::vcs::{BuildCtx, VcPayload, VcType, VcTypeConfig};
 use crate::types::wallet::Identity;
-use crate::utils::{is_active, Verified};
+use crate::utils::{create_opaque_token, is_active, Verified};
+
+/// How long a nonce of the Nonce Endpoint is good for.
+const NONCE_LIFETIME: Duration = Duration::minutes(5);
 
 /// Core Implementation of the OpenID4VCI (v1.0) Credential Issuer Service.
 ///
@@ -54,6 +60,9 @@ pub struct IssuerService {
     config: IssuerConfig,
     identity: Arc<RwLock<Identity>>,
     vault: Arc<VaultService>,
+    /// Nonces of the Nonce Endpoint and when they expire. In memory: lost on restart, and one
+    /// instance only (the wallet then asks for another).
+    nonces: Mutex<HashMap<String, DateTime<Utc>>>,
 }
 
 impl IssuerService {
@@ -66,7 +75,14 @@ impl IssuerService {
             config,
             vault,
             identity,
+            nonces: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// Whether `nonce` came from the Nonce Endpoint and is still good; it is spent either way.
+    fn take_nonce(&self, nonce: &str) -> bool {
+        let mut nonces = self.nonces.lock().unwrap_or_else(|e| e.into_inner());
+        nonces.remove(nonce).is_some_and(|expiry| expiry > Utc::now())
     }
 }
 
@@ -193,6 +209,15 @@ impl IssuerTrait for IssuerService {
             model.token_expiration as u32,
         )
     }
+
+    fn new_nonce(&self) -> String {
+        let nonce = create_opaque_token();
+        let now = Utc::now();
+        let mut nonces = self.nonces.lock().unwrap_or_else(|e| e.into_inner());
+        nonces.retain(|_, expiry| *expiry > now);
+        nonces.insert(nonce.clone(), now + NONCE_LIFETIME);
+        nonce
+    }
     async fn validate_cred_req(
         &self,
         issuance: &issuance::Model,
@@ -208,7 +233,7 @@ impl IssuerTrait for IssuerService {
 
         let proof = proof_jwt(cred_req)?;
         let proof = Verifier::verify_enveloped(proof, Some(issuance.aud.clone())).await?;
-        validate_did_possession(&proof, issuance)?;
+        validate_did_possession(&proof, issuance, |nonce| self.take_nonce(nonce))?;
 
         Ok((proof.kid()?.did().clone(), vc_config))
     }
@@ -251,29 +276,48 @@ fn requested_config(issuance: &issuance::Model, cred_req: &CredentialRequest) ->
     Ok(vc_config)
 }
 
-/// The proof of possession, only as a JWT.
+/// The proof of possession, only as a JWT: one in `proofs` (1.0) or in `proof` (drafts), never
+/// both. No batch issuance, so a single proof.
 fn proof_jwt(cred_req: CredentialRequest) -> Outcome<Jwt<DidPossession>> {
-    match cred_req.proof {
-        Some(CredReqProof::Jwt { jwt }) => Jwt::<DidPossession>::parse(&jwt),
-        Some(_) => Err(Errors::format(
-            BadFormat::Received,
-            "Proof method does not match with requested one",
-            None,
-        )),
-        None => Err(Errors::format(BadFormat::Received, "Proof missing in request", None)),
-    }
+    let wrong_method = || {
+        Errors::format(BadFormat::Received, "Proof method does not match with requested one", None)
+    };
+    let jwt = match (cred_req.proof, cred_req.proofs) {
+        (Some(_), Some(_)) => {
+            return Err(Errors::format(
+                BadFormat::Received,
+                "proof and proofs are mutually exclusive",
+                None,
+            ));
+        }
+        (Some(CredReqProof::Jwt { jwt }), None) => jwt,
+        (Some(_), None) => return Err(wrong_method()),
+        (None, Some(proofs)) => match proofs.jwt.as_deref() {
+            Some([jwt]) => jwt.clone(),
+            Some(_) => {
+                return Err(Errors::format(BadFormat::Received, "One JWT proof expected", None));
+            }
+            None => return Err(wrong_method()),
+        },
+        (None, None) => {
+            return Err(Errors::format(BadFormat::Received, "Proof missing in request", None));
+        }
+    };
+    Jwt::<DidPossession>::parse(&jwt)
 }
 
-/// OpenID4VCI 1.0 F.1: the `c_nonce` echoed, `iat` present and not in the future, and `iss`, if
-/// any, the wallet that signed.
+/// OpenID4VCI 1.0 F.1: the `c_nonce` echoed (the issuance's, given with the token, or a fresh one
+/// of the Nonce Endpoint), `iat` present and not in the future, and `iss`, if any, the wallet
+/// that signed.
 fn validate_did_possession(
     proof: &Verified<Jwt<DidPossession>>,
     issuance: &issuance::Model,
+    fresh_nonce: impl FnOnce(&str) -> bool,
 ) -> Outcome<()> {
     info!("Validating proof of possession");
 
     match proof.claims().nonce() {
-        Some(nonce) if nonce == issuance.nonce => {}
+        Some(nonce) if nonce == issuance.nonce || fresh_nonce(nonce) => {}
         Some(_) => return Err(Errors::security("Proof nonce does not match the c_nonce", None)),
         None => return Err(Errors::security("Proof lacks the c_nonce", None)),
     }

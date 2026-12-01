@@ -97,7 +97,7 @@ impl IssuerMetadata {
             credential_endpoint: format!("{}{}/credential", issuer, api_path),
             credential_configurations_supported: supported,
             authorization_servers: Some(vec![issuer.to_string()]),
-            nonce_endpoint: None,
+            nonce_endpoint: Some(format!("{}{}/nonce", issuer, api_path)),
             deferred_credential_endpoint: None,
             notification_endpoint: None,
             credential_response_encryption: None,

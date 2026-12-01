@@ -22,18 +22,36 @@ use sea_orm::FromJsonQueryResult;
 use std::convert::Infallible;
 use std::fmt;
 use std::fmt::{Display, Formatter};
+use std::hash::{Hash, Hasher};
 use std::str::FromStr;
 
-#[derive(Debug, Hash, Eq, Clone, PartialEq, FromJsonQueryResult)]
+/// A credential configuration id read as type and format. Equal by them; written back as it came,
+/// since other issuers' ids are opaque (OID4VCI 1.0 §12.2.4); ours are `<type>_<format>`.
+#[derive(Debug, Clone, FromJsonQueryResult)]
 pub struct VcTypeConfig {
     vc_type: VcType,
     format: VcFormat,
+    id: String,
+}
+
+impl PartialEq for VcTypeConfig {
+    fn eq(&self, other: &Self) -> bool {
+        self.vc_type == other.vc_type && self.format == other.format
+    }
+}
+
+impl Eq for VcTypeConfig {}
+
+impl Hash for VcTypeConfig {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.vc_type.hash(state);
+        self.format.hash(state);
+    }
 }
 
 impl Display for VcTypeConfig {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let vc_type = self.vc_type.to_string().replace(":", "_");
-        write!(f, "{}_{}", vc_type, self.format)
+        f.write_str(&self.id)
     }
 }
 
@@ -62,7 +80,7 @@ impl FromStr for VcTypeConfig {
         let vc_type_str = prefix.replacen('_', ":", 1);
         let Ok(vc_type) = VcType::from_str(&vc_type_str);
 
-        Ok(VcTypeConfig { vc_type, format })
+        Ok(VcTypeConfig { vc_type, format, id: s.to_string() })
     }
 }
 
@@ -70,16 +88,14 @@ impl_serde_via_str!(VcTypeConfig);
 
 impl VcTypeConfig {
     pub fn new(vc_type: VcType, format: VcFormat) -> Self {
-        VcTypeConfig { vc_type, format }
+        let id = format!("{}_{}", vc_type.to_string().replace(':', "_"), format);
+        VcTypeConfig { vc_type, format, id }
     }
     pub fn supported() -> Vec<VcTypeConfig> {
         let mut configs = Vec::new();
         for vc_type in VcType::supported() {
             for format in VcFormat::supported() {
-                configs.push(VcTypeConfig {
-                    vc_type: vc_type.clone(),
-                    format: format.clone(),
-                });
+                configs.push(VcTypeConfig::new(vc_type.clone(), format.clone()));
             }
         }
         configs
