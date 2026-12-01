@@ -31,6 +31,9 @@ use crate::capabilities::{Signer, Verifier};
 use crate::config::traits::HostsConfigTrait;
 use crate::config::types::HostType;
 use crate::data::entities::shared::issuance;
+use crate::errors::CredentialErrorCode::{
+    InvalidCredentialRequest, InvalidNonce, InvalidProof, UnknownCredentialConfiguration,
+};
 use crate::errors::{BadFormat, Errors, Outcome};
 use crate::services::vault::{VaultService, VaultTrait};
 use crate::types::dids::Did;
@@ -232,7 +235,9 @@ impl IssuerTrait for IssuerService {
         let vc_config = requested_config(issuance, &cred_req)?;
 
         let proof = proof_jwt(cred_req)?;
-        let proof = Verifier::verify_enveloped(proof, Some(issuance.aud.clone())).await?;
+        let proof = Verifier::verify_enveloped(proof, Some(issuance.aud.clone()))
+            .await
+            .map_err(|e| invalid_proof(e.reason()))?;
         validate_did_possession(&proof, issuance, |nonce| self.take_nonce(nonce))?;
 
         Ok((proof.kid()?.did().clone(), vc_config))
@@ -268,10 +273,13 @@ impl IssuerService {
 /// The configuration asked for, which must be one of those offered.
 fn requested_config(issuance: &issuance::Model, cred_req: &CredentialRequest) -> Outcome<VcTypeConfig> {
     let vc_config = cred_req.credential_configuration_id.clone().ok_or_else(|| {
-        Errors::format(BadFormat::Received, "credential configuration id is missing", None)
+        Errors::credential_request(InvalidCredentialRequest, "Credential configuration id missing")
     })?;
     if !issuance.vc_type_config.contains(&vc_config) {
-        return Err(Errors::format(BadFormat::Received, "Credential config does not match", None));
+        return Err(Errors::credential_request(
+            UnknownCredentialConfiguration,
+            "Credential config does not match",
+        ));
     }
     Ok(vc_config)
 }
@@ -279,31 +287,28 @@ fn requested_config(issuance: &issuance::Model, cred_req: &CredentialRequest) ->
 /// The proof of possession, only as a JWT: one in `proofs` (1.0) or in `proof` (drafts), never
 /// both. No batch issuance, so a single proof.
 fn proof_jwt(cred_req: CredentialRequest) -> Outcome<Jwt<DidPossession>> {
-    let wrong_method = || {
-        Errors::format(BadFormat::Received, "Proof method does not match with requested one", None)
-    };
+    let wrong_method = || invalid_proof("Proof method does not match with requested one");
     let jwt = match (cred_req.proof, cred_req.proofs) {
         (Some(_), Some(_)) => {
-            return Err(Errors::format(
-                BadFormat::Received,
+            return Err(Errors::credential_request(
+                InvalidCredentialRequest,
                 "proof and proofs are mutually exclusive",
-                None,
             ));
         }
         (Some(CredReqProof::Jwt { jwt }), None) => jwt,
         (Some(_), None) => return Err(wrong_method()),
         (None, Some(proofs)) => match proofs.jwt.as_deref() {
             Some([jwt]) => jwt.clone(),
-            Some(_) => {
-                return Err(Errors::format(BadFormat::Received, "One JWT proof expected", None));
-            }
+            Some(_) => return Err(invalid_proof("One JWT proof expected")),
             None => return Err(wrong_method()),
         },
-        (None, None) => {
-            return Err(Errors::format(BadFormat::Received, "Proof missing in request", None));
-        }
+        (None, None) => return Err(invalid_proof("Proof missing in request")),
     };
-    Jwt::<DidPossession>::parse(&jwt)
+    Jwt::<DidPossession>::parse(&jwt).map_err(|e| invalid_proof(e.reason()))
+}
+
+fn invalid_proof(reason: impl Into<String>) -> Errors {
+    Errors::credential_request(InvalidProof, reason)
 }
 
 /// OpenID4VCI 1.0 F.1: the `c_nonce` echoed (the issuance's, given with the token, or a fresh one
@@ -318,19 +323,19 @@ fn validate_did_possession(
 
     match proof.claims().nonce() {
         Some(nonce) if nonce == issuance.nonce || fresh_nonce(nonce) => {}
-        Some(_) => return Err(Errors::security("Proof nonce does not match the c_nonce", None)),
-        None => return Err(Errors::security("Proof lacks the c_nonce", None)),
+        Some(_) => {
+            let reason = "Proof nonce is unknown, used or expired";
+            return Err(Errors::credential_request(InvalidNonce, reason));
+        }
+        None => return Err(invalid_proof("Proof lacks the c_nonce")),
     }
 
-    let iat = proof
-        .claims()
-        .iat()
-        .ok_or_else(|| Errors::format(BadFormat::Received, "Proof lacks iat", None))?;
-    is_active(iat)?;
+    let iat = proof.claims().iat().ok_or_else(|| invalid_proof("Proof lacks iat"))?;
+    is_active(iat).map_err(|e| invalid_proof(e.reason()))?;
 
     if let Some(iss) = proof.claims().iss() {
         if iss != proof.kid()?.did().id() {
-            return Err(Errors::security("Proof iss is not the key's DID", None));
+            return Err(invalid_proof("Proof iss is not the key's DID"));
         }
     }
     Ok(())
