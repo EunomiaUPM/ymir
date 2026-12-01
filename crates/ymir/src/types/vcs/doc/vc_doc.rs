@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-use super::{VcEvidence, VcRefreshService, VcSchema, VcStatus};
+use super::{VcRefreshService, VcSchema, VcStatus};
 use crate::types::vcs::{VcIssuer, VcType};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -51,8 +51,9 @@ pub struct VcDocument {
     pub refresh_service: Option<VcRefreshService>,
     #[serde(rename = "termsOfUse", skip_serializing_if = "Option::is_none")]
     pub terms_of_use: Option<Value>,
+    /// One or more, kept as received: the Gaia-X Notary sends a single one without `type`.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub evidence: Option<Vec<VcEvidence>>,
+    pub evidence: Option<Value>,
 }
 
 impl VcDocument {

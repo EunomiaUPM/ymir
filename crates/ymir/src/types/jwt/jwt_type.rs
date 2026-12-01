@@ -61,7 +61,8 @@ impl FromStr for JwtType {
             "jwt" => JwtType::Jwt,
             "vp+jwt" => JwtType::Vp,
             "vp+ld+jwt" => JwtType::VpLd,
-            "vc+ld+json+jwt" => JwtType::VcLd,
+            // Gaia-X 24.07 and the Gaia-X Notary.
+            "vc+ld+json+jwt" | "vc+ld+jwt" => JwtType::VcLd,
             "vc+jwt" => JwtType::Vc,
             "openid4vci-proof+jwt" => JwtType::Oid4vciProof,
             "oauth-authz-req+jwt" => JwtType::RequestObject,

@@ -203,7 +203,7 @@ impl VcDocumentBuilder<Present, Present, Present> {
             credential_schema: self.credential_schema,
             refresh_service: self.refresh_service,
             terms_of_use: self.terms_of_use,
-            evidence: self.evidence,
+            evidence: self.evidence.and_then(|e| serde_json::to_value(e).ok()),
         }
     }
 }
