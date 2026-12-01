@@ -8,11 +8,12 @@ use crate::data::entities::received::verification::Model;
 use crate::errors::{BadFormat, Errors, Outcome};
 use crate::types::dids::Did;
 use crate::types::jwt::{Jwt, JwtHeaderTrait};
-use crate::types::vcs::vc_specs::gx_label::CompliantCredential;
 use crate::types::vcs::{VcPayload, VcType};
 use crate::types::verification::Rejection;
 use crate::types::vps::VpPayload;
 use crate::utils::{is_active, Verified, has_expired};
+use super::gaiax::LINKED_TYPES;
+pub use super::gaiax::check_bindings;
 
 pub(in crate::services::verifier) fn validate_nonce(jwt: &Verified<Jwt<VpPayload>>, model: &Model) -> Outcome<()> {
     info!("Validating nonce");
@@ -124,7 +125,7 @@ impl PresentedVc {
         self.vc.claims().vc_doc().r#type.as_slice().to_vec()
     }
 
-    fn is(&self, wanted: &[VcType]) -> bool {
+    pub(super) fn is(&self, wanted: &[VcType]) -> bool {
         self.types().iter().any(|t| {
             let Ok(t) = VcType::from_str(t);
             wanted.contains(&t)
@@ -132,18 +133,6 @@ impl PresentedVc {
     }
 }
 
-/// Registration numbers and labels are their own nodes, as in Gaia-X.
-const LINKED_TYPES: [VcType; 9] = [
-    VcType::VatId,
-    VcType::CountryCompanyNumber,
-    VcType::TaxId,
-    VcType::LeiCode,
-    VcType::Eori,
-    VcType::Euid,
-    VcType::LocalRegistrationNumber,
-    VcType::GxLabel,
-    VcType::ParticipantCompliance,
-];
 
 /// One credential of a presentation: signature, issuer, id, dates, whose it is and its status.
 pub async fn verify_vc(vc_token: &str, holder_did: &Did) -> Outcome<PresentedVc> {
@@ -188,62 +177,6 @@ pub(in crate::services::verifier) fn validate_vc_binding(jwt: Verified<Jwt<VcPay
     }
     info!("VC bound to the holder");
     Ok(vc)
-}
-
-/// Every linked credential, tied to the holder by one of the holder's legal persons: a number by
-/// its `gx:registrationNumber`, a label by the digest of the legal person it lists.
-pub fn check_bindings(vcs: &[PresentedVc]) -> Outcome<()> {
-    let persons: Vec<&PresentedVc> = vcs
-        .iter()
-        .filter(|p| !matches!(p.binding, Binding::Linked(_)) && p.is(&[VcType::LegalPerson]))
-        .collect();
-    for vc in vcs {
-        let Binding::Linked(subject) = &vc.binding else { continue };
-        let tied = if vc.is(&[VcType::GxLabel, VcType::ParticipantCompliance]) {
-            // TODO: the LegalPerson has to come in the presentation; it is not fetched from an https id (plan row 44).
-            let digests = listed_digests(vc);
-            persons.iter().any(|lp| {
-                CompliantCredential::digest_of(lp.vc.as_str()).is_ok_and(|d| digests.contains(&d))
-            })
-        } else {
-            persons.iter().any(|lp| {
-                ids(lp.vc.claims().vc_doc().credential_subject.get("gx:registrationNumber"))
-                    .contains(&subject.as_str())
-            })
-        };
-        if !tied {
-            return Err(Errors::security(
-                format!("Credential {subject} is not tied to the holder by a legal person"),
-                None,
-            ));
-        }
-    }
-    Ok(())
-}
-
-/// The `digestSRI` of each credential a label lists.
-fn listed_digests(label: &PresentedVc) -> Vec<String> {
-    let subject = &label.vc.claims().vc_doc().credential_subject;
-    let entries = subject.get("gx:compliantCredentials").and_then(Value::as_array);
-    entries
-        .into_iter()
-        .flatten()
-        .filter_map(|e| e.get("digestSRI").or_else(|| e.get("gx:digestSRI")))
-        .filter_map(Value::as_str)
-        .map(str::to_string)
-        .collect()
-}
-
-/// The `id`s a link holds: one object, or an array of them.
-fn ids(link: Option<&Value>) -> Vec<&str> {
-    fn one(v: &Value) -> Option<&str> {
-        v.get("id").or_else(|| v.get("@id")).and_then(Value::as_str)
-    }
-    match link {
-        Some(Value::Array(items)) => items.iter().filter_map(one).collect(),
-        Some(v) => one(v).into_iter().collect(),
-        None => Vec::new(),
-    }
 }
 
 pub(in crate::services::verifier) fn validate_valid_from(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()> {

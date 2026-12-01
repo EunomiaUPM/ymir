@@ -16,7 +16,7 @@
  */
 
 use super::{FinishCallback, InteractStart};
-use crate::data::entities::sent::interaction;
+// Built from a stored interaction by `interaction::Model::interact_request` (ymir::data).
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -29,18 +29,18 @@ pub struct InteractRequest {
 }
 
 impl InteractRequest {
-    pub fn new(model: interaction::Model) -> Self {
-        let finish = FinishCallback {
-            method: model.method,
-            uri: Some(model.callback_uri.to_string()),
-            nonce: model.client_nonce,
-            hash_method: Some(model.hash_method),
-        };
-
-        Self {
-            start: model.start,
-            finish: Some(finish),
-            hints: model.hints,
-        }
-    }
+    // pub fn new(model: interaction::Model) -> Self {
+    //     let finish = FinishCallback {
+    //         method: model.method,
+    //         uri: Some(model.callback_uri.to_string()),
+    //         nonce: model.client_nonce,
+    //         hash_method: Some(model.hash_method),
+    //     };
+    //
+    //     Self {
+    //         start: model.start,
+    //         finish: Some(finish),
+    //         hints: model.hints,
+    //     }
+    // }
 }

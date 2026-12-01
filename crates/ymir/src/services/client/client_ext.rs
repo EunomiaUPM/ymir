@@ -16,7 +16,7 @@
  */
 
 use async_trait::async_trait;
-use axum::http::HeaderMap;
+use http::HeaderMap;
 use reqwest::Method;
 use serde::Serialize;
 use serde::de::DeserializeOwned;

@@ -18,7 +18,7 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use axum::http::HeaderMap;
+use http::HeaderMap;
 use reqwest::{Method, Response};
 
 use crate::errors::Outcome;

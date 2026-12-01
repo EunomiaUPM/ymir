@@ -25,7 +25,7 @@ use crate::services::client::resilience::{Backoff, BreakerConfig, BreakerState, 
 use crate::services::client::trace_context::TraceContext;
 use crate::types::http::{HttpBody, StreamBody};
 use async_trait::async_trait;
-use axum::http::HeaderMap;
+use http::HeaderMap;
 use opentelemetry::KeyValue;
 use reqwest::{Client, Method, RequestBuilder, Response, StatusCode, Url};
 use tokio::sync::Semaphore;

@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use reqwest::Url;
+use url::Url;
 
 use crate::errors::{BadFormat, Errors, Outcome};
 use crate::types::vcs::VPDef;

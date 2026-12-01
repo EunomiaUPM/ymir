@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use reqwest::Url;
+use url::Url;
 use crate::errors::{BadFormat, Errors, Outcome};
 use crate::types::verification::{
     DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, REDIRECT_URI_PREFIX,
@@ -215,7 +215,7 @@ fn expect(value: &str, wanted: &str, name: &str) -> Outcome<()> {
 
 #[cfg(test)]
 mod tests {
-    use reqwest::Url;
+    use url::Url;
 
     use super::{AuthorizationRequest, RequestReference};
 

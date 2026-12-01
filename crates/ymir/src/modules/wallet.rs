@@ -19,7 +19,8 @@ use crate::data::entities::wallet::{did, key, vc};
 use crate::errors::Outcome;
 use crate::services::HasWallet;
 use crate::types::dids::{DidBuilder, DidDocument, DidService};
-use crate::types::wallet::{DidSearch, OidcUri, WalletInfo};
+use crate::types::wallet::{DidSearch, OidcUri};
+use crate::services::wallet::WalletInfo;
 use async_trait::async_trait;
 
 /// Business Orchestration Module for the SSI Decentralized Wallet.

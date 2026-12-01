@@ -48,10 +48,12 @@ use crate::types::secrets::{PemHelper, SemiWaltIdSecrets};
 use crate::types::vcs::VPDef;
 use crate::types::wallet::waltid::{
     AuthJwtClaims, CredentialOfferResponse, DidsInfo, KeyDefinition, MatchVCsRequest, MatchingVCs,
-    RedirectResponse, WalletCredentials, WalletInfoResponse, WalletLoginResponse, WalletSession,
+    RedirectResponse, WalletCredentials, WalletInfoResponse, WalletLoginResponse, 
 };
 use crate::types::wallet::KeyRef;
-use crate::types::wallet::{Identity, WalletInfo};
+use crate::types::wallet::{Identity};
+use crate::services::wallet::WalletInfo;
+use crate::services::wallet::walt_id::WalletSession;
 use crate::utils::{
     ParseHeaderExt, ResponseExt, decode_url_safe_no_pad, expect_from_env, http_client, json_headers,
 };

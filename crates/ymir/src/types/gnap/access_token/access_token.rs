@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::data::entities::shared::resource_req;
+// Built from a stored request by `resource_req::Model::access_token` (ymir::data).
 use crate::types::gnap::access_token::TokenManagement;
 use crate::types::gnap::grant_request::access::{AccessTokenFlag, ResourceAccess};
 use serde::{Deserialize, Serialize};
@@ -38,17 +38,17 @@ pub struct AccessToken {
 }
 
 impl AccessToken {
-    pub fn new(token: impl Into<String>, model: resource_req::Model) -> Self {
-        Self {
-            value: token.into(),
-            label: model.label,
-            manage: None,
-            access: model.granted.unwrap_or(model.access),
-            expires_in: None,
-            key: None,
-            flags: model.flags,
-        }
-    }
+    // pub fn new(token: impl Into<String>, model: resource_req::Model) -> Self {
+    //     Self {
+    //         value: token.into(),
+    //         label: model.label,
+    //         manage: None,
+    //         access: model.granted.unwrap_or(model.access),
+    //         expires_in: None,
+    //         key: None,
+    //         flags: model.flags,
+    //     }
+    // }
 
     pub fn with_expires_in(mut self, secs: u64) -> Self {
         self.expires_in = Some(secs);

@@ -17,6 +17,11 @@
 
 use crate::services::repo::postgres::IntoOverwriteActive;
 use crate::types::gnap::grant_request::interact::{FinishMethod, HashMethod, InteractStart};
+use crate::types::gnap::access_token::BoundToken;
+use crate::types::gnap::grant_response::interact::InteractResponse;
+use crate::types::gnap::grant_response::{
+    Continuation, GrantResponse, PendingResponse, ProcessingResponse,
+};
 use crate::types::keys::DbKeySource;
 use base64::Engine;
 use chrono::{DateTime, Utc};
@@ -170,3 +175,39 @@ impl IntoOverwriteActive<ActiveModel> for Model {
 pub enum Relation {}
 
 impl ActiveModelBehavior for ActiveModel {}
+
+impl Model {
+    /// The answer to a grant that waits for a presentation at `uri` (OID4VP).
+    pub fn pending_response(&self, uri: impl Into<String>) -> GrantResponse {
+        // BY DEFAULT IN THIS USE CASE, VERIFICATION IS DONE THROUGH OID4VC, THAT IS WHY THE REST REMAIN AS NONE
+        GrantResponse::Pending(PendingResponse {
+            r#continue: self.continuation(),
+            interact: InteractResponse {
+                oid4vp: Some(uri.into()),
+                redirect: None,
+                app: None,
+                user_code: None,
+                user_code_uri: None,
+                finish: Some(self.as_nonce.clone()),
+                expires_in: None,
+            },
+            instance_id: Some(self.grant_id.clone()),
+        })
+    }
+
+    /// The answer to a grant still being processed.
+    pub fn processing_response(&self) -> GrantResponse {
+        GrantResponse::Processing(ProcessingResponse {
+            r#continue: self.continuation(),
+            instance_id: Some(self.grant_id.clone()),
+        })
+    }
+
+    fn continuation(&self) -> Continuation {
+        Continuation {
+            uri: self.continuation_endpoint.clone(),
+            wait: None,
+            access_token: BoundToken::new(self.continuation_token.clone()),
+        }
+    }
+}

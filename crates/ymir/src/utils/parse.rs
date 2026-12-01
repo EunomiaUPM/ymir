@@ -18,10 +18,10 @@
 use std::path::Path;
 use std::{env, fs};
 
-use axum::http::HeaderValue;
+use http::HeaderValue;
 use base64::Engine;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
-use reqwest::Url;
+use url::Url;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
@@ -29,9 +29,9 @@ use crate::errors::{BadFormat, Errors, Outcome};
 
 // ===== AXUM LAYER EXTENSIONS =====================================================================
 
-/// Trait provisioning fast conversion hooks from text boundaries to axum network [`HeaderValue`] structures.
+/// Trait provisioning fast conversion hooks from text boundaries to network [`HeaderValue`] structures.
 pub trait ParseHeaderExt {
-    /// Parses a raw string slice into a validated axum network [`HeaderValue`].
+    /// Parses a raw string slice into a validated network [`HeaderValue`].
     ///
     /// # Errors
     /// Returns an [`Errors::ParseError`] if the data payload contains illegal characters.

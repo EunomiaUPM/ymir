@@ -19,7 +19,7 @@ use super::{
     AnyError, BadFormat, CredentialErrorCode, ErrorInfo, ErrorReason, Errors, MissingAction,
     PetitionFailure,
 };
-use axum::http::StatusCode;
+use http::StatusCode;
 use std::backtrace::Backtrace;
 
 impl Errors {

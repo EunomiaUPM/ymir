@@ -20,7 +20,7 @@ use super::client::Client;
 use super::grant_request_kind::GrantRequestKind;
 use super::interact::InteractRequest;
 use super::subject::SubjectRequest;
-use crate::data::entities::sent::interaction;
+// `interact` comes from the stored interaction: `interaction::Model::interact_request`.
 use crate::types::gnap::grant_request::credential_request::AccessCredentialRequest;
 use crate::types::vcs::VcTypeConfig;
 use serde::{Deserialize, Serialize};
@@ -39,7 +39,21 @@ pub struct GrantRequest {
 }
 
 impl GrantRequest {
-    pub fn new_vc(client: Client, vc_type: Vec<VcTypeConfig>, model: &interaction::Model) -> Self {
+    // pub fn new_vc(client: Client, vc_type: Vec<VcTypeConfig>, model: &interaction::Model) -> Self {
+    //     let credential_request = AccessCredentialRequest {
+    //         credential_configurations: vc_type,
+    //         label: None,
+    //     };
+    //
+    //     Self {
+    //         kind: GrantRequestKind::CredentialRequest { credential_request },
+    //         subject: None,
+    //         client,
+    //         user: None,
+    //         interact: Some(InteractRequest::new(model.clone())),
+    //     }
+    // }
+    pub fn new_vc(client: Client, vc_type: Vec<VcTypeConfig>, interact: InteractRequest) -> Self {
         let credential_request = AccessCredentialRequest {
             credential_configurations: vc_type,
             label: None,
@@ -50,14 +64,33 @@ impl GrantRequest {
             subject: None,
             client,
             user: None,
-            interact: Some(InteractRequest::new(model.clone())),
+            interact: Some(interact),
         }
     }
 
+    // pub fn new_token(
+    //     client: Client,
+    //     access: Vec<ResourceAccess>,
+    //     model: &interaction::Model,
+    // ) -> Self {
+    //     let access_token = AccessTokenRequest {
+    //         access,
+    //         label: None,
+    //         flags: None,
+    //     };
+    //
+    //     Self {
+    //         kind: GrantRequestKind::AccessToken { access_token },
+    //         subject: None,
+    //         client,
+    //         user: None,
+    //         interact: Some(InteractRequest::new(model.clone())),
+    //     }
+    // }
     pub fn new_token(
         client: Client,
         access: Vec<ResourceAccess>,
-        model: &interaction::Model,
+        interact: InteractRequest,
     ) -> Self {
         let access_token = AccessTokenRequest {
             access,
@@ -70,7 +103,7 @@ impl GrantRequest {
             subject: None,
             client,
             user: None,
-            interact: Some(InteractRequest::new(model.clone())),
+            interact: Some(interact),
         }
     }
 }

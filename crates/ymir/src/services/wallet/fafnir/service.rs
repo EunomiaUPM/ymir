@@ -32,8 +32,9 @@ use crate::types::secrets::{PemHelper, StringHelper};
 use crate::types::verification::{PresentationRequest, UNTRUSTED_REQUEST};
 use crate::types::wallet::{
     ComplianceRequest, DidSearch, Identity, KeyRef, OidcUri, PresentRequest, PresentationChoice,
-    PresentationPreview, WalletInfo,
+    PresentationPreview,
 };
+use crate::services::wallet::WalletInfo;
 use crate::utils::{ResponseExt, expect_from_env, http_client, json_headers, protocol_client};
 
 use async_trait::async_trait;

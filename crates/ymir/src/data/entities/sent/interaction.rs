@@ -17,6 +17,7 @@
 
 use crate::services::repo::postgres::IntoOverwriteActive;
 use crate::types::gnap::grant_request::interact::{FinishMethod, HashMethod, InteractStart};
+use crate::types::gnap::grant_request::interact::{FinishCallback, InteractRequest};
 use chrono::{DateTime, Utc};
 use rand::Rng;
 use rand::distributions::Alphanumeric;
@@ -113,3 +114,20 @@ impl IntoOverwriteActive<ActiveModel> for Model {
 pub enum Relation {}
 
 impl ActiveModelBehavior for ActiveModel {}
+
+impl Model {
+    /// The `interact` block of a grant request, from this interaction.
+    pub fn interact_request(&self) -> InteractRequest {
+        let finish = FinishCallback {
+            method: self.method.clone(),
+            uri: Some(self.callback_uri.to_string()),
+            nonce: self.client_nonce.clone(),
+            hash_method: Some(self.hash_method.clone()),
+        };
+        InteractRequest {
+            start: self.start.clone(),
+            finish: Some(finish),
+            hints: self.hints.clone(),
+        }
+    }
+}

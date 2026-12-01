@@ -26,8 +26,9 @@ use crate::errors::Outcome;
 use crate::types::dids::{Did, DidDocument};
 use crate::types::verification::PresentationRequest;
 use crate::types::wallet::{
-    ComplianceRequest, DidSearch, Identity, PresentationChoice, PresentationPreview, WalletInfo,
+    ComplianceRequest, DidSearch, Identity, PresentationChoice, PresentationPreview,
 };
+use crate::services::wallet::WalletInfo;
 
 pub struct WaltIdService {}
 

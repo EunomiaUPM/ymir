@@ -17,6 +17,8 @@
 
 mod config;
 mod service;
+mod wallet_session;
 
 pub use config::WaltIdConfig;
 pub use service::WaltIdService;
+pub use wallet_session::WalletSession;

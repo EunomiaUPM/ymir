@@ -17,6 +17,7 @@
 
 use crate::services::repo::postgres::IntoOverwriteActive;
 use crate::types::gnap::grant_request::access::{AccessTokenFlag, ResourceAccess};
+use crate::types::gnap::access_token::AccessToken;
 use sea_orm::ActiveValue;
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -51,3 +52,18 @@ impl IntoOverwriteActive<ActiveModel> for Model {
 pub enum Relation {}
 
 impl ActiveModelBehavior for ActiveModel {}
+
+impl Model {
+    /// The access token `token` for this request: what was granted, else what was asked.
+    pub fn access_token(&self, token: impl Into<String>) -> AccessToken {
+        AccessToken {
+            value: token.into(),
+            label: self.label.clone(),
+            manage: None,
+            access: self.granted.clone().unwrap_or_else(|| self.access.clone()),
+            expires_in: None,
+            key: None,
+            flags: self.flags.clone(),
+        }
+    }
+}
