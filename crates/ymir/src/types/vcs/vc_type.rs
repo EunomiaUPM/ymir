@@ -24,6 +24,7 @@ use std::str::FromStr;
 
 #[derive(Debug, Clone, Hash, PartialEq, Eq, FromJsonQueryResult)]
 pub enum VcType {
+    CountryCompanyNumber,
     Eori,
     Euid,
     LeiCode,
@@ -46,6 +47,7 @@ impl FromStr for VcType {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_ascii_lowercase().as_str() {
+            "gx:countrycompanynumber" => Ok(VcType::CountryCompanyNumber),
             "gx:eori" => Ok(VcType::Eori),
             "gx:euid" => Ok(VcType::Euid),
             "gx:leicode" => Ok(VcType::LeiCode),
@@ -66,6 +68,7 @@ impl FromStr for VcType {
 impl Display for VcType {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         let s = match self {
+            VcType::CountryCompanyNumber => "gx:CountryCompanyNumber",
             VcType::Eori => "gx:EORI",
             VcType::Euid => "gx:EUID",
             VcType::LeiCode => "gx:LeiCode",
@@ -88,6 +91,7 @@ impl Display for VcType {
 impl VcType {
     pub fn supported() -> Vec<VcType> {
         vec![
+            VcType::CountryCompanyNumber,
             VcType::Eori,
             VcType::Euid,
             VcType::LeiCode,
@@ -106,6 +110,7 @@ impl VcType {
         matches!(
             self,
             VcType::VatId
+                | VcType::CountryCompanyNumber
                 | VcType::LeiCode
                 | VcType::TaxId
                 | VcType::LocalRegistrationNumber

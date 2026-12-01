@@ -133,8 +133,9 @@ impl PresentedVc {
 }
 
 /// Registration numbers and labels are their own nodes, as in Gaia-X.
-const LINKED_TYPES: [VcType; 8] = [
+const LINKED_TYPES: [VcType; 9] = [
     VcType::VatId,
+    VcType::CountryCompanyNumber,
     VcType::TaxId,
     VcType::LeiCode,
     VcType::Eori,
