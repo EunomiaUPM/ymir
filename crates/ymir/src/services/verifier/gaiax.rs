@@ -22,7 +22,7 @@ use serde_json::Value;
 
 use super::validators::{Binding, PresentedVc};
 use crate::errors::{Errors, Outcome};
-use crate::types::vcs::VcType;
+use crate::types::vcs::{VcRequirement, VcType};
 use crate::types::vcs::vc_specs::gx_label::CompliantCredential;
 
 /// Registration numbers and labels are their own nodes, as in Gaia-X.
@@ -37,6 +37,22 @@ pub(super) const LINKED_TYPES: [VcType; 9] = [
     VcType::GxLabel,
     VcType::ParticipantCompliance,
 ];
+
+/// What a participant issues about itself (CD 4.0.0 PA1.1): its legal person and the Gaia-X terms.
+pub(super) const SELF_ISSUED_TYPES: [VcType; 2] = [VcType::LegalPerson, VcType::GxIssuer];
+
+/// `requirements` plus `gx:LegalPerson` when a linked type is asked for and it is not on its own.
+pub(super) fn with_legal_person(requirements: &[VcRequirement]) -> Vec<VcRequirement> {
+    let needed = requirements
+        .iter()
+        .any(|r| r.options().iter().flatten().any(|t| LINKED_TYPES.contains(t)));
+    let asked = requirements.iter().any(|r| r.single() == Some(&VcType::LegalPerson));
+    let mut all = requirements.to_vec();
+    if needed && !asked {
+        all.push(VcType::LegalPerson.into());
+    }
+    all
+}
 
 /// Every linked credential, tied to the holder by one of the holder's legal persons: a number by
 /// its `gx:registrationNumber`, a label by the digest of the legal person it lists.

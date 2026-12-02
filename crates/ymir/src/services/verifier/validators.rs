@@ -12,7 +12,7 @@ use crate::types::vcs::{VcPayload, VcType};
 use crate::types::verification::Rejection;
 use crate::types::vps::VpPayload;
 use crate::utils::{is_active, Verified, has_expired};
-use super::gaiax::LINKED_TYPES;
+use super::gaiax::{LINKED_TYPES, SELF_ISSUED_TYPES};
 pub use super::gaiax::check_bindings;
 
 pub(in crate::services::verifier) fn validate_nonce(jwt: &Verified<Jwt<VpPayload>>, model: &Model) -> Outcome<()> {
@@ -150,8 +150,9 @@ pub async fn verify_vc(vc_token: &str, holder_did: &Did) -> Outcome<PresentedVc>
     Ok(checked)
 }
 
-/// Whose the credential is: its subject is the holder, the holder issued it, or it is a
-/// registration number or label whose own subject a legal person has to link (`check_bindings`).
+/// Whose the credential is: its subject is the holder, the holder issued it (only a legal person or
+/// the Gaia-X terms), or it is a registration number or label whose own subject a legal person has
+/// to link (`check_bindings`).
 pub(in crate::services::verifier) fn validate_vc_binding(jwt: Verified<Jwt<VcPayload>>, holder_did: &Did) -> Outcome<PresentedVc> {
     let subject = jwt
         .claims()
@@ -172,6 +173,12 @@ pub(in crate::services::verifier) fn validate_vc_binding(jwt: Verified<Jwt<VcPay
         Binding::Linked(subject)
     };
     let vc = PresentedVc { vc: jwt, binding };
+    if matches!(vc.binding, Binding::Issuer) && !vc.is(&SELF_ISSUED_TYPES) {
+        return Err(Errors::security(
+            "VC issued by its own holder: only a legal person or the Gaia-X terms may be",
+            None,
+        ));
+    }
     if matches!(vc.binding, Binding::Linked(_)) && !vc.is(&LINKED_TYPES) {
         return Err(Errors::security("VC credentialSubject does not match holder", None));
     }

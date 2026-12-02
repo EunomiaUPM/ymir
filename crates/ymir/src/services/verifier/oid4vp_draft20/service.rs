@@ -28,6 +28,7 @@ use crate::config::types::HostType;
 use crate::data::entities::received::verification::{Model, Plan};
 use crate::errors::{Errors, Outcome};
 use crate::http::routes::{base, fill, verifier};
+use crate::services::verifier::gaiax::with_legal_person;
 use crate::services::verifier::validators::{PresentedVc, check_bindings, validate_nonce, validate_vp_holder, validate_vp_id};
 use crate::types::dids::Did;
 use crate::types::jwt::{Jwt, JwtHeaderTrait};
@@ -72,7 +73,8 @@ impl VerifierTrait for VerifierService {
         Ok(Plan {
             grant_id: grant_id.to_string(),
             audience: format!("{}{}", self.verifier_url(), base(verifier::VERIFY)),
-            vc_type: vcs.to_vec(),
+            // vc_type: vcs.to_vec(),
+            vc_type: with_legal_person(vcs),
         })
     }
 

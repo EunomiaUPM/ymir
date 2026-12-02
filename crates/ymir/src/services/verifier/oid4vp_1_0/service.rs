@@ -34,6 +34,7 @@ use crate::data::entities::received::verification::{Model, Plan};
 use crate::errors::{BadFormat, Errors, Outcome};
 use crate::http::routes::{base, fill, verifier};
 use crate::services::vault::{VaultService, VaultTrait};
+use crate::services::verifier::gaiax::with_legal_person;
 use crate::services::verifier::validators::{
     PresentedVc, check_bindings, validate_nonce, validate_vp_holder,
 };
@@ -99,7 +100,8 @@ impl VerifierTrait for VerifierService {
         Ok(Plan {
             grant_id: grant_id.to_string(),
             audience: format!("{}{}", self.verifier_url(), base(verifier::VERIFY)),
-            vc_type: vcs.to_vec(),
+            // vc_type: vcs.to_vec(),
+            vc_type: with_legal_person(vcs),
         })
     }
 
