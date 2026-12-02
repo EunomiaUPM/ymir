@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-pub mod client;
+pub use ymir_core::client;
 mod has_service_trait;
 pub mod identity;
 pub mod issuer;

@@ -5488,7 +5488,7 @@ checksum = "cfe53a6657fd280eaa890a3bc59152892ffa3e30101319d168b781ed6529b049"
 
 [[package]]
 name = "ymir"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "arc-swap",
  "async-trait",
@@ -5539,11 +5539,45 @@ dependencies = [
  "uuid",
  "vaultrs",
  "x509-parser",
+ "ymir-core",
+]
+
+[[package]]
+name = "ymir-core"
+version = "0.9.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "base64",
+ "bs58",
+ "chrono",
+ "ed25519-dalek",
+ "flate2",
+ "http",
+ "json-canon",
+ "opentelemetry",
+ "p256",
+ "pkcs8 0.11.0",
+ "rand 0.8.5",
+ "reqwest 0.13.3",
+ "rsa",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "sha2",
+ "tokio",
+ "tracing",
+ "tracing-opentelemetry",
+ "url",
+ "urn",
+ "uuid",
+ "x509-parser",
 ]
 
 [[package]]
 name = "ymir-events"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "async-trait",
  "axum",

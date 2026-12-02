@@ -1,9 +1,11 @@
 [package]
 name = "ymir"
-version = "0.8.0"
+version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [dependencies]
+ymir-core = { workspace = true, features = ["axum", "client", "sea-orm"] }
 sea-orm = { workspace = true }
 async-trait = { workspace = true }
 vaultrs = { workspace = true }

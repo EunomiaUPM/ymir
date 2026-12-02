@@ -15,24 +15,11 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod client;
-mod http;
-mod ids;
-mod one_or_many;
-mod parse;
-mod present;
-mod response;
-mod token;
-mod values;
-mod verified;
+//! The server side (axum extractors, GNAP error codes); the rest comes from `ymir_core::utils`.
 
-pub use client::{http_client, protocol_client, stream_client};
+mod http;
+mod values;
+
 pub use http::*;
-pub use ids::*;
-pub use one_or_many::OneOrMany;
-pub use parse::*;
-pub use present::*;
-pub use response::*;
-pub use token::*;
 pub use values::*;
-pub use verified::{Verifiable, Verified};
+pub use ymir_core::utils::*;

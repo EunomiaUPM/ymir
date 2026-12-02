@@ -1,0 +1,43 @@
+[package]
+name = "ymir-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# IntoResponse for Errors, AppResult and the UserInfo extractor.
+axum = ["dep:axum"]
+# sea-orm derives and column impls for the types stored as they are.
+sea-orm = ["dep:sea-orm"]
+# The shared HTTP client: did:web resolution, Bitstring Status List, types::http responses.
+client = ["dep:reqwest", "dep:tokio", "dep:opentelemetry", "dep:tracing-opentelemetry"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_urlencoded = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }
+async-trait = { workspace = true }
+http = { workspace = true }
+url = { workspace = true }
+urn = { workspace = true }
+uuid = { workspace = true }
+base64 = { workspace = true }
+bs58 = { workspace = true }
+sha2 = { workspace = true }
+rsa = { workspace = true }
+ed25519-dalek = { workspace = true }
+p256 = { workspace = true }
+pkcs8 = { workspace = true }
+rand = { workspace = true }
+json-canon = { workspace = true }
+x509-parser = { workspace = true }
+flate2 = { workspace = true }
+axum = { workspace = true, optional = true }
+sea-orm = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+opentelemetry = { workspace = true, optional = true }
+tracing-opentelemetry = { workspace = true, optional = true }

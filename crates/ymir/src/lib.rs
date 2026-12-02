@@ -15,15 +15,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-pub mod capabilities;
+// Errors, types and capabilities live in ymir-core; reexported here at the same paths.
+pub use ymir_core::{capabilities, errors, types};
+pub use ymir_core::{impl_seaorm_via_str, impl_serde_via_str};
+
 pub mod config;
 pub mod data;
-pub mod errors;
 pub mod http;
-mod macros;
 pub mod modules;
 pub mod services;
-pub mod types;
 pub mod utils;
 pub mod secret;
 pub mod registry;
