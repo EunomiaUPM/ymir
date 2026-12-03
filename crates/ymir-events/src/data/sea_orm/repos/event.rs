@@ -27,9 +27,9 @@ use sea_orm::{
     EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, Select,
 };
 use urn::Urn;
-use ymir::errors::{Errors, Outcome};
-use ymir::oauth::OwnerScope;
-use ymir::paginated_spec::{Cursor, Page, Sort};
+use ymir_core::errors::{Errors, Outcome};
+use ymir_oauth::OwnerScope;
+use ymir_data::paginated_spec::{Cursor, Page, Sort};
 
 use crate::data::repo::event::{EventStoreRepo, StoredEvent};
 use crate::data::sea_orm::orm::{event, read_state};

@@ -23,9 +23,9 @@ use async_trait::async_trait;
 use opentelemetry::metrics::Counter;
 use opentelemetry::{KeyValue, global};
 use tracing::warn;
-use ymir::boot::workers::BackgroundWorker;
-use ymir::config::types::{EventNodeIdentity, EventsConfig, KafkaFailureMode};
-use ymir::errors::{Errors, Outcome};
+use ymir_module_loader::workers::BackgroundWorker;
+use ymir_config::types::{EventNodeIdentity, EventsConfig, KafkaFailureMode};
+use ymir_core::errors::{Errors, Outcome};
 
 use crate::data::repo::EventOutboxRepo;
 use crate::entities::envelope::EventEnvelope;
@@ -180,7 +180,7 @@ pub struct EventPipelineBuilder;
 impl EventPipelineBuilder {
     /// Builds a standalone pipeline directly from `RootContext` (for binaries without `EventsModule`).
     pub fn from_root(
-        root: &ymir::module_loader::root_context::RootContext,
+        root: &ymir_module_loader::root_context::RootContext,
         local_bus: Option<Arc<dyn EventSinkTrait>>,
     ) -> Outcome<BuiltEventPipeline> {
         Self::build(

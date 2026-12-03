@@ -18,13 +18,13 @@
 //! Dead letter queue repository.
 
 use async_trait::async_trait;
-use ymir::oauth::OwnerScope;
+use ymir_oauth::OwnerScope;
 use thiserror::Error;
-use ymir::errors::{Outcome, RepoIntoErrors};
+use ymir_core::errors::{Outcome, RepoIntoErrors};
 
 use crate::entities::dead_letter::DeadLetterRecord;
 use crate::entities::queries::DeadLetterFilter;
-use ymir::paginated_spec::{Page, Sort};
+use ymir_data::paginated_spec::{Page, Sort};
 
 /// Failures of the dead letter repository, mapped onto `Errors`.
 #[derive(Debug, Error)]

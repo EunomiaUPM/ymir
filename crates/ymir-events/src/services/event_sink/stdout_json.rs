@@ -19,8 +19,8 @@
 
 use async_trait::async_trait;
 use tracing::{debug, error, info, warn};
-use ymir::config::types::StdoutEventsConfig;
-use ymir::errors::Outcome;
+use ymir_config::types::StdoutEventsConfig;
+use ymir_core::errors::Outcome;
 
 use crate::entities::envelope::{EventEnvelope, EventSeverity};
 use crate::services::event_sink::EventSinkTrait;

@@ -17,7 +17,7 @@
 
 //! Keyset pagination over the naive UTC timestamps of the events tables.
 
-use ymir::paginated_spec::{Cursor, Page, Sort};
+use ymir_data::paginated_spec::{Cursor, Page, Sort};
 use sea_orm::sea_query::Condition;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder, QuerySelect, Select};
 

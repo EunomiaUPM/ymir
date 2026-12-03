@@ -19,11 +19,11 @@ use std::sync::Arc;
 
 use axum::Router;
 use sea_orm_migration::MigrationTrait;
-use ymir::boot::workers::BackgroundWorker;
-use ymir::errors::Outcome;
-use ymir::module_loader::root_context::RootContext;
-use ymir::module_loader::service_module::ServiceModuleTrait;
-use ymir::services::token_validator::OauthTokenValidatorTrait;
+use ymir_module_loader::workers::BackgroundWorker;
+use ymir_core::errors::Outcome;
+use ymir_module_loader::root_context::RootContext;
+use ymir_module_loader::service_module::ServiceModuleTrait;
+use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 
 use crate::http::EventsHttpRouter;
 use crate::services::event_bus::EventBus;

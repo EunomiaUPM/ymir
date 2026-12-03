@@ -20,9 +20,9 @@
 use std::sync::Arc;
 
 use chrono::Utc;
-use ymir::oauth::Owner;
-use ymir::types::participants::Visibility;
-use ymir::secret::Secret;
+use ymir_oauth::Owner;
+use ymir_core::types::participants::Visibility;
+use ymir_core::secret::Secret;
 use ymir_events::data::repo::{
     MockEventDeadLetterRepo, MockEventDeliveryRepo, MockEventStoreRepo, MockEventSubscriptionRepo,
 };

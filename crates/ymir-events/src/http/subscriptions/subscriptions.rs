@@ -23,11 +23,11 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
-use ymir::oauth::{Owner, OwnerScope};
-use ymir::types::oauth::UserInfo;
-use ymir::paginated_spec::{Cursor, Paginated};
-use ymir::query::QuerySpec;
-use ymir::errors::{AppResult, Errors};
+use ymir_oauth::{Owner, OwnerScope};
+use ymir_core::types::oauth::UserInfo;
+use ymir_data::paginated_spec::{Cursor, Paginated};
+use ymir_data::query::QuerySpec;
+use ymir_core::errors::{AppResult, Errors};
 
 use crate::data::repo::EventSubscriptionRepo;
 use crate::entities::commands::{CreateSubscriptionDto, UpdateSubscriptionDto};

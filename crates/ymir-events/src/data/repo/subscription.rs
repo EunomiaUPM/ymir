@@ -18,15 +18,15 @@
 //! Webhook subscription repository.
 
 use async_trait::async_trait;
-use ymir::oauth::{Owner, OwnerScope};
+use ymir_oauth::{Owner, OwnerScope};
 use thiserror::Error;
-use ymir::errors::{Outcome, RepoIntoErrors};
+use ymir_core::errors::{Outcome, RepoIntoErrors};
 
 use crate::entities::commands::{CreateSubscriptionDto, UpdateSubscriptionDto};
 use crate::entities::queries::SubscriptionFilter;
 use crate::entities::subscription::SubscriptionRecord;
 use crate::entities::topic::Topic;
-use ymir::paginated_spec::{Page, Sort};
+use ymir_data::paginated_spec::{Page, Sort};
 
 /// Failures of the subscription repository, mapped onto `Errors`.
 #[derive(Debug, Error)]

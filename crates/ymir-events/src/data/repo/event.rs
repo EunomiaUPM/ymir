@@ -21,9 +21,9 @@ use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use thiserror::Error;
 use urn::Urn;
-use ymir::errors::{Outcome, RepoIntoErrors};
-use ymir::oauth::OwnerScope;
-use ymir::paginated_spec::{Page, Sort};
+use ymir_core::errors::{Outcome, RepoIntoErrors};
+use ymir_oauth::OwnerScope;
+use ymir_data::paginated_spec::{Page, Sort};
 
 use crate::entities::envelope::EventEnvelope;
 use crate::entities::queries::EventFilter;

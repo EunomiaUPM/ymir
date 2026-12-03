@@ -26,11 +26,11 @@ use tokio::sync::broadcast;
 use tracing::{Instrument, error, info, warn};
 use urn::Urn;
 use uuid::Uuid;
-use ymir::config::types::EventNodeIdentity;
-use ymir::errors::{Errors, Outcome, PetitionFailure};
-use ymir::oauth::{Owner, OwnerScope};
-use ymir::paginated_spec::{Cursor, Page, Sort};
-use ymir::secret::Secret;
+use ymir_config::types::EventNodeIdentity;
+use ymir_core::errors::{Errors, Outcome, PetitionFailure};
+use ymir_oauth::{Owner, OwnerScope};
+use ymir_data::paginated_spec::{Cursor, Page, Sort};
+use ymir_core::secret::Secret;
 
 use crate::data::repo::{
     EventDeadLetterRepo, EventDeliveryRepo, EventStoreRepo, EventSubscriptionRepo,

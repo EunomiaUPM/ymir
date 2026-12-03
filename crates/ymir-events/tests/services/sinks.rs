@@ -31,14 +31,14 @@ use opentelemetry::logs::AnyValue;
 use opentelemetry::{SpanId, TraceId};
 use opentelemetry_sdk::logs::{InMemoryLogExporter, SdkLoggerProvider};
 use tokio::net::TcpListener;
-use ymir::config::types::{
+use ymir_config::types::{
     EventNodeIdentity, EventSeverityLevel, EventsConfig, KafkaEventsConfig, KafkaFailureMode,
     KafkaKeyStrategy, KafkaTopicStrategy, OtlpEventsConfig, RemoteBusEventsConfig,
     StdoutEventsConfig,
 };
-use ymir::errors::Errors;
-use ymir::oauth::Owner;
-use ymir::types::participants::Visibility;
+use ymir_core::errors::Errors;
+use ymir_oauth::Owner;
+use ymir_core::types::participants::Visibility;
 use ymir_events::data::repo::MockEventOutboxRepo;
 use ymir_events::entities::commands::PublishEventRequest;
 use ymir_events::entities::outbox::{OutboxRecord, OutboxStatus};
@@ -517,7 +517,7 @@ fn event_severity_orders_cleanly() {
 async fn async_telemetry_sink_queues_telemetry_for_worker_and_keeps_audit_sync() {
     use tokio::sync::Notify;
     use tokio_util::sync::CancellationToken;
-    use ymir::boot::workers::BackgroundWorker;
+    use ymir_module_loader::workers::BackgroundWorker;
     use ymir_events::AsyncTelemetrySink;
 
     let flushed = Arc::new(Notify::new());

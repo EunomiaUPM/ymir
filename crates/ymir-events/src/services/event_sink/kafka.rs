@@ -27,8 +27,8 @@ use opentelemetry::{KeyValue, global};
 use tokio::sync::Semaphore;
 use tracing::{debug, info, warn};
 use uuid::Uuid;
-use ymir::config::types::{KafkaEventsConfig, KafkaFailureMode, KafkaKeyStrategy, KafkaTopicStrategy};
-use ymir::errors::Outcome;
+use ymir_config::types::{KafkaEventsConfig, KafkaFailureMode, KafkaKeyStrategy, KafkaTopicStrategy};
+use ymir_core::errors::Outcome;
 
 use crate::data::repo::EventOutboxRepo;
 use crate::entities::envelope::{DeliveryClass, EventEnvelope};
@@ -462,7 +462,7 @@ impl KafkaOutboxWorker {
 }
 
 #[async_trait]
-impl ymir::boot::workers::BackgroundWorker for KafkaOutboxWorker {
+impl ymir_module_loader::workers::BackgroundWorker for KafkaOutboxWorker {
     fn name(&self) -> &'static str {
         "kafka-event-outbox"
     }
@@ -504,8 +504,8 @@ mod rdkafka_impl {
     use rdkafka::message::{Header, OwnedHeaders};
     use rdkafka::producer::{FutureProducer, FutureRecord};
     use rdkafka::util::Timeout;
-    use ymir::config::types::KafkaEventsConfig;
-    use ymir::errors::{Errors, Outcome};
+    use ymir_config::types::KafkaEventsConfig;
+    use ymir_core::errors::{Errors, Outcome};
 
     use crate::data::repo::EventOutboxRepo;
     use crate::services::event_sink::kafka::{

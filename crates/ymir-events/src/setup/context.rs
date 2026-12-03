@@ -17,9 +17,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use ymir::boot::workers::BackgroundWorker;
-use ymir::errors::Outcome;
-use ymir::module_loader::root_context::RootContext;
+use ymir_module_loader::workers::BackgroundWorker;
+use ymir_core::errors::Outcome;
+use ymir_module_loader::root_context::RootContext;
 
 use crate::data::factory::DataFactory;
 use crate::data::sea_orm::SeaOrmDataFactory;

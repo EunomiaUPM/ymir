@@ -19,9 +19,9 @@
 
 use chrono::{DateTime, Utc};
 use serde::Deserialize;
-use ymir::errors::{BadFormat, Errors, Outcome};
-use ymir::paginated_spec::deserialize_opt_bool_from_str_or_bool;
-use ymir::query::QueryFilter;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_data::paginated_spec::deserialize_opt_bool_from_str_or_bool;
+use ymir_data::query::QueryFilter;
 
 use crate::entities::envelope::{EventCategory, EventOutcome, EventSeverity};
 use crate::entities::topic_pattern::TopicPattern;

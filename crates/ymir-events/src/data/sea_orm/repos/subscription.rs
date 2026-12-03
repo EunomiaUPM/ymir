@@ -21,16 +21,16 @@ use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
-use ymir::oauth::{Owner, OwnerScope};
+use ymir_oauth::{Owner, OwnerScope};
 use chrono::Utc;
-use ymir::paginated_spec::{Page, Sort};
-use ymir::secret::Secret;
+use ymir_data::paginated_spec::{Page, Sort};
+use ymir_core::secret::Secret;
 use sea_orm::{
     ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait,
     QueryFilter, QueryTrait,
 };
 use uuid::Uuid;
-use ymir::errors::{BadFormat, Errors, Outcome};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 use crate::data::repo::EventSubscriptionRepo;
 use crate::data::sea_orm::orm::subscription;
