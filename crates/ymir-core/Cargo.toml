@@ -24,6 +24,8 @@ http = { workspace = true }
 url = { workspace = true }
 urn = { workspace = true }
 uuid = { workspace = true }
+arc-swap = { workspace = true }
+bytes = { workspace = true }
 base64 = { workspace = true }
 sha2 = { workspace = true }
 rand = { workspace = true }

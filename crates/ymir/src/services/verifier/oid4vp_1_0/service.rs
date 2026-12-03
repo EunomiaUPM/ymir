@@ -27,28 +27,32 @@ use urlencoding::encode;
 
 use super::super::VerifierTrait;
 use super::VerifierConfig;
-use crate::capabilities::{Signer, Verifier};
-use crate::config::traits::HostsConfigTrait;
-use crate::config::types::HostType;
-use crate::data::entities::received::verification::{Model, Plan};
-use crate::errors::{BadFormat, Errors, Outcome};
-use crate::http::routes::{base, fill, verifier};
-use crate::services::vault::{VaultService, VaultTrait};
+use ymir_crypto::capabilities::{Signer, Verifier};
+use ymir_config::traits::HostsConfigTrait;
+use ymir_config::types::HostType;
+use ymir_data::entities::received::verification::{Model, Plan};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_http::routes::{base, fill, verifier};
+use ymir_vault::{VaultService, VaultTrait};
 use crate::services::verifier::gaiax::with_legal_person;
 use crate::services::verifier::validators::{
     PresentedVc, check_bindings, validate_nonce, validate_vp_holder,
 };
-use crate::types::dids::Did;
-use crate::types::jwt::{Jwt, JwtClaims, JwtHeaderTrait};
-use crate::types::keys::{Alg, PrivateKey, SigningCtx};
-use crate::types::secrets::PemHelper;
-use crate::types::vcs::{VPDef, VcFormat, VcRequirement};
-use crate::types::verification::request_object::SELF_ISSUED_AUDIENCE;
-use crate::types::verification::{CredentialQuery, DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, DcqlQuery, REDIRECT_URI_PREFIX, RequestObjectPayload, RequestPassing, VerificationStatus};
-use crate::types::vps::VpPayload;
-use crate::types::wallet::Identity;
-use crate::types::verification::Rejection;
-use crate::utils::Verified;
+use ymir_crypto::dids::Did;
+use ymir_crypto::jwt::{Jwt, JwtClaims, JwtHeaderTrait};
+use ymir_crypto::keys::{Alg, PrivateKey, SigningCtx};
+use ymir_crypto::PemHelper;
+use ymir_oid4vc::verification::vp_def::VPDef;
+use ymir_vc::{VcFormat, VcRequirement};
+use ymir_oid4vc::verification::request_object::SELF_ISSUED_AUDIENCE;
+use ymir_oid4vc::verification::{
+    CredentialQuery, DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, DcqlQuery, REDIRECT_URI_PREFIX,
+    RequestObjectPayload, RequestPassing, VerificationStatus,
+};
+use ymir_vc::vps::VpPayload;
+use ymir_wallet_client::types::Identity;
+use ymir_vc::Rejection;
+use ymir_crypto::Verified;
 
 /// How long a served Request Object stays valid.
 const REQUEST_OBJECT_TTL_SECS: i64 = 300;

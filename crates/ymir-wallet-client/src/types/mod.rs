@@ -15,26 +15,20 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use serde::{Deserialize, Serialize};
-
 mod did_search;
 mod identity;
-mod key_ref;
 mod oidc_uri;
 mod presentation_choice;
 pub mod waltid;
 
 pub use did_search::DidSearch;
 pub use identity::Identity;
-pub use key_ref::KeyRef;
+// KeyRef is a reference to a key: it lives in ymir-crypto (ymir-data stores it).
+pub use ymir_crypto::keys::KeyRef;
 pub use oidc_uri::OidcUri;
 pub use presentation_choice::{
     HeldCredential, PresentRequest, PresentationChoice, PresentationPreview,
 };
 
-#[derive(Serialize, Deserialize, Default, Clone, Debug)]
-pub enum WalletInstance {
-    #[default]
-    Fafnir,
-    WaltId,
-}
+// WalletInstance is configuration: it lives in ymir-config (which sits below this crate).
+pub use ymir_config::types::WalletInstance;

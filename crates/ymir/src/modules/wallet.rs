@@ -15,11 +15,11 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::data::entities::wallet::{did, key, vc};
-use crate::errors::Outcome;
+use ymir_data::entities::wallet::{did, key, vc};
+use ymir_core::errors::Outcome;
 use crate::services::HasWallet;
-use crate::types::dids::{DidBuilder, DidDocument, DidService};
-use crate::types::wallet::{DidSearch, OidcUri};
+use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
+use ymir_wallet_client::types::{DidSearch, OidcUri};
 use crate::services::wallet::WalletInfo;
 use async_trait::async_trait;
 

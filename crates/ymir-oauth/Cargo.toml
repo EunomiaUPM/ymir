@@ -1,28 +1,29 @@
 [package]
 name = "ymir-oauth"
-version = "0.8.0"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# mockall doubles of the traits, for the tests of dependent crates.
+mock = ["dep:mockall"]
+# Authentication of gRPC calls.
+grpc = ["dep:tonic"]
 
 [dependencies]
-ymir = { path = "../ymir" }
-events = { package = "ymir-events", path = "../ymir-events" }
-serde = { version = "1.0.203", features = ["default", "derive"] }
-serde_json = { version = "1.0.117", features = ["default"] }
-tokio = { version = "1.35.0", features = ["full"] }
-tracing = "0.1"
-axum = { version = "0.8.8", features = ["ws"] }
-thiserror = "2.0.12"
-chrono = { version = "0.4.38", features = ["serde"] }
-uuid = { version = "1.8.0", features = ["serde", "default", "v4", "v5"] }
-sea-orm = { version = "1.1.1", features = ["sqlx-postgres", "runtime-tokio", "macros", "with-json", "serde_json"] }
-sea-orm-migration = { version = "1.1.1" }
-async-trait = "0.1.89"
-jsonwebtoken = { version = "10.3.0", features = ["rust_crypto"] }
-argon2 = "0.5.3"
-sha2 = "0.10.9"
-rand = "0.10.0"
-base64 = "0.22.1"
-mockall = "0.14.0"
-serde_urlencoded = "0.7.1"
-tower = { version = "0.5" }
-http-body-util = "0.1.2"
+ymir-core = { workspace = true, features = ["axum", "client"] }
+ymir-crypto = { workspace = true, features = ["client"] }
+ymir-data = { workspace = true }
+ymir-config = { workspace = true }
+sea-orm = { workspace = true }
+async-trait = { workspace = true }
+axum = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+tower = { workspace = true }
+http = { workspace = true }
+mockall = { workspace = true, optional = true }
+tonic = { workspace = true, optional = true }

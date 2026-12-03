@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::config::traits::{DidConfigTrait, HostsConfigTrait, WalletConfigTrait};
-use crate::config::types::DidConfig;
-use crate::config::types::{CommonHostsConfig, WalletConfig};
+use ymir_config::traits::{DidConfigTrait, HostsConfigTrait, WalletConfigTrait};
+use ymir_config::types::DidConfig;
+use ymir_config::types::{CommonHostsConfig, WalletConfig};
 
 pub struct WaltIdConfig {
     hosts: CommonHostsConfig,

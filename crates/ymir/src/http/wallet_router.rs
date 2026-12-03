@@ -17,15 +17,15 @@
 
 use std::sync::Arc;
 
-use crate::data::entities::wallet::vc::Model;
-use crate::data::entities::wallet::{did, key};
-use crate::errors::AppResult;
-use crate::http::routes::wallet;
+use ymir_data::entities::wallet::vc::Model;
+use ymir_data::entities::wallet::{did, key};
+use ymir_core::errors::AppResult;
+use ymir_http::routes::wallet;
 use crate::modules::WalletModuleTrait;
-use crate::types::dids::{DidBuilder, DidDocument, DidService};
-use crate::types::wallet::{DidSearch, OidcUri};
+use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
+use ymir_wallet_client::types::{DidSearch, OidcUri};
 use crate::services::wallet::WalletInfo;
-use crate::utils::extract_payload;
+use ymir_http::extract::extract_payload;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;

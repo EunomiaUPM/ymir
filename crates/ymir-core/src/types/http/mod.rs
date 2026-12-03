@@ -23,6 +23,11 @@ use serde_json::Value;
 use crate::errors::{Errors, Outcome};
 
 pub use http::{Method, StatusCode};
+
+/// Default header where the proxy in front forwards the signed-in user's token; each validator
+/// says its own (`user_header` of the `keycloak` config). `Authorization` stays for the
+/// protocols (GNAP, DSP, OID4VCI), whose tokens have to reach the server untouched.
+pub const USER_TOKEN_HEADER: &str = "x-eunomia-user-token";
 #[cfg(feature = "client")]
 pub use reqwest::{Body as StreamBody, Response};
 

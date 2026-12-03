@@ -22,20 +22,21 @@ use urlencoding::encode;
 
 use super::super::VerifierTrait;
 use super::VerifierConfig;
-use crate::capabilities::Verifier;
-use crate::config::traits::HostsConfigTrait;
-use crate::config::types::HostType;
-use crate::data::entities::received::verification::{Model, Plan};
-use crate::errors::{Errors, Outcome};
-use crate::http::routes::{base, fill, verifier};
+use ymir_crypto::capabilities::Verifier;
+use ymir_config::traits::HostsConfigTrait;
+use ymir_config::types::HostType;
+use ymir_data::entities::received::verification::{Model, Plan};
+use ymir_core::errors::{Errors, Outcome};
+use ymir_http::routes::{base, fill, verifier};
 use crate::services::verifier::gaiax::with_legal_person;
 use crate::services::verifier::validators::{PresentedVc, check_bindings, validate_nonce, validate_vp_holder, validate_vp_id};
-use crate::types::dids::Did;
-use crate::types::jwt::{Jwt, JwtHeaderTrait};
-use crate::types::vps::{VpPayload};
-use crate::types::vcs::{VPDef, VcRequirement, VcType, W3cDataModelVersion};
-use crate::types::verification::VerificationStatus;
-use crate::utils::Verified;
+use ymir_crypto::dids::Did;
+use ymir_crypto::jwt::{Jwt, JwtHeaderTrait};
+use ymir_vc::vps::VpPayload;
+use ymir_oid4vc::verification::vp_def::VPDef;
+use ymir_vc::{VcRequirement, VcType, W3cDataModelVersion};
+use ymir_oid4vc::verification::VerificationStatus;
+use ymir_crypto::Verified;
 
 /// Verifiable Presentation verification service backed by an OpenID4VP implementation.
 ///

@@ -15,26 +15,88 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! OAuth authorization server for the agents: users, clients, personal access tokens and the
-//! token endpoint, all under `/oauth`.
+//! Everything OAuth in one namespace: the user ([`UserInfo`], its role path and the access rule
+//! over the role tree), the token validators, the [`OauthHttpMiddleware`] and the `UserInfo`
+//! extractor, record ownership ([`Owner`], [`OwnerScope`]) and, with `grpc`, [`GrpcAuth`].
 //!
-//! The tokens it issues are the ones every agent's auth middleware accepts, and calls between
-//! services use the client credentials grant. [`setup::OAuthModule`] composes it into a process;
-//! [`config::OAuthConfig`] holds its signing and token settings. Its events use the `oauth:`
-//! prefix.
+//! | `oauth.provider` | Validator ([`OauthConfig::validator`]) | Token |
+//! |---|---|---|
+//! | `keycloak` | decodes the JWT that oauth2-proxy verified and forwarded | required |
+//! | `static` (default) | every request is the user in the config; refused in production | ignored |
+//! | `built_in` | not operational yet: the agent refuses to start | — |
 //!
-//! Modules: [`entities`], [`services`], [`data`], [`http`], [`config`], [`setup`].
+//! ## 1. The rule
+//!
+//! Roles are paths hanging from the root `/admin` (`/admin/upm/dit`); the second segment is the
+//! company. A user reaches (reads and writes) its own records and those created under a role
+//! below its own, never those of a user sharing its role; `/admin` reaches everything. See
+//! [`UserInfo::reaches`].
+//!
+//! ## 2. Protecting an HTTP router
+//!
+//! Put [`OauthHttpMiddleware::run`] as a route layer with the validator as state. It stores the
+//! user in the request; handlers take it as an extractor.
+//!
+//! ```rust,ignore
+//! pub(crate) fn router(self) -> Router {
+//!     Router::new()
+//!         .route("/", get(Self::handle_list))
+//!         .with_state(self.clone())
+//!         .route_layer(from_fn_with_state(self.validator, OauthHttpMiddleware::run))
+//! }
+//!
+//! async fn handle_list(State(s): State<Self>, user: UserInfo) -> AppResult<Json<Page>> {
+//!     Ok(Json(s.service.list(&user).await?))
+//! }
+//! ```
+//!
+//! ## 3. Authorizing in the service layer
+//!
+//! Records keep their [`Owner`] (`user_id`, `user_role`, `visibility`), stamped when created:
+//! the user's own, or the role of a peer's grant for what a peer opens. Repositories take an
+//! [`OwnerScope`]: reads with [`OwnerScope::seeing`], writes with [`OwnerScope::acting`], and
+//! in-process flows that already hold the record's id with [`OwnerScope::All`]. A record out of
+//! scope looks like a missing one (404). See [`ownership`].
+//!
+//! ## 4. gRPC
+//!
+//! [`GrpcAuth`] does the same from tonic metadata, returning a `Status` on failure.
+//!
+//! [`GrpcAuth`]: grpc::GrpcAuth
+//! [`UserInfo`]: ymir_core::types::oauth::UserInfo
+//! [`UserInfo::reaches`]: ymir_core::types::oauth::UserInfo::reaches
+//! [`UserInfo::system`]: ymir_core::types::oauth::UserInfo::system
+//! [`OauthTokenValidatorTrait`]: crate::token_validator::OauthTokenValidatorTrait
+//! [`OauthHttpMiddleware`]: crate::OauthHttpMiddleware
+//! [`OauthHttpMiddleware::run`]: crate::OauthHttpMiddleware::run
+//!
+//! ## 5. In-process calls
+//!
+//! A local facade or a seeder has no request behind it: it acts as [`UserInfo::system`], the
+//! root.
 
-pub mod config;
-pub mod data;
-pub mod entities;
-pub mod http;
-pub mod services;
-pub mod setup;
+#[cfg(feature = "grpc")]
+pub mod grpc;
+mod middleware;
+pub mod ownership;
+pub mod token_validator;
+mod validator;
 
-/// Domain name of the OAuth events.
-pub const EVENT_DOMAIN: &str = "oauth";
-/// Topic prefix of the OAuth events.
-pub const EVENT_PREFIX: &str = "oauth:";
+pub use ownership::{OwnedTrait, Owner, OwnerScope, OwnershipTrait, acting_as};
 
-pub use data::sea_orm::migrations::get_oauth_migrations;
+pub use ymir_config::types::OauthConfig;
+pub use middleware::OauthHttpMiddleware;
+pub use validator::OauthConfigValidator;
+pub use ymir_core::types::http::USER_TOKEN_HEADER;
+pub use crate::token_validator::{
+    FixedUserValidator, OauthTokenValidatorTrait, ProxiedTokenValidator, VerifiedTokenValidator,
+};
+pub use ymir_core::types::oauth::{RolePath, RoleTrait, SYSTEM_USER_ID, UserInfo, UserTrait};
+
+/// Header / metadata key carrying the bearer token.
+pub const AUTHORIZATION_HEADER: &str = "authorization";
+
+#[cfg(test)]
+mod middleware_tests;
+#[cfg(test)]
+mod tests;

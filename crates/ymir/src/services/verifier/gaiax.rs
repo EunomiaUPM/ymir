@@ -21,9 +21,9 @@
 use serde_json::Value;
 
 use super::validators::{Binding, PresentedVc};
-use crate::errors::{Errors, Outcome};
-use crate::types::vcs::{VcRequirement, VcType};
-use crate::types::vcs::vc_specs::gx_label::CompliantCredential;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_vc::{VcRequirement, VcType};
+use ymir_gaiax::gx_label::CompliantCredential;
 
 /// Registration numbers and labels are their own nodes, as in Gaia-X.
 pub(super) const LINKED_TYPES: [VcType; 9] = [

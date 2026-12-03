@@ -27,29 +27,31 @@ use urlencoding;
 
 use super::super::IssuerTrait;
 use super::IssuerConfig;
-use crate::capabilities::{Signer, Verifier};
-use crate::config::traits::HostsConfigTrait;
-use crate::config::types::HostType;
-use crate::data::entities::shared::issuance;
-use crate::errors::CredentialErrorCode::{
+use ymir_crypto::capabilities::{Signer, Verifier};
+use ymir_config::traits::HostsConfigTrait;
+use ymir_config::types::HostType;
+use ymir_data::entities::shared::issuance;
+use ymir_core::errors::CredentialErrorCode::{
     InvalidCredentialRequest, InvalidNonce, InvalidProof, UnknownCredentialConfiguration,
 };
-use crate::errors::{BadFormat, Errors, Outcome};
-use crate::services::vault::{VaultService, VaultTrait};
-use crate::types::dids::Did;
-use crate::types::gnap::grant_request::GrantRequestKind;
-use crate::types::gnap::grant_request::client::{Client, KeyMaterial};
-use crate::types::issuance::{
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_vault::{VaultService, VaultTrait};
+use ymir_crypto::dids::Did;
+use ymir_gnap::grant_request::GrantRequestKind;
+use ymir_gnap::grant_request::client::{Client, KeyMaterial};
+use ymir_oid4vc::issuance::{
     AuthServerMetadata, CredReqProof, CredentialRequest, DidPossession, IssuerMetadata,
     IssuingToken, VcCredOffer, VcTransmissionOffer,
 };
-use crate::types::jwt::{Jwt, JwtClaims, JwtHeaderTrait};
-use crate::types::keys::{PrivateKey, SigningCtx};
-use crate::types::secrets::PemHelper;
-use crate::types::oauth::RolePath;
-use crate::types::vcs::{BuildCtx, VcPayload, VcType, VcTypeConfig};
-use crate::types::wallet::Identity;
-use crate::utils::{create_opaque_token, is_active, Verified};
+use ymir_crypto::jwt::{Jwt, JwtClaims, JwtHeaderTrait};
+use ymir_crypto::keys::{PrivateKey, SigningCtx};
+use ymir_crypto::PemHelper;
+use ymir_core::types::oauth::RolePath;
+use ymir_oid4vc::issuance::build_ctx::BuildCtx;
+use ymir_vc::{VcPayload, VcType, VcTypeConfig};
+use ymir_wallet_client::types::Identity;
+use ymir_core::utils::{create_opaque_token, is_active};
+use ymir_crypto::Verified;
 
 /// How long a nonce of the Nonce Endpoint is good for.
 const NONCE_LIFETIME: Duration = Duration::minutes(5);

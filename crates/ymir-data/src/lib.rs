@@ -15,6 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Persistence: database-side listings.
+//! Persistence: entities, migrations, repositories, listings, queries and pagination.
 
+pub mod batch_requests;
+pub mod entities;
+pub mod json_schema;
 pub mod listing;
+pub mod migrations;
+pub mod paginated_spec;
+pub mod query;
+pub mod repo;

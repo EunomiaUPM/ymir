@@ -15,13 +15,14 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::data::entities::received::verification::{Model, Plan};
-use crate::errors::{Errors, Outcome};
-use crate::types::vcs::{VPDef, VcRequirement};
+use ymir_data::entities::received::verification::{Model, Plan};
+use ymir_core::errors::{Errors, Outcome};
+use ymir_oid4vc::verification::vp_def::VPDef;
+use ymir_vc::VcRequirement;
 use async_trait::async_trait;
-use crate::types::jwt::Jwt;
-use crate::types::vps::VpPayload;
-use crate::utils::Verified;
+use ymir_crypto::jwt::Jwt;
+use ymir_vc::vps::VpPayload;
+use ymir_crypto::Verified;
 
 /// Verifiable Presentation verification service.
 ///

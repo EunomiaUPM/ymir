@@ -15,12 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! The server side (axum extractors, GNAP error codes); the rest comes from `ymir_core::utils`.
+//! Utils at the paths they had: core, extractors (ymir-http), yaml and tables (ymir-config).
 
-mod http;
-mod values;
-
-pub use http::*;
-pub use values::*;
+pub use ymir_config::values::*;
+pub use ymir_http::extract::*;
 pub use ymir_core::utils::*;
 pub use ymir_crypto::{Verifiable, Verified};

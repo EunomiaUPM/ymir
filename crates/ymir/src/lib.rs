@@ -57,28 +57,35 @@ pub mod types {
 }
 pub use ymir_core::{impl_seaorm_via_str, impl_serde_via_str};
 
-pub mod config;
-pub mod data;
-pub mod http;
 pub mod modules;
 pub mod services;
 pub mod utils;
-pub mod secret;
-pub mod registry;
-pub mod json_schema;
-pub mod http_tracing;
-pub mod telemetry;
-pub mod serde_utils;
-pub mod id_mac;
-pub mod paginated_spec;
-pub mod query;
-pub mod batch_requests;
-pub mod vault_utils;
-pub mod boot;
-pub mod module_loader;
-#[cfg(feature = "redis")]
-pub mod cache;
-pub mod http_global_404;
-pub mod oauth;
+
+// The platform lives in its own crates; reexported here at the paths it had.
+pub use ymir_config as config;
+pub use ymir_core::{id_mac, registry, secret, serde_utils, str_id, urn_id};
+pub use ymir_data as data;
+pub use ymir_data::{batch_requests, json_schema, paginated_spec, query};
+pub use ymir_http::{http_global_404, http_tracing, telemetry};
 #[cfg(feature = "grpc")]
-pub mod grpc;
+pub use ymir_http::grpc;
+pub use ymir_module_loader as module_loader;
+pub use ymir_oauth as oauth;
+pub use ymir_oauth::impl_owned;
+pub use ymir_vault::vault_utils;
+#[cfg(feature = "redis")]
+pub use ymir_boot::cache;
+
+pub mod boot {
+    pub use ymir_boot::*;
+    pub use ymir_module_loader::{seeders, workers};
+}
+
+pub mod http {
+    pub use ymir_core::types::http::USER_TOKEN_HEADER;
+    pub use ymir_http::*;
+    pub use ymir_oauth::OauthHttpMiddleware;
+
+    mod wallet_router;
+    pub use wallet_router::WalletRouter;
+}

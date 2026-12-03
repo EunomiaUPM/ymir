@@ -30,31 +30,32 @@ use urlencoding::decode;
 
 use super::super::WalletTrait;
 use super::config::WaltIdConfig;
-use crate::capabilities::Did;
-use crate::config::traits::{DidConfigTrait, HostsConfigTrait, WalletConfigTrait};
-use crate::config::types::{DidConfig, HostType};
-use crate::data::entities::shared::participant;
-use crate::data::entities::wallet::{did, key, vc};
-use crate::errors::{BadFormat, Errors, MissingAction, Outcome};
-use crate::services::client::ClientTrait;
-use crate::services::vault::VaultTrait;
-use crate::services::vault::global::VaultService;
-use crate::types::dids::{DidBuilder, DidDocument, DidService, DidType};
-use crate::types::http::HttpBody;
-use crate::types::issuance::VcBody;
-use crate::types::keys::{Alg, Crv, Kty};
-use crate::types::participants::ParticipantType;
-use crate::types::secrets::{PemHelper, SemiWaltIdSecrets};
-use crate::types::vcs::VPDef;
-use crate::types::wallet::waltid::{
+use ymir_crypto::capabilities::Did;
+use ymir_config::traits::{DidConfigTrait, HostsConfigTrait, WalletConfigTrait};
+use ymir_config::types::{DidConfig, HostType};
+use ymir_data::entities::shared::participant;
+use ymir_data::entities::wallet::{did, key, vc};
+use ymir_core::errors::{BadFormat, Errors, MissingAction, Outcome};
+use ymir_core::client::ClientTrait;
+use ymir_vault::VaultTrait;
+use ymir_vault::global::VaultService;
+use ymir_crypto::dids::{DidBuilder, DidDocument, DidService, DidType};
+use ymir_core::types::http::HttpBody;
+use ymir_oid4vc::issuance::VcBody;
+use ymir_crypto::keys::{Alg, Crv, Kty};
+use ymir_core::types::participants::ParticipantType;
+use ymir_crypto::PemHelper;
+use ymir_core::types::secrets::SemiWaltIdSecrets;
+use ymir_oid4vc::verification::vp_def::VPDef;
+use ymir_wallet_client::types::waltid::{
     AuthJwtClaims, CredentialOfferResponse, DidsInfo, KeyDefinition, MatchVCsRequest, MatchingVCs,
-    RedirectResponse, WalletCredentials, WalletInfoResponse, WalletLoginResponse, 
+    RedirectResponse, WalletCredentials, WalletInfoResponse, WalletLoginResponse,
 };
-use crate::types::wallet::KeyRef;
-use crate::types::wallet::{Identity};
+use ymir_wallet_client::types::KeyRef;
+use ymir_wallet_client::types::Identity;
 use crate::services::wallet::WalletInfo;
 use crate::services::wallet::walt_id::WalletSession;
-use crate::utils::{
+use ymir_core::utils::{
     ParseHeaderExt, ResponseExt, decode_url_safe_no_pad, expect_from_env, http_client, json_headers,
 };
 

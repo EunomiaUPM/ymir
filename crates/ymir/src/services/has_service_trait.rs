@@ -17,7 +17,6 @@
 
 use crate::services::identity::IdentityTrait;
 use crate::services::issuer::IssuerTrait;
-use crate::services::vault::VaultService;
 use crate::services::verifier::VerifierTrait;
 use crate::services::wallet::WalletTrait;
 use std::sync::Arc;
@@ -49,15 +48,8 @@ pub trait HasIssuer {
     fn issuer(&self) -> Arc<dyn IssuerTrait>;
 }
 
-/// Capability provider for the Secure Cryptographic Secret Vault engine.
-///
-/// Yields direct access to the `VaultService` enum dispatcher. This circumvents
-/// unnecessary trait vtable lookups, delivering highly efficient access to
-/// Sea-ORM connection strings and raw asymmetric PEM keys.
-pub trait HasVault {
-    /// Returns a reference-counted pointer to the operational Vault dispatcher.
-    fn vault(&self) -> Arc<VaultService>;
-}
+// HasVault lives in ymir-vault, with the vault.
+pub use ymir_vault::HasVault;
 
 /// Capability provider for the Hot In-Memory Active Identity Manager.
 ///

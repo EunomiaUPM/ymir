@@ -21,13 +21,12 @@ use tokio::sync::RwLock;
 use async_trait::async_trait;
 
 use super::super::WalletTrait;
-use crate::data::entities::wallet::{did, key, vc};
-use crate::errors::Outcome;
-use crate::types::dids::{Did, DidDocument};
-use crate::types::verification::PresentationRequest;
-use crate::types::wallet::{
-    ComplianceRequest, DidSearch, Identity, PresentationChoice, PresentationPreview,
-};
+use ymir_data::entities::wallet::{did, key, vc};
+use ymir_core::errors::Outcome;
+use ymir_crypto::dids::{Did, DidDocument};
+use ymir_oid4vc::verification::PresentationRequest;
+use ymir_gaiax::ComplianceRequest;
+use ymir_wallet_client::types::{DidSearch, Identity, PresentationChoice, PresentationPreview};
 use crate::services::wallet::WalletInfo;
 
 pub struct WaltIdService {}

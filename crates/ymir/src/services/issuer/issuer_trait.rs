@@ -15,20 +15,20 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::data::entities::shared::issuance;
-use crate::errors::Outcome;
-use crate::types::gnap::grant_request::GrantRequestKind;
-use crate::types::gnap::grant_request::client::Client;
-use crate::types::issuance::{
+use ymir_data::entities::shared::issuance;
+use ymir_core::errors::Outcome;
+use ymir_gnap::grant_request::GrantRequestKind;
+use ymir_gnap::grant_request::client::Client;
+use ymir_oid4vc::issuance::{
     AuthServerMetadata, CredentialRequest, IssuerMetadata, IssuingToken, VcCredOffer,
     VcTransmissionOffer,
 };
-// use crate::types::vcs::VCJwtClaims;
-use crate::types::dids::Did;
-use crate::types::jwt::{Jwt, JwtClaims};
-use crate::types::vcs::VcPayload;
-use crate::types::oauth::RolePath;
-use crate::types::vcs::{VcType, VcTypeConfig};
+// use ymir_vc::VCJwtClaims;
+use ymir_crypto::dids::Did;
+use ymir_crypto::jwt::{Jwt, JwtClaims};
+use ymir_vc::VcPayload;
+use ymir_core::types::oauth::RolePath;
+use ymir_vc::{VcType, VcTypeConfig};
 use async_trait::async_trait;
 
 /// OpenID4VCI Verifiable Credential Issuer service specification.

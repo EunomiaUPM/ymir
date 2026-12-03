@@ -19,7 +19,11 @@
 //! OAuth user types and the shared HTTP client.
 
 pub mod errors;
+pub mod id_mac;
 mod macros;
+pub mod registry;
+pub mod secret;
+pub mod serde_utils;
 pub mod types;
 pub mod utils;
 

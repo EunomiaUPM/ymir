@@ -12,6 +12,7 @@ sea-orm = ["dep:sea-orm", "ymir-core/sea-orm", "ymir-crypto/sea-orm", "ymir-vc/s
 ymir-core = { workspace = true }
 ymir-crypto = { workspace = true }
 ymir-vc = { workspace = true }
+ymir-config = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sea-orm = { workspace = true, optional = true }

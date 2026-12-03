@@ -15,8 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::config::traits::{DidConfigTrait, HostsConfigTrait, WalletConfigTrait};
-use crate::config::types::{CommonHostsConfig, DidConfig, WalletConfig};
+use ymir_config::traits::{DidConfigTrait, HostsConfigTrait, WalletConfigTrait};
+use ymir_config::types::{CommonHostsConfig, DidConfig, WalletConfig};
 
 pub struct FafnirConfig {
     hosts: CommonHostsConfig,

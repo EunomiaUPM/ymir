@@ -15,8 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::config::traits::HostsConfigTrait;
-use crate::config::types::CommonHostsConfig;
+use ymir_config::traits::HostsConfigTrait;
+use ymir_config::types::CommonHostsConfig;
 
 pub struct VerifierConfig {
     hosts: CommonHostsConfig,
