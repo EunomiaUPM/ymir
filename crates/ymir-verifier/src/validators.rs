@@ -17,7 +17,7 @@ use ymir_crypto::Verified;
 use super::gaiax::{LINKED_TYPES, SELF_ISSUED_TYPES};
 pub use super::gaiax::check_bindings;
 
-pub(in crate::services::verifier) fn validate_nonce(jwt: &Verified<Jwt<VpPayload>>, model: &Model) -> Outcome<()> {
+pub(in crate) fn validate_nonce(jwt: &Verified<Jwt<VpPayload>>, model: &Model) -> Outcome<()> {
     info!("Validating nonce");
     if let Some(nonce) = jwt.claims().nonce() {
         if &model.nonce != nonce {
@@ -45,7 +45,7 @@ pub fn validate_vp_holder(jwt: &Verified<Jwt<VpPayload>>) -> Outcome<()> {
     Ok(())
 }
 
-pub(in crate::services::verifier) fn validate_vp_id(jwt: &Verified<Jwt<VpPayload>>, model: &Model) -> Outcome<()> {
+pub(in crate) fn validate_vp_id(jwt: &Verified<Jwt<VpPayload>>, model: &Model) -> Outcome<()> {
     info!("Validating vp id");
     if model.id != jwt.claims().vp_doc().id {
         return Err(Errors::security("Invalid id, it does not match", None));
@@ -54,7 +54,7 @@ pub(in crate::services::verifier) fn validate_vp_id(jwt: &Verified<Jwt<VpPayload
     Ok(())
 }
 
-pub(in crate::services::verifier) fn validate_vc_issuer(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()> {
+pub(in crate) fn validate_vc_issuer(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()> {
     info!("Validating VC issuer");
     let claims = jwt.claims();
     let issuer = jwt.kid()?.did().id();
@@ -69,13 +69,13 @@ pub(in crate::services::verifier) fn validate_vc_issuer(jwt: &Verified<Jwt<VcPay
     Ok(())
 }
 
-pub(in crate::services::verifier) fn validate_vc_id(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()> {
+pub(in crate) fn validate_vc_id(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()> {
     info!("Validating VC id");
     let claims = jwt.claims();
     check_eq_opt(claims.jti(), &claims.vc_doc().id, "VCT jti and vc id")
 }
 
-pub(in crate::services::verifier) fn validate_vc_sub(jwt: &Verified<Jwt<VcPayload>>, holder_did: &Did) -> Outcome<()> {
+pub(in crate) fn validate_vc_sub(jwt: &Verified<Jwt<VcPayload>>, holder_did: &Did) -> Outcome<()> {
     info!("Validating VC subject");
     let claims = jwt.claims();
     let cred_sub_id = claims
@@ -155,7 +155,7 @@ pub async fn verify_vc(vc_token: &str, holder_did: &Did) -> Outcome<PresentedVc>
 /// Whose the credential is: its subject is the holder, the holder issued it (only a legal person or
 /// the Gaia-X terms), or it is a registration number or label whose own subject a legal person has
 /// to link (`check_bindings`).
-pub(in crate::services::verifier) fn validate_vc_binding(jwt: Verified<Jwt<VcPayload>>, holder_did: &Did) -> Outcome<PresentedVc> {
+pub(in crate) fn validate_vc_binding(jwt: Verified<Jwt<VcPayload>>, holder_did: &Did) -> Outcome<PresentedVc> {
     let subject = jwt
         .claims()
         .vc_doc()
@@ -188,7 +188,7 @@ pub(in crate::services::verifier) fn validate_vc_binding(jwt: Verified<Jwt<VcPay
     Ok(vc)
 }
 
-pub(in crate::services::verifier) fn validate_valid_from(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()> {
+pub(in crate) fn validate_valid_from(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()> {
     info!("Validating issuance date");
     let claims = jwt.claims();
     if let Some(nbf) = claims.nbf() {
@@ -206,7 +206,7 @@ pub(in crate::services::verifier) fn validate_valid_from(jwt: &Verified<Jwt<VcPa
     Ok(())
 }
 
-pub(in crate::services::verifier) fn validate_valid_until(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()> {
+pub(in crate) fn validate_valid_until(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()> {
     info!("Validating expiration date");
     let claims = jwt.claims();
     if let Some(exp) = claims.exp() {
@@ -221,7 +221,7 @@ pub(in crate::services::verifier) fn validate_valid_until(jwt: &Verified<Jwt<VcP
     Ok(())
 }
 
-pub(in crate::services::verifier) fn check_eq_opt(actual: Option<&str>, expected: &str, ctx: &str) -> Outcome<()> {
+pub(in crate) fn check_eq_opt(actual: Option<&str>, expected: &str, ctx: &str) -> Outcome<()> {
     if let Some(a) = actual {
         if a != expected {
             return Err(Errors::security(format!("{ctx} does not match"), None));

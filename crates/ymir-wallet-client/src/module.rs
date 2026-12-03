@@ -17,10 +17,10 @@
 
 use ymir_data::entities::wallet::{did, key, vc};
 use ymir_core::errors::Outcome;
-use crate::services::HasWallet;
+use crate::HasWallet;
 use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
-use ymir_wallet_client::types::{DidSearch, OidcUri};
-use crate::services::wallet::WalletInfo;
+use crate::types::{DidSearch, OidcUri};
+use crate::WalletInfo;
 use async_trait::async_trait;
 
 /// Business Orchestration Module for the SSI Decentralized Wallet.

@@ -15,6 +15,8 @@ members = [
     "crates/ymir-oauth",
     "crates/ymir-module-loader",
     "crates/ymir-boot",
+    "crates/ymir-issuer",
+    "crates/ymir-verifier",
     "crates/ymir",
     "crates/ymir-events",
 ]
@@ -42,6 +44,8 @@ ymir-vault = { path = "crates/ymir-vault" }
 ymir-oauth = { path = "crates/ymir-oauth" }
 ymir-module-loader = { path = "crates/ymir-module-loader" }
 ymir-boot = { path = "crates/ymir-boot" }
+ymir-issuer = { path = "crates/ymir-issuer" }
+ymir-verifier = { path = "crates/ymir-verifier" }
 sea-orm = { version = "1.1.1", features = ["sqlx-postgres", "sqlx-sqlite", "runtime-tokio", "macros", "with-json"] }
 async-trait = "0.1.89"
 vaultrs = "0.7.4"

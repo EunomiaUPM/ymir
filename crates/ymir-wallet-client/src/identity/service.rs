@@ -15,14 +15,14 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::services::identity::IdentityTrait;
+use crate::identity::IdentityTrait;
 use async_trait::async_trait;
 use std::sync::Arc;
 use tokio::sync::RwLock;
 use ymir_data::entities::wallet::did::Model;
 use ymir_core::errors::Outcome;
 use ymir_crypto::dids::Did;
-use ymir_wallet_client::types::Identity;
+use crate::types::Identity;
 
 /// Concrete implementation of the operational dynamic identity supervisor.
 ///

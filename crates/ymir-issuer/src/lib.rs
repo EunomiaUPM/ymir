@@ -15,12 +15,17 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod gaiax;
-pub mod oid4vp_1_0;
-pub mod oid4vp_draft20;
-mod verifier_trait;
-pub mod validators;
-
+mod issuer_trait;
+pub mod oid4vci_1_0;
+pub use issuer_trait::IssuerTrait;
 #[cfg(feature = "mock")]
-pub use verifier_trait::MockVerifierTrait;
-pub use verifier_trait::VerifierTrait;
+pub use issuer_trait::MockIssuerTrait;
+
+/// Capability provider for the OpenID4VCI Credential Issuance service.
+///
+/// Binds issuance state logic to business orchestration modules, exposing cryptographic
+/// signing capabilities for outbound credentials.
+pub trait HasIssuer {
+    /// Returns a reference-counted pointer to the active Issuer service trait object.
+    fn issuer(&self) -> std::sync::Arc<dyn IssuerTrait>;
+}

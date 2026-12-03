@@ -28,8 +28,10 @@ use ymir_config::types::HostType;
 use ymir_data::entities::received::verification::{Model, Plan};
 use ymir_core::errors::{Errors, Outcome};
 use ymir_http::routes::{base, fill, verifier};
-use crate::services::verifier::gaiax::with_legal_person;
-use crate::services::verifier::validators::{PresentedVc, check_bindings, validate_nonce, validate_vp_holder, validate_vp_id};
+use crate::gaiax::with_legal_person;
+use crate::validators::{
+    PresentedVc, check_bindings, validate_nonce, validate_vp_holder, validate_vp_id,
+};
 use ymir_crypto::dids::Did;
 use ymir_crypto::jwt::{Jwt, JwtHeaderTrait};
 use ymir_vc::vps::VpPayload;
@@ -171,7 +173,7 @@ impl VerifierService {
     }
 
     async fn verify_vc(&self, vc_token: &str, holder_did: &Did) -> Outcome<PresentedVc> {
-        crate::services::verifier::validators::verify_vc(vc_token, holder_did).await
+        crate::validators::verify_vc(vc_token, holder_did).await
     }
 }
 

@@ -15,12 +15,21 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-pub mod fafnir;
-mod wallet_info;
-mod wallet_trait;
-pub mod walt_id;
+mod gaiax;
+pub mod oid4vp_1_0;
+pub mod oid4vp_draft20;
+mod verifier_trait;
+pub mod validators;
 
 #[cfg(feature = "mock")]
-pub use wallet_trait::MockWalletTrait;
-pub use wallet_trait::WalletTrait;
-pub use wallet_info::WalletInfo;
+pub use verifier_trait::MockVerifierTrait;
+pub use verifier_trait::VerifierTrait;
+
+/// Capability provider for the OpenID4VP Presentation Verification service.
+///
+/// Used by verification-enabled endpoints to validate presentation exchanges
+/// without directly binding the router to concrete architecture engines.
+pub trait HasVerifier {
+    /// Returns a reference-counted pointer to the active Verifier service trait object.
+    fn verifier(&self) -> std::sync::Arc<dyn VerifierTrait>;
+}

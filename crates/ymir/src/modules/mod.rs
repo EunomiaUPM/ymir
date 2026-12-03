@@ -15,6 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod wallet;
+//! The wallet flow module, from ymir-wallet-client.
 
-pub use wallet::WalletModuleTrait;
+pub use ymir_wallet_client::WalletModuleTrait;

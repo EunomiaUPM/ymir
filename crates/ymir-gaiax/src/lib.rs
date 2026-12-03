@@ -22,5 +22,6 @@ pub mod gx_issuer;
 pub mod gx_label;
 pub mod legal_person;
 pub mod legal_reg_number;
+pub mod rules;
 
 pub use compliance_request::ComplianceRequest;

@@ -86,6 +86,5 @@ pub mod http {
     pub use ymir_http::*;
     pub use ymir_oauth::OauthHttpMiddleware;
 
-    mod wallet_router;
-    pub use wallet_router::WalletRouter;
+    pub use ymir_wallet_client::WalletRouter;
 }

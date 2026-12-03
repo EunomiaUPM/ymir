@@ -26,8 +26,8 @@ use ymir_core::errors::Outcome;
 use ymir_crypto::dids::{Did, DidDocument};
 use ymir_oid4vc::verification::PresentationRequest;
 use ymir_gaiax::ComplianceRequest;
-use ymir_wallet_client::types::{DidSearch, Identity, PresentationChoice, PresentationPreview};
-use crate::services::wallet::WalletInfo;
+use crate::types::{DidSearch, Identity, PresentationChoice, PresentationPreview};
+use crate::WalletInfo;
 
 pub struct WaltIdService {}
 

@@ -11,38 +11,38 @@ ymir-vc = { workspace = true, features = ["client", "sea-orm"] }
 ymir-oid4vc = { workspace = true, features = ["sea-orm"] }
 ymir-gnap = { workspace = true, features = ["sea-orm"] }
 ymir-gaiax = { workspace = true }
-ymir-data = { workspace = true }
-ymir-wallet-client = { workspace = true, features = ["sea-orm"] }
 ymir-config = { workspace = true }
 ymir-http = { workspace = true }
+ymir-data = { workspace = true }
 ymir-vault = { workspace = true }
 ymir-oauth = { workspace = true }
 ymir-module-loader = { workspace = true }
 ymir-boot = { workspace = true }
-async-trait = { workspace = true }
-axum = { workspace = true }
-tokio = { workspace = true }
-urlencoding = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
-chrono = { workspace = true }
-tracing = { workspace = true }
-reqwest = { workspace = true }
-uuid = { workspace = true }
-http = { workspace = true }
-mockall = { workspace = true, optional = true }
+ymir-issuer = { workspace = true }
+ymir-verifier = { workspace = true }
+ymir-wallet-client = { workspace = true, features = ["sea-orm"] }
 
 [features]
 # mockall doubles of the service and repository traits, for the tests of dependent crates.
-mock = ["dep:mockall", "ymir-data/mock", "ymir-oauth/mock"]
+mock = [
+    "ymir-data/mock",
+    "ymir-oauth/mock",
+    "ymir-issuer/mock",
+    "ymir-verifier/mock",
+    "ymir-wallet-client/mock",
+]
 # gRPC plane of the boot: tonic server, reflection and the gRPC adapter helpers.
 grpc = ["ymir-http/grpc", "ymir-oauth/grpc", "ymir-module-loader/grpc", "ymir-boot/grpc"]
 # Redis-backed caches and the boot-time cache flush.
 redis = ["ymir-boot/redis", "ymir-module-loader/redis"]
 
 [dev-dependencies]
+axum = { workspace = true }
 opentelemetry = { workspace = true }
 opentelemetry_sdk = { workspace = true, features = ["testing"] }
 tracing-opentelemetry = { workspace = true }
 tracing-subscriber = { workspace = true }
+serde_json = { workspace = true }
 serde_norway = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }

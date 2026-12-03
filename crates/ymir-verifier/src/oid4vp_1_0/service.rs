@@ -34,10 +34,8 @@ use ymir_data::entities::received::verification::{Model, Plan};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_http::routes::{base, fill, verifier};
 use ymir_vault::{VaultService, VaultTrait};
-use crate::services::verifier::gaiax::with_legal_person;
-use crate::services::verifier::validators::{
-    PresentedVc, check_bindings, validate_nonce, validate_vp_holder,
-};
+use crate::gaiax::with_legal_person;
+use crate::validators::{PresentedVc, check_bindings, validate_nonce, validate_vp_holder};
 use ymir_crypto::dids::Did;
 use ymir_crypto::jwt::{Jwt, JwtClaims, JwtHeaderTrait};
 use ymir_crypto::keys::{Alg, PrivateKey, SigningCtx};
@@ -336,7 +334,7 @@ impl VerifierService {
 
     /// One credential of a presentation, and how it is tied to the holder.
     async fn verify_vc(&self, vc_token: &str, holder_did: &Did) -> Outcome<PresentedVc> {
-        crate::services::verifier::validators::verify_vc(vc_token, holder_did).await
+        crate::validators::verify_vc(vc_token, holder_did).await
     }
 }
 

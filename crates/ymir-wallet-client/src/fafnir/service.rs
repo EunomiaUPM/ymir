@@ -25,17 +25,17 @@ use ymir_data::entities::wallet::{did, key, vc};
 use ymir_core::errors::{BadFormat, ErrorInfo, Errors, Outcome};
 use ymir_core::client::ClientTrait;
 use ymir_vault::{VaultService, VaultTrait};
-use crate::services::wallet::WalletTrait;
+use crate::WalletTrait;
 use ymir_crypto::dids::{Did, DidBuilder, DidDocument, DidService};
 use ymir_core::types::http::HttpBody;
 use ymir_crypto::PemHelper;
 use ymir_core::types::secrets::StringHelper;
 use ymir_oid4vc::verification::{PresentationRequest, UNTRUSTED_REQUEST};
 use ymir_gaiax::ComplianceRequest;
-use ymir_wallet_client::types::{
+use crate::types::{
     DidSearch, Identity, KeyRef, OidcUri, PresentRequest, PresentationChoice, PresentationPreview,
 };
-use crate::services::wallet::WalletInfo;
+use crate::WalletInfo;
 use ymir_core::utils::{ResponseExt, expect_from_env, http_client, json_headers, protocol_client};
 
 use async_trait::async_trait;

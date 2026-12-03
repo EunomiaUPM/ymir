@@ -47,14 +47,14 @@ use ymir_core::types::participants::ParticipantType;
 use ymir_crypto::PemHelper;
 use ymir_core::types::secrets::SemiWaltIdSecrets;
 use ymir_oid4vc::verification::vp_def::VPDef;
-use ymir_wallet_client::types::waltid::{
+use crate::types::waltid::{
     AuthJwtClaims, CredentialOfferResponse, DidsInfo, KeyDefinition, MatchVCsRequest, MatchingVCs,
     RedirectResponse, WalletCredentials, WalletInfoResponse, WalletLoginResponse,
 };
-use ymir_wallet_client::types::KeyRef;
-use ymir_wallet_client::types::Identity;
-use crate::services::wallet::WalletInfo;
-use crate::services::wallet::walt_id::WalletSession;
+use crate::types::KeyRef;
+use crate::types::Identity;
+use crate::WalletInfo;
+use crate::walt_id::WalletSession;
 use ymir_core::utils::{
     ParseHeaderExt, ResponseExt, decode_url_safe_no_pad, expect_from_env, http_client, json_headers,
 };

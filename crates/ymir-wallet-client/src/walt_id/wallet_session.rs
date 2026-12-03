@@ -8,15 +8,20 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod issuer_trait;
-pub mod oid4vci_1_0;
-pub use issuer_trait::IssuerTrait;
-#[cfg(feature = "mock")]
-pub use issuer_trait::MockIssuerTrait;
+use crate::WalletInfo;
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct WalletSession {
+    pub account_id: Option<String>,
+    pub token: Option<String>,
+    pub token_exp: Option<u64>,
+    pub wallets: Vec<WalletInfo>,
+}
