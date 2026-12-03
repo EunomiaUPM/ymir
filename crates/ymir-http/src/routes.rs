@@ -35,7 +35,7 @@ pub mod verifier {
     pub const REQUEST: &str = "/request/{state}";
 }
 
-/// Wallet router ([`WalletRouter`](super::WalletRouter)).
+/// Wallet router (`WalletRouter`, in ymir-wallet-client).
 pub mod wallet {
     pub const IS_LINKED: &str = "/is-linked";
     pub const LINK: &str = "/link";

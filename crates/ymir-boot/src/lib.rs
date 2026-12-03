@@ -25,7 +25,7 @@
 //!
 //! [`AgentCli`]: cli::AgentCli
 //! [`Bootstrapper`]: bootstrapper::Bootstrapper
-//! [`BackgroundWorker`]: workers::BackgroundWorker
+//! [`BackgroundWorker`]: ymir_module_loader::workers::BackgroundWorker
 //! [`RootContext`]: ymir_module_loader::root_context::RootContext
 //!
 //! ## 1. An agent's `main`
@@ -114,8 +114,8 @@
 //!
 //! [`RedisCacheFlush`] is a ready-made `BeforeServe` seeder that empties Redis on start.
 //!
-//! [`BootSeeder`]: seeders::BootSeeder
-//! [`RedisCacheFlush`]: seeders::RedisCacheFlush
+//! [`BootSeeder`]: ymir_module_loader::seeders::BootSeeder
+//! [`RedisCacheFlush`]: ymir_module_loader::seeders::RedisCacheFlush
 //!
 //! ## 4. Background workers
 //!
@@ -149,7 +149,7 @@
 //!
 //! On shutdown, workers get 15 seconds to drain before they are aborted.
 //!
-//! [`WorkerSet`]: workers::WorkerSet
+//! [`WorkerSet`]: ymir_module_loader::workers::WorkerSet
 //!
 //! ## 5. What the boot serves
 //!

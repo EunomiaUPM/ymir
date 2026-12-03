@@ -28,7 +28,7 @@ use async_trait::async_trait;
 /// Serves as a high-level facade exposing unified operations for key management,
 /// DID lifecycle registration, credential inventory queries, and standard protocol interactions.
 ///
-/// Automatically implements default structural routing to the underlying [`WalletTrait`] implementation.
+/// Automatically implements default structural routing to the underlying [`WalletTrait`](crate::WalletTrait) implementation.
 #[async_trait]
 pub trait WalletModuleTrait: HasWallet + Send + Sync + 'static {
     // ===== LIFECYCLE & LINKING ===================================================================
