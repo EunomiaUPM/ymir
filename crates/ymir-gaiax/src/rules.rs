@@ -18,32 +18,33 @@
 //! Gaia-X rules for verifying presentations: which credentials are linked or self-issued.
 
 use ymir_vc::{VcRequirement, VcType};
+use crate::vc_types as gx;
 
 /// Registration numbers and labels are their own nodes, as in Gaia-X.
 pub const LINKED_TYPES: [VcType; 9] = [
-    VcType::VatId,
-    VcType::CountryCompanyNumber,
-    VcType::TaxId,
-    VcType::LeiCode,
-    VcType::Eori,
-    VcType::Euid,
-    VcType::LocalRegistrationNumber,
-    VcType::GxLabel,
-    VcType::ParticipantCompliance,
+    gx::VAT_ID,
+    gx::COUNTRY_COMPANY_NUMBER,
+    gx::TAX_ID,
+    gx::LEI_CODE,
+    gx::EORI,
+    gx::EUID,
+    gx::LOCAL_REGISTRATION_NUMBER,
+    gx::LABEL,
+    gx::PARTICIPANT_COMPLIANCE,
 ];
 
 /// What a participant issues about itself (CD 4.0.0 PA1.1): its legal person and the Gaia-X terms.
-pub const SELF_ISSUED_TYPES: [VcType; 2] = [VcType::LegalPerson, VcType::GxIssuer];
+pub const SELF_ISSUED_TYPES: [VcType; 2] = [gx::LEGAL_PERSON, gx::ISSUER];
 
 /// `requirements` plus `gx:LegalPerson` when a linked type is asked for and it is not on its own.
 pub fn with_legal_person(requirements: &[VcRequirement]) -> Vec<VcRequirement> {
     let needed = requirements
         .iter()
         .any(|r| r.options().iter().flatten().any(|t| LINKED_TYPES.contains(t)));
-    let asked = requirements.iter().any(|r| r.single() == Some(&VcType::LegalPerson));
+    let asked = requirements.iter().any(|r| r.single() == Some(&gx::LEGAL_PERSON));
     let mut all = requirements.to_vec();
     if needed && !asked {
-        all.push(VcType::LegalPerson.into());
+        all.push(gx::LEGAL_PERSON.into());
     }
     all
 }

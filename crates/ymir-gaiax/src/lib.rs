@@ -23,5 +23,6 @@ pub mod gx_label;
 pub mod legal_person;
 pub mod legal_reg_number;
 pub mod rules;
+pub mod vc_types;
 
 pub use compliance_request::ComplianceRequest;

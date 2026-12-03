@@ -93,21 +93,19 @@ impl VcTypeConfig {
         let id = format!("{}_{}", vc_type.to_string().replace(':', "_"), format);
         VcTypeConfig { vc_type, format, id }
     }
-    pub fn supported() -> Vec<VcTypeConfig> {
-        let mut configs = Vec::new();
-        for vc_type in VcType::supported() {
-            for format in VcFormat::supported() {
-                configs.push(VcTypeConfig::new(vc_type.clone(), format.clone()));
-            }
-        }
-        configs
-    }
+    // The types are open since 0.11: which ones an issuer gives is its own list (heimdall's role).
+    // pub fn supported() -> Vec<VcTypeConfig> {
+    //     let mut configs = Vec::new();
+    //     for vc_type in VcType::supported() {
+    //         for format in VcFormat::supported() {
+    //             configs.push(VcTypeConfig::new(vc_type.clone(), format.clone()));
+    //         }
+    //     }
+    //     configs
+    // }
+    /// Whether its format is one ymir issues; the type is the issuer's to check.
     pub fn is_supported(&self) -> bool {
-        if Self::supported().contains(self) {
-            true
-        } else {
-            false
-        }
+        VcFormat::supported().contains(&self.format)
     }
     pub fn vc_type(&self) -> &VcType {
         &self.vc_type

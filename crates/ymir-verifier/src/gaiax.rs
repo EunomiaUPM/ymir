@@ -22,11 +22,11 @@ use serde_json::Value;
 
 use super::validators::{Binding, PresentedVc};
 use ymir_core::errors::{Errors, Outcome};
-use ymir_vc::VcType;
 use ymir_gaiax::gx_label::CompliantCredential;
 
 // The rules on their own live in ymir-gaiax; here, what needs the verifier's types.
 pub(super) use ymir_gaiax::rules::{LINKED_TYPES, SELF_ISSUED_TYPES, with_legal_person};
+use ymir_gaiax::vc_types as gx;
 // /// Registration numbers and labels are their own nodes, as in Gaia-X.
 // pub(super) const LINKED_TYPES: [VcType; 9] = [
 //     VcType::VatId,
@@ -61,11 +61,11 @@ pub(super) use ymir_gaiax::rules::{LINKED_TYPES, SELF_ISSUED_TYPES, with_legal_p
 pub fn check_bindings(vcs: &[PresentedVc]) -> Outcome<()> {
     let persons: Vec<&PresentedVc> = vcs
         .iter()
-        .filter(|p| !matches!(p.binding, Binding::Linked(_)) && p.is(&[VcType::LegalPerson]))
+        .filter(|p| !matches!(p.binding, Binding::Linked(_)) && p.is(&[gx::LEGAL_PERSON]))
         .collect();
     for vc in vcs {
         let Binding::Linked(subject) = &vc.binding else { continue };
-        let tied = if vc.is(&[VcType::GxLabel, VcType::ParticipantCompliance]) {
+        let tied = if vc.is(&[gx::LABEL, gx::PARTICIPANT_COMPLIANCE]) {
             // TODO: the LegalPerson has to come in the presentation; it is not fetched from an https id (plan row 44).
             let digests = listed_digests(vc);
             persons.iter().any(|lp| {

@@ -187,8 +187,8 @@ mod tests {
     #[test]
     fn builds_one_query_per_type() {
         let query = DcqlQuery::for_types(&[
-            VcType::DataspaceParticipant.into(),
-            VcType::GxLabel.into(),
+            ymir_vc::vc_specs::dataspace::PARTICIPANT.into(),
+            VcType::from_static("gx:LabelCredential").into(),
         ]);
         let json = serde_json::to_value(&query).unwrap();
         assert_eq!(
@@ -210,7 +210,7 @@ mod tests {
     /// A credential matches when it holds every type of some set, whatever else it holds.
     #[test]
     fn matches_type_sets() {
-        let query = CredentialQuery::for_type(&VcType::DataspaceParticipant);
+        let query = CredentialQuery::for_type(&ymir_vc::vc_specs::dataspace::PARTICIPANT);
         let types = |t: &[&str]| t.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         assert!(query.matches_types(&types(&["VerifiableCredential", "DataSpaceParticipant"])));
         assert!(!query.matches_types(&types(&["VerifiableCredential"])));

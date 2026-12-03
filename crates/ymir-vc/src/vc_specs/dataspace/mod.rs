@@ -17,6 +17,13 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::VcType;
+
+/// `DataSpaceParticipant`: membership of the data space, issued by its authority.
+pub const PARTICIPANT: VcType = VcType::from_static("DataSpaceParticipant");
+/// `DataSpacePremium`.
+pub const PREMIUM: VcType = VcType::from_static("DataSpacePremium");
+
 #[derive(Serialize, Deserialize, Debug)]
 pub struct DataSpaceParticipant {
     pub id: String,
