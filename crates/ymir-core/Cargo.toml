@@ -35,3 +35,26 @@ reqwest = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }
 opentelemetry = { workspace = true, optional = true }
 tracing-opentelemetry = { workspace = true, optional = true }
+
+[dev-dependencies]
+axum = { workspace = true }
+opentelemetry = { workspace = true }
+opentelemetry_sdk = { workspace = true, features = ["testing"] }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-opentelemetry = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+# They need the HTTP client or the axum responses (`cargo test -p ymir-core --all-features`).
+[[test]]
+name = "client_resilience_tests"
+required-features = ["client"]
+
+[[test]]
+name = "client_tracing_tests"
+required-features = ["client"]
+
+[[test]]
+name = "error_tests"
+required-features = ["axum"]

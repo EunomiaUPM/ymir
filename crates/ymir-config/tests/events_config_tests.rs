@@ -16,12 +16,12 @@
  */
 
 use serde_norway::from_str;
-use ymir::config::traits::EventsConfigTrait;
-use ymir::config::types::{
+use ymir_config::traits::EventsConfigTrait;
+use ymir_config::types::{
     CommonConfig, EventNodeIdentity, EventsConfig, KafkaFailureMode, KafkaKeyStrategy,
     KafkaSaslMechanism, KafkaSecurityProtocol, KafkaTopicStrategy,
 };
-use ymir::telemetry::{Telemetry, TraceParent};
+use ymir_http::telemetry::{Telemetry, TraceParent};
 
 #[test]
 fn common_config_defaults_events_when_omitted() {

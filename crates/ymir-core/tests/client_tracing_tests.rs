@@ -27,7 +27,7 @@ use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider};
 use tracing::Instrument;
 use tracing_opentelemetry::OpenTelemetrySpanExt;
 use tracing_subscriber::layer::SubscriberExt;
-use ymir::services::client::{ClientService, ClientTrait};
+use ymir_core::client::{ClientService, ClientTrait};
 
 #[tokio::test]
 async fn client_span_is_child_of_caller_and_propagated() {

@@ -17,7 +17,6 @@ members = [
     "crates/ymir-boot",
     "crates/ymir-issuer",
     "crates/ymir-verifier",
-    "crates/ymir",
     "crates/ymir-events",
 ]
 # The built-in OAuth server, pending its port to ymir::oauth (see its README).
@@ -26,7 +25,7 @@ exclude = ["crates/ymir-oauth-server"]
 [workspace.package]
 edition = "2024"
 # One version and one tag for every crate of the repo.
-version = "0.10.0"
+version = "0.11.0"
 license = "GPL-3.0-or-later"
 
 [workspace.dependencies]

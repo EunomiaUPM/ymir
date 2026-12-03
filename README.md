@@ -17,8 +17,9 @@ together.
 
 ## At a glance
 
-One crate per concern; `ymir` is a facade that reexports them at the paths they had before the
-split (`ymir::types::vcs::VcType`, `ymir::services::wallet::…`).
+One crate per concern; a consumer depends on the ones it uses (`ymir_vc::VcType`,
+`ymir_wallet_client::WalletTrait`). Credential types are open (`VcType`): each crate declares the
+ones it knows as `const`s (`ymir_gaiax::vc_types::VAT_ID`, `ymir_vc::vc_specs::dataspace::PARTICIPANT`).
 
 | Concern                                                  | Crate                |
 |----------------------------------------------------------|----------------------|
@@ -191,11 +192,13 @@ GNAP-spec `ErrorCode` set returned to peers.
 
 ## Using ymir from a downstream crate
 
-Pin ymir to a published git tag in the consumer's `Cargo.toml`:
+Depend on the crates you use, pinned to a published git tag in the consumer's `Cargo.toml`:
 
 ```toml
 [dependencies]
-ymir = { git = "https://github.com/EunomiaUPM/ymir.git", tag = "v0.10.0" }
+ymir-core = { git = "https://github.com/EunomiaUPM/ymir.git", tag = "v0.11.0" }
+ymir-vc = { git = "https://github.com/EunomiaUPM/ymir.git", tag = "v0.11.0" }
+# …one line per crate used, all on the same tag
 ```
 
 Replace the `tag` with whichever release you target — see
@@ -208,11 +211,10 @@ For local hacking against an in-tree checkout, override with a path in
 `Cargo.toml` (or in `.cargo/config.toml` via `[patch.crates-io]` /
 `[patch."https://github.com/EunomiaUPM/ymir.git"]`):
 
-Every crate of the repo has to be patched, not only the facade:
+Every crate of the repo that the consumer uses, directly or not, has to be patched:
 
 ```toml
 [patch."https://github.com/EunomiaUPM/ymir.git"]
-ymir               = { path = "../ymir/crates/ymir" }
 ymir-core          = { path = "../ymir/crates/ymir-core" }
 ymir-crypto        = { path = "../ymir/crates/ymir-crypto" }
 ymir-vc            = { path = "../ymir/crates/ymir-vc" }

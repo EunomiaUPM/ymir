@@ -18,7 +18,7 @@
 //! Error constructors and their JSON body.
 
 use axum::response::IntoResponse;
-use ymir::errors::{ErrorReason, Errors};
+use ymir_core::errors::{ErrorReason, Errors};
 
 fn reason(path: &str, code: u32, message: &str) -> ErrorReason {
     ErrorReason {

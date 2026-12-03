@@ -5487,39 +5487,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cfe53a6657fd280eaa890a3bc59152892ffa3e30101319d168b781ed6529b049"
 
 [[package]]
-name = "ymir"
-version = "0.10.0"
-dependencies = [
- "axum",
- "opentelemetry",
- "opentelemetry_sdk",
- "serde_json",
- "serde_norway",
- "tokio",
- "tracing",
- "tracing-opentelemetry",
- "tracing-subscriber",
- "ymir-boot",
- "ymir-config",
- "ymir-core",
- "ymir-crypto",
- "ymir-data",
- "ymir-gaiax",
- "ymir-gnap",
- "ymir-http",
- "ymir-issuer",
- "ymir-module-loader",
- "ymir-oauth",
- "ymir-oid4vc",
- "ymir-vault",
- "ymir-vc",
- "ymir-verifier",
- "ymir-wallet-client",
-]
-
-[[package]]
 name = "ymir-boot"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -5546,7 +5515,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-config"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "http",
  "json_to_table",
@@ -5557,13 +5526,14 @@ dependencies = [
  "url",
  "uuid",
  "ymir-core",
+ "ymir-http",
  "ymir-oid4vc",
  "ymir-vc",
 ]
 
 [[package]]
 name = "ymir-core"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "arc-swap",
  "async-trait",
@@ -5573,6 +5543,7 @@ dependencies = [
  "chrono",
  "http",
  "opentelemetry",
+ "opentelemetry_sdk",
  "rand 0.8.5",
  "reqwest 0.13.3",
  "sea-orm",
@@ -5583,6 +5554,7 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-opentelemetry",
+ "tracing-subscriber",
  "url",
  "urn",
  "uuid",
@@ -5590,7 +5562,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-crypto"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "base64",
@@ -5613,7 +5585,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-data"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "base64",
@@ -5639,7 +5611,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-events"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -5678,7 +5650,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-gaiax"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -5689,7 +5661,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-gnap"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "sea-orm",
  "serde",
@@ -5701,7 +5673,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-http"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "axum",
  "chrono",
@@ -5728,7 +5700,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-issuer"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -5750,7 +5722,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-module-loader"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -5770,7 +5742,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-oauth"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -5791,7 +5763,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-oid4vc"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "sea-orm",
  "serde",
@@ -5805,7 +5777,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-vault"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "sea-orm",
@@ -5820,7 +5792,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-vc"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "base64",
  "chrono",
@@ -5835,7 +5807,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-verifier"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -5858,7 +5830,7 @@ dependencies = [
 
 [[package]]
 name = "ymir-wallet-client"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "axum",
