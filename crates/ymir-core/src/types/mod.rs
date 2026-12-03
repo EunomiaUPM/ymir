@@ -15,18 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-pub mod crypto;
-pub mod dids;
-pub mod gnap;
 pub mod http;
-pub mod issuance;
-pub mod jwt;
-pub mod keys;
-pub mod listing;
 pub mod participants;
 pub mod secrets;
 pub mod oauth;
-pub mod vcs;
-pub mod verification;
-pub mod vps;
-pub mod wallet;

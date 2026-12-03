@@ -1,0 +1,10 @@
+[package]
+name = "ymir-data"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ymir-core = { workspace = true }
+ymir-gnap = { workspace = true }
+chrono = { workspace = true }

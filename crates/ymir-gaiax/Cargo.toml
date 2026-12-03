@@ -1,0 +1,12 @@
+[package]
+name = "ymir-gaiax"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ymir-core = { workspace = true }
+ymir-crypto = { workspace = true }
+ymir-vc = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

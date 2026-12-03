@@ -1,0 +1,21 @@
+[package]
+name = "ymir-vc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+sea-orm = ["dep:sea-orm", "ymir-core/sea-orm", "ymir-crypto/sea-orm"]
+client = ["ymir-core/client", "ymir-crypto/client"]
+
+[dependencies]
+ymir-core = { workspace = true }
+ymir-crypto = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }
+base64 = { workspace = true }
+flate2 = { workspace = true }
+sea-orm = { workspace = true, optional = true }

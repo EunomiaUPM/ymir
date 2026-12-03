@@ -15,10 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Errors, protocol types (VC/VP, OID4VC, GNAP, DIDs, keys, Gaia-X), signing and verification,
-//! and the shared HTTP client: what heimdall, ds-agent and fafnir share without the rest of ymir.
+//! Base of every ymir crate: errors, id and serde macros, small utils, participants, secrets,
+//! OAuth user types and the shared HTTP client.
 
-pub mod capabilities;
 pub mod errors;
 mod macros;
 pub mod types;

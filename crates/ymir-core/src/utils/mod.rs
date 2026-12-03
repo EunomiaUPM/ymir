@@ -24,7 +24,6 @@ mod present;
 #[cfg(feature = "client")]
 mod response;
 mod token;
-mod verified;
 
 #[cfg(feature = "client")]
 pub use client::{http_client, protocol_client, stream_client};
@@ -35,4 +34,3 @@ pub use present::*;
 #[cfg(feature = "client")]
 pub use response::*;
 pub use token::*;
-pub use verified::{Verifiable, Verified};

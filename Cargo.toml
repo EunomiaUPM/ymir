@@ -1,6 +1,17 @@
 [workspace]
 resolver = "3"
-members = ["crates/ymir-core", "crates/ymir", "crates/ymir-events"]
+members = [
+    "crates/ymir-core",
+    "crates/ymir-crypto",
+    "crates/ymir-vc",
+    "crates/ymir-oid4vc",
+    "crates/ymir-gnap",
+    "crates/ymir-gaiax",
+    "crates/ymir-data",
+    "crates/ymir-wallet-client",
+    "crates/ymir",
+    "crates/ymir-events",
+]
 # The built-in OAuth server, pending its port to ymir::oauth (see its README).
 exclude = ["crates/ymir-oauth"]
 
@@ -12,6 +23,13 @@ license = "GPL-3.0-or-later"
 
 [workspace.dependencies]
 ymir-core = { path = "crates/ymir-core" }
+ymir-crypto = { path = "crates/ymir-crypto" }
+ymir-vc = { path = "crates/ymir-vc" }
+ymir-oid4vc = { path = "crates/ymir-oid4vc" }
+ymir-gnap = { path = "crates/ymir-gnap" }
+ymir-gaiax = { path = "crates/ymir-gaiax" }
+ymir-data = { path = "crates/ymir-data" }
+ymir-wallet-client = { path = "crates/ymir-wallet-client" }
 sea-orm = { version = "1.1.1", features = ["sqlx-postgres", "sqlx-sqlite", "runtime-tokio", "macros", "with-json"] }
 async-trait = "0.1.89"
 vaultrs = "0.7.4"

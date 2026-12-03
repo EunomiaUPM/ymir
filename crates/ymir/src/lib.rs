@@ -15,8 +15,46 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-// Errors, types and capabilities live in ymir-core; reexported here at the same paths.
-pub use ymir_core::{capabilities, errors, types};
+// Errors, types and capabilities live in ymir-core and the standards crates; reexported here at
+// the paths they had (phase 3 moves the consumers to each crate's own paths).
+pub use ymir_core::errors;
+// pub use ymir_core::{capabilities, errors, types};
+
+pub mod capabilities {
+    pub use ymir_crypto::capabilities::*;
+    pub use ymir_vc::{DEFAULT_STATUS_LIST_TTL_MS, VcStatusCheck};
+}
+
+pub mod types {
+    pub use ymir_core::types::{http, oauth, participants};
+    pub use ymir_crypto::{crypto, dids, jwt, keys};
+    pub use ymir_data::listing;
+    pub use ymir_gnap as gnap;
+    pub use ymir_oid4vc::{issuance, verification};
+    pub use ymir_vc::vps;
+
+    pub mod secrets {
+        pub use ymir_core::types::secrets::*;
+        pub use ymir_crypto::PemHelper;
+    }
+
+    pub mod vcs {
+        pub use ymir_oid4vc::issuance::build_ctx::BuildCtx;
+        pub use ymir_oid4vc::verification::input_descriptor::InputDescriptor;
+        pub use ymir_oid4vc::verification::vp_def::VPDef;
+        pub use ymir_vc::*;
+
+        pub mod vc_specs {
+            pub use ymir_gaiax::{gx_issuer, gx_label, legal_person, legal_reg_number};
+            pub use ymir_vc::vc_specs::*;
+        }
+    }
+
+    pub mod wallet {
+        pub use ymir_gaiax::ComplianceRequest;
+        pub use ymir_wallet_client::types::*;
+    }
+}
 pub use ymir_core::{impl_seaorm_via_str, impl_serde_via_str};
 
 pub mod config;

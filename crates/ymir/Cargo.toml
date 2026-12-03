@@ -6,6 +6,13 @@ license.workspace = true
 
 [dependencies]
 ymir-core = { workspace = true, features = ["axum", "client", "sea-orm"] }
+ymir-crypto = { workspace = true, features = ["client", "sea-orm"] }
+ymir-vc = { workspace = true, features = ["client", "sea-orm"] }
+ymir-oid4vc = { workspace = true, features = ["sea-orm"] }
+ymir-gnap = { workspace = true, features = ["sea-orm"] }
+ymir-gaiax = { workspace = true }
+ymir-data = { workspace = true }
+ymir-wallet-client = { workspace = true, features = ["sea-orm"] }
 sea-orm = { workspace = true }
 async-trait = { workspace = true }
 vaultrs = { workspace = true }

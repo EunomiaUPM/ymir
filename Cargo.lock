@@ -5540,6 +5540,13 @@ dependencies = [
  "vaultrs",
  "x509-parser",
  "ymir-core",
+ "ymir-crypto",
+ "ymir-data",
+ "ymir-gaiax",
+ "ymir-gnap",
+ "ymir-oid4vc",
+ "ymir-vc",
+ "ymir-wallet-client",
 ]
 
 [[package]]
@@ -5549,18 +5556,11 @@ dependencies = [
  "async-trait",
  "axum",
  "base64",
- "bs58",
  "chrono",
- "ed25519-dalek",
- "flate2",
  "http",
- "json-canon",
  "opentelemetry",
- "p256",
- "pkcs8 0.11.0",
  "rand 0.8.5",
  "reqwest 0.13.3",
- "rsa",
  "sea-orm",
  "serde",
  "serde_json",
@@ -5572,7 +5572,38 @@ dependencies = [
  "url",
  "urn",
  "uuid",
+]
+
+[[package]]
+name = "ymir-crypto"
+version = "0.9.0"
+dependencies = [
+ "async-trait",
+ "base64",
+ "bs58",
+ "chrono",
+ "ed25519-dalek",
+ "http",
+ "json-canon",
+ "p256",
+ "pkcs8 0.11.0",
+ "rand 0.8.5",
+ "rsa",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "sha2",
  "x509-parser",
+ "ymir-core",
+]
+
+[[package]]
+name = "ymir-data"
+version = "0.9.0"
+dependencies = [
+ "chrono",
+ "ymir-core",
+ "ymir-gnap",
 ]
 
 [[package]]
@@ -5607,6 +5638,70 @@ dependencies = [
  "urn",
  "uuid",
  "ymir",
+]
+
+[[package]]
+name = "ymir-gaiax"
+version = "0.9.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "ymir-core",
+ "ymir-crypto",
+ "ymir-vc",
+]
+
+[[package]]
+name = "ymir-gnap"
+version = "0.9.0"
+dependencies = [
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "ymir-core",
+ "ymir-crypto",
+ "ymir-vc",
+]
+
+[[package]]
+name = "ymir-oid4vc"
+version = "0.9.0"
+dependencies = [
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "url",
+ "ymir-core",
+ "ymir-crypto",
+ "ymir-vc",
+]
+
+[[package]]
+name = "ymir-vc"
+version = "0.9.0"
+dependencies = [
+ "base64",
+ "chrono",
+ "flate2",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "tracing",
+ "ymir-core",
+ "ymir-crypto",
+]
+
+[[package]]
+name = "ymir-wallet-client"
+version = "0.9.0"
+dependencies = [
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "ymir-core",
+ "ymir-crypto",
+ "ymir-vc",
 ]
 
 [[package]]
