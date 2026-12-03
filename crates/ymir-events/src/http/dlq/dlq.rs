@@ -23,12 +23,12 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use ymir::oauth::OwnerScope;
-use ymir::types::oauth::UserInfo;
-use ymir::paginated_spec::{Cursor, Paginated};
-use ymir::query::QuerySpec;
+use ymir_oauth::OwnerScope;
+use ymir_core::types::oauth::UserInfo;
+use ymir_data::paginated_spec::{Cursor, Paginated};
+use ymir_data::query::QuerySpec;
 use serde_json::json;
-use ymir::errors::{AppResult, Errors};
+use ymir_core::errors::{AppResult, Errors};
 
 use crate::entities::dead_letter::DeadLetterRecord;
 use crate::entities::delivery::EventDeliveryRecord;

@@ -23,10 +23,10 @@ use std::time::Duration;
 use async_trait::async_trait;
 use axum::http::header::AUTHORIZATION;
 use axum::http::{HeaderMap, HeaderValue};
-use ymir::config::types::RemoteBusEventsConfig;
-use ymir::errors::{Errors, Outcome};
-use ymir::services::client::{ClientExt, ClientService};
-use ymir::types::http::HttpBody;
+use ymir_config::types::RemoteBusEventsConfig;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_core::client::{ClientExt, ClientService};
+use ymir_core::types::http::HttpBody;
 
 use crate::entities::commands::PublishEventRequest;
 use crate::entities::envelope::EventEnvelope;

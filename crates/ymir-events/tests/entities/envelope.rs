@@ -19,9 +19,9 @@
 
 use std::sync::Arc;
 
-use ymir::config::types::{EventNodeIdentity, EventsConfig};
-use ymir::oauth::Owner;
-use ymir::types::participants::Visibility;
+use ymir_config::types::{EventNodeIdentity, EventsConfig};
+use ymir_oauth::Owner;
+use ymir_core::types::participants::Visibility;
 use ymir_events::schemas::dataspace::{
     DataAccessPayload, ObligationExecutionPayload, PolicyDecisionOutcome, PolicyDecisionPayload,
     TransferTransitionPayload,

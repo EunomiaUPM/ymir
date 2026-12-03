@@ -20,7 +20,7 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use ymir::errors::Outcome;
+use ymir_core::errors::Outcome;
 
 use crate::entities::envelope::EventEnvelope;
 use crate::services::event_bus::EventBus;

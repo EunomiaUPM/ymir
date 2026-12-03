@@ -18,10 +18,10 @@
 //! Delivery attempt repository.
 
 use async_trait::async_trait;
-use ymir::oauth::OwnerScope;
+use ymir_oauth::OwnerScope;
 use chrono::{DateTime, Utc};
 use thiserror::Error;
-use ymir::errors::{Outcome, RepoIntoErrors};
+use ymir_core::errors::{Outcome, RepoIntoErrors};
 
 use crate::entities::delivery::EventDeliveryRecord;
 

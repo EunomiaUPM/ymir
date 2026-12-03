@@ -26,7 +26,7 @@ pub mod remote_bus;
 pub mod stdout_json;
 
 use async_trait::async_trait;
-use ymir::errors::Outcome;
+use ymir_core::errors::Outcome;
 
 pub use async_telemetry::{AsyncTelemetrySink, TelemetryFlushWorker};
 pub use composite::{BuiltEventPipeline, CompositeEventSink, EventPipelineBuilder};

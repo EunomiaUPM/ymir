@@ -21,8 +21,8 @@ use std::str::FromStr;
 use std::sync::{Arc, LazyLock};
 
 use chrono::Utc;
-use ymir::boot::workers::BackgroundWorker;
-use ymir::oauth::OwnerScope;
+use ymir_module_loader::workers::BackgroundWorker;
+use ymir_oauth::OwnerScope;
 use opentelemetry::global;
 use opentelemetry::metrics::Counter;
 use tokio::sync::Semaphore;
@@ -30,7 +30,7 @@ use tokio_util::sync::CancellationToken;
 use tracing::{debug, error, info, warn};
 use urn::Urn;
 use uuid::Uuid;
-use ymir::errors::Outcome;
+use ymir_core::errors::Outcome;
 
 use crate::data::repo::{
     EventDeadLetterRepo, EventDeliveryRepo, EventStoreRepo, EventSubscriptionRepo,

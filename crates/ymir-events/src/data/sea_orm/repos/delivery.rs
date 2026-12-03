@@ -18,13 +18,13 @@
 //! Delivery repository.
 
 use async_trait::async_trait;
-use ymir::oauth::OwnerScope;
+use ymir_oauth::OwnerScope;
 use chrono::{DateTime, Utc};
 use sea_orm::{
     ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter,
     QuerySelect,
 };
-use ymir::errors::{Errors, Outcome};
+use ymir_core::errors::{Errors, Outcome};
 
 use crate::data::repo::EventDeliveryRepo;
 use crate::data::sea_orm::orm::delivery;

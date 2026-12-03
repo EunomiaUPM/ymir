@@ -20,8 +20,8 @@
 use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
-use ymir::oauth::Owner;
-use ymir::secret::Secret;
+use ymir_oauth::Owner;
+use ymir_core::secret::Secret;
 use serde::{Deserialize, Serialize};
 
 use crate::data::repo::StoredEvent;

@@ -21,11 +21,11 @@ use std::str::FromStr;
 
 use chrono::{DateTime, Utc};
 use sea_orm::entity::prelude::*;
-use ymir::oauth::Owner;
-use ymir::types::oauth::RolePath;
-use ymir::types::participants::Visibility;
+use ymir_oauth::Owner;
+use ymir_core::types::oauth::RolePath;
+use ymir_core::types::participants::Visibility;
 use sea_orm::ActiveValue;
-use ymir::errors::{Errors, Outcome};
+use ymir_core::errors::{Errors, Outcome};
 
 use crate::entities::delivery::DeliveryStatus;
 use crate::entities::delivery::EventDeliveryRecord;

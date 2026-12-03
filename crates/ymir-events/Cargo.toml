@@ -1,10 +1,17 @@
 [package]
 name = "ymir-events"
-version = "0.8.0"
+version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [dependencies]
-ymir = { path = "../ymir" }
+# The crates it uses, not the ymir facade (directive 3 of the split).
+ymir-core = { workspace = true, features = ["client"] }
+ymir-config = { workspace = true }
+ymir-http = { workspace = true }
+ymir-data = { workspace = true }
+ymir-oauth = { workspace = true }
+ymir-module-loader = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 json-canon = { workspace = true }

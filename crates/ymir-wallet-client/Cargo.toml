@@ -1,0 +1,35 @@
+[package]
+name = "ymir-wallet-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# mockall doubles of the traits, for the tests of dependent crates.
+mock = ["dep:mockall"]
+sea-orm = ["dep:sea-orm", "ymir-core/sea-orm", "ymir-crypto/sea-orm", "ymir-vc/sea-orm"]
+
+[dependencies]
+ymir-core = { workspace = true, features = ["client"] }
+ymir-crypto = { workspace = true }
+ymir-vc = { workspace = true }
+ymir-oid4vc = { workspace = true }
+ymir-gaiax = { workspace = true }
+ymir-data = { workspace = true }
+ymir-config = { workspace = true }
+ymir-http = { workspace = true }
+ymir-vault = { workspace = true }
+async-trait = { workspace = true }
+axum = { workspace = true }
+tokio = { workspace = true }
+urlencoding = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }
+reqwest = { workspace = true }
+uuid = { workspace = true }
+http = { workspace = true }
+sea-orm = { workspace = true, optional = true }
+mockall = { workspace = true, optional = true }

@@ -22,8 +22,8 @@ use std::collections::HashMap;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use urn::Urn;
-use ymir::secret::Secret;
-use ymir::types::participants::Visibility;
+use ymir_core::secret::Secret;
+use ymir_core::types::participants::Visibility;
 
 use crate::entities::envelope::{
     DeliveryClass, EntityRef, EventActor, EventCategory, EventEnvelope, EventOutcome, EventSeverity,

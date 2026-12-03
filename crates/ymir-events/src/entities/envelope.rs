@@ -27,10 +27,10 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use urn::Urn;
 use uuid::Uuid;
-use ymir::config::types::{EventSeverityLevel, NodeIdentitySnapshot};
-use ymir::oauth::Owner;
-use ymir::telemetry::TraceParent;
-use ymir::types::oauth::UserTrait;
+use ymir_config::types::{EventSeverityLevel, NodeIdentitySnapshot};
+use ymir_oauth::Owner;
+use ymir_http::telemetry::TraceParent;
+use ymir_core::types::oauth::UserTrait;
 
 use crate::entities::topic::Topic;
 

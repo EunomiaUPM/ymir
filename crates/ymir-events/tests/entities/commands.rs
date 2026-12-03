@@ -16,7 +16,7 @@
  */
 //! Subscription commands: how an update treats the secret.
 
-use ymir::secret::Secret;
+use ymir_core::secret::Secret;
 use ymir_events::entities::commands::UpdateSubscriptionDto;
 
 fn update_with(secret: &str) -> UpdateSubscriptionDto {

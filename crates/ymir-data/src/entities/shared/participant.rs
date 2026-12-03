@@ -1,0 +1,78 @@
+/*
+ * Copyright (C) 2026 - Universidad Politécnica de Madrid - UPM
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+use crate::repo::postgres::IntoOverwriteActive;
+use ymir_core::types::participants::ParticipantType;
+use chrono::{DateTime, Utc};
+use sea_orm::entity::prelude::*;
+use sea_orm::{ActiveValue, DeriveEntityModel};
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
+#[sea_orm(table_name = "participants")]
+pub struct Model {
+    #[sea_orm(primary_key, auto_increment = false)]
+    pub participant_id: String,
+    pub participant_nick: String,          // REQUEST
+    pub participant_type: ParticipantType, // REQUEST
+    pub base_url: String,                  // REQUEST
+    pub saved_at: DateTime<Utc>,           // DEFAULT
+    pub last_interaction: DateTime<Utc>,   // DEFAULT
+    pub extra_fields: serde_json::Value,   // REQUEST
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Plan {
+    pub participant_id: String,
+    pub participant_nick: String,
+    pub participant_type: ParticipantType,
+    pub base_url: String,
+    pub extra_fields: Option<serde_json::Value>,
+}
+
+impl IntoOverwriteActive<ActiveModel> for Plan {
+    fn into_active(self) -> ActiveModel {
+        ActiveModel {
+            participant_id: ActiveValue::Set(self.participant_id),
+            participant_nick: ActiveValue::Set(self.participant_nick),
+            participant_type: ActiveValue::Set(self.participant_type),
+            base_url: ActiveValue::Set(self.base_url),
+            saved_at: ActiveValue::Set(Utc::now()),
+            last_interaction: ActiveValue::Set(Utc::now()),
+            extra_fields: ActiveValue::Set(self.extra_fields.unwrap_or(serde_json::json!({}))),
+        }
+    }
+}
+
+impl IntoOverwriteActive<ActiveModel> for Model {
+    fn into_active(self) -> ActiveModel {
+        ActiveModel {
+            participant_id: ActiveValue::Set(self.participant_id),
+            participant_nick: ActiveValue::Set(self.participant_nick),
+            participant_type: ActiveValue::Set(self.participant_type),
+            base_url: ActiveValue::Set(self.base_url),
+            saved_at: ActiveValue::Set(self.saved_at),
+            last_interaction: ActiveValue::Set(Utc::now()),
+            extra_fields: ActiveValue::Set(self.extra_fields),
+        }
+    }
+}
+
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {}
+
+impl ActiveModelBehavior for ActiveModel {}

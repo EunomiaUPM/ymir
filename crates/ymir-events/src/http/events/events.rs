@@ -32,11 +32,11 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast::error::RecvError;
 use urn::Urn;
 use uuid::Uuid;
-use ymir::errors::{AppResult, Errors};
-use ymir::oauth::{Owner, OwnerScope};
-use ymir::paginated_spec::{Cursor, Paginated};
-use ymir::query::{QueryFilter, QuerySpec};
-use ymir::types::oauth::UserInfo;
+use ymir_core::errors::{AppResult, Errors};
+use ymir_oauth::{Owner, OwnerScope};
+use ymir_data::paginated_spec::{Cursor, Paginated};
+use ymir_data::query::{QueryFilter, QuerySpec};
+use ymir_core::types::oauth::UserInfo;
 
 use crate::entities::commands::PublishEventRequest;
 use crate::entities::delivery::EventDeliveryRecord;

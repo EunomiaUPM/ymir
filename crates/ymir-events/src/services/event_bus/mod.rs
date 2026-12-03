@@ -25,7 +25,7 @@ pub mod worker;
 
 use async_trait::async_trait;
 use tokio::sync::broadcast;
-use ymir::errors::Outcome;
+use ymir_core::errors::Outcome;
 
 pub use dispatcher::EventDispatcher;
 pub use policy::RetryPolicy;

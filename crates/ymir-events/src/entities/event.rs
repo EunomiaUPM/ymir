@@ -18,11 +18,11 @@
 //! Typed domain payload trait (`EventPayload`) and call-site emission context (`EventContext`).
 
 use serde::Serialize;
-use ymir::errors::{Errors, Outcome};
-use ymir::oauth::Owner;
-use ymir::telemetry::TraceParent;
-use ymir::types::oauth::UserTrait;
-use ymir::types::participants::Visibility;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_oauth::Owner;
+use ymir_http::telemetry::TraceParent;
+use ymir_core::types::oauth::UserTrait;
+use ymir_core::types::participants::Visibility;
 
 use crate::entities::envelope::{
     DeliveryClass, EntityRef, EventActor, EventAttestation, EventCategory, EventEnvelope,

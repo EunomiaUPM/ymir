@@ -21,9 +21,9 @@
 use chrono::{Duration, Utc};
 use sea_orm::{Database, DatabaseConnection};
 use sea_orm_migration::{MigrationTrait, MigratorTrait};
-use ymir::oauth::{Owner, OwnerScope};
-use ymir::paginated_spec::{Page, Sort};
-use ymir::types::participants::Visibility;
+use ymir_oauth::{Owner, OwnerScope};
+use ymir_data::paginated_spec::{Page, Sort};
+use ymir_core::types::participants::Visibility;
 use ymir_events::data::migrations::get_events_migrations;
 use ymir_events::data::sea_orm::SeaOrmDataFactory;
 use ymir_events::data::DataFactory;

@@ -27,8 +27,8 @@ use axum::Router;
 pub use dlq::DeadLetterRouter;
 pub use events::EventsRouter;
 pub use subscriptions::SubscriptionsRouter;
-use ymir::http::OauthHttpMiddleware;
-use ymir::services::token_validator::OauthTokenValidatorTrait;
+use ymir_oauth::OauthHttpMiddleware;
+use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 
 use crate::routes as routes;
 use crate::services::event_bus::EventBus;

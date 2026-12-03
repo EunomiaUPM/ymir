@@ -24,8 +24,8 @@ use async_trait::async_trait;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 use tracing::warn;
-use ymir::boot::workers::BackgroundWorker;
-use ymir::errors::Outcome;
+use ymir_module_loader::workers::BackgroundWorker;
+use ymir_core::errors::Outcome;
 
 use crate::entities::envelope::{DeliveryClass, EventEnvelope};
 use crate::services::event_sink::EventSinkTrait;

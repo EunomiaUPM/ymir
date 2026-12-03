@@ -1,0 +1,60 @@
+[package]
+name = "ymir-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# IntoResponse for Errors, AppResult and the UserInfo extractor.
+axum = ["dep:axum"]
+# sea-orm derives and column impls for the types stored as they are.
+sea-orm = ["dep:sea-orm"]
+# The shared HTTP client and the types::http responses.
+client = ["dep:reqwest", "dep:tokio", "dep:opentelemetry", "dep:tracing-opentelemetry"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_urlencoded = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }
+async-trait = { workspace = true }
+http = { workspace = true }
+url = { workspace = true }
+urn = { workspace = true }
+uuid = { workspace = true }
+arc-swap = { workspace = true }
+bytes = { workspace = true }
+base64 = { workspace = true }
+sha2 = { workspace = true }
+rand = { workspace = true }
+axum = { workspace = true, optional = true }
+sea-orm = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+opentelemetry = { workspace = true, optional = true }
+tracing-opentelemetry = { workspace = true, optional = true }
+
+[dev-dependencies]
+axum = { workspace = true }
+opentelemetry = { workspace = true }
+opentelemetry_sdk = { workspace = true, features = ["testing"] }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-opentelemetry = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+# They need the HTTP client or the axum responses (`cargo test -p ymir-core --all-features`).
+[[test]]
+name = "client_resilience_tests"
+required-features = ["client"]
+
+[[test]]
+name = "client_tracing_tests"
+required-features = ["client"]
+
+[[test]]
+name = "error_tests"
+required-features = ["axum"]

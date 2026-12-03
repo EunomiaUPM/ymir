@@ -23,12 +23,12 @@ use std::time::Duration;
 
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
-use ymir::telemetry::TraceParent;
+use ymir_http::telemetry::TraceParent;
 use hmac::{Hmac, Mac};
 use sha2::Sha256;
 use tracing::Instrument;
-use ymir::services::client::{ClientService, ClientTrait};
-use ymir::types::http::{Method, StreamBody};
+use ymir_core::client::{ClientService, ClientTrait};
+use ymir_core::types::http::{Method, StreamBody};
 
 use crate::entities::envelope::EventEnvelope;
 use crate::entities::subscription::WebhookDeliveryFormat;

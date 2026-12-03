@@ -1,0 +1,28 @@
+[package]
+name = "ymir-issuer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# mockall doubles of the traits, for the tests of dependent crates.
+mock = ["dep:mockall"]
+
+[dependencies]
+ymir-core = { workspace = true, features = ["client"] }
+ymir-crypto = { workspace = true }
+ymir-vc = { workspace = true }
+ymir-oid4vc = { workspace = true }
+ymir-gnap = { workspace = true }
+ymir-data = { workspace = true }
+ymir-wallet-client = { workspace = true }
+ymir-config = { workspace = true }
+ymir-vault = { workspace = true }
+async-trait = { workspace = true }
+tokio = { workspace = true }
+urlencoding = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }
+mockall = { workspace = true, optional = true }

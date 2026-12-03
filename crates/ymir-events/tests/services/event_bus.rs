@@ -20,12 +20,12 @@
 
 use axum::http::StatusCode;
 use chrono::Utc;
-use ymir::oauth::OwnerScope;
+use ymir_oauth::OwnerScope;
 use ymir_events::data::repo::{DeadLetterRecord, DeadLetterStatus, DeliveryStatus, StoredEvent};
 use ymir_events::entities::envelope::EventEnvelope;
 use ymir_events::schemas::dataspace::DataAccessPayload;
 use ymir_events::EventContext;
-use ymir::errors::Errors;
+use ymir_core::errors::Errors;
 
 use crate::support::fixtures::{envelope, owner, subscription, Repos};
 use crate::support::signals::Signals;

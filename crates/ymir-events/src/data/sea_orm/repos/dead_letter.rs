@@ -18,14 +18,14 @@
 //! Dead letter repository.
 
 use async_trait::async_trait;
-use ymir::oauth::OwnerScope;
+use ymir_oauth::OwnerScope;
 use chrono::Utc;
-use ymir::paginated_spec::{Page, Sort};
+use ymir_data::paginated_spec::{Page, Sort};
 use sea_orm::{
     ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait,
     QueryFilter, QueryTrait,
 };
-use ymir::errors::{Errors, Outcome};
+use ymir_core::errors::{Errors, Outcome};
 
 use crate::data::repo::EventDeadLetterRepo;
 use crate::data::sea_orm::orm::dead_letter;

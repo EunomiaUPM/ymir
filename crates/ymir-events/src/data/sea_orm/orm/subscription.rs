@@ -23,11 +23,11 @@ use std::str::FromStr;
 use chrono::{DateTime, Utc};
 use sea_orm::entity::prelude::*;
 use sea_orm::ActiveValue;
-use ymir::errors::{Errors, Outcome};
-use ymir::oauth::Owner;
-use ymir::secret::Secret;
-use ymir::types::oauth::RolePath;
-use ymir::types::participants::Visibility;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_oauth::Owner;
+use ymir_core::secret::Secret;
+use ymir_core::types::oauth::RolePath;
+use ymir_core::types::participants::Visibility;
 
 use crate::entities::subscription::{SubscriptionRecord, WebhookDeliveryFormat};
 use crate::entities::topic_pattern::TopicPattern;

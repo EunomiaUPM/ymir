@@ -17,8 +17,31 @@ together.
 
 ## At a glance
 
-| Concern                | Where to look                                                |
-|------------------------|--------------------------------------------------------------|
+One crate per concern; a consumer depends on the ones it uses (`ymir_vc::VcType`,
+`ymir_wallet_client::WalletTrait`). Credential types are open (`VcType`): each crate declares the
+ones it knows as `const`s (`ymir_gaiax::vc_types::VAT_ID`, `ymir_vc::vc_specs::dataspace::PARTICIPANT`).
+
+| Concern                                                  | Crate                |
+|----------------------------------------------------------|----------------------|
+| Errors, ids, macros, base utils, the shared HTTP client  | `ymir-core`          |
+| Keys, DIDs, JWTs, proofs, `Signer`/`Verifier`            | `ymir-crypto`        |
+| Verifiable credentials and presentations, status lists   | `ymir-vc`            |
+| OID4VCI and OID4VP messages                              | `ymir-oid4vc`        |
+| GNAP messages                                            | `ymir-gnap`          |
+| Gaia-X credentials and verification rules                | `ymir-gaiax`         |
+| Configuration                                            | `ymir-config`        |
+| HTTP helpers, tracing, telemetry, gRPC (`grpc`)          | `ymir-http`          |
+| Entities, migrations, repositories, queries, pagination  | `ymir-data`          |
+| Secrets vault                                            | `ymir-vault`         |
+| Users, ownership, token validation                       | `ymir-oauth`         |
+| Monolith modules (`ServiceModuleTrait`), seeders, workers | `ymir-module-loader` |
+| Boot: CLI, servers, migrations, Redis cache (`redis`)    | `ymir-boot`          |
+| Issuer (OID4VCI)                                         | `ymir-issuer`        |
+| Verifier (OID4VP)                                        | `ymir-verifier`      |
+| Wallet client (fafnir, walt.id), identity, wallet module | `ymir-wallet-client` |
+| Event bus                                                | `ymir-events`        |
+
+------------------------|--------------------------------------------------------------|
 | Persistent data model  | `src/data/entities/{sent, received, shared, wallet}`         |
 | Database migrations    | `src/data/migrations`                                        |
 | Service traits         | `src/services/{repo, wallet, issuer, verifier, ...}`         |
@@ -169,11 +192,13 @@ GNAP-spec `ErrorCode` set returned to peers.
 
 ## Using ymir from a downstream crate
 
-Pin ymir to a published git tag in the consumer's `Cargo.toml`:
+Depend on the crates you use, pinned to a published git tag in the consumer's `Cargo.toml`:
 
 ```toml
 [dependencies]
-ymir = { git = "https://github.com/EunomiaUPM/ymir.git", tag = "v0.8.0" }
+ymir-core = { git = "https://github.com/EunomiaUPM/ymir.git", tag = "v0.11.0" }
+ymir-vc = { git = "https://github.com/EunomiaUPM/ymir.git", tag = "v0.11.0" }
+# …one line per crate used, all on the same tag
 ```
 
 Replace the `tag` with whichever release you target — see
@@ -186,9 +211,27 @@ For local hacking against an in-tree checkout, override with a path in
 `Cargo.toml` (or in `.cargo/config.toml` via `[patch.crates-io]` /
 `[patch."https://github.com/EunomiaUPM/ymir.git"]`):
 
+Every crate of the repo that the consumer uses, directly or not, has to be patched:
+
 ```toml
 [patch."https://github.com/EunomiaUPM/ymir.git"]
-ymir = { path = "../ymir" }
+ymir-core          = { path = "../ymir/crates/ymir-core" }
+ymir-crypto        = { path = "../ymir/crates/ymir-crypto" }
+ymir-vc            = { path = "../ymir/crates/ymir-vc" }
+ymir-oid4vc        = { path = "../ymir/crates/ymir-oid4vc" }
+ymir-gnap          = { path = "../ymir/crates/ymir-gnap" }
+ymir-gaiax         = { path = "../ymir/crates/ymir-gaiax" }
+ymir-config        = { path = "../ymir/crates/ymir-config" }
+ymir-http          = { path = "../ymir/crates/ymir-http" }
+ymir-data          = { path = "../ymir/crates/ymir-data" }
+ymir-vault         = { path = "../ymir/crates/ymir-vault" }
+ymir-oauth         = { path = "../ymir/crates/ymir-oauth" }
+ymir-module-loader = { path = "../ymir/crates/ymir-module-loader" }
+ymir-boot          = { path = "../ymir/crates/ymir-boot" }
+ymir-issuer        = { path = "../ymir/crates/ymir-issuer" }
+ymir-verifier      = { path = "../ymir/crates/ymir-verifier" }
+ymir-wallet-client = { path = "../ymir/crates/ymir-wallet-client" }
+ymir-events        = { path = "../ymir/crates/ymir-events" }
 ```
 
 A minimal agent wires:
