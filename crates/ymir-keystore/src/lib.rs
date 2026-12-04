@@ -28,6 +28,7 @@
 pub mod data;
 pub mod entities;
 pub mod http;
+pub mod live;
 pub mod routes;
 pub mod services;
 pub mod setup;
@@ -41,4 +42,5 @@ pub use entities::key::{Key, KeyPrefix};
 pub use entities::secret_value::SecretValue;
 pub use services::parameters::ParameterStore;
 pub use services::secrets::SecretStore;
+pub use live::{LiveConfig, LiveConfigEdit, LiveConfigView};
 pub use setup::KeystoreModule;

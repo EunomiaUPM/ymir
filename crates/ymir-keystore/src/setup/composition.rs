@@ -66,6 +66,11 @@ impl KeystoreModule {
         self
     }
 
+    /// This module's parameter store, e.g. for a [`LiveConfig`](crate::LiveConfig) of the host.
+    pub fn parameter_store(&self) -> Arc<dyn ParameterStore<serde_json::Value>> {
+        self.ctx.parameter_svc.clone()
+    }
+
     /// Parameter and secret stores alone, for crates that read the keystore in-process.
     pub fn build_stores(
         root: &RootContext,

@@ -30,12 +30,12 @@ pub trait VerifyReqConfigTrait {
 
     /// Checks whether raw cryptographic X.509 certificates are explicitly permitted within verification scopes.
     fn is_cert_allowed(&self) -> bool {
-        self.verify_req_config().is_cert_allowed
+        self.verify_req_config().cert.is_cert_allowed
     }
 
     /// Checks if validated incoming cryptographic certificates bypass manual authorization queues.
     fn auto_approve_cert(&self) -> bool {
-        self.verify_req_config().auto_approve_cert
+        self.verify_req_config().cert.auto_approve_cert
     }
 
     /// Recovers the precise array of requested Verifiable Credential taxonomy schemas.

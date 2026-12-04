@@ -33,3 +33,8 @@ pub mod secrets {
 pub mod system {
     pub const PREFIX: &str = "/system";
 }
+
+/// The agent's runtime config: root only.
+pub mod live {
+    pub const PREFIX: &str = "/live";
+}
