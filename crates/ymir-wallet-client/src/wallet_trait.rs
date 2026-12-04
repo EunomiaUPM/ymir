@@ -33,6 +33,15 @@ use tokio::sync::RwLock;
 #[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait WalletTrait: Send + Sync + 'static {
+    /// Takes the key and certificate now in the vault as the identity: a new key and a DID over
+    /// it, made the default. The credentials of the former DID stay, but name the old one.
+    async fn rebind_identity(&self) -> Outcome<()> {
+        Err(ymir_core::errors::Errors::not_impl(
+            "This wallet does not rebind its identity",
+            None,
+        ))
+    }
+
     // ===== CORE WALLET STATE =====================================================================
 
     /// Links the wallet to its backend, refreshing the locally cached identity

@@ -24,15 +24,27 @@ use ymir_oid4vc::verification::RequestPassing;
 /// Verification compliance matrix specifying required credential parameters and trust anchors.
 #[derive(Deserialize, Serialize, Clone, Debug)]
 pub struct VerifyReqConfig {
-    /// Toggle controlling whether identity chains can anchor on public key infrastructure certificates.
-    pub is_cert_allowed: bool,
-    /// Toggle specifying if structural certificate authorization skips administrative queues.
-    pub auto_approve_cert: bool,
+    // /// Toggle controlling whether identity chains can anchor on public key infrastructure certificates.
+    // pub is_cert_allowed: bool,
+    // /// Toggle specifying if structural certificate authorization skips administrative queues.
+    // pub auto_approve_cert: bool,
+    /// Whether GNAP clients may come with a certificate; same YAML keys as before.
+    #[serde(flatten)]
+    pub cert: CertConfig,
     /// The credentials asked for, every entry: a type, `[A, B]` (any one), or `one_of` options
     /// (an option of several types needs all of them).
     pub vcs_requested: Vec<VcRequirement>,
     #[serde(default)]
     pub request_passing: RequestPassing
+}
+
+/// GNAP clients that present a certificate instead of credentials.
+#[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
+pub struct CertConfig {
+    /// Whether a certificate is accepted at all.
+    pub is_cert_allowed: bool,
+    /// Whether such a grant is approved without an operator.
+    pub auto_approve_cert: bool,
 }
 
 impl VerifyReqConfigTrait for VerifyReqConfig {

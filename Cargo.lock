@@ -5517,6 +5517,7 @@ dependencies = [
 name = "ymir-config"
 version = "0.11.0"
 dependencies = [
+ "arc-swap",
  "http",
  "json_to_table",
  "serde",
@@ -5718,6 +5719,34 @@ dependencies = [
  "ymir-vault",
  "ymir-vc",
  "ymir-wallet-client",
+]
+
+[[package]]
+name = "ymir-keystore"
+version = "0.11.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "chrono",
+ "futures-util",
+ "mockall",
+ "sea-orm",
+ "sea-orm-migration",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tokio",
+ "tokio-util",
+ "tower",
+ "tracing",
+ "ymir-config",
+ "ymir-core",
+ "ymir-crypto",
+ "ymir-data",
+ "ymir-events",
+ "ymir-module-loader",
+ "ymir-oauth",
+ "ymir-vault",
 ]
 
 [[package]]

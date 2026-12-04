@@ -101,10 +101,16 @@ impl<S: BootstrapServiceTrait> Bootstrapper<S> {
         outcome
     }
 
-    /// Writes vault secrets and applies the agent's migrations.
-    pub async fn setup(env_file: &str, reset: bool) -> Outcome<()> {
+    /// Writes the vault secrets that are missing (all of them with `overwrite_secrets`) and
+    /// applies the agent's migrations.
+    pub async fn setup(env_file: &str, reset: bool, overwrite_secrets: bool) -> Outcome<()> {
         let (config, vault) = Self::load(env_file)?;
-        vault.write_all_secrets(None).await?;
+        // vault.write_all_secrets(None).await?;
+        if overwrite_secrets {
+            vault.write_all_secrets(None).await?;
+        } else {
+            vault.write_missing_secrets(None).await?;
+        }
         if S::migrations().is_empty() {
             tracing::info!("Agent owns no migrations, nothing to migrate");
             return Ok(());

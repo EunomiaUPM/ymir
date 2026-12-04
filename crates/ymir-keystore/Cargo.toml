@@ -1,0 +1,31 @@
+[package]
+name = "ymir-keystore"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ymir-core = { workspace = true, features = ["axum", "sea-orm"] }
+ymir-config = { workspace = true }
+ymir-data = { workspace = true }
+ymir-vault = { workspace = true }
+ymir-oauth = { workspace = true }
+ymir-module-loader = { workspace = true }
+ymir-events = { workspace = true }
+ymir-crypto = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+axum = { workspace = true }
+thiserror = { workspace = true }
+chrono = { workspace = true }
+sea-orm = { workspace = true }
+sea-orm-migration = { workspace = true }
+tokio = { workspace = true }
+futures-util = { workspace = true }
+async-trait = { workspace = true }
+mockall = { workspace = true }
+tokio-util = { workspace = true }
+
+[dev-dependencies]
+tower = { workspace = true, features = ["util"] }

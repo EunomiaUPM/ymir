@@ -26,6 +26,7 @@ use serde_json::Value;
 
 use ymir_config::traits::DatabaseConfigTrait;
 use ymir_core::errors::{Errors, Outcome};
+use crate::example::{or_example, stored};
 use crate::{DbPoolConnector, VaultTrait};
 use ymir_core::types::secrets::{DbSecrets, StringHelper};
 use ymir_crypto::PemHelper;
@@ -59,12 +60,14 @@ impl VaultTrait for FakeVaultService {
     where
         T: DeserializeOwned + Send,
     {
-        let path = self.path.join(path);
+        // let path = self.path.join(path);
+        let path = or_example(&self.path.join(stored(path)));
         read_json(path)
     }
 
     async fn basic_read(&self, _mount: Option<&str>, path: &str) -> Outcome<Value> {
-        let path = self.path.join(path);
+        // let path = self.path.join(path);
+        let path = or_example(&self.path.join(stored(path)));
         read_json(path)
     }
 
@@ -72,15 +75,23 @@ impl VaultTrait for FakeVaultService {
     where
         T: Serialize + Send + Sync,
     {
-        let path = self.path.join(path);
+        // let path = self.path.join(path);
+        let path = self.path.join(stored(path));
         write_json(path, secret)
     }
 
     async fn write_all_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()> {
         if map.is_none() {
-            self.write_all_pems()?;
+            self.write_all_pems(true)?;
         }
 
+        Ok(())
+    }
+
+    async fn write_missing_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()> {
+        if map.is_none() {
+            self.write_all_pems(false)?;
+        }
         Ok(())
     }
 
@@ -92,7 +103,8 @@ impl VaultTrait for FakeVaultService {
     where
         T: DatabaseConfigTrait + Send + Sync,
     {
-        let path = self.path.join(&self.db_path);
+        // let path = self.path.join(&self.db_path);
+        let path = or_example(&self.path.join(stored(&self.db_path)));
 
         let db_secrets: DbSecrets = read_json(path)?;
         DbPoolConnector::connect(config.get_full_db_url(&db_secrets)).await
@@ -100,33 +112,56 @@ impl VaultTrait for FakeVaultService {
 }
 
 impl FakeVaultService {
-    fn write_all_pems(&self) -> Outcome<()> {
+    /// Without `overwrite`, a secret already written is kept.
+    fn write_all_pems(&self, overwrite: bool) -> Outcome<()> {
         let priv_key = expect_from_env("VAULT_APP_PRIV_KEY");
         let pub_key = expect_from_env("VAULT_APP_PUB_PKEY");
         let cert = expect_from_env("VAULT_APP_CERT");
 
-        self.write_parsed_key_pem(&priv_key, PemHelper::priv_from_pem)?;
-        self.write_parsed_key_pem(&pub_key, PemHelper::pub_from_pem)?;
-        self.write_pem(&cert)
+        if self.writes(&priv_key, overwrite) {
+            self.write_parsed_key_pem(&priv_key, PemHelper::priv_from_pem)?;
+        }
+        if self.writes(&pub_key, overwrite) {
+            self.write_parsed_key_pem(&pub_key, PemHelper::pub_from_pem)?;
+        }
+        if self.writes(&cert, overwrite) {
+            self.write_pem(&cert)?;
+        }
+        Ok(())
+    }
+
+    /// Whether to write `json_file`: always with `overwrite`, else only when it is not there.
+    fn writes(&self, json_file: &str, overwrite: bool) -> bool {
+        let exists = self.path.join(stored(json_file)).exists();
+        if exists && !overwrite {
+            tracing::info!(secret = stored(json_file), "Already in the vault, kept");
+        }
+        overwrite || !exists
     }
     fn write_pem(&self, json_file: &str) -> Outcome<()> {
-        let pem_file = Self::json_to_pem_extension(&json_file);
-        let path = self.path.join(pem_file);
+        // let pem_file = Self::json_to_pem_extension(&json_file);
+        // let path = self.path.join(pem_file);
+        let pem_file = Self::json_to_pem_extension(stored(json_file));
+        let path = or_example(&self.path.join(pem_file));
         let pem = read(path)?;
 
         let value = StringHelper::new(pem);
 
-        write_json(self.path.join(json_file), &value)
+        // write_json(self.path.join(json_file), &value)
+        write_json(self.path.join(stored(json_file)), &value)
     }
     fn write_parsed_key_pem<T>(&self, json_file: &str, parser: T) -> Outcome<()>
     where
         T: FnOnce(&str) -> Outcome<PemHelper>,
     {
-        let pem_file = Self::json_to_pem_extension(json_file);
-        let path = self.path.join(pem_file);
+        // let pem_file = Self::json_to_pem_extension(json_file);
+        // let path = self.path.join(pem_file);
+        let pem_file = Self::json_to_pem_extension(stored(json_file));
+        let path = or_example(&self.path.join(pem_file));
         let pem = read(path)?;
         let value = parser(&pem)?;
-        write_json(self.path.join(json_file), &value)
+        // write_json(self.path.join(json_file), &value)
+        write_json(self.path.join(stored(json_file)), &value)
     }
     pub fn json_to_pem_extension(s: &str) -> String {
         s.replace(".json", ".pem")

@@ -53,6 +53,10 @@ struct SetupArgs {
     /// Roll back every applied migration before migrating (destroys data).
     #[arg(long)]
     reset: bool,
+    /// Write every vault secret again from its file, over what is there (changes made at runtime,
+    /// such as a replaced certificate, are lost).
+    #[arg(long)]
+    overwrite_secrets: bool,
 }
 
 /// Command line of the agent described by `S`.
@@ -71,7 +75,8 @@ impl<S: BootstrapServiceTrait> AgentCli<S> {
         let outcome = match args.command {
             CliCommand::Start(env) => Bootstrapper::<S>::start(&env.env_file).await,
             CliCommand::Setup(setup) => {
-                Bootstrapper::<S>::setup(&setup.env.env_file, setup.reset).await
+                Bootstrapper::<S>::setup(&setup.env.env_file, setup.reset, setup.overwrite_secrets)
+                    .await
             }
         };
         telemetry.shutdown();

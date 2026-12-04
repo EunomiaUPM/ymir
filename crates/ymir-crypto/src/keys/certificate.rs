@@ -22,8 +22,15 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use x509_parser::pem::parse_x509_pem;
 use x509_parser::prelude::*;
 
-use ymir_core::errors::{Errors, Outcome};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::keys::PublicKey;
+
+/// Subject attributes read from certificates.
+pub mod oid {
+    pub const COUNTRY: &str = "2.5.4.6";
+    /// ETSI EN 319 412-1 legal person identifier, e.g. `VATES-B12345678`.
+    pub const ORGANIZATION_IDENTIFIER: &str = "2.5.4.97";
+}
 
 pub struct Certificate {
     der: Vec<u8>,
@@ -41,6 +48,57 @@ impl Certificate {
         let (_, pem) = parse_x509_pem(normalized.as_bytes())
             .map_err(|e| Errors::parse("Failed to parse certificate PEM", Some(Box::new(e))))?;
         Self::try_from_der(&pem.contents)
+    }
+
+    /// From an `x5c` entry: standard base64 of the DER.
+    pub fn try_from_x5c(x5c: &str) -> Outcome<Self> {
+        let der = STANDARD.decode(x5c.trim()).map_err(|e| {
+            Errors::format(
+                BadFormat::Received,
+                "Unable to decode certificate (expected base64)",
+                Some(Box::new(e)),
+            )
+        })?;
+        Self::try_from_der(&der)
+    }
+
+    /// First subject attribute with this `oid` (see [`oid`]), as text.
+    pub fn subject_attr(&self, oid: &str) -> Option<String> {
+        let (_, cert) = X509Certificate::from_der(&self.der).ok()?;
+        let attr = cert
+            .subject
+            .iter_attributes()
+            .find(|attr| attr.attr_type().to_id_string() == oid)?;
+        let value = attr.attr_value();
+        Some(match value.as_str() {
+            Ok(s) => s.to_string(),
+            Err(_) => String::from_utf8_lossy(value.data).to_string(),
+        })
+    }
+
+    /// Subject as RFC 4514 text, e.g. `CN=…, O=…, C=ES`.
+    pub fn subject(&self) -> String {
+        X509Certificate::from_der(&self.der)
+            .map(|(_, c)| c.subject().to_string())
+            .unwrap_or_default()
+    }
+
+    pub fn issuer(&self) -> String {
+        X509Certificate::from_der(&self.der)
+            .map(|(_, c)| c.issuer().to_string())
+            .unwrap_or_default()
+    }
+
+    /// Validity as Unix timestamps: `(not_before, not_after)`.
+    pub fn validity(&self) -> (i64, i64) {
+        X509Certificate::from_der(&self.der)
+            .map(|(_, c)| (c.validity().not_before.timestamp(), c.validity().not_after.timestamp()))
+            .unwrap_or((0, 0))
+    }
+
+    /// Whether subject and issuer are the same (no CA behind it).
+    pub fn is_self_signed(&self) -> bool {
+        self.subject() == self.issuer()
     }
 
     pub fn der(&self) -> &[u8] {

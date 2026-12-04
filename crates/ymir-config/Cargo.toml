@@ -16,6 +16,7 @@ url = { workspace = true }
 json_to_table = { workspace = true }
 serde_norway = { workspace = true }
 http = { workspace = true }
+arc-swap = { workspace = true }
 
 [dev-dependencies]
 ymir-http = { workspace = true }

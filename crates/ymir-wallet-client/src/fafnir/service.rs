@@ -52,6 +52,8 @@ pub struct FafnirService {
     config: FafnirConfig,
     identity: Arc<RwLock<Identity>>,
     services: Vec<DidService>,
+    /// Where the key and certificate are read again on [`WalletTrait::rebind_identity`].
+    vault: Arc<VaultService>,
 }
 
 impl FafnirService {
@@ -61,13 +63,14 @@ impl FafnirService {
         vault: Arc<VaultService>,
         services: Vec<DidService>,
     ) -> Outcome<Self> {
-        let (did_doc, keys) = Self::bootstrap(&config, vault, &services).await?;
+        let (did_doc, keys) = Self::bootstrap(&config, vault.clone(), &services).await?;
         let did = did_doc.id.clone();
         let identity = Identity::new(did, did_doc, keys);
         Ok(Self {
             config,
             identity: Arc::new(RwLock::new(identity)),
             services,
+            vault,
         })
     }
 
@@ -84,7 +87,19 @@ impl FafnirService {
         if let Ok(base) = Self::fetch::<did::Model>(config, "dids", "default").await {
             return Ok((base.did_document, base.default_key));
         }
+        let key_id = expect_from_env("VAULT_APP_PRIV_KEY");
+        let did_model = Self::register(config, &vault, services, key_id).await?;
+        Ok((did_model.did_document, did_model.default_key))
+    }
 
+    /// Registers the key and certificate in the vault as a new key and a DID over it; the first one
+    /// becomes the default on its own.
+    async fn register(
+        config: &FafnirConfig,
+        vault: &VaultService,
+        services: &[DidService],
+        key_id: String,
+    ) -> Outcome<did::Model> {
         // ===== REGISTER KEY ======================================================================
         let priv_vault_path = expect_from_env("VAULT_APP_PRIV_KEY");
         let key_data: PemHelper = vault.read(None, &priv_vault_path).await?;
@@ -100,7 +115,8 @@ impl FafnirService {
         };
 
         let key_req = key::Plan {
-            id: priv_vault_path,
+            // id: priv_vault_path,
+            id: key_id,
             alias: "base".to_string(),
             pem: key_data.pem().to_string(),
         };
@@ -146,15 +162,27 @@ impl FafnirService {
             .post(&did_url, Some(json_headers()), HttpBody::json(&did_req)?)
             .await?;
 
-        let did_model: did::Model = Self::parse_res_or_fail(res, &did_url, "POST").await?;
-
-        Ok((did_model.did_document, did_model.default_key))
+        // let did_model: did::Model = Self::parse_res_or_fail(res, &did_url, "POST").await?;
+        // Ok((did_model.did_document, did_model.default_key))
+        Self::parse_res_or_fail(res, &did_url, "POST").await
     }
 }
 
 #[async_trait]
 impl WalletTrait for FafnirService {
     // ===== CORE WALLET STATE =====================================================================
+    async fn rebind_identity(&self) -> Outcome<()> {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or_default();
+        let key_id = format!("{}-{stamp}", expect_from_env("VAULT_APP_PRIV_KEY"));
+        let model = Self::register(&self.config, &self.vault, &self.services, key_id).await?;
+        let model = self.set_default_did(DidSearch::Id(model.id)).await?;
+        info!(did = %model.did, "Wallet identity rebound to the new key and certificate");
+        Ok(())
+    }
+
     async fn link(&self) -> Outcome<()> {
         let default = Self::fetch::<did::Model>(&self.config, "dids", "default").await?;
         self.replace_identity_from(&default).await
