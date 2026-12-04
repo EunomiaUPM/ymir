@@ -132,6 +132,18 @@ where
     pub async fn edit(&self, user: &UserInfo, edit: LiveConfigEdit<T>) -> Outcome<u64> {
         user.require_root()?;
         (self.validate)(&edit.value)?;
+        // Checked here so a stale edit reads as such (the store answers a generic database error).
+        let saved = Self::saved(&*self.params).await?.map(|(_, v)| v.value());
+        if saved != edit.expected_version {
+            return Err(Errors::format(
+                BadFormat::Received,
+                format!(
+                    "The runtime config changed meanwhile (saved version {saved:?}, expected {:?}); reload it",
+                    edit.expected_version
+                ),
+                None,
+            ));
+        }
         let key = Key::new(LIVE_KEY)?;
         let value = serde_json::to_value(&edit.value)?;
         let version = match edit.expected_version {
