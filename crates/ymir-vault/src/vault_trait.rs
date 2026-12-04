@@ -56,6 +56,10 @@ pub trait VaultTrait: Send + Sync + 'static {
     /// Useful during environment initialization or bootstrap sequences.
     async fn write_all_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()>;
 
+    /// Like [`write_all_secrets`](Self::write_all_secrets), but keeps the secrets already there, so
+    /// what was changed at runtime survives a new setup.
+    async fn write_missing_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()>;
+
     /// Validates that the backend storage mount is initialized, unsealed, and reachable.
     async fn check_mount(&self) -> Outcome<()>;
 

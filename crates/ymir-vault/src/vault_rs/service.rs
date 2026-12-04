@@ -32,6 +32,7 @@ use vaultrs::sys::mount;
 
 use ymir_config::traits::DatabaseConfigTrait;
 use ymir_core::errors::{Errors, Outcome};
+use crate::example::{or_example, stored};
 use crate::{DbPoolConnector, VaultTrait};
 use ymir_core::types::secrets::{DbSecrets, StringHelper};
 use ymir_crypto::PemHelper;
@@ -88,6 +89,7 @@ impl VaultTrait for RealVaultService {
     }
     async fn basic_read(&self, mount: Option<&str>, path: &str) -> Outcome<Value> {
         let mount = mount.unwrap_or(&self.mount);
+        let path = stored(path);
         kv2::read(&*self.client, mount, path).await.map_err(|e| {
             Errors::vault(
                 format!("Error reading from vault at {mount}/{path}"),
@@ -100,6 +102,7 @@ impl VaultTrait for RealVaultService {
         T: Serialize + Send + Sync,
     {
         let mount = mount.unwrap_or(&self.mount);
+        let path = stored(path);
         kv2::set(&*self.client, mount, path, secret)
             .await
             .map_err(|e| {
@@ -119,6 +122,22 @@ impl VaultTrait for RealVaultService {
         };
         self.check_mount().await?;
         for (path, secret) in to_write {
+            self.write(None, &path, &secret).await?;
+        }
+        Ok(())
+    }
+
+    async fn write_missing_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()> {
+        let to_write = match map {
+            Some(m) => m,
+            None => self.secrets()?,
+        };
+        self.check_mount().await?;
+        for (path, secret) in to_write {
+            if self.basic_read(None, &path).await.is_ok() {
+                info!(secret = stored(&path), "Already in the vault, kept");
+                continue;
+            }
             self.write(None, &path, &secret).await?;
         }
         Ok(())
@@ -175,6 +194,7 @@ impl RealVaultService {
         T: AsRef<Path>,
     {
         let vault_path = expect_from_env(env);
+        let to_read = or_example(to_read.as_ref());
         let db_json = match read_json(to_read) {
             Ok(db_json) => db_json,
             Err(e) => return if required { Err(e) } else { Ok(()) },
@@ -187,6 +207,7 @@ impl RealVaultService {
         T: AsRef<Path>,
     {
         let vault_path = expect_from_env(env);
+        let to_read = or_example(to_read.as_ref());
         let data = read(to_read)?;
         let data = serde_json::to_value(&StringHelper::new(data))?;
         mapa.insert(vault_path, data);
@@ -204,6 +225,7 @@ impl RealVaultService {
         S: FnOnce(&str) -> Outcome<PemHelper>,
     {
         let vault_path = expect_from_env(env);
+        let to_read = or_example(to_read.as_ref());
         let pem = read(to_read)?;
         let helper = parser(&pem)?;
         let value = serde_json::to_value(&helper)?;
