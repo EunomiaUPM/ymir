@@ -20,6 +20,8 @@
 use std::sync::Arc;
 
 use crate::http::KeystoreRouter;
+use crate::identity::IdentityStore;
+use crate::listener::KeystoreListener;
 use crate::services::parameters::ParameterStore;
 use crate::services::secrets::SecretStore;
 use crate::setup::context::AppContext;
@@ -29,6 +31,8 @@ use ymir_config::traits::{ApiConfigTrait, CommonConfigTrait};
 use ymir_events::EventSinkTrait;
 use ymir_module_loader::root_context::RootContext;
 use ymir_module_loader::service_module::ServiceModuleTrait;
+use ymir_module_loader::workers::BackgroundWorker;
+use ymir_vault::VaultService;
 
 /// Keystore as a module: parameters and secrets under `{api}/keystore`, plus the routers the host
 /// nests there ([`with_routes`](Self::with_routes)).
@@ -37,6 +41,8 @@ pub struct KeystoreModule {
     ctx: AppContext,
     extra: Vec<(String, Router)>,
     per_user: bool,
+    vault: Arc<VaultService>,
+    listeners: Vec<KeystoreListener>,
 }
 
 impl KeystoreModule {
@@ -51,7 +57,23 @@ impl KeystoreModule {
             ctx: AppContext::build(root, events),
             extra: Vec::new(),
             per_user: true,
+            vault: root.vault.clone(),
+            listeners: Vec::new(),
         }
+    }
+
+    /// The agent's certificate and key under `{api}/keystore/identity`; the example certificates of
+    /// the repos count as test ones.
+    pub fn with_identity(self) -> Self {
+        let test = crate::identity::EXAMPLE_FINGERPRINTS.map(String::from).to_vec();
+        let identity = IdentityStore::new(self.vault.clone(), self.parameter_store(), test);
+        self.with_routes(crate::routes::identity::PREFIX, identity.router())
+    }
+
+    /// A worker that reacts to writes of one system parameter.
+    pub fn with_listener(mut self, listener: KeystoreListener) -> Self {
+        self.listeners.push(listener);
+        self
     }
 
     /// Serves only the system scope (`{api}/keystore/system/…`).
@@ -95,6 +117,14 @@ impl ServiceModuleTrait for KeystoreModule {
 
     fn migrations(&self) -> Vec<Box<dyn MigrationTrait>> {
         Self::migrations()
+    }
+
+    fn workers(&self) -> Vec<Box<dyn BackgroundWorker>> {
+        self.listeners
+            .iter()
+            .cloned()
+            .map(|l| Box::new(l) as Box<dyn BackgroundWorker>)
+            .collect()
     }
 
     fn http(&self) -> Option<(String, Router)> {

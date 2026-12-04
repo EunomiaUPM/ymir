@@ -76,6 +76,31 @@ impl Certificate {
         })
     }
 
+    /// Subject as RFC 4514 text, e.g. `CN=…, O=…, C=ES`.
+    pub fn subject(&self) -> String {
+        X509Certificate::from_der(&self.der)
+            .map(|(_, c)| c.subject().to_string())
+            .unwrap_or_default()
+    }
+
+    pub fn issuer(&self) -> String {
+        X509Certificate::from_der(&self.der)
+            .map(|(_, c)| c.issuer().to_string())
+            .unwrap_or_default()
+    }
+
+    /// Validity as Unix timestamps: `(not_before, not_after)`.
+    pub fn validity(&self) -> (i64, i64) {
+        X509Certificate::from_der(&self.der)
+            .map(|(_, c)| (c.validity().not_before.timestamp(), c.validity().not_after.timestamp()))
+            .unwrap_or((0, 0))
+    }
+
+    /// Whether subject and issuer are the same (no CA behind it).
+    pub fn is_self_signed(&self) -> bool {
+        self.subject() == self.issuer()
+    }
+
     pub fn der(&self) -> &[u8] {
         &self.der
     }

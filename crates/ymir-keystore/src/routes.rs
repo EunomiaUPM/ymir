@@ -38,3 +38,8 @@ pub mod system {
 pub mod live {
     pub const PREFIX: &str = "/live";
 }
+
+/// The agent's certificate and key: root only.
+pub mod identity {
+    pub const PREFIX: &str = "/identity";
+}
