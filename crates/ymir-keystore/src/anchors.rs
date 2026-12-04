@@ -43,7 +43,7 @@ pub async fn load_anchors(params: &dyn ParameterStore<Value>, anchors: &LiveAnch
     Ok(count)
 }
 
-/// Reloads `anchors` each time the parameter is written.
+/// Reloads `anchors` each time the parameter is written or deleted.
 pub fn anchors_listener(
     bus: EventBus,
     params: Arc<dyn ParameterStore<Value>>,
@@ -53,4 +53,5 @@ pub fn anchors_listener(
         let (params, anchors) = (params.clone(), anchors.clone());
         async move { load_anchors(&*params, &anchors).await.map(|_| ()) }
     })
+    .also_on_delete()
 }
