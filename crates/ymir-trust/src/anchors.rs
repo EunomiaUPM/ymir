@@ -87,6 +87,9 @@ pub struct AnchorEntry {
     pub provider: Option<String>,
     #[serde(default)]
     pub country: Option<String>,
+    /// The listed service it comes from, when it comes from a trusted list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub service: Option<String>,
 }
 
 /// The anchors in use, as a snapshot.

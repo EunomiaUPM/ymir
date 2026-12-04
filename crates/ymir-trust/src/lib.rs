@@ -15,10 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Trust: whether a certificate chain reaches a trust anchor. Layer services and their sources.
+//! Trust: whether a certificate chain reaches a trust anchor, and the trusted lists anchors come
+//! from. Layer services and their sources.
 
 pub mod anchors;
 pub mod cert;
+pub mod trustlist;
 
 pub use anchors::{AnchorEntry, AnchorSource, FixedAnchors, LiveAnchors, TrustAnchor};
 pub use cert::{CertDecision, CertTrust, ChainValidator};

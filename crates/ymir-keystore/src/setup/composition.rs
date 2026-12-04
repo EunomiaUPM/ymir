@@ -22,6 +22,7 @@ use std::sync::Arc;
 use crate::http::KeystoreRouter;
 use crate::identity::IdentityStore;
 use crate::listener::KeystoreListener;
+use crate::trust_list::TrustListWorker;
 use crate::services::parameters::ParameterStore;
 use crate::services::secrets::SecretStore;
 use ymir_trust::CertTrust;
@@ -44,6 +45,7 @@ pub struct KeystoreModule {
     per_user: bool,
     vault: Arc<VaultService>,
     listeners: Vec<KeystoreListener>,
+    trust_list: Option<TrustListWorker>,
 }
 
 impl KeystoreModule {
@@ -60,6 +62,7 @@ impl KeystoreModule {
             per_user: true,
             vault: root.vault.clone(),
             listeners: Vec::new(),
+            trust_list: None,
         }
     }
 
@@ -77,6 +80,12 @@ impl KeystoreModule {
         let test = crate::identity::EXAMPLE_FINGERPRINTS.map(String::from).to_vec();
         let identity = IdentityStore::new(self.vault.clone(), self.parameter_store(), test).with_trust(trust);
         self.with_routes(crate::routes::identity::PREFIX, identity.router())
+    }
+
+    /// The worker that keeps the anchors of the EU trusted lists (`/trust/eu-list`).
+    pub fn with_trust_list(mut self, worker: TrustListWorker) -> Self {
+        self.trust_list = Some(worker);
+        self
     }
 
     /// A worker that reacts to writes of one system parameter.
@@ -129,11 +138,9 @@ impl ServiceModuleTrait for KeystoreModule {
     }
 
     fn workers(&self) -> Vec<Box<dyn BackgroundWorker>> {
-        self.listeners
-            .iter()
-            .cloned()
-            .map(|l| Box::new(l) as Box<dyn BackgroundWorker>)
-            .collect()
+        let listeners = self.listeners.iter().cloned().map(|l| Box::new(l) as Box<dyn BackgroundWorker>);
+        let trust_list = self.trust_list.iter().cloned().map(|w| Box::new(w) as Box<dyn BackgroundWorker>);
+        listeners.chain(trust_list).collect()
     }
 
     fn http(&self) -> Option<(String, Router)> {

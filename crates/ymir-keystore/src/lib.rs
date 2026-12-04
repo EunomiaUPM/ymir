@@ -35,6 +35,7 @@ pub mod live;
 pub mod routes;
 pub mod services;
 pub mod setup;
+pub mod trust_list;
 
 /// Context of the keystore API.
 pub const EUNOMIA_KEYSTORE_CONTEXT_URL: &str = "https://w3id.org/eunomia/v1/keystore-context.jsonld";
@@ -46,7 +47,8 @@ pub use entities::secret_value::SecretValue;
 pub use services::parameters::ParameterStore;
 pub use services::secrets::SecretStore;
 pub use identity::{CertificateInfo, IDENTITY_KEY, IdentityStore};
-pub use anchors::{ANCHORS_KEY, anchors_listener, load_anchors};
+pub use anchors::{ANCHORS_KEY, EU_LIST_KEY, anchors_listeners, load_anchors};
+pub use trust_list::TrustListWorker;
 pub use listener::KeystoreListener;
 pub use live::{LiveConfig, LiveConfigEdit, LiveConfigView};
 pub use setup::KeystoreModule;
