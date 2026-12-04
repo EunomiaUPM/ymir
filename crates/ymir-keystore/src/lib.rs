@@ -20,7 +20,7 @@
 //! Secrets live in the database, or in Vault when a real Vault is configured. Other crates read
 //! them in-process through [`SecretStore`] and [`ParameterStore`]; [`KeystoreModule`] also serves
 //! them under `{api}/keystore`, with whatever the host nests there. Entries belong to a user, or
-//! to the agent itself (owner `system`, root only, under `/system`).
+//! to the agent itself (owner `system`, root only, under `/system`; in dev the static user is `system`).
 //!
 //! Modules: [`entities`] (keys, entries, versions, secret values), [`services`], [`data`],
 //! [`http`], [`routes`], [`setup`].
