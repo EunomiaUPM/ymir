@@ -5747,6 +5747,7 @@ dependencies = [
  "ymir-events",
  "ymir-module-loader",
  "ymir-oauth",
+ "ymir-trust",
  "ymir-vault",
 ]
 
@@ -5809,7 +5810,10 @@ dependencies = [
 name = "ymir-trust"
 version = "0.11.0"
 dependencies = [
+ "arc-swap",
  "async-trait",
+ "serde",
+ "serde_json",
  "tracing",
  "ymir-core",
  "ymir-crypto",

@@ -19,6 +19,10 @@
 
 use std::sync::Arc;
 
+use arc_swap::ArcSwap;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use tracing::warn;
 use ymir_core::errors::Outcome;
 use ymir_crypto::keys::Certificate;
 
@@ -50,6 +54,39 @@ impl TrustAnchor {
         self.country = Some(country.into());
         self
     }
+
+    /// The anchors of a stored list of [`AnchorEntry`]; what does not parse is left out (logged).
+    pub fn from_value(value: &Value) -> Vec<TrustAnchor> {
+        let entries: Vec<AnchorEntry> = match serde_json::from_value(value.clone()) {
+            Ok(entries) => entries,
+            Err(e) => {
+                warn!(error = %e, "Trust anchors: not a list of {{pem, provider, country}}");
+                return Vec::new();
+            }
+        };
+        let mut anchors = Vec::new();
+        for entry in entries {
+            match Certificate::chain_from_pem(&entry.pem) {
+                Ok(certs) => anchors.extend(certs.into_iter().map(|cert| TrustAnchor {
+                    cert,
+                    provider: entry.provider.clone(),
+                    country: entry.country.clone(),
+                })),
+                Err(e) => warn!(error = %e, provider = ?entry.provider, "Trust anchor left out"),
+            }
+        }
+        anchors
+    }
+}
+
+/// How an anchor is stored: a PEM (one or more certificates) and who it is.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct AnchorEntry {
+    pub pem: String,
+    #[serde(default)]
+    pub provider: Option<String>,
+    #[serde(default)]
+    pub country: Option<String>,
 }
 
 /// The anchors in use, as a snapshot.
@@ -69,5 +106,21 @@ impl FixedAnchors {
 impl AnchorSource for FixedAnchors {
     fn anchors(&self) -> Arc<Vec<TrustAnchor>> {
         self.0.clone()
+    }
+}
+
+/// Anchors that can be replaced while running, e.g. when their stored list changes.
+#[derive(Default)]
+pub struct LiveAnchors(ArcSwap<Vec<TrustAnchor>>);
+
+impl LiveAnchors {
+    pub fn set(&self, anchors: Vec<TrustAnchor>) {
+        self.0.store(Arc::new(anchors));
+    }
+}
+
+impl AnchorSource for LiveAnchors {
+    fn anchors(&self) -> Arc<Vec<TrustAnchor>> {
+        self.0.load_full()
     }
 }

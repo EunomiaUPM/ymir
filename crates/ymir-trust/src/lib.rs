@@ -20,5 +20,5 @@
 pub mod anchors;
 pub mod cert;
 
-pub use anchors::{AnchorSource, FixedAnchors, TrustAnchor};
+pub use anchors::{AnchorEntry, AnchorSource, FixedAnchors, LiveAnchors, TrustAnchor};
 pub use cert::{CertDecision, CertTrust, ChainValidator};

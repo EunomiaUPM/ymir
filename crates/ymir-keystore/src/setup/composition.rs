@@ -24,6 +24,7 @@ use crate::identity::IdentityStore;
 use crate::listener::KeystoreListener;
 use crate::services::parameters::ParameterStore;
 use crate::services::secrets::SecretStore;
+use ymir_trust::CertTrust;
 use crate::setup::context::AppContext;
 use axum::Router;
 use sea_orm_migration::MigrationTrait;
@@ -67,6 +68,14 @@ impl KeystoreModule {
     pub fn with_identity(self) -> Self {
         let test = crate::identity::EXAMPLE_FINGERPRINTS.map(String::from).to_vec();
         let identity = IdentityStore::new(self.vault.clone(), self.parameter_store(), test);
+        self.with_routes(crate::routes::identity::PREFIX, identity.router())
+    }
+
+    /// [`with_identity`](Self::with_identity), also saying whether the certificate's chain reaches
+    /// a trust anchor of `trust` (as a notice: an untrusted certificate is still accepted).
+    pub fn with_identity_trust(self, trust: Arc<dyn CertTrust>) -> Self {
+        let test = crate::identity::EXAMPLE_FINGERPRINTS.map(String::from).to_vec();
+        let identity = IdentityStore::new(self.vault.clone(), self.parameter_store(), test).with_trust(trust);
         self.with_routes(crate::routes::identity::PREFIX, identity.router())
     }
 

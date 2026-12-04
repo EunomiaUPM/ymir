@@ -25,6 +25,7 @@
 //! Modules: [`entities`] (keys, entries, versions, secret values), [`services`], [`data`],
 //! [`http`], [`routes`], [`setup`].
 
+pub mod anchors;
 pub mod data;
 pub mod entities;
 pub mod http;
@@ -45,6 +46,7 @@ pub use entities::secret_value::SecretValue;
 pub use services::parameters::ParameterStore;
 pub use services::secrets::SecretStore;
 pub use identity::{CertificateInfo, IDENTITY_KEY, IdentityStore};
+pub use anchors::{ANCHORS_KEY, anchors_listener, load_anchors};
 pub use listener::KeystoreListener;
 pub use live::{LiveConfig, LiveConfigEdit, LiveConfigView};
 pub use setup::KeystoreModule;
