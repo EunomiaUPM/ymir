@@ -18,6 +18,7 @@ members = [
     "crates/ymir-issuer",
     "crates/ymir-verifier",
     "crates/ymir-events",
+    "crates/ymir-keystore",
 ]
 # The built-in OAuth server, pending its port to ymir::oauth (see its README).
 exclude = ["crates/ymir-oauth-server"]
@@ -45,6 +46,8 @@ ymir-module-loader = { path = "crates/ymir-module-loader" }
 ymir-boot = { path = "crates/ymir-boot" }
 ymir-issuer = { path = "crates/ymir-issuer" }
 ymir-verifier = { path = "crates/ymir-verifier" }
+ymir-events = { path = "crates/ymir-events" }
+ymir-keystore = { path = "crates/ymir-keystore" }
 sea-orm = { version = "1.1.1", features = ["sqlx-postgres", "sqlx-sqlite", "runtime-tokio", "macros", "with-json"] }
 async-trait = "0.1.89"
 vaultrs = "0.7.4"
