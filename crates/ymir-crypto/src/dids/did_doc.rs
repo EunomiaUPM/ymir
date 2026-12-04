@@ -101,6 +101,18 @@ impl DidDocument {
         }
     }
 
+    /// First certificate published as `x5c` in a verification method, if any.
+    pub fn first_cert(&self) -> Option<Certificate> {
+        self.verification_method.iter().find_map(|vm| match &vm.material {
+            VerificationMaterial::JsonWebKey { public_key_jwk }
+            | VerificationMaterial::JsonWebKey2020 { public_key_jwk } => {
+                let x5c = public_key_jwk.get("x5c")?.as_array()?.first()?.as_str()?;
+                Certificate::try_from_x5c(x5c).ok()
+            }
+            _ => None,
+        })
+    }
+
     pub fn add_services(&mut self, services: Vec<DidService>) {
         self.service = Some(services);
     }

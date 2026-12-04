@@ -17,6 +17,7 @@
 
 //! Gaia-X credentials: legal person, registration numbers, issuer terms, labels and compliance.
 
+pub mod cert_numbers;
 mod compliance_request;
 pub mod gx_issuer;
 pub mod gx_label;
