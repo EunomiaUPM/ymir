@@ -43,7 +43,8 @@ pub struct CertDecision {
     pub not_after: i64,
     /// What the leaf declares: qualified, type (seal, signature) and policies.
     pub profile: CertProfile,
-    /// Revocation of the links below the anchor: the unknown one if any; `None`, not checked.
+    /// Revocation of the links below the anchor, the worst one (revoked, not known, good);
+    /// `None`, not checked.
     pub revocation: Option<RevocationStatus>,
 }
 
@@ -66,6 +67,16 @@ impl CertDecision {
 }
 
 impl CertDecision {
+    /// Refuses a revoked link, whatever the mode.
+    pub fn require_not_revoked(&self) -> Outcome<()> {
+        match &self.revocation {
+            Some(RevocationStatus::Revoked { source, .. }) => {
+                Err(Errors::security(format!("{} is revoked ({source})", self.subject), None))
+            }
+            _ => Ok(()),
+        }
+    }
+
     /// Refuses when the revocation of a link could not be checked.
     pub fn require_known_revocation(&self) -> Outcome<()> {
         match &self.revocation {

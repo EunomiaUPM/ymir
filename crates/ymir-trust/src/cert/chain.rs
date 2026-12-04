@@ -16,7 +16,8 @@
  */
 
 //! [`CertTrust`] against the anchors of an [`AnchorSource`]: names, signatures, dates and CA flags,
-//! and, with a [`RevocationChecker`], that no link below the anchor is revoked.
+//! and, with a [`RevocationChecker`], the revocation of each link below the anchor (said in the
+//! decision: the caller refuses a revoked one, see [`CertDecision::require_not_revoked`]).
 
 use std::sync::Arc;
 
@@ -47,24 +48,25 @@ impl ChainValidator {
         self
     }
 
-    /// Revoked: refused. Not known: said in the decision, for the caller's mode to settle.
-    async fn revocation(&self, links: &[Certificate]) -> Outcome<Option<RevocationStatus>> {
-        let Some(checker) = &self.revocation else {
-            return Ok(None);
+    /// The worst status of the links: revoked, then not known, then good.
+    async fn revocation(&self, links: &[Certificate]) -> Option<RevocationStatus> {
+        let checker = self.revocation.as_ref()?;
+        let rank = |s: &RevocationStatus| match s {
+            RevocationStatus::Revoked { .. } => 2,
+            RevocationStatus::Unknown { .. } => 1,
+            RevocationStatus::Good { .. } => 0,
         };
-        let mut worst = None;
+        let mut worst: Option<RevocationStatus> = None;
         for pair in links.windows(2) {
             let status = checker.status(&pair[0], &pair[1]).await;
-            match &status {
-                RevocationStatus::Revoked { source, .. } => {
-                    return Err(Errors::security(format!("{} is revoked ({source})", pair[0].subject()), None));
-                }
-                RevocationStatus::Unknown { .. } => worst = Some(status),
-                RevocationStatus::Good { .. } if worst.is_none() => worst = Some(status),
-                RevocationStatus::Good { .. } => {}
+            if let RevocationStatus::Revoked { source, .. } = &status {
+                tracing::warn!(subject = %pair[0].subject(), source, "Certificate revoked");
+            }
+            if worst.as_ref().is_none_or(|w| rank(&status) > rank(w)) {
+                worst = Some(status);
             }
         }
-        Ok(worst)
+        worst
     }
 }
 
@@ -92,7 +94,7 @@ impl CertTrust for ChainValidator {
                 anchor.cert.check_validity()?;
                 path.push(anchor.cert.subject());
                 links.push(anchor.cert.clone());
-                let revocation = self.revocation(&links).await?;
+                let revocation = self.revocation(&links).await;
                 info!(subject = %leaf.subject(), anchor = %anchor.cert.subject(), revocation = ?revocation, "Certificate chain trusted");
                 let mut decision = decision(leaf, anchor, path);
                 decision.revocation = revocation;

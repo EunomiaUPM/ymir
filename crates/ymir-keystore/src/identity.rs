@@ -132,7 +132,10 @@ impl IdentityStore {
         let (trusted_by, untrusted) = match &self.trust {
             None => (None, None),
             Some(trust) => match trust.check(&Certificate::chain_from_pem(pem.data())?).await {
-                Ok(decision) => (Some(decision.anchor), None),
+                Ok(decision) => match decision.require_not_revoked() {
+                    Ok(()) => (Some(decision.anchor), None),
+                    Err(e) => (None, Some(e.reason().to_string())),
+                },
                 Err(e) => (None, Some(e.reason().to_string())),
             },
         };

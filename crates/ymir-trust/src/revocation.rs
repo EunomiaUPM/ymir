@@ -42,6 +42,8 @@ const OCSP_SIGNING: &str = "1.3.6.1.5.5.7.3.9";
 const DEFAULT_TTL: i64 = 3600;
 /// How long "not known" is kept, so that a responder that is down does not slow every request.
 const UNKNOWN_TTL: i64 = 60;
+/// Clock difference allowed with a responder or a CRL issuer.
+const SKEW: i64 = 300;
 
 /// What the issuer says of a certificate.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -113,6 +115,12 @@ impl RevocationChecker {
         let (_, crl) = CertificateRevocationList::from_der(&der).map_err(|e| bad("CRL not readable", e))?;
         let (_, up) = X509Certificate::from_der(issuer.der()).map_err(|e| bad("Issuer not readable", e))?;
         crl.verify_signature(up.public_key()).map_err(|e| bad("CRL not signed by the issuer", e))?;
+        if crl.last_update().timestamp() > now() + SKEW {
+            return Err(Errors::security("CRL issued in the future", None));
+        }
+        if crl.next_update().is_some_and(|t| t.timestamp() < now() - SKEW) {
+            return Err(Errors::security("CRL out of date: its nextUpdate has passed", None));
+        }
         let next = crl.next_update().map(|t| t.timestamp()).unwrap_or(now() + DEFAULT_TTL);
         if let Ok(mut crls) = self.crls.lock() {
             crls.insert(url.to_string(), (der.clone(), next));
@@ -252,7 +260,7 @@ fn read_ocsp_response(body: &[u8], leaf: &X509Certificate, up: &X509Certificate)
     let mut list = responses;
     while let Some((_, single, _, next)) = tlv(list) {
         if let Some(found) = read_single(single, leaf.raw_serial()) {
-            return Ok(found);
+            return found;
         }
         list = next;
     }
@@ -260,8 +268,8 @@ fn read_ocsp_response(body: &[u8], leaf: &X509Certificate, up: &X509Certificate)
 }
 
 /// SingleResponse ::= SEQUENCE { certID, certStatus, thisUpdate, [0] nextUpdate?, … }, if it is
-/// about `serial`.
-fn read_single(single: &[u8], serial: &[u8]) -> Option<(RevocationStatus, i64)> {
+/// about `serial`; refused when not current (an old answer replayed, or one from the future).
+fn read_single(single: &[u8], serial: &[u8]) -> Option<Outcome<(RevocationStatus, i64)>> {
     let (_, id, _, rest) = tlv(single)?;
     let (_, _, _, id_rest) = tlv(id)?; // hashAlgorithm
     let (_, _, _, id_rest) = tlv(id_rest)?; // issuerNameHash
@@ -271,10 +279,17 @@ fn read_single(single: &[u8], serial: &[u8]) -> Option<(RevocationStatus, i64)> 
         return None;
     }
     let (status_tag, status, _, rest) = tlv(rest)?;
-    let (_, _, _, rest) = tlv(rest)?; // thisUpdate
+    let (_, _, this_raw, rest) = tlv(rest)?;
+    let this_update = ASN1Time::from_der(this_raw).ok().map(|(_, t)| t.timestamp());
     let next = tlv(rest)
         .filter(|(tag, ..)| *tag == 0xA0)
         .and_then(|(_, explicit, ..)| ASN1Time::from_der(explicit).ok().map(|(_, t)| t.timestamp()));
+    if this_update.is_none_or(|t| t > now() + SKEW) {
+        return Some(Err(Errors::security("OCSP answer without a current thisUpdate", None)));
+    }
+    if next.is_some_and(|t| t < now() - SKEW) {
+        return Some(Err(Errors::security("OCSP answer out of date: its nextUpdate has passed", None)));
+    }
     let until = next.unwrap_or(now() + DEFAULT_TTL);
     let status = match status_tag {
         0x80 => RevocationStatus::Good { source: "ocsp", until: next },
@@ -284,7 +299,7 @@ fn read_single(single: &[u8], serial: &[u8]) -> Option<(RevocationStatus, i64)> 
         },
         _ => RevocationStatus::Unknown { why: "the responder does not know it".to_string() },
     };
-    Some((status, until))
+    Some(Ok((status, until)))
 }
 
 fn cache_key(cert: &Certificate, issuer: &Certificate) -> Outcome<String> {
