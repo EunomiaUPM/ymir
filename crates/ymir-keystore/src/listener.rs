@@ -62,6 +62,7 @@ impl BackgroundWorker for KeystoreListener {
     }
 
     async fn run(self: Box<Self>, token: CancellationToken) -> Outcome<()> {
+        // TODO (phase 6): the bus is this process's; changes made in another process never get here.
         let mut receiver = EventBusTrait::subscribe(&self.bus);
         loop {
             let received = tokio::select! {

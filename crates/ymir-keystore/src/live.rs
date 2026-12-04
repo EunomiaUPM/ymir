@@ -160,6 +160,8 @@ where
                 self.params.update(&system(), &key, &cmd, user.id()).await?
             }
         };
+        // TODO (phase 6): only this process changes; with several processes the others keep the old
+        // value until they restart. They should get the audit event across processes and reload.
         self.live.store(edit.value);
         tracing::info!(version = version.value(), by = %user.id(), "Runtime config changed");
         Ok(version.value())
