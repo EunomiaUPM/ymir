@@ -20,7 +20,9 @@
 
 pub mod anchors;
 pub mod cert;
+pub mod revocation;
 pub mod trustlist;
 
 pub use anchors::{AnchorEntry, AnchorSource, FixedAnchors, LiveAnchors, TrustAnchor};
 pub use cert::{CertDecision, CertTrust, ChainValidator};
+pub use revocation::{RevocationChecker, RevocationStatus};

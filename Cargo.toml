@@ -78,6 +78,7 @@ reqwest = { version = "0.13.3", default-features = false, features = ["json", "f
 uuid = { version = "1.23.1", features = ["serde", "v4", "v5"] }
 x509-parser = "0.18.1"
 quick-xml = "0.37.5"
+sha1 = "0.10.6"
 mockall = { version = "0.14.0" }
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 opentelemetry_sdk = "0.33"

@@ -15,8 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! [`CertTrust`] against the anchors of an [`AnchorSource`]: names, signatures, dates and CA flags.
-//! Revocation (OCSP, CRL) is not checked yet: phase 3 of the trust plan.
+//! [`CertTrust`] against the anchors of an [`AnchorSource`]: names, signatures, dates and CA flags,
+//! and, with a [`RevocationChecker`], that no link below the anchor is revoked.
 
 use std::sync::Arc;
 
@@ -26,17 +26,45 @@ use ymir_crypto::keys::{Certificate, oid};
 
 use super::{CertDecision, CertTrust};
 use crate::anchors::{AnchorSource, TrustAnchor};
+use crate::revocation::{RevocationChecker, RevocationStatus};
 
 /// Longest chain followed, anchor excluded.
 const MAX_DEPTH: usize = 5;
 
 pub struct ChainValidator {
     anchors: Arc<dyn AnchorSource>,
+    revocation: Option<Arc<RevocationChecker>>,
 }
 
 impl ChainValidator {
     pub fn new(anchors: Arc<dyn AnchorSource>) -> Self {
-        Self { anchors }
+        Self { anchors, revocation: None }
+    }
+
+    /// Also asks whether each link below the anchor is revoked.
+    pub fn with_revocation(mut self, checker: Arc<RevocationChecker>) -> Self {
+        self.revocation = Some(checker);
+        self
+    }
+
+    /// Revoked: refused. Not known: said in the decision, for the caller's mode to settle.
+    async fn revocation(&self, links: &[Certificate]) -> Outcome<Option<RevocationStatus>> {
+        let Some(checker) = &self.revocation else {
+            return Ok(None);
+        };
+        let mut worst = None;
+        for pair in links.windows(2) {
+            let status = checker.status(&pair[0], &pair[1]).await;
+            match &status {
+                RevocationStatus::Revoked { source, .. } => {
+                    return Err(Errors::security(format!("{} is revoked ({source})", pair[0].subject()), None));
+                }
+                RevocationStatus::Unknown { .. } => worst = Some(status),
+                RevocationStatus::Good { .. } if worst.is_none() => worst = Some(status),
+                RevocationStatus::Good { .. } => {}
+            }
+        }
+        Ok(worst)
     }
 }
 
@@ -56,14 +84,19 @@ impl CertTrust for ChainValidator {
         }
 
         let mut path = vec![leaf.subject()];
+        let mut links = vec![leaf.clone()];
         let mut current = leaf.clone();
         for _ in 0..MAX_DEPTH {
             current.check_validity()?;
             if let Some(anchor) = signed_by(&current, anchors.iter().map(|a| (&a.cert, a)))? {
                 anchor.cert.check_validity()?;
                 path.push(anchor.cert.subject());
-                info!(subject = %leaf.subject(), anchor = %anchor.cert.subject(), "Certificate chain trusted");
-                return Ok(decision(leaf, anchor, path));
+                links.push(anchor.cert.clone());
+                let revocation = self.revocation(&links).await?;
+                info!(subject = %leaf.subject(), anchor = %anchor.cert.subject(), revocation = ?revocation, "Certificate chain trusted");
+                let mut decision = decision(leaf, anchor, path);
+                decision.revocation = revocation;
+                return Ok(decision);
             }
             let up = signed_by(&current, chain[1..].iter().map(|c| (c, c)))?.ok_or_else(|| {
                 Errors::security(format!("{} does not reach a trust anchor", current.subject()), None)
@@ -81,6 +114,7 @@ impl CertTrust for ChainValidator {
                 ));
             }
             path.push(up.subject());
+            links.push(up.clone());
             current = up.clone();
         }
         Err(Errors::security("Certificate chain too long", None))
@@ -119,5 +153,6 @@ fn decision(leaf: &Certificate, anchor: &TrustAnchor, path: Vec<String>) -> Cert
         country: leaf.subject_attr(oid::COUNTRY),
         not_after: leaf.validity().1,
         profile: leaf.profile(),
+        revocation: None,
     }
 }
