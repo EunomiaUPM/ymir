@@ -1,0 +1,11 @@
+[package]
+name = "ymir-trust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ymir-core = { workspace = true }
+ymir-crypto = { workspace = true }
+async-trait = { workspace = true }
+tracing = { workspace = true }

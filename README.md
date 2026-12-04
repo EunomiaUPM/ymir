@@ -41,6 +41,7 @@ ones it knows as `const`s (`ymir_gaiax::vc_types::VAT_ID`, `ymir_vc::vc_specs::d
 | Wallet client (fafnir, walt.id), identity, wallet module | `ymir-wallet-client` |
 | Event bus                                                | `ymir-events`        |
 | Keystore: parameters and secrets, per user and system    | `ymir-keystore`      |
+| Trust: certificate chains against trust anchors          | `ymir-trust`         |
 
 ------------------------|--------------------------------------------------------------|
 | Persistent data model  | `src/data/entities/{sent, received, shared, wallet}`         |
@@ -234,6 +235,7 @@ ymir-verifier      = { path = "../ymir/crates/ymir-verifier" }
 ymir-wallet-client = { path = "../ymir/crates/ymir-wallet-client" }
 ymir-events        = { path = "../ymir/crates/ymir-events" }
 ymir-keystore      = { path = "../ymir/crates/ymir-keystore" }
+ymir-trust         = { path = "../ymir/crates/ymir-trust" }
 ```
 
 A minimal agent wires:

@@ -19,7 +19,7 @@ use base64::Engine;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use sha2::{Digest, Sha256};
 use std::time::{SystemTime, UNIX_EPOCH};
-use x509_parser::pem::parse_x509_pem;
+use x509_parser::pem::{parse_x509_pem, Pem};
 use x509_parser::prelude::*;
 
 use ymir_core::errors::{BadFormat, Errors, Outcome};
@@ -32,6 +32,7 @@ pub mod oid {
     pub const ORGANIZATION_IDENTIFIER: &str = "2.5.4.97";
 }
 
+#[derive(Clone)]
 pub struct Certificate {
     der: Vec<u8>,
 }
@@ -96,9 +97,64 @@ impl Certificate {
             .unwrap_or((0, 0))
     }
 
-    /// Whether subject and issuer are the same (no CA behind it).
+    /// Whether subject and issuer are the same (no CA behind it). Compares names, not signatures.
     pub fn is_self_signed(&self) -> bool {
         self.subject() == self.issuer()
+    }
+
+    /// Every certificate of a PEM bundle, in its order (the leaf first, in a chain).
+    pub fn chain_from_pem(pem: &str) -> Outcome<Vec<Self>> {
+        let mut chain = Vec::new();
+        for block in Pem::iter_from_buffer(pem.trim().as_bytes()) {
+            let block = block.map_err(|e| Errors::parse("Failed to parse PEM bundle", Some(Box::new(e))))?;
+            if block.label == "CERTIFICATE" {
+                chain.push(Self::try_from_der(&block.contents)?);
+            }
+        }
+        if chain.is_empty() {
+            // A bare base64 body, as `try_from_pem` takes it.
+            chain.push(Self::try_from_pem(pem)?);
+        }
+        Ok(chain)
+    }
+
+    /// Whether `issuer` is the one this certificate names as its issuer (raw DER names).
+    pub fn names_as_issuer(&self, issuer: &Certificate) -> bool {
+        let (Ok((_, cert)), Ok((_, up))) =
+            (X509Certificate::from_der(&self.der), X509Certificate::from_der(&issuer.der))
+        else {
+            return false;
+        };
+        cert.issuer().as_raw() == up.subject().as_raw()
+    }
+
+    /// Checks that `issuer`'s key signed this certificate.
+    pub fn verify_signed_by(&self, issuer: &Certificate) -> Outcome<()> {
+        let (_, cert) = X509Certificate::from_der(&self.der)
+            .map_err(|e| Errors::parse("Failed to re-parse certificate", Some(Box::new(e))))?;
+        let (_, up) = X509Certificate::from_der(&issuer.der)
+            .map_err(|e| Errors::parse("Failed to re-parse issuer certificate", Some(Box::new(e))))?;
+        cert.verify_signature(Some(up.public_key()))
+            .map_err(|e| Errors::security("Certificate not signed by its issuer", Some(Box::new(e))))
+    }
+
+    /// Whether it is a certification authority (`basicConstraints`).
+    pub fn is_ca(&self) -> bool {
+        X509Certificate::from_der(&self.der)
+            .map(|(_, c)| c.is_ca())
+            .unwrap_or(false)
+    }
+
+    /// Whether its key may sign certificates (`keyUsage`; without it, unrestricted).
+    pub fn can_sign_certs(&self) -> bool {
+        let Ok((_, cert)) = X509Certificate::from_der(&self.der) else {
+            return false;
+        };
+        match cert.key_usage() {
+            Ok(Some(usage)) => usage.value.key_cert_sign(),
+            Ok(None) => true,
+            Err(_) => false,
+        }
     }
 
     pub fn der(&self) -> &[u8] {
