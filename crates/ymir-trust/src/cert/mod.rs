@@ -21,8 +21,8 @@ mod chain;
 
 pub use chain::ChainValidator;
 
-use ymir_core::errors::Outcome;
-use ymir_crypto::keys::Certificate;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_crypto::keys::{CertProfile, Certificate};
 
 /// What a trusted chain came to.
 #[derive(Clone, Debug)]
@@ -39,6 +39,26 @@ pub struct CertDecision {
     pub country: Option<String>,
     /// When the leaf expires, as a Unix timestamp.
     pub not_after: i64,
+    /// What the leaf declares: qualified, type (seal, signature) and policies.
+    pub profile: CertProfile,
+}
+
+impl CertDecision {
+    /// An EU qualified certificate of an organisation: a seal, or a representative's (both carry
+    /// its `organizationIdentifier`).
+    pub fn require_qualified_organisation(&self) -> Outcome<()> {
+        if !self.profile.qualified {
+            return Err(Errors::security(format!("{} is not an EU qualified certificate", self.subject), None));
+        }
+        if self.organization_identifier.is_none() {
+            let whose = if self.profile.for_natural_person() { "a natural person" } else { "no organisation" };
+            return Err(Errors::security(
+                format!("{} is issued to {whose}: it has no organizationIdentifier", self.subject),
+                None,
+            ));
+        }
+        Ok(())
+    }
 }
 
 #[async_trait::async_trait]

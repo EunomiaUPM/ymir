@@ -118,5 +118,6 @@ fn decision(leaf: &Certificate, anchor: &TrustAnchor, path: Vec<String>) -> Cert
         organization_identifier: leaf.subject_attr(oid::ORGANIZATION_IDENTIFIER),
         country: leaf.subject_attr(oid::COUNTRY),
         not_after: leaf.validity().1,
+        profile: leaf.profile(),
     }
 }
