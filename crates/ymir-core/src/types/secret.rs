@@ -64,6 +64,3 @@ impl<'de, T: serde::Deserialize<'de>> serde::Deserialize<'de> for Secret<T> {
         T::deserialize(deserializer).map(Self)
     }
 }
-
-#[cfg(test)]
-mod tests;

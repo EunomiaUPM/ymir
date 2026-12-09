@@ -23,7 +23,7 @@ use crate::client::ClientTrait;
 use crate::client::metrics::METRICS;
 use crate::client::resilience::{Backoff, BreakerConfig, BreakerState, HostGuards};
 use crate::client::trace_context::TraceContext;
-use crate::types::http::{HttpBody, StreamBody};
+use crate::client::{HttpBody, StreamBody};
 use async_trait::async_trait;
 use http::HeaderMap;
 use opentelemetry::KeyValue;
@@ -325,12 +325,12 @@ impl ClientService {
             if attempt > 1 {
                 span.record("http.request.resend_count", attempt - 1);
             }
-            if let Some(breaker) = &guard.breaker {
-                if !breaker.try_acquire() {
-                    span.record("circuit.state", BreakerState::Open.as_str());
-                    span.record("otel.status_code", "ERROR");
-                    return Err(Self::circuit_open(&method, url));
-                }
+            if let Some(breaker) = &guard.breaker
+                && !breaker.try_acquire()
+            {
+                span.record("circuit.state", BreakerState::Open.as_str());
+                span.record("otel.status_code", "ERROR");
+                return Err(Self::circuit_open(&method, url));
             }
 
             let remaining = self.remaining(started);

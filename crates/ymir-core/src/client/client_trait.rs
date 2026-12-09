@@ -22,7 +22,7 @@ use http::HeaderMap;
 use reqwest::{Method, Response};
 
 use crate::errors::Outcome;
-use crate::types::http::{HttpBody, StreamBody};
+use crate::client::{HttpBody, StreamBody};
 
 /// Abstract Asynchronous HTTP Client interface.
 ///

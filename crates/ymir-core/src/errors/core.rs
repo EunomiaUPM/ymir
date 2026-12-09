@@ -18,158 +18,152 @@
 use std::backtrace::Backtrace;
 use std::fmt::{Display, Formatter};
 
-use super::{
-    AnyError, DomainError, ErrorInfo, HttpContext, MissingAction,
-    PetitionFailure,
-};
+use http::StatusCode;
 
-/// Centralized Operational Error Taxonomy for the Identity and Data Space Ecosystem.
-///
-/// Implements [`std::error::Error`] and provides structural variants capturing rich multiprotocol
-/// contexts, raw IO state tracks, dynamic source errors ([`AnyError`]), and automated stack [`Backtrace`] frames.
+use super::{AnyError, DomainError, ErrorInfo, HttpContext, MissingAction, PetitionFailure};
+
+/// What every error carries: the answer for the client, the reason, the cause and where it happened.
 #[derive(Debug)]
-pub enum Errors {
-    // ===== HTTP & ECOSYSTEM CONTEXT ERRORS =======================================================
-    /// Triggered when an outbound or inbound HTTP network request/handshake transaction fails.
-    PetitionError {
-        info: Box<ErrorInfo>,
-        ctx: HttpContext,
-        failure: PetitionFailure,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-
-    // ===== PROTOCOL LIFECYCLE ERRORS ============================================================
-    /// Occurs when a mandatory GNAP or OAuth transactional action state is requested but missing.
-    MissingActionError {
-        info: Box<ErrorInfo>,
-        action: MissingAction,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Occurs when a specific relational or unique entity resource cannot be resolved by its identifier.
-    MissingResourceError {
-        info: Box<ErrorInfo>,
-        resource_id: String,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-
-    // ===== FILESYSTEM & STORAGE IO ERRORS ========================================================
-    /// Read file-system IO block operations failure.
-    ReadError {
-        info: Box<ErrorInfo>,
-        path: String,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Write/Serialization file-system IO block operations failure.
-    WriteError {
-        info: Box<ErrorInfo>,
-        path: String,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-
-    // ===== FOUNDATIONAL SECURITY & PLATFORM BASE ERRORS ==========================================
-    /// Data structures schema mismatch or unexpected envelope formats.
-    FormatError {
-        info: Box<ErrorInfo>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Client request lacks proper credentials or identity authentication indicators.
-    UnauthorizedError {
-        info: Box<ErrorInfo>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Client identity is authenticated but lacks required access privileges for the resource.
-    ForbiddenError {
-        info: Box<ErrorInfo>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Cryptographic validation or message signature verification failure.
-    SecurityError {
-        info: Box<ErrorInfo>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// A database failed, whatever its engine; the driver's error goes in `source`.
-    DatabaseError {
-        info: Box<ErrorInfo>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Executed code pathways pointing to non-implemented features or architectural stubs.
-    FeatureNotImplError {
-        info: Box<ErrorInfo>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Data transformations, serialization/deserialization, or string parsing failure steps.
-    ParseError {
-        info: Box<ErrorInfo>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Fallback variant for unclassified, highly irregular, or panic-equivalent edge-cases.
-    CrazyError {
-        info: Box<ErrorInfo>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-
-    // ===== ERRORS DEFINED OUTSIDE YMIR-CORE ======================================================
-    /// Error of another crate, carried as a [`DomainError`].
-    Domain {
-        info: Box<ErrorInfo>,
-        error: Box<dyn DomainError>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
+pub struct ErrorBase {
+    pub info: Box<ErrorInfo>,
+    pub reason: String,
+    pub source: Option<AnyError>,
+    pub backtrace: Box<Backtrace>,
 }
 
-impl Display for Errors {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Errors::PetitionError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::MissingActionError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::MissingResourceError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::FormatError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::UnauthorizedError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::ForbiddenError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::SecurityError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::DatabaseError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::FeatureNotImplError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::ReadError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::WriteError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::ParseError { info, reason, .. } => {
-                if f.alternate() {
-                    write!(f, "{}: {}", info.message, reason)
-                } else {
-                    write!(f, "{}", info.message)
-                }
-            }
-            Errors::CrazyError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::Domain { info, .. } => write!(f, "{}\n", info.message),
+impl ErrorBase {
+    /// A base with its message, code and status, capturing the backtrace here.
+    pub fn new(
+        message: impl Into<String>,
+        error_code: u16,
+        status_code: StatusCode,
+        reason: impl Into<String>,
+    ) -> Self {
+        Self {
+            info: Box::new(ErrorInfo {
+                message: message.into(),
+                error_code,
+                status_code,
+                details: None,
+                reasons: Vec::new(),
+            }),
+            reason: reason.into(),
+            source: None,
+            backtrace: Box::new(Backtrace::capture()),
         }
     }
 }
 
-impl std::error::Error for Errors {}
+/// The error of every ymir crate. Each variant adds to its [`ErrorBase`] what is particular to it.
+#[derive(Debug)]
+pub enum Errors {
+    /// A call to another service failed.
+    PetitionError {
+        base: ErrorBase,
+        ctx: HttpContext,
+        failure: PetitionFailure,
+    },
+    /// A step that has to happen first has not.
+    MissingActionError {
+        base: ErrorBase,
+        action: MissingAction,
+    },
+    /// A resource was not found.
+    MissingResourceError {
+        base: ErrorBase,
+        resource_id: String,
+    },
+    /// A file could not be read.
+    ReadError {
+        base: ErrorBase,
+        path: String,
+    },
+    /// A file could not be written.
+    WriteError {
+        base: ErrorBase,
+        path: String,
+    },
+    /// Something sent or received has the wrong format.
+    FormatError { base: ErrorBase },
+    /// The caller is not authenticated.
+    UnauthorizedError { base: ErrorBase },
+    /// The caller is authenticated but not allowed.
+    ForbiddenError { base: ErrorBase },
+    /// A signature, token or hash does not check out.
+    SecurityError { base: ErrorBase },
+    /// A database failed, whatever its engine; the driver's error goes in `source`.
+    DatabaseError { base: ErrorBase },
+    /// The feature is not implemented.
+    FeatureNotImplError { base: ErrorBase },
+    /// A value could not be parsed or validated.
+    ParseError { base: ErrorBase },
+    /// Unexpected error, for the cases no other variant covers.
+    CrazyError { base: ErrorBase },
+    /// Error of another crate, carried as a [`DomainError`].
+    Domain {
+        base: ErrorBase,
+        error: Box<dyn DomainError>,
+    },
+}
+
+impl Errors {
+    /// What every variant carries.
+    pub fn base(&self) -> &ErrorBase {
+        match self {
+            Errors::PetitionError { base, .. }
+            | Errors::MissingActionError { base, .. }
+            | Errors::MissingResourceError { base, .. }
+            | Errors::ReadError { base, .. }
+            | Errors::WriteError { base, .. }
+            | Errors::FormatError { base, .. }
+            | Errors::UnauthorizedError { base, .. }
+            | Errors::ForbiddenError { base, .. }
+            | Errors::SecurityError { base, .. }
+            | Errors::DatabaseError { base, .. }
+            | Errors::FeatureNotImplError { base, .. }
+            | Errors::ParseError { base, .. }
+            | Errors::CrazyError { base, .. }
+            | Errors::Domain { base, .. } => base,
+        }
+    }
+
+    pub(super) fn base_mut(&mut self) -> &mut ErrorBase {
+        match self {
+            Errors::PetitionError { base, .. }
+            | Errors::MissingActionError { base, .. }
+            | Errors::MissingResourceError { base, .. }
+            | Errors::ReadError { base, .. }
+            | Errors::WriteError { base, .. }
+            | Errors::FormatError { base, .. }
+            | Errors::UnauthorizedError { base, .. }
+            | Errors::ForbiddenError { base, .. }
+            | Errors::SecurityError { base, .. }
+            | Errors::DatabaseError { base, .. }
+            | Errors::FeatureNotImplError { base, .. }
+            | Errors::ParseError { base, .. }
+            | Errors::CrazyError { base, .. }
+            | Errors::Domain { base, .. } => base,
+        }
+    }
+}
+
+impl Display for Errors {
+    /// The message; with `{:#}`, the message and its reason.
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        let base = self.base();
+        if f.alternate() {
+            write!(f, "{}: {}", base.info.message, base.reason)
+        } else {
+            write!(f, "{}", base.info.message)
+        }
+    }
+}
+
+impl std::error::Error for Errors {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        self.base()
+            .source
+            .as_deref()
+            .map(|source| source as &(dyn std::error::Error + 'static))
+    }
+}

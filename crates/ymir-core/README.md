@@ -1,0 +1,58 @@
+# ymir-core
+
+Base of every ymir crate: the error type, shared types (access, participants, JSON-LD, secrets),
+small utilities, declarative macros, typed registries and the shared HTTP client. It depends on no
+other ymir crate.
+
+**Depends on:** — · **Used by:** every ymir crate, heimdall, ds-agent, fafnir
+
+## Features
+
+| Feature | Enables | Default |
+|---|---|---|
+| `axum` | `IntoResponse` for `Errors`, `AppResult`, the `UserInfo` extractor | no |
+| `sea-orm` | Column impls for the types stored as they are (`RolePath`, `Visibility`, `ParticipantType`) | no |
+| `client` | The `client` module: `ClientService`, the shared pools, request bodies, `ResponseExt` | no |
+
+## Contents
+
+| Module | What it holds |
+|---|---|
+| `errors` | `Errors`, `Outcome`, `ErrorClass`, and `DomainError` for errors defined in other crates |
+| `types` | `access` (users, roles, visibility), `participants`, `jsonld`, `one_or_many`, `secret` |
+| `utils` | URNs and URLs, headers, files and env, base64/hex and serde helpers, tokens, required fields |
+| `macros` | `urn_id!`, `str_id!`, `impl_serde_via_str!`, `impl_seaorm_via_str!` (exported at the root) |
+| `registry` | `Registry` and `MultiRegistry`: runtime extension points that record who registered what |
+| `client` | (`client`) `ClientService` with retries, circuit breaker and tracing; `http_client()` and the other pools |
+
+**Entry points:** `Errors` / `Outcome` everywhere; `UserInfo` for who is acting; `http_client()`
+for outbound calls.
+
+## Adding a domain error
+
+An error that belongs to one crate lives in that crate, not in `Errors`:
+
+1. In the crate's `errors.rs`, a type with `Display` and `std::error::Error`.
+2. `impl DomainError` for it: its `class()` (from which the HTTP, GNAP and gRPC answers come), its
+   `code()` and its `message()`.
+3. An extension trait on `Errors` (`fn vault(reason) -> Errors { Errors::domain(...) }`) so callers
+   write `Errors::vault("…")`. See `ymir-vault/src/errors.rs`.
+4. Callers that need the concrete type use `err.downcast::<VaultError>()` or `err.is::<VaultError>()`.
+5. Pick its `code()` from the free ones in its range (below), and add it to the table.
+
+## Error codes
+
+The `error_code` of the `ErrorInfo`; each one means a single thing.
+
+| Range | Kind | Codes |
+|---|---|---|
+| 1xxx | A call to another service failed (`PetitionError`) | 1100 network · 1200 unexpected status · 1300 reading the body · 1400 deserializing the body · 1500 serializing what we send · 1700 too many calls in flight · 1800 circuit open |
+| 2xxx | The other party answered wrongly (domain errors) | 2100 `WalletError` (ymir-wallet-client) · 2200 provider · 2300 consumer (reserved) · 2400 authority (auth's `PeerError`) |
+| 3xxx | Something is missing | 3100 `MissingAction` unclassified · 3110 token · 3120 wallet · 3130 DID · 3140 onboarding · 3150 key · 3160 credentials · 3200 `MissingResource` |
+| 4xxx | What the client sends, or security | 4100 format unknown · 4110 format of what we received from a call · 4120 format of the request · 4200 unauthorized · 4300 forbidden · 4400 security · 4500 validation · 4600 `CredentialError` (ymir-oid4vc) |
+| 5xxx | Internal | 5100 database · 5200 not implemented · 5300 env var · 5400 module not active (ymir-config) · 5510 read · 5520 write · 5530 parse · 5600 `VaultError` (ymir-vault) |
+| 6000 | Unexpected | `CrazyError` |
+
+## Tests
+
+`cargo test -p ymir-core --all-features` — no services needed.

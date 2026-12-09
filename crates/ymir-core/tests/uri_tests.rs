@@ -17,7 +17,7 @@
 
 //! URN parsing helpers: `parse_urn` and `ParseUrnExt`.
 
-use crate::utils::{parse_urn, ParseUrnExt};
+use ymir_core::utils::{parse_urn, ParseUrnExt};
 
 /// A valid URN parses and prints back unchanged.
 #[test]

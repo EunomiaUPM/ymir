@@ -17,24 +17,19 @@
 
 //! ResourceError and NotFoundExt: how a missing resource becomes a 404.
 
-use crate::errors::Errors;
+use ymir_core::errors::Errors;
 
-use crate::errors::{NotFoundExt, ResourceError};
+use ymir_core::errors::{NotFoundExt, ResourceError};
 
 /// A not-found error carries the resource id, a readable reason and status 404.
 #[test]
 fn not_found_error_carries_resource_and_404() {
     let err = ResourceError::not_found("item-42", "transfer process");
     match err {
-        Errors::MissingResourceError {
-            resource_id,
-            reason,
-            info,
-            ..
-        } => {
+        Errors::MissingResourceError { resource_id, base } => {
             assert_eq!(resource_id, "item-42");
-            assert_eq!(reason, "transfer process not found");
-            assert_eq!(info.status_code, 404);
+            assert_eq!(base.reason, "transfer process not found");
+            assert_eq!(base.info.status_code, 404);
         }
         other => panic!("expected MissingResourceError, got {other:?}"),
     }
@@ -56,15 +51,10 @@ fn or_not_found_turns_none_into_404() {
     assert!(result.is_err());
     let err = result.unwrap_err();
     match err {
-        Errors::MissingResourceError {
-            resource_id,
-            reason,
-            info,
-            ..
-        } => {
+        Errors::MissingResourceError { resource_id, base } => {
             assert_eq!(resource_id, "item-1");
-            assert_eq!(reason, "entity not found");
-            assert_eq!(info.status_code, 404);
+            assert_eq!(base.reason, "entity not found");
+            assert_eq!(base.info.status_code, 404);
         }
         other => panic!("expected MissingResourceError, got {other:?}"),
     }

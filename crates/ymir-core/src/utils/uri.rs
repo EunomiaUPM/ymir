@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! URN and URL helpers.
+//! URNs, URLs and their parts (query parameters, base).
 
 use std::str::FromStr;
 
@@ -23,40 +23,28 @@ use url::Url;
 use urn::Urn;
 use uuid::Uuid;
 
-use crate::errors::{Errors, Outcome};
-
-static UUID_PREFIX: &str = "urn:uuid:";
+use crate::errors::{BadFormat, Errors, Outcome};
 
 /// Returns the given URN, or a new `urn:uuid:<v4>`.
-pub fn get_urn(optional_urn: Option<Urn>) -> Urn {
-    optional_urn.unwrap_or_else(|| {
-        let uuid = Uuid::new_v4();
-        let id_string = format!("{UUID_PREFIX}{uuid}");
-
-        id_string.parse::<Urn>().unwrap()
-    })
+pub fn urn_or_new(optional_urn: Option<Urn>) -> Urn {
+    optional_urn.unwrap_or_else(|| generate_uuid_urn("uuid"))
 }
 
 /// New `urn:<prefix>:<v4>`.
 pub fn generate_uuid_urn(prefix: &str) -> Urn {
-    Urn::from_str(&format!("urn:{}:{}", prefix, uuid::Uuid::new_v4()))
+    Urn::from_str(&format!("urn:{}:{}", prefix, Uuid::new_v4()))
         .expect("UUID URN is always valid")
 }
 
 /// Parses a string slice into a `Urn`.
 pub fn parse_urn(s: &str) -> Outcome<Urn> {
     s.parse::<Urn>()
-        .map_err(|e| Errors::crazy("invalid URN in database").with_source(e))
+        .map_err(|e| Errors::format(BadFormat::Received, format!("invalid URN '{s}'")).with_source(e))
 }
 
 /// Parses a string slice into a `Url`.
 pub fn parse_url(s: &str) -> Outcome<Url> {
     Url::parse(s).map_err(|e| Errors::parse("Error parsing url").with_source(e))
-}
-
-/// Parses a string slice into a `Urn` (backwards-compatible alias).
-pub fn get_urn_from_string(string_in: &str) -> Outcome<Urn> {
-    parse_urn(string_in)
 }
 
 /// Extension trait for parsing string slices into URNs.
@@ -71,5 +59,29 @@ impl ParseUrnExt for str {
     }
 }
 
-#[cfg(test)]
-mod tests;
+/// The value of the query parameter `param_name`; a format error if it is missing.
+pub fn get_query_param(parsed_uri: &Url, param_name: &str) -> Outcome<String> {
+    parsed_uri
+        .query_pairs()
+        .find(|(k, _)| k == param_name)
+        .map(|(_, v)| v.into_owned())
+        .ok_or_else(|| {
+            Errors::format(
+                BadFormat::Received,
+                format!("Missing query parameter '{}'", param_name),
+            )
+        })
+}
+
+/// The scheme and host of a URL (`https://host:port`), without the path.
+pub fn base_url(input: &str) -> String {
+    let slashes: Vec<usize> = input.match_indices('/').map(|(i, _)| i).collect();
+
+    if slashes.len() < 3 {
+        return input.to_string();
+    }
+
+    let cut_index = slashes[2];
+
+    input[..cut_index].to_string()
+}

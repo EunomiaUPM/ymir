@@ -28,8 +28,7 @@
 //! read. An unreachable record looks like a missing one.
 
 use crate::errors::{Errors, Outcome};
-use crate::types::oauth::RolePath;
-use crate::types::participants::Visibility;
+use crate::types::access::{RolePath, Visibility};
 
 /// Something placed in the role tree: implement [`role`](Self::role) and get the comparisons
 /// over the tree and the checks over records assigned to a role.
@@ -37,9 +36,7 @@ pub trait RoleTrait {
     /// The role it acts under.
     fn role(&self) -> &RolePath;
 
-    // ==========================================================================================
-    // Comparisons over the tree
-    // ==========================================================================================
+    // ===== Comparisons over the tree =============================================================
 
     /// Whether it is the root [`RolePath::root`].
     fn is_root(&self) -> bool {
@@ -59,9 +56,7 @@ pub trait RoleTrait {
         other.is_below(self.role())
     }
 
-    // ==========================================================================================
-    // Checks over records assigned to a role
-    // ==========================================================================================
+    // ===== Checks over records assigned to a role ================================================
 
     /// Fails with a forbidden error unless it is the root.
     fn require_root(&self) -> Outcome<()> {

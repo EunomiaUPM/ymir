@@ -25,9 +25,8 @@ mod not_found;
 mod response;
 mod sub_errors;
 
-// Re-expose primary structural error representation entity.
 pub use class::ErrorClass;
-pub use core::Errors;
+pub use core::{ErrorBase, Errors};
 pub use domain::DomainError;
 pub use not_found::{NotFoundExt, ResourceError};
 pub use sub_errors::*;
@@ -35,22 +34,19 @@ pub use sub_errors::*;
 #[cfg(feature = "axum")]
 use axum::response::Response;
 
-/// Dynamic dispatch boundary type-alias mapping third-party standard library error wrappers.
+/// Any error, boxed: the `source` of an [`Errors`].
 pub type AnyError = Box<dyn std::error::Error + Send + Sync>;
 
-/// Core operational result wrapper utilizing internal taxonomy engines for domain layer operations.
+/// Result of the logic, failing with [`Errors`].
 pub type Outcome<T> = Result<T, Errors>;
 
-/// Perimeter HTTP interface wrapper matching standard Axum network routing architectures.
+/// Result of an axum handler, failing with [`Errors`]; `Ok` is a [`Response`] by default.
 #[cfg(feature = "axum")]
 pub type AppResult<T = Response> = Result<T, Errors>;
 
-/// Infrastructure conversion trait simplifying direct translation from repository level drivers.
-///
-/// Automatically implements default structural formatting mapping raw data layers
-/// into structural application-wide [`Errors::DatabaseError`] targets.
+/// Database driver errors, turned into [`Errors::DatabaseError`] with the driver's error as `source`.
 pub trait RepoIntoErrors: std::error::Error + Send + Sync + 'static {
-    /// Translates raw external database or layer failures into native tracking structures.
+    /// The error as [`Errors::DatabaseError`].
     fn into_errors(self) -> Errors
     where
         Self: Sized,

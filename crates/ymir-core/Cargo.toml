@@ -10,7 +10,7 @@ default = []
 axum = ["dep:axum"]
 # sea-orm derives and column impls for the types stored as they are.
 sea-orm = ["dep:sea-orm"]
-# The shared HTTP client and the types::http responses.
+# The shared HTTP client (`client`): service, pools, request bodies and responses.
 client = ["dep:reqwest", "dep:tokio", "dep:opentelemetry", "dep:tracing-opentelemetry"]
 
 [dependencies]

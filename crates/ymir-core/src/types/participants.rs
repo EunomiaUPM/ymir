@@ -65,19 +65,3 @@ impl FromStr for ParticipantType {
         }
     }
 }
-
-/// Who sees a record beyond those its role already lets in (its author and the roles above).
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(EnumIter, DeriveActiveEnum))]
-#[cfg_attr(feature = "sea-orm", sea_orm(rs_type = "String", db_type = "String(StringLen::N(16))"))]
-pub enum Visibility {
-    /// Nobody else.
-    #[cfg_attr(feature = "sea-orm", sea_orm(string_value = "Private"))]
-    Private,
-    /// Everyone, but not who created it.
-    #[cfg_attr(feature = "sea-orm", sea_orm(string_value = "Anonymous"))]
-    Anonymous,
-    /// Everyone, whole.
-    #[cfg_attr(feature = "sea-orm", sea_orm(string_value = "Public"))]
-    Public,
-}

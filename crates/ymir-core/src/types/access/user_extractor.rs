@@ -15,11 +15,24 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use serde::{Deserialize, Serialize};
+//! The authenticated user as an axum extractor.
 
-#[derive(Deserialize, Serialize, Clone, Debug)]
-pub struct DbSecrets {
-    pub user: String,
-    pub password: String,
-    pub name: String,
+use axum::extract::FromRequestParts;
+use axum::http::request::Parts;
+
+use crate::errors::Errors;
+use crate::types::access::UserInfo;
+
+/// Reads the [`UserInfo`] an auth middleware stored in the request extensions; without one the
+/// route was not authenticated and the request is rejected with a 401.
+impl<S: Send + Sync> FromRequestParts<S> for UserInfo {
+    type Rejection = Errors;
+
+    async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
+        parts
+            .extensions
+            .get::<UserInfo>()
+            .cloned()
+            .ok_or_else(|| Errors::unauthorized("authentication required: missing user"))
+    }
 }

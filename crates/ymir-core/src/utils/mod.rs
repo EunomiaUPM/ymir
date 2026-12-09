@@ -15,22 +15,18 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#[cfg(feature = "client")]
-mod client;
-mod ids;
-mod one_or_many;
-mod parse;
-mod present;
-#[cfg(feature = "client")]
-mod response;
-mod token;
+//! Small helpers shared by every crate, grouped by topic and re-exported here (`utils::X`).
 
-#[cfg(feature = "client")]
-pub use client::{http_client, protocol_client, stream_client};
-pub use ids::*;
-pub use one_or_many::OneOrMany;
-pub use parse::*;
-pub use present::*;
-#[cfg(feature = "client")]
-pub use response::*;
+mod encoding;
+mod headers;
+mod io;
+mod required;
+mod token;
+mod uri;
+
+pub use encoding::*;
+pub use headers::*;
+pub use io::*;
+pub use required::*;
 pub use token::*;
+pub use uri::*;

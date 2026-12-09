@@ -15,15 +15,14 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use super::{
-    BadFormat, ErrorInfo, ErrorReason, Errors, MissingAction,
-    PetitionFailure,
-};
 use http::StatusCode;
-use std::backtrace::Backtrace;
+
+use super::{
+    BadFormat, ErrorBase, ErrorReason, Errors, HttpContext, MissingAction, PetitionFailure,
+};
 
 impl Errors {
-    /// Factory constructor processing downstream network failure metrics. Maps distinct error ranges per category.
+    /// A call to `url` failed; [`PetitionFailure`] says how, and sets the code.
     pub fn petition(
         url: impl Into<String>,
         method: impl Into<String>,
@@ -33,258 +32,130 @@ impl Errors {
         let (status_code, error_code) = match &failure {
             PetitionFailure::Network => (StatusCode::BAD_GATEWAY, 1100),
             PetitionFailure::HttpStatus(_) => (StatusCode::BAD_GATEWAY, 1200),
-            PetitionFailure::BodyDeserialization => (StatusCode::BAD_GATEWAY, 1300),
-            PetitionFailure::BodyRead => (StatusCode::BAD_GATEWAY, 1600),
-            PetitionFailure::Serialization => (StatusCode::INTERNAL_SERVER_ERROR, 1400),
-            PetitionFailure::Concurrency => (StatusCode::SERVICE_UNAVAILABLE, 1500),
-            PetitionFailure::CircuitOpen => (StatusCode::SERVICE_UNAVAILABLE, 1700),
+            PetitionFailure::BodyRead => (StatusCode::BAD_GATEWAY, 1300),
+            PetitionFailure::BodyDeserialization => (StatusCode::BAD_GATEWAY, 1400),
+            PetitionFailure::Serialization => (StatusCode::INTERNAL_SERVER_ERROR, 1500),
+            PetitionFailure::Concurrency => (StatusCode::SERVICE_UNAVAILABLE, 1700),
+            PetitionFailure::CircuitOpen => (StatusCode::SERVICE_UNAVAILABLE, 1800),
         };
-
         Errors::PetitionError {
-            info: Box::new(ErrorInfo {
-                message: "Petition Error".to_string(),
-                error_code,
-                status_code,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            ctx: Errors::build_ctx(None, url, method),
+            base: ErrorBase::new("Petition Error", error_code, status_code, reason),
+            ctx: HttpContext::new(None, url, method),
             failure,
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
         }
     }
 
-
-
-
-
-
-
-    /// Factory constructor tracking state prerequisites or setup capabilities missing during protocol evaluations.
-    pub fn missing_action(
-        action: MissingAction,
-        reason: impl Into<String>,
-    ) -> Self {
+    /// A step has to happen first; [`MissingAction`] says which, and sets the code.
+    pub fn missing_action(action: MissingAction, reason: impl Into<String>) -> Self {
         let error_code = match action {
             MissingAction::Token => 3110,
             MissingAction::Wallet => 3120,
-            MissingAction::Key => 3130,
-            MissingAction::Did => 3140,
-            MissingAction::Onboarding => 3150,
-            _ => 3100,
+            MissingAction::Did => 3130,
+            MissingAction::Onboarding => 3140,
+            MissingAction::Key => 3150,
+            MissingAction::Credentials => 3160,
+            MissingAction::Unknown => 3100,
         };
         Errors::MissingActionError {
-            info: Box::new(ErrorInfo {
-                message: "Missing Action Error".to_string(),
+            base: ErrorBase::new(
+                "Missing Action Error",
                 error_code,
-                status_code: StatusCode::PRECONDITION_FAILED,
-                details: None,
-                reasons: Vec::new(),
-            }),
+                StatusCode::PRECONDITION_FAILED,
+                reason,
+            ),
             action,
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
         }
     }
 
-    /// Factory constructor mapping entity isolation mismatches inside repositories.
-    pub fn missing_resource(
-        id: impl Into<String>,
-        reason: impl Into<String>,
-    ) -> Self {
+    /// The resource `id` was not found.
+    pub fn missing_resource(id: impl Into<String>, reason: impl Into<String>) -> Self {
         Errors::MissingResourceError {
-            info: Box::new(ErrorInfo {
-                message: "Missing Resource Error".to_string(),
-                error_code: 3200,
-                status_code: StatusCode::NOT_FOUND,
-                details: None,
-                reasons: Vec::new(),
-            }),
+            base: ErrorBase::new("Missing Resource Error", 3200, StatusCode::NOT_FOUND, reason),
             resource_id: id.into(),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
         }
     }
 
-    /// Factory constructor checking schema structural validation mismatches.
+    /// Wrong format in what was sent or received; [`BadFormat`] says which, and sets the code.
     pub fn format(option: BadFormat, reason: impl Into<String>) -> Self {
         let (error_code, status_code) = match option {
-            BadFormat::Sent => (3110, StatusCode::BAD_GATEWAY),
-            BadFormat::Received => (3120, StatusCode::BAD_REQUEST),
-            _ => (3100, StatusCode::BAD_REQUEST),
+            BadFormat::Sent => (4110, StatusCode::BAD_GATEWAY),
+            BadFormat::Received => (4120, StatusCode::BAD_REQUEST),
+            BadFormat::Unknown => (4100, StatusCode::BAD_REQUEST),
         };
         Errors::FormatError {
-            info: Box::new(ErrorInfo {
-                message: "Format Error".to_string(),
-                error_code,
-                status_code,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
+            base: ErrorBase::new("Format Error", error_code, status_code, reason),
         }
     }
 
-
-    /// Standard identity validation tracking builder.
+    /// The caller is not authenticated.
     pub fn unauthorized(reason: impl Into<String>) -> Self {
         Errors::UnauthorizedError {
-            info: Box::new(ErrorInfo {
-                message: "Unauthorized Error".to_string(),
-                error_code: 4200,
-                status_code: StatusCode::UNAUTHORIZED,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
+            base: ErrorBase::new("Unauthorized Error", 4200, StatusCode::UNAUTHORIZED, reason),
         }
     }
 
-    /// Resource access privilege denial tracking builder.
+    /// The caller is not allowed.
     pub fn forbidden(reason: impl Into<String>) -> Self {
         Errors::ForbiddenError {
-            info: Box::new(ErrorInfo {
-                message: "Forbidden Error".to_string(),
-                error_code: 4300,
-                status_code: StatusCode::FORBIDDEN,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
+            base: ErrorBase::new("Forbidden Error", 4300, StatusCode::FORBIDDEN, reason),
         }
     }
 
-    /// Cryptographic verify, decryption, or message tracking integrity error factory.
+    /// A signature, token or hash does not check out.
     pub fn security(reason: impl Into<String>) -> Self {
         Errors::SecurityError {
-            info: Box::new(ErrorInfo {
-                message: "Security Error".to_string(),
-                error_code: 4400,
-                status_code: StatusCode::UNPROCESSABLE_ENTITY,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
+            base: ErrorBase::new("Security Error", 4400, StatusCode::UNPROCESSABLE_ENTITY, reason),
         }
     }
 
-    /// Standard internal database mapping tracker.
+    /// A database failed.
     pub fn db(reason: impl Into<String>) -> Self {
         Errors::DatabaseError {
-            info: Box::new(ErrorInfo {
-                message: "Database Error".to_string(),
-                error_code: 5100,
-                status_code: StatusCode::INTERNAL_SERVER_ERROR,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
+            base: ErrorBase::new("Database Error", 5100, StatusCode::INTERNAL_SERVER_ERROR, reason),
         }
     }
 
-    /// Stubs development tracking engine constructor.
+    /// The feature is not implemented.
     pub fn not_impl(reason: impl Into<String>) -> Self {
         Errors::FeatureNotImplError {
-            info: Box::new(ErrorInfo {
-                message: "Feature Not Implemented".to_string(),
-                error_code: 5200,
-                status_code: StatusCode::NOT_IMPLEMENTED,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
+            base: ErrorBase::new("Feature Not Implemented", 5200, StatusCode::NOT_IMPLEMENTED, reason),
         }
     }
 
-
-
-    /// File read pipeline error factory.
-    pub fn read(
-        path: impl Into<String>,
-        reason: impl Into<String>,
-    ) -> Self {
+    /// The file `path` could not be read.
+    pub fn read(path: impl Into<String>, reason: impl Into<String>) -> Self {
         Errors::ReadError {
-            info: Box::new(ErrorInfo {
-                message: "Read Error".to_string(),
-                error_code: 5510,
-                status_code: StatusCode::INTERNAL_SERVER_ERROR,
-                details: None,
-                reasons: Vec::new(),
-            }),
+            base: ErrorBase::new("Read Error", 5510, StatusCode::INTERNAL_SERVER_ERROR, reason),
             path: path.into(),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
         }
     }
 
-    /// File write pipeline serialization error factory.
-    pub fn write(
-        path: impl Into<String>,
-        reason: impl Into<String>,
-    ) -> Self {
+    /// The file `path` could not be written.
+    pub fn write(path: impl Into<String>, reason: impl Into<String>) -> Self {
         Errors::WriteError {
-            info: Box::new(ErrorInfo {
-                message: "Write Error".to_string(),
-                error_code: 5520,
-                status_code: StatusCode::INTERNAL_SERVER_ERROR,
-                details: None,
-                reasons: Vec::new(),
-            }),
+            base: ErrorBase::new("Write Error", 5520, StatusCode::INTERNAL_SERVER_ERROR, reason),
             path: path.into(),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
         }
     }
 
-    /// Data transformations parsing evaluation step failure tracker.
+    /// A value could not be parsed.
     pub fn parse(reason: impl Into<String>) -> Self {
         Errors::ParseError {
-            info: Box::new(ErrorInfo {
-                message: "Parse Error".to_string(),
-                error_code: 5530,
-                status_code: StatusCode::BAD_REQUEST,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
+            base: ErrorBase::new("Parse Error", 5530, StatusCode::BAD_REQUEST, reason),
         }
     }
 
-    /// Specialized validation failure factory tailored for Data Space component templates.
+    /// A connector template is not valid; the reason also goes in `details`.
     pub fn validation(reason: impl Into<String>) -> Self {
         let reason = reason.into();
-        Errors::ParseError {
-            info: Box::new(ErrorInfo {
-                message: "Error validating connector template".to_string(),
-                error_code: 5531,
-                status_code: StatusCode::BAD_REQUEST,
-                details: Some(reason.clone()),
-                reasons: Vec::new(),
-            }),
-            reason,
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
-        }
+        let mut base = ErrorBase::new(
+            "Error validating connector template",
+            4500,
+            StatusCode::BAD_REQUEST,
+            reason.clone(),
+        );
+        base.info.details = Some(reason);
+        Errors::ParseError { base }
     }
 
     /// Validation failure carrying every failed check, so the client sees all of them at once.
@@ -294,34 +165,22 @@ impl Errors {
             .map(|r| format!("{}: {}", r.path, r.message))
             .collect::<Vec<_>>()
             .join("; ");
-        Errors::ParseError {
-            info: Box::new(ErrorInfo {
-                message: "Validation failed".to_string(),
-                error_code: 5532,
-                status_code: StatusCode::BAD_REQUEST,
-                details: Some(reason.clone()),
-                reasons,
-            }),
-            reason,
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
-        }
+        let mut base =
+            ErrorBase::new("Validation failed", 4500, StatusCode::BAD_REQUEST, reason.clone());
+        base.info.details = Some(reason);
+        base.info.reasons = reasons;
+        Errors::ParseError { base }
     }
 
-
-    /// High level irregular fallback tracking panic-equivalent entry point factory.
+    /// Unexpected error, for the cases no other variant covers.
     pub fn crazy(reason: impl Into<String>) -> Self {
         Errors::CrazyError {
-            info: Box::new(ErrorInfo {
-                message: "Something unexpected happened".to_string(),
-                error_code: 6000,
-                status_code: StatusCode::INTERNAL_SERVER_ERROR,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
+            base: ErrorBase::new(
+                "Something unexpected happened",
+                6000,
+                StatusCode::INTERNAL_SERVER_ERROR,
+                reason,
+            ),
         }
     }
 }

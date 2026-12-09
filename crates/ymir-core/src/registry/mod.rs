@@ -246,6 +246,3 @@ impl Ownership {
         )
     }
 }
-
-#[cfg(test)]
-mod tests;

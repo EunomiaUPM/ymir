@@ -61,15 +61,15 @@ impl<T: JsonLdType> JsonLd<T> {
         let Value::Object(mut object) = value else {
             return Err(format!("a {} must be a JSON object", T::TYPE));
         };
-        if let Some(context) = object.remove("@context") {
-            if !Self::names(&context, T::CONTEXT) {
-                return Err(format!("@context must be {}", T::CONTEXT));
-            }
+        if let Some(context) = object.remove("@context")
+            && !Self::names(&context, T::CONTEXT)
+        {
+            return Err(format!("@context must be {}", T::CONTEXT));
         }
-        if let Some(kind) = object.remove("@type") {
-            if !Self::names(&kind, T::TYPE) {
-                return Err(format!("@type must be {}", T::TYPE));
-            }
+        if let Some(kind) = object.remove("@type")
+            && !Self::names(&kind, T::TYPE)
+        {
+            return Err(format!("@type must be {}", T::TYPE));
         }
         Ok(Value::Object(object))
     }

@@ -20,13 +20,9 @@ use axum::response::{IntoResponse, Response};
 
 use super::Errors;
 
-/// Axum network boundary translation mapping [`Errors`] to wire-level responses.
-///
-/// Ensures every application-level failure triggers automated downstream structured logging
-/// before serializing the inner [`ErrorInfo`] to network boundaries via JSON payloads.
+/// Logs the error and answers with its status and its [`ErrorInfo`](super::ErrorInfo) as JSON.
 impl IntoResponse for Errors {
     fn into_response(self) -> Response {
-        // Enforces asynchronous structural trace dumping to the tracing subsystem subscriber.
         self.log();
 
         if let Some(body) = self.domain_error().and_then(|e| e.body()) {
@@ -35,14 +31,12 @@ impl IntoResponse for Errors {
 
         let mut info = self.info().clone();
 
-        // Fallback boundary: guarantees client payloads always obtain precise context
-        // by hoisting the inner 'reason' string if no explicit 'details' are set.
+        // Without explicit `details`, the reason goes there.
         if info.details.is_none() {
             info.details = Some(self.reason().to_string());
         }
         let status = info.status_code;
 
-        // Marshals response structures directly into standard Axum tuples.
         (status, Json(info)).into_response()
     }
 }

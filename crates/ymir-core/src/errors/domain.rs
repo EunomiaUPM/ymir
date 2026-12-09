@@ -15,19 +15,17 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::backtrace::Backtrace;
-
-use super::{ErrorClass, ErrorInfo, Errors, HttpContext};
+use super::{ErrorBase, ErrorClass, Errors, HttpContext};
 
 /// Error defined outside ymir-core and carried by [`Errors::Domain`]; its `Display` is the reason.
 pub trait DomainError: std::error::Error + Send + Sync + 'static {
     /// Kind of failure, from which the HTTP, GNAP and gRPC answers are derived.
     fn class(&self) -> ErrorClass;
-    /// Numeric `error_code` of the [`ErrorInfo`].
+    /// Numeric `error_code` of the [`ErrorInfo`](super::ErrorInfo).
     fn code(&self) -> u16;
-    /// Short `message` of the [`ErrorInfo`].
+    /// Short `message` of the [`ErrorInfo`](super::ErrorInfo).
     fn message(&self) -> &'static str;
-    /// Body that replaces the [`ErrorInfo`] in an HTTP answer, for protocols with a fixed shape.
+    /// Body that replaces the [`ErrorInfo`](super::ErrorInfo) in an HTTP answer, for protocols with a fixed shape.
     fn body(&self) -> Option<serde_json::Value> {
         None
     }
@@ -42,21 +40,17 @@ pub trait DomainError: std::error::Error + Send + Sync + 'static {
 }
 
 impl Errors {
-    /// Wraps a [`DomainError`], computing its [`ErrorInfo`] once from the trait.
+    /// Wraps a [`DomainError`], computing its [`ErrorInfo`](super::ErrorInfo) once from the trait.
     pub fn domain(error: impl DomainError) -> Self {
-        let info = ErrorInfo {
-            message: error.message().to_string(),
-            error_code: error.code(),
-            status_code: error.class().status(),
-            details: None,
-            reasons: Vec::new(),
-        };
+        let base = ErrorBase::new(
+            error.message(),
+            error.code(),
+            error.class().status(),
+            error.to_string(),
+        );
         Errors::Domain {
-            info: Box::new(info),
-            reason: error.to_string(),
+            base,
             error: Box::new(error),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
         }
     }
 

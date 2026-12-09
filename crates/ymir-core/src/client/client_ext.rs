@@ -23,8 +23,8 @@ use serde::de::DeserializeOwned;
 
 use crate::errors::Outcome;
 use crate::client::ClientTrait;
-use crate::types::http::HttpBody;
-use crate::utils::ResponseExt;
+use crate::client::HttpBody;
+use crate::client::ResponseExt;
 
 /// Strict shortcuts over [`ClientTrait`]: any non-2xx status becomes a petition error.
 #[async_trait]

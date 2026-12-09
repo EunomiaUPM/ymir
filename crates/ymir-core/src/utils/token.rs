@@ -16,38 +16,30 @@
  */
 
 use crate::errors::{Errors, Outcome};
-use base64::Engine;
-use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use crate::utils::encode_url_safe_no_pad;
 use chrono::Utc;
 use rand::Rng;
 use sha2::{Digest, Sha256};
 
 const CLOCK_SKEW_LEEWAY: i64 = 30;
 
-// ===== CRYPTOGRAPHIC TOKEN GENERATION ============================================================
+// ===== Opaque tokens =============================================================================
 
-/// Generates a high-entropy, 256-bit opaque security token string.
-///
-/// Collects randomness via standard local system thread sources, outputting an unpadded
-/// network-safe Base64URL serialized layout sequence.
+/// A random 256-bit token, base64url without padding.
 pub fn create_opaque_token() -> String {
     let mut bytes = [0u8; 32];
     rand::thread_rng().fill(&mut bytes);
-    URL_SAFE_NO_PAD.encode(&bytes)
+    encode_url_safe_no_pad(bytes)
 }
 
 pub fn hash_token(token: &str) -> String {
-    URL_SAFE_NO_PAD.encode(Sha256::digest(token.as_bytes()))
+    encode_url_safe_no_pad(Sha256::digest(token.as_bytes()))
 }
 
-// ===== TEMPORAL EVALUATION ENGINE ================================================================
+// ===== Token times ===============================================================================
 
-/// Validates an asset issuance time assertion flag (`iat`) against active host machine clock parameters.
-///
-/// # Errors
-/// Returns an [`Errors::ForbiddenError`] if the token context's declared activation milestone sits
-/// inside future temporal horizons.
-pub fn is_active(iat: i64) -> Outcome<()> {
+/// Fails with forbidden if `iat` is in the future, allowing for clock skew.
+pub fn ensure_active(iat: i64) -> Outcome<()> {
     let now = Utc::now().timestamp();
     if now + CLOCK_SKEW_LEEWAY >= iat {
         Ok(())
@@ -56,12 +48,8 @@ pub fn is_active(iat: i64) -> Outcome<()> {
     }
 }
 
-/// Validates an asset absolute lifetime termination barrier flag (`exp`) against host machine clocks.
-///
-/// # Errors
-/// Returns an [`Errors::ForbiddenError`] if active network tracking indicates current milestones
-/// have drifted past expiration thresholds.
-pub fn has_expired(exp: i64) -> Outcome<()> {
+/// Fails with forbidden if `exp` has passed, allowing for clock skew.
+pub fn ensure_not_expired(exp: i64) -> Outcome<()> {
     let now = Utc::now().timestamp();
     if now - CLOCK_SKEW_LEEWAY <= exp {
         Ok(())

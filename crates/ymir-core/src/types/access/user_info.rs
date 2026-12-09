@@ -20,7 +20,8 @@ use serde_json::{Map, Value};
 
 use super::{RolePath, RoleTrait, UserTrait};
 use crate::errors::{BadFormat, Errors, Outcome};
-use crate::utils::{OneOrMany, decode_url_safe_no_pad};
+use crate::types::one_or_many::OneOrMany;
+use crate::utils::decode_url_safe_no_pad;
 
 /// User id of the agent itself when it acts in-process, with no request behind it.
 pub const SYSTEM_USER_ID: &str = "system";
@@ -140,23 +141,6 @@ impl UserInfo {
     pub fn username(&self) -> Option<&str> {
         self.extra.get("preferred_username").and_then(Value::as_str)
     }
-
-//     /// Whether the user may manage an identity holding `role`.
-//     pub fn manages(&self, role: &RolePath) -> bool {
-//         self.is_root() || role.is_below(&self.role)
-//     }
-
-//     /// Fails with a forbidden error unless the user [manages](Self::manages) `role`.
-//     pub fn require_manages(&self, role: &RolePath) -> Outcome<()> {
-//         if self.manages(role) {
-//             Ok(())
-//         } else {
-//             Err(Errors::forbidden(
-//                 format!("forbidden: role '{role}' does not hang below the caller's"),
-//                 None,
-//             ))
-//         }
-//     }
 }
 
 /// The base of the role-tree rules, through the public getters: the rules themselves come from

@@ -38,6 +38,3 @@ impl ResourceError {
         Errors::missing_resource(id.to_string(), format!("{entity_name} not found"))
     }
 }
-
-#[cfg(test)]
-mod tests;

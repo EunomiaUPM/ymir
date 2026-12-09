@@ -22,7 +22,7 @@
 //! `urn`, `serde`, and `uuid`. The generated types are `pub`.
 //!
 //! ```rust,ignore
-//! use ymir::{str_id, urn_id};
+//! use ymir_core::{str_id, urn_id};
 //!
 //! urn_id!(TransferProcessId, gen = "transfer-process");
 //! str_id!(RequestId, CompactString, gen);

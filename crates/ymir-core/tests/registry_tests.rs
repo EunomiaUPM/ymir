@@ -17,7 +17,9 @@
 
 //! Registry and MultiRegistry: conflicts, ownership rules, snapshots and ordering.
 
-use super::*;
+use std::sync::Arc;
+
+use ymir_core::registry::*;
 
 fn plugin(id: &str) -> Origin {
     Origin::Plugin(PluginRef {

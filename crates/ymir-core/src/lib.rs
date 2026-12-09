@@ -15,15 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Base of every ymir crate: errors, id and serde macros, small utils, participants, secrets,
-//! OAuth user types and the shared HTTP client.
+//! Base of every ymir crate: errors, id and serde macros, small utils, shared types (access,
+//! participants, secrets, JSON-LD) and the shared HTTP client.
 
 pub mod errors;
-pub mod id_mac;
 mod macros;
 pub mod registry;
-pub mod secret;
-pub mod serde_utils;
 pub mod types;
 pub mod utils;
 
