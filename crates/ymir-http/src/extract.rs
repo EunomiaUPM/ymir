@@ -97,7 +97,6 @@ pub fn errors_to_error_code(e: &Errors) -> ErrorCode {
     match e {
         // Client-side: Malformed or unmappable inputs
         Errors::FormatError { .. } => ErrorCode::InvalidRequest,
-        Errors::CredentialRequestError { .. } => ErrorCode::InvalidRequest,
         Errors::ParseError { .. } => ErrorCode::InvalidRequest,
         Errors::FeatureNotImplError { .. } => ErrorCode::InvalidRequest,
 
@@ -116,17 +115,12 @@ pub fn errors_to_error_code(e: &Errors) -> ErrorCode {
         Errors::DatabaseError { .. }
         | Errors::ReadError { .. }
         | Errors::WriteError { .. }
-        | Errors::VaultError { .. }
-        | Errors::EnvVarError { .. }
-        | Errors::ModuleNotActiveError { .. }
         | Errors::CrazyError { .. } => ErrorCode::Other("server_error".to_string()),
 
         // Server-side: Errors encountered when executing external network data boundaries
         Errors::PetitionError { .. }
         | Errors::ProviderError { .. }
-        | Errors::ConsumerError { .. }
-        | Errors::AuthorityError { .. }
-        | Errors::WalletError { .. } => ErrorCode::Other("upstream_error".to_string()),
+        | Errors::AuthorityError { .. } => ErrorCode::Other("upstream_error".to_string()),
 
         Errors::Domain { error, .. } => class_to_error_code(error.class()),
     }

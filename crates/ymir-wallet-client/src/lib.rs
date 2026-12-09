@@ -17,6 +17,7 @@
 
 //! Client side of the wallets (fafnir, walt.id): service, identity manager, flow module and router.
 
+pub mod errors;
 pub mod fafnir;
 mod wallet_info;
 mod wallet_trait;

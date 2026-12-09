@@ -23,6 +23,8 @@ use ymir_config::traits::{DidConfigTrait, WalletConfigTrait};
 use ymir_config::types::{DidConfig, HostType};
 use ymir_data::entities::wallet::{did, key, vc};
 use ymir_core::errors::{BadFormat, ErrorInfo, Errors, Outcome};
+
+use crate::errors::WalletErrors;
 use ymir_core::client::ClientTrait;
 use ymir_vault::{VaultService, VaultTrait};
 use crate::WalletTrait;

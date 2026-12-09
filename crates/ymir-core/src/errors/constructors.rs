@@ -16,7 +16,7 @@
  */
 
 use super::{
-    AnyError, BadFormat, CredentialErrorCode, ErrorInfo, ErrorReason, Errors, MissingAction,
+    AnyError, BadFormat, ErrorInfo, ErrorReason, Errors, MissingAction,
     PetitionFailure,
 };
 use http::StatusCode;
@@ -58,28 +58,6 @@ impl Errors {
         }
     }
 
-    /// Factory constructor managing failure boundaries occurring inside Decentralized Wallet engines.
-    pub fn wallet(
-        url: impl Into<String>,
-        method: impl Into<String>,
-        http_code: Option<StatusCode>,
-        reason: impl Into<String>,
-        source: Option<AnyError>,
-    ) -> Self {
-        Errors::WalletError {
-            info: Box::new(ErrorInfo {
-                message: "Wallet Error".to_string(),
-                error_code: 1200,
-                status_code: StatusCode::BAD_GATEWAY,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            ctx: Errors::build_ctx(http_code, url, method),
-            reason: reason.into(),
-            source,
-            backtrace: Box::new(Backtrace::capture()),
-        }
-    }
 
     /// Factory constructor processing operational failures under the Provider role context.
     pub fn provider(
@@ -121,28 +99,6 @@ impl Errors {
         }
     }
 
-    /// Factory constructor processing operational failures under the Consumer role context.
-    pub fn consumer(
-        url: impl Into<String>,
-        method: impl Into<String>,
-        http_code: Option<StatusCode>,
-        reason: impl Into<String>,
-        source: Option<AnyError>,
-    ) -> Self {
-        Errors::ConsumerError {
-            info: Box::new(ErrorInfo {
-                message: "Consumer Error".to_string(),
-                error_code: 1400,
-                status_code: StatusCode::BAD_GATEWAY,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            ctx: Errors::build_ctx(http_code, url, method),
-            reason: reason.into(),
-            source,
-            backtrace: Box::new(Backtrace::capture()),
-        }
-    }
 
     /// Factory constructor tracking infrastructure or handshake failures inside external Authorization Servers.
     pub fn authority(
@@ -255,22 +211,6 @@ impl Errors {
         }
     }
 
-    /// A refused Credential Request (OID4VCI 1.0 §8.3.1.2): 400 with its code.
-    pub fn credential_request(code: CredentialErrorCode, reason: impl Into<String>) -> Self {
-        Errors::CredentialRequestError {
-            info: Box::new(ErrorInfo {
-                message: "Credential Request Error".to_string(),
-                error_code: 3130,
-                status_code: StatusCode::BAD_REQUEST,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            code,
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
-        }
-    }
 
     /// Standard identity validation tracking builder.
     pub fn unauthorized(reason: impl Into<String>, source: Option<AnyError>) -> Self {
@@ -352,37 +292,7 @@ impl Errors {
         }
     }
 
-    /// Runtime application setting extraction failure constructor.
-    pub fn env_var(reason: impl Into<String>, source: Option<AnyError>) -> Self {
-        Errors::EnvVarError {
-            info: Box::new(ErrorInfo {
-                message: "Environment Variable Error".to_string(),
-                error_code: 5300,
-                status_code: StatusCode::INTERNAL_SERVER_ERROR,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            reason: reason.into(),
-            source,
-            backtrace: Box::new(Backtrace::capture()),
-        }
-    }
 
-    /// Dynamic configurations operational module gating check failure builder.
-    pub fn not_active(reason: impl Into<String>, source: Option<AnyError>) -> Self {
-        Errors::ModuleNotActiveError {
-            info: Box::new(ErrorInfo {
-                message: "Module Not Active Error".to_string(),
-                error_code: 5400,
-                status_code: StatusCode::INTERNAL_SERVER_ERROR,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            reason: reason.into(),
-            source,
-            backtrace: Box::new(Backtrace::capture()),
-        }
-    }
 
     /// File read pipeline error factory.
     pub fn read(
@@ -480,21 +390,6 @@ impl Errors {
         }
     }
 
-    /// Hardware enclave or cryptographic Key Vault subsystem failure tracking builder.
-    pub fn vault(reason: impl Into<String>, source: Option<AnyError>) -> Self {
-        Errors::VaultError {
-            info: Box::new(ErrorInfo {
-                message: "Vault Error".to_string(),
-                error_code: 5600,
-                status_code: StatusCode::INTERNAL_SERVER_ERROR,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            reason: reason.into(),
-            source,
-            backtrace: Box::new(Backtrace::capture()),
-        }
-    }
 
     /// High level irregular fallback tracking panic-equivalent entry point factory.
     pub fn crazy(reason: impl Into<String>, source: Option<AnyError>) -> Self {

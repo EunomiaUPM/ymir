@@ -15,6 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+pub mod errors;
 pub mod example;
 pub mod fake_vault;
 pub mod global;

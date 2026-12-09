@@ -32,6 +32,8 @@ use vaultrs::sys::mount;
 
 use ymir_config::traits::DatabaseConfigTrait;
 use ymir_core::errors::{Errors, Outcome};
+
+use crate::errors::VaultErrors;
 use crate::example::{or_example, stored};
 use crate::{DbPoolConnector, VaultTrait};
 use ymir_core::types::secrets::{DbSecrets, StringHelper};

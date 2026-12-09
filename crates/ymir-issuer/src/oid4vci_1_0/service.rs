@@ -31,10 +31,11 @@ use ymir_crypto::capabilities::{Signer, Verifier};
 use ymir_config::traits::HostsConfigTrait;
 use ymir_config::types::HostType;
 use ymir_data::entities::shared::issuance;
-use ymir_core::errors::CredentialErrorCode::{
+use ymir_oid4vc::errors::CredentialErrorCode::{
     InvalidCredentialRequest, InvalidNonce, InvalidProof, UnknownCredentialConfiguration,
 };
 use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_oid4vc::errors::CredentialErrors;
 use ymir_vault::{VaultService, VaultTrait};
 use ymir_crypto::dids::Did;
 use ymir_gnap::grant_request::GrantRequestKind;

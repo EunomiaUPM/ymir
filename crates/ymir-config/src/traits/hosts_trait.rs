@@ -18,6 +18,8 @@
 use crate::types::{CommonHostsConfig, HostConfig, HostType};
 use ymir_core::errors::Errors;
 
+use crate::errors::ConfigErrors;
+
 /// Shared behavior for component matrices managing multi-transport endpoints.
 pub trait HostsConfigTrait {
     // ===== EXTRACTION ANCHORS ====================================================================
@@ -72,7 +74,7 @@ pub trait HostsConfigTrait {
     /// Internally maps individual transport taxonomies against current host configuration tracks.
     ///
     /// # Panics
-    /// Dispatches an unrecoverable stack frame panic via [`Errors::ModuleNotActiveError`]
+    /// Dispatches an unrecoverable stack frame panic via [`ConfigError::ModuleNotActive`](crate::errors::ConfigError::ModuleNotActive)
     /// if the chosen target transport configuration route remains undefined on host systems.
     fn get_helper(&self, host_type: HostType) -> &HostConfig {
         let host = match host_type {

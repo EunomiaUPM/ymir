@@ -39,25 +39,19 @@ impl Errors {
         let details = Some(details.into());
         match &mut self {
             Errors::PetitionError { info, .. } => info.details = details,
-            Errors::WalletError { info, .. } => info.details = details,
             Errors::ProviderError { info, .. } => info.details = details,
-            Errors::ConsumerError { info, .. } => info.details = details,
             Errors::AuthorityError { info, .. } => info.details = details,
             Errors::MissingActionError { info, .. } => info.details = details,
             Errors::MissingResourceError { info, .. } => info.details = details,
             Errors::ReadError { info, .. } => info.details = details,
             Errors::WriteError { info, .. } => info.details = details,
             Errors::FormatError { info, .. } => info.details = details,
-            Errors::CredentialRequestError { info, .. } => info.details = details,
             Errors::UnauthorizedError { info, .. } => info.details = details,
             Errors::ForbiddenError { info, .. } => info.details = details,
             Errors::SecurityError { info, .. } => info.details = details,
             Errors::DatabaseError { info, .. } => info.details = details,
             Errors::FeatureNotImplError { info, .. } => info.details = details,
-            Errors::EnvVarError { info, .. } => info.details = details,
-            Errors::ModuleNotActiveError { info, .. } => info.details = details,
             Errors::ParseError { info, .. } => info.details = details,
-            Errors::VaultError { info, .. } => info.details = details,
             Errors::CrazyError { info, .. } => info.details = details,
             Errors::Domain { info, .. } => info.details = details,
         }
@@ -65,29 +59,30 @@ impl Errors {
     }
 
     /// Sets the underlying error that caused this one.
-    pub fn with_source(mut self, error: impl std::error::Error + Send + Sync + 'static) -> Self {
-        let new: AnyError = Box::new(error);
+    pub fn with_source(self, error: impl std::error::Error + Send + Sync + 'static) -> Self {
+        self.with_boxed_source(Some(Box::new(error)))
+    }
+
+    /// Sets the underlying error, already boxed; `None` leaves the error as it is.
+    pub fn with_boxed_source(mut self, error: Option<AnyError>) -> Self {
+        let Some(new) = error else {
+            return self;
+        };
         match &mut self {
             Errors::PetitionError { source, .. }
-            | Errors::WalletError { source, .. }
             | Errors::ProviderError { source, .. }
-            | Errors::ConsumerError { source, .. }
             | Errors::AuthorityError { source, .. }
             | Errors::MissingActionError { source, .. }
             | Errors::MissingResourceError { source, .. }
             | Errors::ReadError { source, .. }
             | Errors::WriteError { source, .. }
             | Errors::FormatError { source, .. }
-            | Errors::CredentialRequestError { source, .. }
             | Errors::UnauthorizedError { source, .. }
             | Errors::ForbiddenError { source, .. }
             | Errors::SecurityError { source, .. }
             | Errors::DatabaseError { source, .. }
             | Errors::FeatureNotImplError { source, .. }
-            | Errors::EnvVarError { source, .. }
-            | Errors::ModuleNotActiveError { source, .. }
             | Errors::ParseError { source, .. }
-            | Errors::VaultError { source, .. }
             | Errors::CrazyError { source, .. }
             | Errors::Domain { source, .. } => *source = Some(new),
         }
@@ -100,9 +95,7 @@ impl Errors {
     pub fn with_method<S: Into<String>>(mut self, method: S) -> Self {
         match &mut self {
             Errors::PetitionError { ctx, .. }
-            | Errors::WalletError { ctx, .. }
             | Errors::ProviderError { ctx, .. }
-            | Errors::ConsumerError { ctx, .. }
             | Errors::AuthorityError { ctx, .. } => ctx.method = method.into(),
             _ => {}
         }
@@ -113,25 +106,19 @@ impl Errors {
     pub fn info(&self) -> &ErrorInfo {
         match self {
             Errors::PetitionError { info, .. } => info,
-            Errors::WalletError { info, .. } => info,
             Errors::ProviderError { info, .. } => info,
-            Errors::ConsumerError { info, .. } => info,
             Errors::AuthorityError { info, .. } => info,
             Errors::MissingActionError { info, .. } => info,
             Errors::MissingResourceError { info, .. } => info,
             Errors::ReadError { info, .. } => info,
             Errors::WriteError { info, .. } => info,
             Errors::FormatError { info, .. } => info,
-            Errors::CredentialRequestError { info, .. } => info,
             Errors::UnauthorizedError { info, .. } => info,
             Errors::ForbiddenError { info, .. } => info,
             Errors::SecurityError { info, .. } => info,
             Errors::DatabaseError { info, .. } => info,
             Errors::FeatureNotImplError { info, .. } => info,
-            Errors::EnvVarError { info, .. } => info,
-            Errors::ModuleNotActiveError { info, .. } => info,
             Errors::ParseError { info, .. } => info,
-            Errors::VaultError { info, .. } => info,
             Errors::CrazyError { info, .. } => info,
             Errors::Domain { info, .. } => info,
         }
@@ -141,10 +128,12 @@ impl Errors {
     pub fn context(&self) -> String {
         let ctx = match self {
             Errors::PetitionError { ctx, .. } => ctx,
-            Errors::WalletError { ctx, .. } => ctx,
             Errors::ProviderError { ctx, .. } => ctx,
-            Errors::ConsumerError { ctx, .. } => ctx,
             Errors::AuthorityError { ctx, .. } => ctx,
+            Errors::Domain { error, .. } => match error.context() {
+                Some(ctx) => ctx,
+                None => return "".to_string(),
+            },
             _ => return "".to_string(),
         };
 
@@ -203,19 +192,7 @@ impl Errors {
                 backtrace,
                 ..
             }
-            | Errors::WalletError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
             | Errors::ProviderError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
-            | Errors::ConsumerError {
                 reason,
                 source,
                 backtrace,
@@ -257,12 +234,6 @@ impl Errors {
                 backtrace,
                 ..
             }
-            | Errors::CredentialRequestError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
             | Errors::UnauthorizedError {
                 reason,
                 source,
@@ -293,25 +264,7 @@ impl Errors {
                 backtrace,
                 ..
             }
-            | Errors::EnvVarError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
-            | Errors::ModuleNotActiveError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
             | Errors::ParseError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
-            | Errors::VaultError {
                 reason,
                 source,
                 backtrace,
@@ -344,25 +297,19 @@ impl Errors {
     pub fn reason(&self) -> &str {
         match self {
             Errors::PetitionError { reason, .. }
-            | Errors::WalletError { reason, .. }
             | Errors::ProviderError { reason, .. }
-            | Errors::ConsumerError { reason, .. }
             | Errors::AuthorityError { reason, .. }
             | Errors::MissingActionError { reason, .. }
             | Errors::MissingResourceError { reason, .. }
             | Errors::ReadError { reason, .. }
             | Errors::WriteError { reason, .. }
             | Errors::FormatError { reason, .. }
-            | Errors::CredentialRequestError { reason, .. }
             | Errors::UnauthorizedError { reason, .. }
             | Errors::ForbiddenError { reason, .. }
             | Errors::SecurityError { reason, .. }
             | Errors::DatabaseError { reason, .. }
             | Errors::FeatureNotImplError { reason, .. }
-            | Errors::EnvVarError { reason, .. }
-            | Errors::ModuleNotActiveError { reason, .. }
             | Errors::ParseError { reason, .. }
-            | Errors::VaultError { reason, .. }
             | Errors::CrazyError { reason, .. }
             | Errors::Domain { reason, .. } => reason.as_str(),
         }

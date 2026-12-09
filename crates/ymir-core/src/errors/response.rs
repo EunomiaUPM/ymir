@@ -16,8 +16,6 @@
  */
 
 use axum::Json;
-use axum::http::StatusCode;
-use serde_json::json;
 use axum::response::{IntoResponse, Response};
 
 use super::Errors;
@@ -30,11 +28,6 @@ impl IntoResponse for Errors {
     fn into_response(self) -> Response {
         // Enforces asynchronous structural trace dumping to the tracing subsystem subscriber.
         self.log();
-
-        if let Errors::CredentialRequestError { code, reason, .. } = &self {
-            let body = json!({ "error": code.as_str(), "error_description": reason });
-            return (StatusCode::BAD_REQUEST, Json(body)).into_response();
-        }
 
         if let Some(body) = self.domain_error().and_then(|e| e.body()) {
             return (self.info().status_code, Json(body)).into_response();

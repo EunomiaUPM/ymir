@@ -17,7 +17,7 @@
 
 use std::backtrace::Backtrace;
 
-use super::{ErrorClass, ErrorInfo, Errors};
+use super::{ErrorClass, ErrorInfo, Errors, HttpContext};
 
 /// Error defined outside ymir-core and carried by [`Errors::Domain`]; its `Display` is the reason.
 pub trait DomainError: std::error::Error + Send + Sync + 'static {
@@ -29,6 +29,10 @@ pub trait DomainError: std::error::Error + Send + Sync + 'static {
     fn message(&self) -> &'static str;
     /// Body that replaces the [`ErrorInfo`] in an HTTP answer, for protocols with a fixed shape.
     fn body(&self) -> Option<serde_json::Value> {
+        None
+    }
+    /// Remote call that failed, when the error comes from one; shown in the log.
+    fn context(&self) -> Option<&HttpContext> {
         None
     }
 }
