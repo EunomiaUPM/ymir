@@ -126,7 +126,7 @@ impl TrustListWorker {
         for country in &filter.countries {
             let read = match lotl.pointer(country) {
                 Some(pointer) => self.read_country(pointer.url.clone(), filter).await,
-                None => Err(Errors::missing_resource(country.clone(), format!("The LOTL has no list for {country}"), None)),
+                None => Err(Errors::missing_resource(country.clone(), format!("The LOTL has no list for {country}"))),
             };
             match read {
                 Ok((info, found)) => {
@@ -225,12 +225,12 @@ impl BackgroundWorker for TrustListWorker {
 async fn fetch(url: &str) -> Outcome<Vec<u8>> {
     let response = http_client().get(url, None).await?;
     if !response.status().is_success() {
-        return Err(Errors::read(url, format!("{url} answered {}", response.status()), None));
+        return Err(Errors::read(url, format!("{url} answered {}", response.status())));
     }
     let bytes = response
         .bytes()
         .await
-        .map_err(|e| Errors::read(url, format!("{url} not read"), Some(Box::new(e))))?;
+        .map_err(|e| Errors::read(url, format!("{url} not read")).with_source(e))?;
     Ok(bytes.to_vec())
 }
 

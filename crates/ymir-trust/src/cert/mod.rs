@@ -53,13 +53,12 @@ impl CertDecision {
     /// its `organizationIdentifier`).
     pub fn require_qualified_organisation(&self) -> Outcome<()> {
         if !self.profile.qualified {
-            return Err(Errors::security(format!("{} is not an EU qualified certificate", self.subject), None));
+            return Err(Errors::security(format!("{} is not an EU qualified certificate", self.subject)));
         }
         if self.organization_identifier.is_none() {
             let whose = if self.profile.for_natural_person() { "a natural person" } else { "no organisation" };
             return Err(Errors::security(
                 format!("{} is issued to {whose}: it has no organizationIdentifier", self.subject),
-                None,
             ));
         }
         Ok(())
@@ -71,7 +70,7 @@ impl CertDecision {
     pub fn require_not_revoked(&self) -> Outcome<()> {
         match &self.revocation {
             Some(RevocationStatus::Revoked { source, .. }) => {
-                Err(Errors::security(format!("{} is revoked ({source})", self.subject), None))
+                Err(Errors::security(format!("{} is revoked ({source})", self.subject)))
             }
             _ => Ok(()),
         }
@@ -82,7 +81,6 @@ impl CertDecision {
         match &self.revocation {
             Some(RevocationStatus::Unknown { why }) => Err(Errors::security(
                 format!("{}: revocation could not be checked ({why})", self.subject),
-                None,
             )),
             _ => Ok(()),
         }

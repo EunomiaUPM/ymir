@@ -115,7 +115,7 @@ pub fn parse(xml: &[u8]) -> Outcome<TrustList> {
 
     loop {
         let event = reader.read_event_into(&mut buf).map_err(|e| {
-            Errors::format(BadFormat::Received, "Trusted list is not valid XML", Some(Box::new(e)))
+            Errors::format(BadFormat::Received, "Trusted list is not valid XML").with_source(e)
         })?;
         match event {
             Event::Start(e) => {
@@ -141,7 +141,7 @@ pub fn parse(xml: &[u8]) -> Outcome<TrustList> {
             }
             Event::Text(t) => {
                 let text = t.unescape().map_err(|e| {
-                    Errors::format(BadFormat::Received, "Trusted list text not readable", Some(Box::new(e)))
+                    Errors::format(BadFormat::Received, "Trusted list text not readable").with_source(e)
                 })?;
                 let text = text.trim().to_string();
                 let p: Vec<&str> = path.iter().map(String::as_str).collect();

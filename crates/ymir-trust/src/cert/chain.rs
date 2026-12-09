@@ -75,13 +75,12 @@ impl CertTrust for ChainValidator {
     async fn check(&self, chain: &[Certificate]) -> Outcome<CertDecision> {
         let leaf = chain
             .first()
-            .ok_or_else(|| Errors::security("No certificate to check", None))?;
+            .ok_or_else(|| Errors::security("No certificate to check"))?;
         let anchors = self.anchors.anchors();
         // A participant is never an authority: a self-signed certificate set as anchor does not pass.
         if anchors.iter().any(|a| a.cert.der() == leaf.der()) {
             return Err(Errors::security(
                 format!("{} is a trust anchor itself, not a certificate one issued", leaf.subject()),
-                None,
             ));
         }
 
@@ -101,25 +100,23 @@ impl CertTrust for ChainValidator {
                 return Ok(decision);
             }
             let up = signed_by(&current, chain[1..].iter().map(|c| (c, c)))?.ok_or_else(|| {
-                Errors::security(format!("{} does not reach a trust anchor", current.subject()), None)
+                Errors::security(format!("{} does not reach a trust anchor", current.subject()))
             })?;
             if up.der() == current.der() {
                 return Err(Errors::security(
                     format!("{} is self-signed and not a trust anchor", current.subject()),
-                    None,
                 ));
             }
             if !up.is_ca() || !up.can_sign_certs() {
                 return Err(Errors::security(
                     format!("{} is not a certification authority", up.subject()),
-                    None,
                 ));
             }
             path.push(up.subject());
             links.push(up.clone());
             current = up.clone();
         }
-        Err(Errors::security("Certificate chain too long", None))
+        Err(Errors::security("Certificate chain too long"))
     }
 }
 

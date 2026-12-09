@@ -145,7 +145,7 @@ impl Certificate {
     pub fn chain_from_pem(pem: &str) -> Outcome<Vec<Self>> {
         let mut chain = Vec::new();
         for block in Pem::iter_from_buffer(pem.trim().as_bytes()) {
-            let block = block.map_err(|e| Errors::parse("Failed to parse PEM bundle", Some(Box::new(e))))?;
+            let block = block.map_err(|e| Errors::parse("Failed to parse PEM bundle").with_source(e))?;
             if block.label == "CERTIFICATE" {
                 chain.push(Self::try_from_der(&block.contents)?);
             }
@@ -170,11 +170,11 @@ impl Certificate {
     /// Checks that `issuer`'s key signed this certificate.
     pub fn verify_signed_by(&self, issuer: &Certificate) -> Outcome<()> {
         let (_, cert) = X509Certificate::from_der(&self.der)
-            .map_err(|e| Errors::parse("Failed to re-parse certificate", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Failed to re-parse certificate").with_source(e))?;
         let (_, up) = X509Certificate::from_der(&issuer.der)
-            .map_err(|e| Errors::parse("Failed to re-parse issuer certificate", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Failed to re-parse issuer certificate").with_source(e))?;
         cert.verify_signature(Some(up.public_key()))
-            .map_err(|e| Errors::security("Certificate not signed by its issuer", Some(Box::new(e))))
+            .map_err(|e| Errors::security("Certificate not signed by its issuer").with_source(e))
     }
 
     /// Its QCStatements and policies; what does not parse is left out.
