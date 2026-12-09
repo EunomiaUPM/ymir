@@ -21,16 +21,17 @@ use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
-use ymir_oauth::{Owner, OwnerScope};
 use chrono::Utc;
-use ymir_data::paginated_spec::{Page, Sort};
-use ymir_core::secret::Secret;
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait,
-    QueryFilter, QueryTrait,
+    ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter,
+    QueryTrait,
 };
 use uuid::Uuid;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::secret::Secret;
+use ymir_data::db::Executor;
+use ymir_data::paginated_spec::{Page, Sort};
+use ymir_oauth::{Owner, OwnerScope};
 
 use crate::data::repo::EventSubscriptionRepo;
 use crate::data::sea_orm::orm::subscription;
@@ -41,20 +42,26 @@ use crate::entities::subscription::SubscriptionRecord;
 use crate::entities::topic::Topic;
 use crate::entities::topic_pattern::TopicPattern;
 
+type ActiveSubsCache = Arc<RwLock<Option<(Instant, Vec<SubscriptionRecord>)>>>;
+
 #[derive(Clone)]
 pub struct SeaOrmSubscriptionRepo {
-    db: DatabaseConnection,
+    db: Executor,
     // Short-lived cache avoids polling active subscriptions on every emitted event.
-    active_cache: Arc<RwLock<Option<(Instant, Vec<SubscriptionRecord>)>>>,
+    active_cache: ActiveSubsCache,
 }
 
 impl SeaOrmSubscriptionRepo {
     const CACHE_TTL: Duration = Duration::from_secs(2);
 
-    pub fn new(db: DatabaseConnection) -> Self {
+    pub fn new(db: impl Into<Executor>) -> Self {
+        Self::with_cache(db, Arc::new(RwLock::new(None)))
+    }
+
+    pub fn with_cache(db: impl Into<Executor>, active_cache: ActiveSubsCache) -> Self {
         Self {
-            db,
-            active_cache: Arc::new(RwLock::new(None)),
+            db: db.into(),
+            active_cache,
         }
     }
 
@@ -154,7 +161,11 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
     ) -> Outcome<Option<SubscriptionRecord>> {
         let model = subscription::Entity::find()
             .filter(subscription::Column::Id.eq(id))
-            .filter(scope.condition(subscription::Column::UserId, subscription::Column::UserRole, subscription::Column::Visibility))
+            .filter(scope.condition(
+                subscription::Column::UserId,
+                subscription::Column::UserRole,
+                subscription::Column::Visibility,
+            ))
             .one(&self.db)
             .await
             .map_err(|e| Errors::db("failed to query subscription", Some(Box::new(e))))?;
@@ -174,7 +185,11 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
         sort: &Sort,
     ) -> Outcome<(Vec<SubscriptionRecord>, u64)> {
         let query = subscription::Entity::find()
-            .filter(scope.condition(subscription::Column::UserId, subscription::Column::UserRole, subscription::Column::Visibility))
+            .filter(scope.condition(
+                subscription::Column::UserId,
+                subscription::Column::UserRole,
+                subscription::Column::Visibility,
+            ))
             .apply_if(filter.active, |q, a| {
                 q.filter(subscription::Column::Active.eq(a))
             });
@@ -211,7 +226,11 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
     ) -> Outcome<SubscriptionRecord> {
         let model = subscription::Entity::find()
             .filter(subscription::Column::Id.eq(id))
-            .filter(scope.condition(subscription::Column::UserId, subscription::Column::UserRole, subscription::Column::Visibility))
+            .filter(scope.condition(
+                subscription::Column::UserId,
+                subscription::Column::UserRole,
+                subscription::Column::Visibility,
+            ))
             .one(&self.db)
             .await
             .map_err(|e| Errors::db("failed to find subscription", Some(Box::new(e))))?
@@ -260,7 +279,11 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
     async fn delete_subscription(&self, scope: &OwnerScope, id: &str) -> Outcome<()> {
         subscription::Entity::delete_many()
             .filter(subscription::Column::Id.eq(id))
-            .filter(scope.condition(subscription::Column::UserId, subscription::Column::UserRole, subscription::Column::Visibility))
+            .filter(scope.condition(
+                subscription::Column::UserId,
+                subscription::Column::UserRole,
+                subscription::Column::Visibility,
+            ))
             .exec(&self.db)
             .await
             .map_err(|e| Errors::db("failed to delete subscription", Some(Box::new(e))))?;
@@ -277,7 +300,9 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
         let records = self.load_active().await?;
         let matching = records
             .into_iter()
-            .filter(|record| record.matches(topic) && OwnerScope::seeing(&record.owner).admits_owner(owner))
+            .filter(|record| {
+                record.matches(topic) && OwnerScope::seeing(&record.owner).admits_owner(owner)
+            })
             .collect();
         Ok(matching)
     }

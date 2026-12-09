@@ -18,14 +18,15 @@
 //! Dead letter repository.
 
 use async_trait::async_trait;
-use ymir_oauth::OwnerScope;
 use chrono::Utc;
-use ymir_data::paginated_spec::{Page, Sort};
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait,
-    QueryFilter, QueryTrait,
+    ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter,
+    QueryTrait,
 };
 use ymir_core::errors::{Errors, Outcome};
+use ymir_data::db::Executor;
+use ymir_data::paginated_spec::{Page, Sort};
+use ymir_oauth::OwnerScope;
 
 use crate::data::repo::EventDeadLetterRepo;
 use crate::data::sea_orm::orm::dead_letter;
@@ -36,12 +37,12 @@ use crate::entities::queries::DeadLetterFilter;
 
 #[derive(Clone)]
 pub struct SeaOrmDeadLetterRepo {
-    db: DatabaseConnection,
+    db: Executor,
 }
 
 impl SeaOrmDeadLetterRepo {
-    pub fn new(db: DatabaseConnection) -> Self {
-        Self { db }
+    pub fn new(db: impl Into<Executor>) -> Self {
+        Self { db: db.into() }
     }
 }
 
@@ -65,7 +66,11 @@ impl EventDeadLetterRepo for SeaOrmDeadLetterRepo {
     ) -> Outcome<Option<DeadLetterRecord>> {
         let model = dead_letter::Entity::find()
             .filter(dead_letter::Column::Id.eq(id))
-            .filter(scope.condition(dead_letter::Column::UserId, dead_letter::Column::UserRole, dead_letter::Column::Visibility))
+            .filter(scope.condition(
+                dead_letter::Column::UserId,
+                dead_letter::Column::UserRole,
+                dead_letter::Column::Visibility,
+            ))
             .one(&self.db)
             .await
             .map_err(|e| Errors::db("failed to query dead letter", Some(Box::new(e))))?;
@@ -85,7 +90,11 @@ impl EventDeadLetterRepo for SeaOrmDeadLetterRepo {
         sort: &Sort,
     ) -> Outcome<(Vec<DeadLetterRecord>, u64)> {
         let query = dead_letter::Entity::find()
-            .filter(scope.condition(dead_letter::Column::UserId, dead_letter::Column::UserRole, dead_letter::Column::Visibility))
+            .filter(scope.condition(
+                dead_letter::Column::UserId,
+                dead_letter::Column::UserRole,
+                dead_letter::Column::Visibility,
+            ))
             .apply_if(filter.status.clone(), |q, s| {
                 q.filter(dead_letter::Column::Status.eq(s))
             });
@@ -136,7 +145,11 @@ impl EventDeadLetterRepo for SeaOrmDeadLetterRepo {
     async fn delete_dead_letter(&self, scope: &OwnerScope, id: &str) -> Outcome<()> {
         dead_letter::Entity::delete_many()
             .filter(dead_letter::Column::Id.eq(id))
-            .filter(scope.condition(dead_letter::Column::UserId, dead_letter::Column::UserRole, dead_letter::Column::Visibility))
+            .filter(scope.condition(
+                dead_letter::Column::UserId,
+                dead_letter::Column::UserRole,
+                dead_letter::Column::Visibility,
+            ))
             .exec(&self.db)
             .await
             .map_err(|e| Errors::db("failed to delete dead letter", Some(Box::new(e))))?;

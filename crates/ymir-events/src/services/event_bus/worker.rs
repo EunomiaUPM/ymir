@@ -21,16 +21,16 @@ use std::str::FromStr;
 use std::sync::{Arc, LazyLock};
 
 use chrono::Utc;
-use ymir_module_loader::workers::BackgroundWorker;
-use ymir_oauth::OwnerScope;
 use opentelemetry::global;
 use opentelemetry::metrics::Counter;
-use tokio::sync::Semaphore;
+use tokio::sync::{Notify, Semaphore};
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, error, info, warn};
 use urn::Urn;
 use uuid::Uuid;
 use ymir_core::errors::Outcome;
+use ymir_module_loader::workers::BackgroundWorker;
+use ymir_oauth::OwnerScope;
 
 use crate::data::repo::{
     EventDeadLetterRepo, EventDeliveryRepo, EventStoreRepo, EventSubscriptionRepo,
@@ -58,6 +58,7 @@ pub struct RetryWorker {
     dispatcher: Arc<EventDispatcher>,
     policy: RetryPolicy,
     concurrency_limit: usize,
+    notify: Arc<Notify>,
 }
 
 impl RetryWorker {
@@ -77,7 +78,14 @@ impl RetryWorker {
             dispatcher,
             policy,
             concurrency_limit: 10,
+            notify: Arc::new(Notify::new()),
         }
+    }
+
+    /// Attaches a wakeup handle triggered when [`OutboxDispatcher`] enqueues fresh deliveries.
+    pub fn with_notify(mut self, notify: Arc<Notify>) -> Self {
+        self.notify = notify;
+        self
     }
 
     /// Set maximum concurrent HTTP delivery tasks.
@@ -137,6 +145,19 @@ impl RetryWorker {
         }
 
         Ok(count)
+    }
+
+    async fn drain_due(&self) {
+        loop {
+            match self.process_batch().await {
+                Ok(count) if count >= 50 => continue,
+                Ok(_) => break,
+                Err(e) => {
+                    error!(error = %e, "Error during retry worker batch execution");
+                    break;
+                }
+            }
+        }
     }
 
     // Execute retry attempt for a single delivery record.
@@ -335,10 +356,11 @@ impl BackgroundWorker for RetryWorker {
                     info!("Event bus retry worker received cancellation signal, stopping");
                     break;
                 }
+                _ = self.notify.notified() => {
+                    self.drain_due().await;
+                }
                 _ = ticker.tick() => {
-                    if let Err(e) = self.process_batch().await {
-                        error!(error = %e, "Error during retry worker batch execution");
-                    }
+                    self.drain_due().await;
                 }
             }
         }

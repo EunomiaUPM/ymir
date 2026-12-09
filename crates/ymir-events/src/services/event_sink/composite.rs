@@ -17,23 +17,26 @@
 
 //! Multi-sink event pipeline: normalizes node identity and fans out across configured sinks.
 
-use std::sync::{Arc, LazyLock};
+use std::sync::{Arc, LazyLock, Mutex};
 
 use async_trait::async_trait;
 use opentelemetry::metrics::Counter;
 use opentelemetry::{KeyValue, global};
 use tracing::warn;
-use ymir_module_loader::workers::BackgroundWorker;
-use ymir_config::types::{EventNodeIdentity, EventsConfig, KafkaFailureMode};
+#[cfg(feature = "kafka")]
+use ymir_config::types::KafkaFailureMode;
+use ymir_config::types::{EventNodeIdentity, EventsConfig};
 use ymir_core::errors::{Errors, Outcome};
+use ymir_data::db::UnitOfWork;
+use ymir_module_loader::workers::BackgroundWorker;
 
 use crate::data::repo::EventOutboxRepo;
 use crate::entities::envelope::EventEnvelope;
+use crate::services::event_sink::EventSinkTrait;
 use crate::services::event_sink::noop::NoopEventSink;
 use crate::services::event_sink::otlp::OtlpEventSink;
 use crate::services::event_sink::remote_bus::RemoteBusSink;
 use crate::services::event_sink::stdout_json::TracingJsonSink;
-use crate::services::event_sink::EventSinkTrait;
 
 #[cfg(feature = "kafka")]
 use crate::services::event_sink::kafka::{KafkaEventSink, KafkaOutboxWorker};
@@ -165,6 +168,98 @@ impl EventSinkTrait for CompositeEventSink {
             Some(err) => Err(err),
             None => Ok(()),
         }
+    }
+
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        uow.executor()?;
+        let mut scoped_sinks = Vec::new();
+        let mut post_commit_sinks = Vec::new();
+        let mut any_transactional = false;
+
+        for entry in &self.sinks {
+            if let Some(tx_sink) = entry.sink.within(uow) {
+                any_transactional = true;
+                scoped_sinks.push(RegisteredSink {
+                    name: entry.name,
+                    critical: entry.critical,
+                    sink: tx_sink,
+                });
+            } else if !entry.critical {
+                post_commit_sinks.push(entry.clone());
+            } else {
+                scoped_sinks.push(entry.clone());
+            }
+        }
+
+        if !any_transactional {
+            return None;
+        }
+
+        if !post_commit_sinks.is_empty() {
+            let buffer: Arc<Mutex<Vec<EventEnvelope>>> = Arc::new(Mutex::new(Vec::new()));
+            let commit_buffer = buffer.clone();
+            uow.on_commit(move || {
+                let drained = std::mem::take(
+                    &mut *commit_buffer
+                        .lock()
+                        .unwrap_or_else(|poisoned| poisoned.into_inner()),
+                );
+                if drained.is_empty() {
+                    return;
+                }
+                if let Ok(handle) = tokio::runtime::Handle::try_current() {
+                    handle.spawn(async move {
+                        let detail = format!("post_commit_batch={}", drained.len());
+                        let mut ignored = None;
+                        for entry in &post_commit_sinks {
+                            if let Err(err) = entry.sink.emit_envelopes(drained.clone()).await {
+                                Self::handle_sink_error(
+                                    entry.name,
+                                    false,
+                                    drained.len() as u64,
+                                    &detail,
+                                    err,
+                                    &mut ignored,
+                                );
+                            }
+                        }
+                    });
+                }
+            });
+            scoped_sinks.push(RegisteredSink {
+                name: "post_commit_aux",
+                critical: false,
+                sink: Arc::new(DeferredAuxSink { buffer }),
+            });
+        }
+
+        Some(Arc::new(Self {
+            node_identity: self.node_identity.clone(),
+            sinks: scoped_sinks,
+        }))
+    }
+}
+
+struct DeferredAuxSink {
+    buffer: Arc<Mutex<Vec<EventEnvelope>>>,
+}
+
+#[async_trait]
+impl EventSinkTrait for DeferredAuxSink {
+    async fn emit_envelope(&self, envelope: EventEnvelope) -> Outcome<()> {
+        self.buffer
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .push(envelope);
+        Ok(())
+    }
+
+    async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
+        self.buffer
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .extend(envelopes);
+        Ok(())
     }
 }
 

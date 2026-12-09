@@ -21,15 +21,16 @@ use std::collections::{HashMap, HashSet};
 
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
-use sea_orm::sea_query::{BinOper, Expr, OnConflict, Query, SimpleExpr};
+use sea_orm::sea_query::{BinOper, Expr, LockBehavior, LockType, OnConflict, Query, SimpleExpr};
 use sea_orm::{
-    ActiveValue, ColumnTrait, ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr,
-    EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, Select,
+    ActiveValue, ColumnTrait, ConnectionTrait, DatabaseBackend, DbErr, EntityTrait, PaginatorTrait,
+    QueryFilter, QueryOrder, QuerySelect, Select,
 };
 use urn::Urn;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_oauth::OwnerScope;
+use ymir_data::db::Executor;
 use ymir_data::paginated_spec::{Cursor, Page, Sort};
+use ymir_oauth::OwnerScope;
 
 use crate::data::repo::event::{EventStoreRepo, StoredEvent};
 use crate::data::sea_orm::orm::{event, read_state};
@@ -40,18 +41,21 @@ use crate::entities::topic_pattern::TopicPattern;
 
 #[derive(Clone)]
 pub struct SeaOrmEventRepo {
-    db: DatabaseConnection,
+    db: Executor,
 }
 
 impl SeaOrmEventRepo {
     const SYSTEM_ROOT_READER: &'static str = "__system_root__";
 
-    pub fn new(db: DatabaseConnection) -> Self {
-        Self { db }
+    pub fn new(db: impl Into<Executor>) -> Self {
+        Self { db: db.into() }
     }
 
     fn resolve_reader(scope: &OwnerScope, reader_id: Option<String>) -> String {
-        if let Some(explicit) = reader_id.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()) {
+        if let Some(explicit) = reader_id
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+        {
             return explicit;
         }
         match scope {
@@ -79,9 +83,7 @@ impl SeaOrmEventRepo {
                     Expr::col((read_state::Entity, read_state::Column::EventId))
                         .equals((event::Entity, event::Column::Id)),
                 )
-                .and_where(
-                    Expr::col((read_state::Entity, read_state::Column::ReaderId)).eq(reader),
-                )
+                .and_where(Expr::col((read_state::Entity, read_state::Column::ReaderId)).eq(reader))
                 .take(),
         )
     }
@@ -152,7 +154,12 @@ impl SeaOrmEventRepo {
             .map_err(|e| Errors::db("failed to fetch read states", Some(Box::new(e))))?;
         Ok(rows
             .into_iter()
-            .map(|r| (r.event_id, DateTime::from_naive_utc_and_offset(r.read_at, Utc)))
+            .map(|r| {
+                (
+                    r.event_id,
+                    DateTime::from_naive_utc_and_offset(r.read_at, Utc),
+                )
+            })
             .collect())
     }
 
@@ -206,30 +213,33 @@ impl SeaOrmEventRepo {
             }
         }
         let total = matched.len() as u64;
-        let filtered_after_cursor: Vec<EventEnvelope> = if let Some(cursor) =
-            page.cursor.as_deref().and_then(|c| Cursor::decode(c).ok())
-        {
-            let ts = cursor.timestamp_utc().naive_utc();
-            let ascending = sort.is_ascending();
-            matched
-                .into_iter()
-                .filter(|ev| {
-                    let ev_ts = ev.timestamp.naive_utc();
-                    if ascending {
-                        ev_ts > ts || (ev_ts == ts && cursor.id.as_deref().is_some_and(|cid| ev.id.as_str() > cid))
-                    } else {
-                        ev_ts < ts || (ev_ts == ts && cursor.id.as_deref().is_some_and(|cid| ev.id.as_str() < cid))
-                    }
-                })
-                .collect()
-        } else {
-            let skip = page
-                .page
-                .filter(|p| *p > 1)
-                .map(|p| ((p - 1) * page.limit) as usize)
-                .unwrap_or(0);
-            matched.into_iter().skip(skip).collect()
-        };
+        let filtered_after_cursor: Vec<EventEnvelope> =
+            if let Some(cursor) = page.cursor.as_deref().and_then(|c| Cursor::decode(c).ok()) {
+                let ts = cursor.timestamp_utc().naive_utc();
+                let ascending = sort.is_ascending();
+                matched
+                    .into_iter()
+                    .filter(|ev| {
+                        let ev_ts = ev.timestamp.naive_utc();
+                        if ascending {
+                            ev_ts > ts
+                                || (ev_ts == ts
+                                    && cursor.id.as_deref().is_some_and(|cid| ev.id.as_str() > cid))
+                        } else {
+                            ev_ts < ts
+                                || (ev_ts == ts
+                                    && cursor.id.as_deref().is_some_and(|cid| ev.id.as_str() < cid))
+                        }
+                    })
+                    .collect()
+            } else {
+                let skip = page
+                    .page
+                    .filter(|p| *p > 1)
+                    .map(|p| ((p - 1) * page.limit) as usize)
+                    .unwrap_or(0);
+                matched.into_iter().skip(skip).collect()
+            };
 
         let page_items: Vec<EventEnvelope> = filtered_after_cursor
             .into_iter()
@@ -408,14 +418,60 @@ impl EventStoreRepo for SeaOrmEventRepo {
             let models: Vec<event::ActiveModel> =
                 chunk.iter().map(event::ActiveModel::from_domain).collect();
             match event::Entity::insert_many(models)
-                .on_conflict(OnConflict::column(event::Column::Id).do_nothing().to_owned())
+                .on_conflict(
+                    OnConflict::column(event::Column::Id)
+                        .do_nothing()
+                        .to_owned(),
+                )
                 .exec(&self.db)
                 .await
             {
                 Ok(_) | Err(DbErr::RecordNotInserted) => {}
-                Err(e) => return Err(Errors::db("failed to batch insert events", Some(Box::new(e)))),
+                Err(e) => {
+                    return Err(Errors::db(
+                        "failed to batch insert events",
+                        Some(Box::new(e)),
+                    ));
+                }
             }
         }
+        Ok(())
+    }
+
+    #[tracing::instrument(level = "debug", skip_all, err)]
+    async fn claim_pending(&self, limit: u64) -> Outcome<Vec<EventEnvelope>> {
+        if limit == 0 {
+            return Ok(Vec::new());
+        }
+        let mut query = event::Entity::find()
+            .filter(event::Column::DispatchedAt.is_null())
+            .order_by_asc(event::Column::CreatedAt)
+            .order_by_asc(event::Column::Id)
+            .limit(limit);
+        if self.db.get_database_backend() == DatabaseBackend::Postgres {
+            query = query.lock_with_behavior(LockType::Update, LockBehavior::SkipLocked);
+        }
+        let models = query
+            .all(&self.db)
+            .await
+            .map_err(|e| Errors::db("failed to claim pending events", Some(Box::new(e))))?;
+        models.into_iter().map(event::Model::into_domain).collect()
+    }
+
+    #[tracing::instrument(level = "debug", skip_all, err)]
+    async fn mark_dispatched(&self, ids: &[String], dispatched_at: DateTime<Utc>) -> Outcome<()> {
+        if ids.is_empty() {
+            return Ok(());
+        }
+        event::Entity::update_many()
+            .col_expr(
+                event::Column::DispatchedAt,
+                Expr::value(Some(dispatched_at.naive_utc())),
+            )
+            .filter(event::Column::Id.is_in(ids.to_vec()))
+            .exec(&self.db)
+            .await
+            .map_err(|e| Errors::db("failed to mark events dispatched", Some(Box::new(e))))?;
         Ok(())
     }
 }

@@ -22,19 +22,24 @@ pub mod composite;
 pub mod kafka;
 pub mod noop;
 pub mod otlp;
+pub mod outbox_sink;
 pub mod remote_bus;
 pub mod stdout_json;
 
+use std::sync::Arc;
+
 use async_trait::async_trait;
 use ymir_core::errors::Outcome;
+use ymir_data::db::UnitOfWork;
 
 pub use async_telemetry::{AsyncTelemetrySink, TelemetryFlushWorker};
 pub use composite::{BuiltEventPipeline, CompositeEventSink, EventPipelineBuilder};
-pub use kafka::{KafkaMessage, KafkaProducerPort, KafkaRouting, MockKafkaProducerPort};
 #[cfg(feature = "kafka")]
 pub use kafka::{KafkaEventSink, KafkaOutboxWorker, RdkafkaProducerAdapter};
+pub use kafka::{KafkaMessage, KafkaProducerPort, KafkaRouting, MockKafkaProducerPort};
 pub use noop::NoopEventSink;
 pub use otlp::OtlpEventSink;
+pub use outbox_sink::OutboxSink;
 pub use remote_bus::RemoteBusSink;
 pub use stdout_json::TracingJsonSink;
 
@@ -55,6 +60,11 @@ pub trait EventSinkTrait: Send + Sync {
         }
         Ok(())
     }
+
+    /// Transactional sink bound to `uow`, or `None` when this sink has no SQL outbox.
+    fn within(&self, _uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        None
+    }
 }
 
 /// Typed convenience helpers implemented automatically for every [`EventSinkTrait`].
@@ -67,10 +77,7 @@ pub trait TypedEventSink: EventSinkTrait {
     }
 
     /// Materializes a slice of `(ctx, payload)` pairs and emits them in one batch.
-    async fn emit_batch<P: EventPayload>(
-        &self,
-        items: &[(&EventContext, &P)],
-    ) -> Outcome<()> {
+    async fn emit_batch<P: EventPayload>(&self, items: &[(&EventContext, &P)]) -> Outcome<()> {
         if items.is_empty() {
             return Ok(());
         }

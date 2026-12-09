@@ -17,29 +17,36 @@
 
 //! SeaORM data factory.
 
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
+use std::time::Instant;
 
-use sea_orm::DatabaseConnection;
+use ymir_data::db::Executor;
 
 use crate::data::factory::DataFactory;
 use crate::data::repo::{
-    EventDeadLetterRepo, EventDeliveryRepo, EventOutboxRepo, EventStoreRepo,
-    EventSubscriptionRepo,
+    EventDeadLetterRepo, EventDeliveryRepo, EventOutboxRepo, EventStoreRepo, EventSubscriptionRepo,
 };
 use crate::data::sea_orm::repos::{
     SeaOrmDeadLetterRepo, SeaOrmDeliveryRepo, SeaOrmEventRepo, SeaOrmOutboxRepo,
     SeaOrmSubscriptionRepo,
 };
+use crate::entities::subscription::SubscriptionRecord;
 
-/// Data factory over SeaORM repositories sharing one connection.
+type ActiveSubsCache = Arc<RwLock<Option<(Instant, Vec<SubscriptionRecord>)>>>;
+
+/// Data factory over SeaORM repositories sharing one executor and subscription cache.
 #[derive(Clone)]
 pub struct SeaOrmDataFactory {
-    db: DatabaseConnection,
+    db: Executor,
+    active_cache: ActiveSubsCache,
 }
 
 impl SeaOrmDataFactory {
-    pub fn new(db: DatabaseConnection) -> Self {
-        Self { db }
+    pub fn new(db: impl Into<Executor>) -> Self {
+        Self {
+            db: db.into(),
+            active_cache: Arc::new(RwLock::new(None)),
+        }
     }
 }
 
@@ -49,7 +56,10 @@ impl DataFactory for SeaOrmDataFactory {
     }
 
     fn subscription_repository(&self) -> Arc<dyn EventSubscriptionRepo> {
-        Arc::new(SeaOrmSubscriptionRepo::new(self.db.clone()))
+        Arc::new(SeaOrmSubscriptionRepo::with_cache(
+            self.db.clone(),
+            self.active_cache.clone(),
+        ))
     }
 
     fn delivery_repository(&self) -> Arc<dyn EventDeliveryRepo> {
@@ -62,5 +72,12 @@ impl DataFactory for SeaOrmDataFactory {
 
     fn outbox_repository(&self) -> Arc<dyn EventOutboxRepo> {
         Arc::new(SeaOrmOutboxRepo::new(self.db.clone()))
+    }
+
+    fn scoped(&self, exec: &Executor) -> Arc<dyn DataFactory> {
+        Arc::new(Self {
+            db: exec.clone(),
+            active_cache: self.active_cache.clone(),
+        })
     }
 }

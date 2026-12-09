@@ -18,6 +18,7 @@
 //! The event bus.
 
 pub mod dispatcher;
+pub mod outbox;
 pub mod policy;
 pub mod service;
 pub mod views;
@@ -28,6 +29,7 @@ use tokio::sync::broadcast;
 use ymir_core::errors::Outcome;
 
 pub use dispatcher::EventDispatcher;
+pub use outbox::OutboxDispatcher;
 pub use policy::RetryPolicy;
 pub use service::EventBus;
 pub use views::{DeadLetterView, DeliveryView, EventView, SubscriptionView};

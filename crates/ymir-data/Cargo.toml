@@ -32,5 +32,4 @@ jsonschema = { workspace = true }
 mockall = { workspace = true, optional = true }
 
 [dev-dependencies]
-sea-orm = { workspace = true, features = ["mock"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

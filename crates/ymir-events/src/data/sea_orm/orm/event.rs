@@ -20,13 +20,13 @@
 use std::str::FromStr;
 
 use chrono::{DateTime, Utc};
-use sea_orm::entity::prelude::*;
 use sea_orm::ActiveValue;
+use sea_orm::entity::prelude::*;
 use urn::Urn;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_oauth::Owner;
 use ymir_core::types::oauth::RolePath;
 use ymir_core::types::participants::Visibility;
+use ymir_oauth::Owner;
 
 use crate::entities::envelope::{
     ActorType, DeliveryClass, EntityRef, EventActor, EventAttestation, EventCategory,
@@ -80,6 +80,7 @@ pub struct Model {
     pub payload: serde_json::Value,
     pub timestamp: chrono::NaiveDateTime,
     pub created_at: chrono::NaiveDateTime,
+    pub dispatched_at: Option<chrono::NaiveDateTime>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -111,8 +112,8 @@ impl Model {
             .map_err(|e| Errors::db(format!("invalid event topic: {e}"), None))?;
         let id = Urn::from_str(&self.id)
             .map_err(|e| Errors::db(format!("invalid event URN: {e}"), None))?;
-        let event_type = EventCategory::from_str(&self.event_type)
-            .unwrap_or(EventCategory::AuditLifecycle);
+        let event_type =
+            EventCategory::from_str(&self.event_type).unwrap_or(EventCategory::AuditLifecycle);
         let severity = EventSeverity::from_str(&self.severity).unwrap_or(EventSeverity::Info);
         let outcome = self
             .outcome
@@ -242,6 +243,7 @@ impl ActiveModel {
             payload: ActiveValue::Set(entity.payload.clone()),
             timestamp: ActiveValue::Set(entity.timestamp.naive_utc()),
             created_at: ActiveValue::Set(Utc::now().naive_utc()),
+            dispatched_at: ActiveValue::Set(None),
         }
     }
 }

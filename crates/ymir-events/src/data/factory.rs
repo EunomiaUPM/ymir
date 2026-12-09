@@ -19,9 +19,10 @@
 
 use std::sync::Arc;
 
+use ymir_data::db::Executor;
+
 use crate::data::repo::{
-    EventDeadLetterRepo, EventDeliveryRepo, EventOutboxRepo, EventStoreRepo,
-    EventSubscriptionRepo,
+    EventDeadLetterRepo, EventDeliveryRepo, EventOutboxRepo, EventStoreRepo, EventSubscriptionRepo,
 };
 
 /// Hands out the repositories the event subsystem works with.
@@ -31,4 +32,7 @@ pub trait DataFactory: Send + Sync {
     fn delivery_repository(&self) -> Arc<dyn EventDeliveryRepo>;
     fn dlq_repository(&self) -> Arc<dyn EventDeadLetterRepo>;
     fn outbox_repository(&self) -> Arc<dyn EventOutboxRepo>;
+
+    /// Rebinds every repository onto the given transactional [`Executor`].
+    fn scoped(&self, exec: &Executor) -> Arc<dyn DataFactory>;
 }

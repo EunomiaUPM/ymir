@@ -19,17 +19,17 @@ use std::sync::Arc;
 
 use axum::Router;
 use sea_orm_migration::MigrationTrait;
-use ymir_module_loader::workers::BackgroundWorker;
 use ymir_core::errors::Outcome;
 use ymir_module_loader::root_context::RootContext;
 use ymir_module_loader::service_module::ServiceModuleTrait;
+use ymir_module_loader::workers::BackgroundWorker;
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 
+use crate::SERVICE_NAME;
 use crate::http::EventsHttpRouter;
 use crate::services::event_bus::EventBus;
 use crate::services::event_sink::{BuiltEventPipeline, EventPipelineBuilder, EventSinkTrait};
 use crate::setup::context::AppContext;
-use crate::SERVICE_NAME;
 
 /// Events service module integrating migrations and HTTP routes into the modular host.
 pub struct EventsModule {
@@ -99,8 +99,10 @@ impl ServiceModuleTrait for EventsModule {
     }
 
     fn workers(&self) -> Vec<Box<dyn BackgroundWorker>> {
-        let mut workers: Vec<Box<dyn BackgroundWorker>> =
-            vec![Box::new(self.ctx.retry_worker.clone())];
+        let mut workers: Vec<Box<dyn BackgroundWorker>> = vec![
+            Box::new(self.ctx.outbox_dispatcher.clone()),
+            Box::new(self.ctx.retry_worker.clone()),
+        ];
         workers.extend(self.ctx.take_extra_workers());
         workers
     }

@@ -22,8 +22,8 @@ use chrono::{DateTime, Utc};
 use thiserror::Error;
 use urn::Urn;
 use ymir_core::errors::{Outcome, RepoIntoErrors};
-use ymir_oauth::OwnerScope;
 use ymir_data::paginated_spec::{Page, Sort};
+use ymir_oauth::OwnerScope;
 
 use crate::entities::envelope::EventEnvelope;
 use crate::entities::queries::EventFilter;
@@ -97,4 +97,10 @@ pub trait EventStoreRepo: Send + Sync + 'static {
         reader_id: Option<String>,
         id: Option<Urn>,
     ) -> Outcome<u64>;
+
+    /// Claims up to `limit` undispatched events (`dispatched_at IS NULL`) ordered by creation time.
+    async fn claim_pending(&self, limit: u64) -> Outcome<Vec<EventEnvelope>>;
+
+    /// Marks the given event IDs as dispatched at `dispatched_at`.
+    async fn mark_dispatched(&self, ids: &[String], dispatched_at: DateTime<Utc>) -> Outcome<()>;
 }

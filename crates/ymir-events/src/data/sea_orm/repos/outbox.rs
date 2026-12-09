@@ -20,10 +20,9 @@
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use sea_orm::sea_query::Expr;
-use sea_orm::{
-    ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder, QuerySelect,
-};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use ymir_core::errors::{Errors, Outcome};
+use ymir_data::db::Executor;
 
 use crate::data::repo::outbox::EventOutboxRepo;
 use crate::data::sea_orm::orm::outbox;
@@ -31,12 +30,12 @@ use crate::entities::outbox::{OutboxRecord, OutboxStatus};
 
 #[derive(Clone)]
 pub struct SeaOrmOutboxRepo {
-    db: DatabaseConnection,
+    db: Executor,
 }
 
 impl SeaOrmOutboxRepo {
-    pub fn new(db: DatabaseConnection) -> Self {
-        Self { db }
+    pub fn new(db: impl Into<Executor>) -> Self {
+        Self { db: db.into() }
     }
 }
 

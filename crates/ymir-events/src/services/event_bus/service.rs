@@ -22,16 +22,17 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use chrono::Utc;
-use tokio::sync::broadcast;
+use tokio::sync::{Notify, broadcast};
 use tracing::{Instrument, error, info, warn};
 use urn::Urn;
 use uuid::Uuid;
 use ymir_config::types::EventNodeIdentity;
 use ymir_core::errors::{Errors, Outcome, PetitionFailure};
-use ymir_oauth::{Owner, OwnerScope};
-use ymir_data::paginated_spec::{Cursor, Page, Sort};
 use ymir_core::secret::Secret;
+use ymir_data::paginated_spec::{Cursor, Page, Sort};
+use ymir_oauth::{Owner, OwnerScope};
 
+use crate::data::factory::DataFactory;
 use crate::data::repo::{
     EventDeadLetterRepo, EventDeliveryRepo, EventStoreRepo, EventSubscriptionRepo,
 };
@@ -45,6 +46,12 @@ use crate::services::event_bus::dispatcher::EventDispatcher;
 use crate::services::event_bus::policy::RetryPolicy;
 use crate::services::event_bus::{EventBusTrait, EventPublisherTrait};
 
+#[derive(Clone)]
+struct OutboxRuntime {
+    factory: Arc<dyn DataFactory>,
+    notify: Arc<Notify>,
+}
+
 /// The bus: stores every event, broadcasts it in-process and delivers it to matching webhooks.
 #[derive(Clone)]
 pub struct EventBus {
@@ -56,6 +63,7 @@ pub struct EventBus {
     policy: RetryPolicy,
     broadcast_tx: broadcast::Sender<EventEnvelope>,
     node_identity: Option<Arc<EventNodeIdentity>>,
+    outbox: Option<OutboxRuntime>,
 }
 
 impl EventBus {
@@ -79,7 +87,25 @@ impl EventBus {
             policy,
             broadcast_tx,
             node_identity: None,
+            outbox: None,
         }
+    }
+
+    /// Enables transactional outbox routing so all publishes fan out through [`OutboxDispatcher`].
+    pub fn with_outbox(mut self, factory: Arc<dyn DataFactory>, notify: Arc<Notify>) -> Self {
+        self.outbox = Some(OutboxRuntime { factory, notify });
+        self
+    }
+
+    pub(crate) fn outbox_runtime(&self) -> Option<(Arc<dyn DataFactory>, Arc<Notify>)> {
+        self.outbox
+            .as_ref()
+            .map(|rt| (rt.factory.clone(), rt.notify.clone()))
+    }
+
+    /// Clones the in-process broadcast sender for [`OutboxDispatcher`].
+    pub fn broadcast_sender(&self) -> broadcast::Sender<EventEnvelope> {
+        self.broadcast_tx.clone()
     }
 
     /// Attaches a runtime node identity stamped onto every envelope passing through this bus.
@@ -121,7 +147,10 @@ impl EventBus {
     }
 
     /// Stores and broadcasts multiple envelopes as one batch.
-    pub async fn publish_batch(&self, envelopes: Vec<EventEnvelope>) -> Outcome<Vec<EventEnvelope>> {
+    pub async fn publish_batch(
+        &self,
+        envelopes: Vec<EventEnvelope>,
+    ) -> Outcome<Vec<EventEnvelope>> {
         <Self as EventBusTrait>::publish_batch(self, envelopes).await
     }
 
@@ -198,9 +227,7 @@ impl EventBus {
         {
             Ok(status) if status.is_success() => {
                 info!(dlq_id, status = %status, "Dead letter replayed successfully");
-                self.dlq_repo
-                    .mark_replayed(dlq_id)
-                    .await?;
+                self.dlq_repo.mark_replayed(dlq_id).await?;
 
                 if let Some(delivery_id) = &record.delivery_id {
                     let _ = self
@@ -419,6 +446,10 @@ impl EventBusTrait for EventBus {
         }
 
         self.event_repo.insert_event(&envelope).await?;
+        if let Some(outbox) = &self.outbox {
+            outbox.notify.notify_one();
+            return Ok(envelope);
+        }
 
         let _ = self.broadcast_tx.send(envelope.clone());
 
@@ -467,7 +498,10 @@ impl EventBusTrait for EventBus {
     }
 
     #[tracing::instrument(level = "info", skip_all, err)]
-    async fn publish_batch(&self, mut envelopes: Vec<EventEnvelope>) -> Outcome<Vec<EventEnvelope>> {
+    async fn publish_batch(
+        &self,
+        mut envelopes: Vec<EventEnvelope>,
+    ) -> Outcome<Vec<EventEnvelope>> {
         if envelopes.is_empty() {
             return Ok(envelopes);
         }
@@ -482,15 +516,19 @@ impl EventBusTrait for EventBus {
             }
         }
         self.event_repo.insert_events_batch(&envelopes).await?;
+        if let Some(outbox) = &self.outbox {
+            outbox.notify.notify_one();
+            return Ok(envelopes);
+        }
 
         let mut pending_deliveries = Vec::new();
-        let mut sub_cache: Vec<((&Owner, &crate::entities::topic::Topic), Arc<Vec<_>>)> = Vec::new();
+        let mut sub_cache: Vec<((&Owner, &crate::entities::topic::Topic), Arc<Vec<_>>)> =
+            Vec::new();
         for envelope in &envelopes {
             let _ = self.broadcast_tx.send(envelope.clone());
-            let matching_subs = match sub_cache
-                .iter()
-                .find(|((owner, topic), _)| *owner == &envelope.visibility_owner && *topic == &envelope.topic)
-            {
+            let matching_subs = match sub_cache.iter().find(|((owner, topic), _)| {
+                *owner == &envelope.visibility_owner && *topic == &envelope.topic
+            }) {
                 Some((_, cached)) => cached.clone(),
                 None => {
                     let fetched = Arc::new(
@@ -498,7 +536,10 @@ impl EventBusTrait for EventBus {
                             .get_matching_subscriptions(&envelope.visibility_owner, &envelope.topic)
                             .await?,
                     );
-                    sub_cache.push(((&envelope.visibility_owner, &envelope.topic), fetched.clone()));
+                    sub_cache.push((
+                        (&envelope.visibility_owner, &envelope.topic),
+                        fetched.clone(),
+                    ));
                     fetched
                 }
             };
@@ -522,8 +563,10 @@ impl EventBusTrait for EventBus {
         }
 
         if !pending_deliveries.is_empty() {
-            let records: Vec<EventDeliveryRecord> =
-                pending_deliveries.iter().map(|(r, _, _)| r.clone()).collect();
+            let records: Vec<EventDeliveryRecord> = pending_deliveries
+                .iter()
+                .map(|(r, _, _)| r.clone())
+                .collect();
             match self.delivery_repo.create_deliveries_batch(&records).await {
                 Ok(()) => {
                     for (delivery, envelope, sub) in pending_deliveries {

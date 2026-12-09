@@ -18,13 +18,14 @@
 //! Delivery repository.
 
 use async_trait::async_trait;
-use ymir_oauth::OwnerScope;
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Duration, Utc};
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter,
+    ActiveModelTrait, ActiveValue, ColumnTrait, Condition, EntityTrait, QueryFilter, QueryOrder,
     QuerySelect,
 };
 use ymir_core::errors::{Errors, Outcome};
+use ymir_data::db::Executor;
+use ymir_oauth::OwnerScope;
 
 use crate::data::repo::EventDeliveryRepo;
 use crate::data::sea_orm::orm::delivery;
@@ -33,12 +34,14 @@ use crate::entities::delivery::EventDeliveryRecord;
 
 #[derive(Clone)]
 pub struct SeaOrmDeliveryRepo {
-    db: DatabaseConnection,
+    db: Executor,
 }
 
 impl SeaOrmDeliveryRepo {
-    pub fn new(db: DatabaseConnection) -> Self {
-        Self { db }
+    const STALE_PENDING_SECS: i64 = 30;
+
+    pub fn new(db: impl Into<Executor>) -> Self {
+        Self { db: db.into() }
     }
 }
 
@@ -60,8 +63,10 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
             return Ok(());
         }
         for chunk in deliveries.chunks(500) {
-            let models: Vec<delivery::ActiveModel> =
-                chunk.iter().map(delivery::ActiveModel::from_domain).collect();
+            let models: Vec<delivery::ActiveModel> = chunk
+                .iter()
+                .map(delivery::ActiveModel::from_domain)
+                .collect();
             delivery::Entity::insert_many(models)
                 .exec_without_returning(&self.db)
                 .await
@@ -101,9 +106,30 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
         now: DateTime<Utc>,
         limit: u64,
     ) -> Outcome<Vec<EventDeliveryRecord>> {
+        let now_naive = now.naive_utc();
+        let stale_cutoff = (now - Duration::seconds(Self::STALE_PENDING_SECS)).naive_utc();
+        let due_condition = Condition::any()
+            .add(
+                Condition::all()
+                    .add(delivery::Column::Status.eq(DeliveryStatus::Failed.as_str()))
+                    .add(delivery::Column::NextRetryAt.lte(now_naive)),
+            )
+            .add(
+                Condition::all()
+                    .add(delivery::Column::Status.eq(DeliveryStatus::Pending.as_str()))
+                    .add(delivery::Column::NextRetryAt.is_not_null())
+                    .add(delivery::Column::NextRetryAt.lte(now_naive)),
+            )
+            .add(
+                Condition::all()
+                    .add(delivery::Column::Status.eq(DeliveryStatus::Pending.as_str()))
+                    .add(delivery::Column::NextRetryAt.is_null())
+                    .add(delivery::Column::CreatedAt.lte(stale_cutoff)),
+            );
+
         let models = delivery::Entity::find()
-            .filter(delivery::Column::Status.eq(DeliveryStatus::Failed.as_str()))
-            .filter(delivery::Column::NextRetryAt.lte(now.naive_utc()))
+            .filter(due_condition)
+            .order_by_asc(delivery::Column::CreatedAt)
             .limit(limit)
             .all(&self.db)
             .await
@@ -194,7 +220,11 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
     ) -> Outcome<Vec<EventDeliveryRecord>> {
         let models = delivery::Entity::find()
             .filter(delivery::Column::EventId.eq(event_id))
-            .filter(scope.condition(delivery::Column::UserId, delivery::Column::UserRole, delivery::Column::Visibility))
+            .filter(scope.condition(
+                delivery::Column::UserId,
+                delivery::Column::UserRole,
+                delivery::Column::Visibility,
+            ))
             .all(&self.db)
             .await
             .map_err(|e| Errors::db("failed to list deliveries", Some(Box::new(e))))?;
