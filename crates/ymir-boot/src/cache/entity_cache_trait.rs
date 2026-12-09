@@ -20,8 +20,8 @@
 use crate::cache::lookup_cache_trait::LookupCacheTrait;
 use crate::cache::redis_cache_connector_trait::RedisCacheConnectorTrait;
 use crate::cache::utils_trait::UtilsCacheTrait;
-use serde::de::DeserializeOwned;
 use serde::Serialize;
+use serde::de::DeserializeOwned;
 use urn::Urn;
 use ymir_core::errors::{Errors, Outcome};
 
@@ -38,6 +38,10 @@ pub trait EntityCacheTrait<D>: LookupCacheTrait<D> + Send + Sync {
     async fn get_main(&self, key: &str) -> Outcome<Option<D>>;
     /// Stores the entity and points the main `key` at it.
     async fn set_main(&self, key: &str, id: &Urn, model: &D) -> Outcome<()>;
+    /// Removes the main `key` pointer.
+    async fn delete_main(&self, _key: &str) -> Outcome<()> {
+        Ok(())
+    }
     /// Page of the collection, highest score first; no limit and no page return everything.
     async fn get_collection(&self, limit: Option<u64>, page: Option<u64>) -> Outcome<Vec<D>>;
     /// Adds the entity to the collection; `score` sets its order.
@@ -117,9 +121,26 @@ where
         let main_key = self.format_key_name_main(self.get_entity_name(), key);
         let key = self.format_key_name_with_id(self.get_entity_name(), id);
         self.set_single(id, model).await?;
-        let _: () = redis::cmd("SET")
-            .arg(main_key)
+        redis::pipe()
+            .atomic()
+            .cmd("SET")
+            .arg(&main_key)
             .arg(&key)
+            .cmd("EXPIRE")
+            .arg(&main_key)
+            .arg(self.cache_ttl())
+            .query_async::<()>(&mut self.get_conn())
+            .await
+            .map_err(|e| Errors::crazy("Redis cache operation failed", Some(Box::new(e))))?;
+        Ok(())
+    }
+
+    #[tracing::instrument(level = "debug", skip_all, err)]
+    async fn delete_main(&self, key: &str) -> Outcome<()> {
+        tracing::debug!(entity = self.get_entity_name(), "cache: delete main");
+        let main_key = self.format_key_name_main(self.get_entity_name(), key);
+        let _: () = redis::cmd("DEL")
+            .arg(&main_key)
             .query_async(&mut self.get_conn())
             .await
             .map_err(|e| Errors::crazy("Redis cache operation failed", Some(Box::new(e))))?;
