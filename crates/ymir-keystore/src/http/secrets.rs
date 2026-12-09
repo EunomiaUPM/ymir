@@ -69,6 +69,7 @@ impl SecretRouter {
         user: UserInfo,
         Json(JsonLd(cmd)): Json<JsonLd<NewSecretCommand>>,
     ) -> AppResult<(StatusCode, Json<JsonLd<SecretView>>)> {
+        super::ensure_user_key_writable(&user, &cmd.key)?;
         let entry = state.service.create(&user, &cmd).await?;
         Ok((StatusCode::CREATED, Json(JsonLd(SecretView::from(entry)))))
     }
@@ -90,6 +91,7 @@ impl SecretRouter {
         Json(JsonLd(cmd)): Json<JsonLd<EditSecretCommand>>,
     ) -> AppResult<Json<JsonLd<VersionResponse>>> {
         let key = Key::new(format!("/{key}"))?;
+        super::ensure_user_key_writable(&user, &key)?;
         let version = state.service.update(&user, &key, &cmd).await?;
         Ok(Json(JsonLd(VersionResponse::from(version))))
     }
@@ -100,6 +102,7 @@ impl SecretRouter {
         Path(key): Path<String>,
     ) -> AppResult<StatusCode> {
         let key = Key::new(format!("/{key}"))?;
+        super::ensure_user_key_writable(&user, &key)?;
         state.service.delete(&user, &key).await?;
         Ok(StatusCode::NO_CONTENT)
     }

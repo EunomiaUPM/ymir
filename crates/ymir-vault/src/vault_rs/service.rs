@@ -115,6 +115,19 @@ impl VaultTrait for RealVaultService {
         Ok(())
     }
 
+    async fn delete(&self, mount: Option<&str>, path: &str) -> Outcome<()> {
+        let mount = mount.unwrap_or(&self.mount);
+        let path = stored(path);
+        kv2::delete_metadata(&*self.client, mount, path)
+            .await
+            .map_err(|e| {
+                Errors::vault(
+                    format!("Error deleting from vault at {mount}/{path}"),
+                    Some(Box::new(e)),
+                )
+            })
+    }
+
     async fn write_all_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()> {
         let to_write = match map {
             Some(m) => m,

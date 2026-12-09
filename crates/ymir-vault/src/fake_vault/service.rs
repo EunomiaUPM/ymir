@@ -75,9 +75,21 @@ impl VaultTrait for FakeVaultService {
     where
         T: Serialize + Send + Sync,
     {
-        // let path = self.path.join(path);
         let path = self.path.join(stored(path));
         write_json(path, secret)
+    }
+
+    async fn delete(&self, _mount: Option<&str>, path: &str) -> Outcome<()> {
+        let target = self.path.join(stored(path));
+        if target.exists() {
+            std::fs::remove_file(&target).map_err(|e| {
+                Errors::vault(
+                    format!("Error deleting fake vault secret at {}", target.display()),
+                    Some(Box::new(e)),
+                )
+            })?;
+        }
+        Ok(())
     }
 
     async fn write_all_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()> {

@@ -49,6 +49,9 @@ pub trait VaultTrait: Send + Sync + 'static {
     where
         T: Serialize + Send + Sync;
 
+    /// Permanently deletes all versions and metadata of a secret at the specified vault path.
+    async fn delete(&self, mount: Option<&str>, path: &str) -> Outcome<()>;
+
     // ===== PROVISIONING & CONFIGURATION ==========================================================
 
     /// Seeds multiple secrets into the vault at once.

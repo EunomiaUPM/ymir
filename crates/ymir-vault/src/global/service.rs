@@ -69,6 +69,13 @@ impl VaultTrait for VaultService {
         }
     }
 
+    async fn delete(&self, mount: Option<&str>, path: &str) -> Outcome<()> {
+        match self {
+            VaultService::Real(v) => v.delete(mount, path).await,
+            VaultService::Fake(v) => v.delete(mount, path).await,
+        }
+    }
+
     async fn write_all_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()> {
         match self {
             VaultService::Real(v) => v.write_all_secrets(map).await,

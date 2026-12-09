@@ -20,7 +20,9 @@
 use std::sync::Arc;
 
 use crate::support::scopes::TestUsers;
-use ymir_keystore::data::repo::secrets::{MockSecretRepoTrait, SecretRepoErrors};
+use ymir_core::errors::{Errors, RepoIntoErrors};
+use ymir_keystore::data::repo::secrets::{MockSecretRepoTrait, SecretRepoErrors, SecretRepoTrait};
+use ymir_keystore::data::vault::{MockSecretBackendTrait, VaultSecretRepo};
 use ymir_keystore::entities::commands::{EditSecretCommand, NewSecretCommand};
 use ymir_keystore::entities::entry::SecretEntry;
 use ymir_keystore::entities::filters::PrefixFilter;
@@ -29,7 +31,6 @@ use ymir_keystore::entities::secret_value::SecretValue;
 use ymir_keystore::entities::version::Version;
 use ymir_keystore::services::secrets::SecretStore;
 use ymir_keystore::services::secrets::service::SecretStoreImpl;
-use ymir_core::errors::RepoIntoErrors;
 
 use crate::support::fixtures::metadata;
 
@@ -246,4 +247,110 @@ async fn read_secret_caches_hits_and_evicts_on_update_and_delete() {
     // Delete evicts L1 so the following read hits the repository again.
     svc.delete(&user, &key).await.unwrap();
     let _ = svc.read(&user, &key).await.unwrap();
+}
+
+/// `SecretRepoErrors` maps `NotFound` to 404 and `AlreadyExists` / `VersionConflict` to 409.
+#[test]
+fn secret_repo_errors_map_to_404_and_409() {
+    let not_found = SecretRepoErrors::SecretNotFound.into_errors();
+    assert_eq!(not_found.info().status_code, 404);
+
+    let already = SecretRepoErrors::SecretAlreadyExists.into_errors();
+    assert!(already.is_conflict());
+
+    let conflict = SecretRepoErrors::VersionConflict {
+        expected: Version::new(1),
+        actual: Version::new(2),
+    }
+    .into_errors();
+    assert!(conflict.is_conflict());
+}
+
+/// `VaultSecretRepo::get_all_secrets` returns metadata without N+1 Vault reads, and `delete_secret`
+/// purges both the DB metadata row and the Vault KV2 path.
+#[tokio::test]
+async fn vault_secret_repo_avoids_n_plus_one_on_list_and_deletes_from_vault() {
+    let key = test_key("vault-1");
+    let listed_entry = make_secret_entry(
+        "tenant-1",
+        key.clone(),
+        SecretValue::new(serde_json::json!("vault")),
+    );
+
+    let mut db_repo = MockSecretRepoTrait::new();
+    db_repo
+        .expect_get_all_secrets()
+        .times(1)
+        .returning(move |_| Ok(vec![listed_entry.clone()]));
+    db_repo
+        .expect_delete_secret()
+        .withf(|u, k| u == "tenant-1" && k.as_str() == "/secrets/secret-vault-1")
+        .times(1)
+        .returning(|_, _| Ok(()));
+
+    let mut backend = MockSecretBackendTrait::new();
+    // Zero expectations on `read_secret_map`: `get_all_secrets` must never hydrate from Vault.
+    backend
+        .expect_delete_secret_path()
+        .withf(|path| path == "tenant-1/secrets/secret-vault-1")
+        .times(1)
+        .returning(|_| Ok(()));
+
+    let vault_repo = VaultSecretRepo::with_backend(Arc::new(backend), Arc::new(db_repo));
+    let listed = vault_repo
+        .get_all_secrets(&PrefixFilter {
+            prefix: None,
+            user_id: Some("tenant-1".to_string()),
+        })
+        .await
+        .unwrap();
+    assert_eq!(listed.len(), 1);
+
+    vault_repo.delete_secret("tenant-1", &key).await.unwrap();
+}
+
+/// `VaultSecretRepo::create_secret` compensates by removing the DB metadata row if Vault write fails,
+/// and never overwrites Vault if the DB rejects a duplicate key (409).
+#[tokio::test]
+async fn vault_secret_repo_create_compensates_on_vault_failure_and_guards_duplicates() {
+    let key = test_key("dup");
+    let cmd = make_new_cmd(key.clone());
+
+    // Case 1: duplicate in DB -> fails with 409 without touching Vault at all.
+    let mut dup_db = MockSecretRepoTrait::new();
+    dup_db
+        .expect_create_secret()
+        .times(1)
+        .returning(|_, _| Err(SecretRepoErrors::SecretAlreadyExists.into_errors()));
+    let untouched_vault = MockSecretBackendTrait::new();
+    let dup_repo = VaultSecretRepo::with_backend(Arc::new(untouched_vault), Arc::new(dup_db));
+    let dup_err = dup_repo.create_secret("tenant-1", &cmd).await.unwrap_err();
+    assert!(dup_err.is_conflict());
+
+    // Case 2: DB succeeds, Vault write fails -> DB row is deleted in compensation.
+    let mut comp_db = MockSecretRepoTrait::new();
+    let created_entry = make_secret_entry(
+        "tenant-1",
+        key.clone(),
+        SecretValue::new(serde_json::json!("vault")),
+    );
+    comp_db
+        .expect_create_secret()
+        .times(1)
+        .returning(move |_, _| Ok(created_entry.clone()));
+    comp_db
+        .expect_delete_secret()
+        .withf(|u, k| u == "tenant-1" && k.as_str() == "/secrets/secret-dup")
+        .times(1)
+        .returning(|_, _| Ok(()));
+
+    let mut failing_vault = MockSecretBackendTrait::new();
+    failing_vault
+        .expect_write_secret_map()
+        .times(1)
+        .returning(|_, _| Err(Errors::vault("vault sealed", None)));
+
+    let comp_repo = VaultSecretRepo::with_backend(Arc::new(failing_vault), Arc::new(comp_db));
+    let err = comp_repo.create_secret("tenant-1", &cmd).await.unwrap_err();
+    assert!(matches!(err, Errors::VaultError { .. }));
 }

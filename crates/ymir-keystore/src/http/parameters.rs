@@ -69,6 +69,7 @@ impl ParameterRouter {
         user: UserInfo,
         Json(JsonLd(cmd)): Json<JsonLd<NewParameterCommand<serde_json::Value>>>,
     ) -> AppResult<(StatusCode, Json<JsonLd<ParameterView>>)> {
+        super::ensure_user_key_writable(&user, &cmd.key)?;
         let entry = state.service.create(&user, &cmd).await?;
         Ok((StatusCode::CREATED, Json(JsonLd(ParameterView::from(entry)))))
     }
@@ -90,6 +91,7 @@ impl ParameterRouter {
         Json(JsonLd(cmd)): Json<JsonLd<EditParameterCommand<serde_json::Value>>>,
     ) -> AppResult<Json<JsonLd<VersionResponse>>> {
         let key = Key::new(format!("/{key}"))?;
+        super::ensure_user_key_writable(&user, &key)?;
         let version = state.service.update(&user, &key, &cmd, "").await?;
         Ok(Json(JsonLd(VersionResponse::from(version))))
     }
@@ -100,6 +102,7 @@ impl ParameterRouter {
         Path(key): Path<String>,
     ) -> AppResult<StatusCode> {
         let key = Key::new(format!("/{key}"))?;
+        super::ensure_user_key_writable(&user, &key)?;
         state.service.delete(&user, &key).await?;
         Ok(StatusCode::NO_CONTENT)
     }
