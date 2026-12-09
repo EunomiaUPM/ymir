@@ -15,6 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+pub mod errors;
 pub mod live;
 pub mod traits;
 pub mod types;

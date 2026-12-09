@@ -114,7 +114,7 @@ where
             return Ok(None);
         };
         let value = serde_json::from_value(entry.value).map_err(|e| {
-            Errors::format(BadFormat::Received, "Saved runtime config does not read", Some(Box::new(e)))
+            Errors::format(BadFormat::Received, "Saved runtime config does not read").with_source(e)
         })?;
         Ok(Some((value, entry.metadata.version)))
     }
@@ -141,7 +141,6 @@ where
                     "The runtime config changed meanwhile (saved version {saved:?}, expected {:?}); reload it",
                     edit.expected_version
                 ),
-                None,
             ));
         }
         let key = Key::new(LIVE_KEY)?;

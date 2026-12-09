@@ -53,7 +53,6 @@ impl<K: RegistryKey, V: ?Sized + Send + Sync + 'static> Registry<K, V> {
             if map.contains_key(&key) {
                 return Err(Errors::crazy(
                     format!("{}: {key:?} is already registered", self.point),
-                    None,
                 ));
             }
             let entry = Entry::new(value, origin, 0);
@@ -70,7 +69,6 @@ impl<K: RegistryKey, V: ?Sized + Send + Sync + 'static> Registry<K, V> {
                 if !Ownership::may_replace(&existing.origin, &origin) {
                     return Err(Errors::forbidden(
                         format!("{}: {origin} cannot replace core entry {key:?}", self.point),
-                        None,
                     ));
                 }
                 tracing::info!(point = self.point, ?key, from = %existing.origin, to = %origin, "registry entry replaced");
@@ -89,7 +87,6 @@ impl<K: RegistryKey, V: ?Sized + Send + Sync + 'static> Registry<K, V> {
                 return Err(Errors::missing_resource(
                     format!("{id:?}"),
                     format!("{}: no registration {id:?}", self.point),
-                    None,
                 ));
             };
             if map[&key].origin == Origin::Core {
@@ -124,7 +121,6 @@ impl<K: RegistryKey, V: ?Sized + Send + Sync + 'static> Registry<K, V> {
             Errors::missing_resource(
                 format!("{key:?}"),
                 format!("{}: nothing registered for {key:?}", self.point),
-                None,
             )
         })
     }

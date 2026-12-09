@@ -126,25 +126,7 @@ impl Display for MissingAction {
     }
 }
 
-/// Codes of a Credential Error Response (OID4VCI 1.0 §8.3.1.2).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CredentialErrorCode {
-    InvalidCredentialRequest,
-    UnknownCredentialConfiguration,
-    InvalidProof,
-    InvalidNonce,
-}
 
-impl CredentialErrorCode {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::InvalidCredentialRequest => "invalid_credential_request",
-            Self::UnknownCredentialConfiguration => "unknown_credential_configuration",
-            Self::InvalidProof => "invalid_proof",
-            Self::InvalidNonce => "invalid_nonce",
-        }
-    }
-}
 
 /// Categorizes envelope validation failures concerning semantic data models.
 pub enum BadFormat {

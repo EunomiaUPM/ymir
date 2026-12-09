@@ -35,7 +35,7 @@ pub struct ResourceError;
 
 impl ResourceError {
     pub fn not_found(id: impl std::fmt::Display, entity_name: &str) -> Errors {
-        Errors::missing_resource(id.to_string(), format!("{entity_name} not found"), None)
+        Errors::missing_resource(id.to_string(), format!("{entity_name} not found"))
     }
 }
 

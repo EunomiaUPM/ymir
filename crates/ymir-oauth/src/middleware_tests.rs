@@ -51,7 +51,7 @@ impl OauthTokenValidatorTrait for StubValidator {
                 "/admin/upm/dit".parse()?,
                 Map::new(),
             )),
-            _ => Err(Errors::unauthorized("invalid token", None)),
+            _ => Err(Errors::unauthorized("invalid token")),
         }
     }
 }

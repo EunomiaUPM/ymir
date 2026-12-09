@@ -61,7 +61,6 @@ impl FromStr for ParticipantType {
             other => Err(Errors::format(
                 BadFormat::Received,
                 format!("invalid participant type {other}"),
-                None,
             )),
         }
     }

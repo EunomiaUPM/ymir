@@ -45,7 +45,6 @@ impl VaultSelector {
         if config.is_prod() && !config.is_vault_real() {
             return Err(Errors::security(
                 "is_prod requires is_vault_real: the fake vault stores secrets in clear",
-                None,
             ));
         }
         Ok(())

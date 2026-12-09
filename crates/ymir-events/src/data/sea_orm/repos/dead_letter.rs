@@ -53,7 +53,7 @@ impl EventDeadLetterRepo for SeaOrmDeadLetterRepo {
         dead_letter::Entity::insert(active)
             .exec_without_returning(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to create dead letter", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to create dead letter").with_source(e))?;
         Ok(record.clone())
     }
 
@@ -68,7 +68,7 @@ impl EventDeadLetterRepo for SeaOrmDeadLetterRepo {
             .filter(scope.condition(dead_letter::Column::UserId, dead_letter::Column::UserRole, dead_letter::Column::Visibility))
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to query dead letter", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to query dead letter").with_source(e))?;
 
         match model {
             Some(m) => Ok(Some(m.into_domain()?)),
@@ -94,7 +94,7 @@ impl EventDeadLetterRepo for SeaOrmDeadLetterRepo {
             .clone()
             .count(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to count dead letters", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to count dead letters").with_source(e))?;
         let models = NaiveKeyset::apply(
             query,
             page,
@@ -104,7 +104,7 @@ impl EventDeadLetterRepo for SeaOrmDeadLetterRepo {
         )
         .all(&self.db)
         .await
-        .map_err(|e| Errors::db("failed to list dead letters", Some(Box::new(e))))?;
+        .map_err(|e| Errors::db("failed to list dead letters").with_source(e))?;
 
         let list = models
             .into_iter()
@@ -119,7 +119,7 @@ impl EventDeadLetterRepo for SeaOrmDeadLetterRepo {
             .filter(dead_letter::Column::Id.eq(id))
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to find dead letter", Some(Box::new(e))))?
+            .map_err(|e| Errors::db("failed to find dead letter").with_source(e))?
         {
             let mut active: dead_letter::ActiveModel = model.into();
             active.status = ActiveValue::Set(DeadLetterStatus::Replayed.as_str().to_string());
@@ -127,7 +127,7 @@ impl EventDeadLetterRepo for SeaOrmDeadLetterRepo {
             active
                 .update(&self.db)
                 .await
-                .map_err(|e| Errors::db("failed to update dead letter", Some(Box::new(e))))?;
+                .map_err(|e| Errors::db("failed to update dead letter").with_source(e))?;
         }
         Ok(())
     }
@@ -139,7 +139,7 @@ impl EventDeadLetterRepo for SeaOrmDeadLetterRepo {
             .filter(scope.condition(dead_letter::Column::UserId, dead_letter::Column::UserRole, dead_letter::Column::Visibility))
             .exec(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to delete dead letter", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to delete dead letter").with_source(e))?;
         Ok(())
     }
 }

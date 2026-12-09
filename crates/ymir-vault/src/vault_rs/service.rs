@@ -32,6 +32,8 @@ use vaultrs::sys::mount;
 
 use ymir_config::traits::DatabaseConfigTrait;
 use ymir_core::errors::{Errors, Outcome};
+
+use crate::errors::VaultErrors;
 use crate::example::{or_example, stored};
 use crate::{DbPoolConnector, VaultTrait};
 use ymir_core::types::secrets::{DbSecrets, StringHelper};
@@ -53,21 +55,21 @@ impl RealVaultService {
     pub fn new() -> Outcome<Self> {
         let settings = VaultClientSettingsBuilder::default()
             .build()
-            .map_err(|e| Errors::vault("Error creating vault settings", Some(Box::new(e))))?;
+            .map_err(|e| Errors::vault("Error creating vault settings").with_source(e))?;
 
         Self::custom(settings)
     }
     pub fn custom(settings: VaultClientSettings) -> Outcome<Self> {
         let mount = std::env::var("VAULT_MOUNT")
-            .map_err(|e| Errors::vault("VAULT_MOUNT env var not set", Some(Box::new(e))))?;
+            .map_err(|e| Errors::vault("VAULT_MOUNT env var not set").with_source(e))?;
         let vault_path = PathBuf::from(
             std::env::var("VAULT_PATH")
-                .map_err(|e| Errors::vault("VAULT_PATH env var not set", Some(Box::new(e))))?,
+                .map_err(|e| Errors::vault("VAULT_PATH env var not set").with_source(e))?,
         );
         let db_path = std::env::var("VAULT_APP_DB")
-            .map_err(|e| Errors::vault("VAULT_APP_DB env var not set", Some(Box::new(e))))?;
+            .map_err(|e| Errors::vault("VAULT_APP_DB env var not set").with_source(e))?;
         let client = VaultClient::new(settings)
-            .map_err(|e| Errors::vault("Error building custom vault", Some(Box::new(e))))?;
+            .map_err(|e| Errors::vault("Error building custom vault").with_source(e))?;
 
         Ok(Self {
             client: Arc::new(client),
@@ -93,8 +95,7 @@ impl VaultTrait for RealVaultService {
         kv2::read(&*self.client, mount, path).await.map_err(|e| {
             Errors::vault(
                 format!("Error reading from vault at {mount}/{path}"),
-                Some(Box::new(e)),
-            )
+            ).with_source(e)
         })
     }
     async fn write<T>(&self, mount: Option<&str>, path: &str, secret: &T) -> Outcome<()>
@@ -108,8 +109,7 @@ impl VaultTrait for RealVaultService {
             .map_err(|e| {
                 Errors::vault(
                     format!("Error writing to vault at {mount}/{path}"),
-                    Some(Box::new(e)),
-                )
+                ).with_source(e)
             })?;
 
         Ok(())
@@ -146,7 +146,7 @@ impl VaultTrait for RealVaultService {
     async fn check_mount(&self) -> Outcome<()> {
         let existing_mounts = mount::list(&*self.client)
             .await
-            .map_err(|e| Errors::vault("Error listing mounts", Some(Box::new(e))))?;
+            .map_err(|e| Errors::vault("Error listing mounts").with_source(e))?;
 
         let mount_path = format!("{}/", self.mount);
         if !existing_mounts.contains_key(&mount_path) {
@@ -160,8 +160,7 @@ impl VaultTrait for RealVaultService {
                 .map_err(|e| {
                     Errors::vault(
                         format!("Error creating mount '{}'", self.mount),
-                        Some(Box::new(e)),
-                    )
+                    ).with_source(e)
                 })?;
 
             info!("Mount '{}' created successfully", self.mount);
@@ -178,7 +177,7 @@ impl VaultTrait for RealVaultService {
         let db_secrets: DbSecrets = self
             .read(None, &self.db_path)
             .await
-            .map_err(|e| Errors::vault("Not able to retrieve env files", Some(Box::new(e))))?;
+            .map_err(|e| Errors::vault("Not able to retrieve env files").with_source(e))?;
         DbPoolConnector::connect(config.get_full_db_url(&db_secrets)).await
     }
 }

@@ -95,7 +95,6 @@ impl VerifierTrait for VerifierService {
         if vcs.is_empty() {
             return Err(Errors::unauthorized(
                 "Unable to verify following OpenID4VP 1.0: no credentials requested",
-                None,
             ));
         }
 
@@ -156,13 +155,11 @@ impl VerifierTrait for VerifierService {
         if self.config.get_request_passing() != RequestPassing::ByReference {
             return Err(Errors::not_impl(
                 "This verifier passes its requests by value",
-                None,
             ));
         }
         if model.status != VerificationStatus::Pending {
             return Err(Errors::forbidden(
                 "The verification is no longer waiting for a presentation",
-                None,
             ));
         }
 
@@ -201,7 +198,6 @@ impl VerifierTrait for VerifierService {
     fn generate_vpd(&self, _verification: &Model) -> Outcome<VPDef> {
         Err(Errors::not_impl(
             "OpenID4VP 1.0 requests credentials with DCQL, not Presentation Definitions",
-            None,
         ))
     }
 
@@ -281,7 +277,7 @@ impl VerifierService {
         let first = vps
             .into_iter()
             .next()
-            .ok_or_else(|| Errors::security("vp_token holds no presentation", None))?;
+            .ok_or_else(|| Errors::security("vp_token holds no presentation"))?;
         model.holder = Some(first.kid()?.did().id().to_string());
         Ok(first)
     }
@@ -361,7 +357,6 @@ fn parse_vp_token(vp_token: &str) -> Outcome<HashMap<String, Vec<String>>> {
         Errors::format(
             BadFormat::Received,
             format!("vp_token is not an object of presentation arrays by query id: {e}"),
-            None,
         )
     })
 }
@@ -378,7 +373,6 @@ fn check_only_requested(
     match presentations.keys().find(|id| query.query(id).is_none()) {
         Some(id) => Err(Errors::security(
             format!("vp_token answers credential query '{id}', which was not requested"),
-            None,
         )),
         None => Ok(()),
     }
@@ -421,7 +415,6 @@ fn answers_to<'a>(
                 credential.id,
                 vps.len()
             ),
-            None,
         ));
     }
     Ok(vps)
@@ -436,7 +429,6 @@ fn check_same_holder(
         if first.kid()?.did().id() != vp.kid()?.did().id() {
             return Err(Errors::security(
                 "presentations come from different holders",
-                None,
             ));
         }
     }

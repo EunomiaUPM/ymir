@@ -59,9 +59,9 @@ impl HttpBody {
     }
     pub fn form<T: Serialize>(value: &T) -> Outcome<HttpBody> {
         let encoded = serde_urlencoded::to_string(value)
-            .map_err(|e| Errors::parse("Failed to encode form", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Failed to encode form").with_source(e))?;
         let pairs: HashMap<String, String> = serde_urlencoded::from_str(&encoded)
-            .map_err(|e| Errors::parse("Failed to decode form back", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Failed to decode form back").with_source(e))?;
         Ok(HttpBody::Form(pairs))
     }
 
@@ -70,7 +70,7 @@ impl HttpBody {
     }
     pub fn from_json_bytes<T: Serialize>(value: &T) -> Outcome<(HttpBody, Vec<u8>)> {
         let bytes = serde_json::to_vec(value)
-            .map_err(|e| Errors::parse("Failed to serialize body to bytes", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Failed to serialize body to bytes").with_source(e))?;
         Ok((HttpBody::Bytes(bytes.clone()), bytes))
     }
 }

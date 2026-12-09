@@ -21,10 +21,10 @@ pub(in crate) fn validate_nonce(jwt: &Verified<Jwt<VpPayload>>, model: &Model) -
     info!("Validating nonce");
     if let Some(nonce) = jwt.claims().nonce() {
         if &model.nonce != nonce {
-            return Err(Errors::security("Invalid nonce, it does not match", None));
+            return Err(Errors::security("Invalid nonce, it does not match"));
         }
     } else {
-        return Err(Errors::security("Missing nonce in request", None));
+        return Err(Errors::security("Missing nonce in request"));
     }
 
     info!("VPT nonce matches");
@@ -48,7 +48,7 @@ pub fn validate_vp_holder(jwt: &Verified<Jwt<VpPayload>>) -> Outcome<()> {
 pub(in crate) fn validate_vp_id(jwt: &Verified<Jwt<VpPayload>>, model: &Model) -> Outcome<()> {
     info!("Validating vp id");
     if model.id != jwt.claims().vp_doc().id {
-        return Err(Errors::security("Invalid id, it does not match", None));
+        return Err(Errors::security("Invalid id, it does not match"));
     }
     info!("Exchange is valid");
     Ok(())
@@ -62,7 +62,6 @@ pub(in crate) fn validate_vc_issuer(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<(
     if claims.vc_doc().issuer.id() != issuer {
         return Err(Errors::security(
             "VCT token issuer & kid does not match",
-            None,
         ));
     }
     info!("VC issuer & kid match");
@@ -87,7 +86,6 @@ pub(in crate) fn validate_vc_sub(jwt: &Verified<Jwt<VcPayload>>, holder_did: &Di
             Errors::format(
                 BadFormat::Received,
                 "credentialSubject.id missing or not a string",
-                None,
             )
         })?;
 
@@ -99,7 +97,6 @@ pub(in crate) fn validate_vc_sub(jwt: &Verified<Jwt<VcPayload>>, holder_did: &Di
     if cred_sub_id != holder_did.id() {
         return Err(Errors::security(
             "VC credentialSubject does not match holder",
-            None,
         ));
     }
     info!("VC subject & holder match");
@@ -178,11 +175,10 @@ pub(in crate) fn validate_vc_binding(jwt: Verified<Jwt<VcPayload>>, holder_did: 
     if matches!(vc.binding, Binding::Issuer) && !vc.is(&SELF_ISSUED_TYPES) {
         return Err(Errors::security(
             "VC issued by its own holder: only a legal person or the Gaia-X terms may be",
-            None,
         ));
     }
     if matches!(vc.binding, Binding::Linked(_)) && !vc.is(&LINKED_TYPES) {
-        return Err(Errors::security("VC credentialSubject does not match holder", None));
+        return Err(Errors::security("VC credentialSubject does not match holder"));
     }
     info!("VC bound to the holder");
     Ok(vc)
@@ -224,7 +220,7 @@ pub(in crate) fn validate_valid_until(jwt: &Verified<Jwt<VcPayload>>) -> Outcome
 pub(in crate) fn check_eq_opt(actual: Option<&str>, expected: &str, ctx: &str) -> Outcome<()> {
     if let Some(a) = actual {
         if a != expected {
-            return Err(Errors::security(format!("{ctx} does not match"), None));
+            return Err(Errors::security(format!("{ctx} does not match")));
         }
         info!("{ctx} match");
     }

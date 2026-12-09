@@ -18,7 +18,10 @@
 use std::backtrace::Backtrace;
 use std::fmt::{Display, Formatter};
 
-use super::{AnyError, CredentialErrorCode, ErrorInfo, HttpContext, MissingAction, PetitionFailure};
+use super::{
+    AnyError, DomainError, ErrorInfo, HttpContext, MissingAction,
+    PetitionFailure,
+};
 
 /// Centralized Operational Error Taxonomy for the Identity and Data Space Ecosystem.
 ///
@@ -32,38 +35,6 @@ pub enum Errors {
         info: Box<ErrorInfo>,
         ctx: HttpContext,
         failure: PetitionFailure,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Internal failure context originating from the core SSI Wallet subsystem operations.
-    WalletError {
-        info: Box<ErrorInfo>,
-        ctx: HttpContext,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Data Space error context occurring when operating under the **Provider** role.
-    ProviderError {
-        info: Box<ErrorInfo>,
-        ctx: HttpContext,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Data Space error context occurring when operating under the **Consumer** role.
-    ConsumerError {
-        info: Box<ErrorInfo>,
-        ctx: HttpContext,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Authorization Server or trust anchor domain validation error context.
-    AuthorityError {
-        info: Box<ErrorInfo>,
-        ctx: HttpContext,
         reason: String,
         source: Option<AnyError>,
         backtrace: Box<Backtrace>,
@@ -113,14 +84,6 @@ pub enum Errors {
         source: Option<AnyError>,
         backtrace: Box<Backtrace>,
     },
-    /// A Credential Request refused, answered with its OID4VCI code.
-    CredentialRequestError {
-        info: Box<ErrorInfo>,
-        code: CredentialErrorCode,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
     /// Client request lacks proper credentials or identity authentication indicators.
     UnauthorizedError {
         info: Box<ErrorInfo>,
@@ -142,7 +105,7 @@ pub enum Errors {
         source: Option<AnyError>,
         backtrace: Box<Backtrace>,
     },
-    /// Internal engine database operational error originating from the Sea-ORM layer.
+    /// A database failed, whatever its engine; the driver's error goes in `source`.
     DatabaseError {
         info: Box<ErrorInfo>,
         reason: String,
@@ -156,29 +119,8 @@ pub enum Errors {
         source: Option<AnyError>,
         backtrace: Box<Backtrace>,
     },
-    /// Missing or corrupted environment variable declarations during host boot sequences.
-    EnvVarError {
-        info: Box<ErrorInfo>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Execution requested over a business logic module that has been flagged as inactive in configs.
-    ModuleNotActiveError {
-        info: Box<ErrorInfo>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
     /// Data transformations, serialization/deserialization, or string parsing failure steps.
     ParseError {
-        info: Box<ErrorInfo>,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Internal secure hardware enclave or Vault Service infrastructure failure.
-    VaultError {
         info: Box<ErrorInfo>,
         reason: String,
         source: Option<AnyError>,
@@ -191,27 +133,30 @@ pub enum Errors {
         source: Option<AnyError>,
         backtrace: Box<Backtrace>,
     },
+
+    // ===== ERRORS DEFINED OUTSIDE YMIR-CORE ======================================================
+    /// Error of another crate, carried as a [`DomainError`].
+    Domain {
+        info: Box<ErrorInfo>,
+        error: Box<dyn DomainError>,
+        reason: String,
+        source: Option<AnyError>,
+        backtrace: Box<Backtrace>,
+    },
 }
 
 impl Display for Errors {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Errors::PetitionError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::WalletError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::ProviderError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::ConsumerError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::AuthorityError { info, .. } => write!(f, "{}\n", info.message),
             Errors::MissingActionError { info, .. } => write!(f, "{}\n", info.message),
             Errors::MissingResourceError { info, .. } => write!(f, "{}\n", info.message),
             Errors::FormatError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::CredentialRequestError { info, .. } => write!(f, "{}\n", info.message),
             Errors::UnauthorizedError { info, .. } => write!(f, "{}\n", info.message),
             Errors::ForbiddenError { info, .. } => write!(f, "{}\n", info.message),
             Errors::SecurityError { info, .. } => write!(f, "{}\n", info.message),
             Errors::DatabaseError { info, .. } => write!(f, "{}\n", info.message),
             Errors::FeatureNotImplError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::EnvVarError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::ModuleNotActiveError { info, .. } => write!(f, "{}\n", info.message),
             Errors::ReadError { info, .. } => write!(f, "{}\n", info.message),
             Errors::WriteError { info, .. } => write!(f, "{}\n", info.message),
             Errors::ParseError { info, reason, .. } => {
@@ -221,8 +166,8 @@ impl Display for Errors {
                     write!(f, "{}", info.message)
                 }
             }
-            Errors::VaultError { info, .. } => write!(f, "{}\n", info.message),
             Errors::CrazyError { info, .. } => write!(f, "{}\n", info.message),
+            Errors::Domain { info, .. } => write!(f, "{}\n", info.message),
         }
     }
 }

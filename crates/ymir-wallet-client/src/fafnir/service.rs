@@ -23,6 +23,8 @@ use ymir_config::traits::{DidConfigTrait, WalletConfigTrait};
 use ymir_config::types::{DidConfig, HostType};
 use ymir_data::entities::wallet::{did, key, vc};
 use ymir_core::errors::{BadFormat, ErrorInfo, Errors, Outcome};
+
+use crate::errors::WalletErrors;
 use ymir_core::client::ClientTrait;
 use ymir_vault::{VaultService, VaultTrait};
 use crate::WalletTrait;
@@ -140,7 +142,6 @@ impl FafnirService {
             DidConfig::Other(did) => {
                 return Err(Errors::not_impl(
                     format!("did type {did} not supported"),
-                    None,
                 ));
             }
         };
@@ -380,7 +381,6 @@ impl WalletTrait for FafnirService {
             return Err(Errors::format(
                 BadFormat::Received,
                 "Refusing to delete the active identity's DID. Switch the default first.",
-                None,
             ));
         }
 
@@ -435,9 +435,9 @@ impl WalletTrait for FafnirService {
         let status = res.status();
         let info: Option<ErrorInfo> = serde_json::from_str(&res.parse_text().await?).ok();
         if info.is_some_and(|i| i.reasons.iter().any(|r| r.code == UNTRUSTED_REQUEST)) {
-            return Err(Errors::security("The OID4VP request is not authentic", None));
+            return Err(Errors::security("The OID4VP request is not authentic"));
         }
-        Err(Errors::wallet(&url, "POST", Some(status), "unexpected http status", None))
+        Err(Errors::wallet(&url, "POST", "unexpected http status").with_http_code(status))
     }
 
     async fn preview_oid4vp(&self, uri: &str) -> Outcome<PresentationPreview> {
@@ -500,10 +500,8 @@ impl FafnirService {
             Err(Errors::wallet(
                 url,
                 method,
-                Some(res.status()),
                 "unexpected http status",
-                None,
-            ))
+            ).with_http_code(res.status()))
         }
     }
 
@@ -533,7 +531,7 @@ impl FafnirService {
             .ok()
             .and_then(|info| info.details)
             .unwrap_or_else(|| "unexpected http status".to_string());
-        Errors::wallet(url, method, Some(status), reason, None)
+        Errors::wallet(url, method, reason).with_http_code(status)
     }
 
     async fn fetch<T: DeserializeOwned>(
@@ -576,7 +574,7 @@ impl FafnirService {
                 all.into_iter()
                     .find(|d| d.did == *did)
                     .map(|d| d.id)
-                    .ok_or_else(|| Errors::missing_resource(did, "DID not stored in wallet", None))
+                    .ok_or_else(|| Errors::missing_resource(did, "DID not stored in wallet"))
             }
         }
     }

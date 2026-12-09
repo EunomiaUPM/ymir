@@ -110,7 +110,6 @@ impl ClientServiceTrait for ClientService {
             return Err(Errors::format(
                 BadFormat::Received,
                 "client_id already in use",
-                None,
             ));
         }
 

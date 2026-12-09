@@ -68,7 +68,7 @@ async fn store_failure_fails_the_publish() {
     repos
         .events
         .expect_insert_event()
-        .returning(|_| Err(Errors::crazy("db down", None)));
+        .returning(|_| Err(Errors::crazy("db down")));
     let bus = repos.bus();
     let mut listener = bus.subscribe();
 
@@ -123,7 +123,7 @@ async fn a_failed_delivery_record_does_not_block_the_rest() {
     ]);
     repos.deliveries.expect_create_delivery().returning(|d| {
         if d.subscription_id == "broken" {
-            Err(Errors::crazy("insert failed", None))
+            Err(Errors::crazy("insert failed"))
         } else {
             Ok(d.clone())
         }

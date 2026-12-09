@@ -67,7 +67,6 @@ impl FromStr for W3cDataModelVersion {
             "V2" => Ok(W3cDataModelVersion::V2),
             format => Err(Errors::parse(
                 format!("Invalid W3cDataModelVersion '{}'", format),
-                None,
             )),
         }
     }

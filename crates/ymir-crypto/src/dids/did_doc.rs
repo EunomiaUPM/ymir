@@ -199,7 +199,6 @@ impl DidDocument {
         if !authorised {
             return Err(Errors::forbidden(
                 format!("'{target}' is not authorised for {purpose}"),
-                None,
             ));
         }
         Ok(())
@@ -216,7 +215,6 @@ impl DidDocument {
                 Errors::format(
                     BadFormat::Received,
                     format!("Verification method '{target}' not found"),
-                    None,
                 )
             })?;
         PublicKey::parse_from_vm(vm)

@@ -158,7 +158,7 @@ impl IdentityStore {
     /// boot put the old one and records the change, which the wallet listens for.
     pub async fn replace(&self, user: &UserInfo, upload: CertificateUpload) -> Outcome<CertificateInfo> {
         user.require_root()?;
-        let bad = |why: &str| Errors::format(BadFormat::Received, why.to_string(), None);
+        let bad = |why: &str| Errors::format(BadFormat::Received, why.to_string());
         let cert = Certificate::try_from_pem(&upload.certificate)?;
         cert.check_validity()?;
         let key_pem = PemHelper::priv_from_pem(upload.private_key.trim())?;

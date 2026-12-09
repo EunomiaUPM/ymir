@@ -52,7 +52,6 @@ impl Kid {
             Errors::format(
                 BadFormat::Received,
                 format!("Kid '{kid}' must include a fragment"),
-                None,
             )
         })?;
 
@@ -60,7 +59,6 @@ impl Kid {
             return Err(Errors::format(
                 BadFormat::Received,
                 format!("Kid '{kid}' has an empty fragment"),
-                None,
             ));
         }
 
@@ -110,7 +108,6 @@ impl Kid {
                         self.frag_id,
                         self.did.id()
                     ),
-                    None,
                 )
             })?;
 

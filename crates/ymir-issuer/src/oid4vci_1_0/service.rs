@@ -31,10 +31,11 @@ use ymir_crypto::capabilities::{Signer, Verifier};
 use ymir_config::traits::HostsConfigTrait;
 use ymir_config::types::HostType;
 use ymir_data::entities::shared::issuance;
-use ymir_core::errors::CredentialErrorCode::{
+use ymir_oid4vc::errors::CredentialErrorCode::{
     InvalidCredentialRequest, InvalidNonce, InvalidProof, UnknownCredentialConfiguration,
 };
 use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_oid4vc::errors::CredentialErrors;
 use ymir_vault::{VaultService, VaultTrait};
 use ymir_crypto::dids::Did;
 use ymir_gnap::grant_request::GrantRequestKind;
@@ -106,7 +107,6 @@ impl IssuerTrait for IssuerService {
                 return Err(Errors::format(
                     BadFormat::Received,
                     "Unable to issue tokens, just credentials",
-                    None,
                 ));
             }
             GrantRequestKind::CredentialRequest { credential_request } => credential_request,
@@ -116,7 +116,6 @@ impl IssuerTrait for IssuerService {
             Errors::format(
                 BadFormat::Received,
                 "Missing field class_id in the petition",
-                None,
             )
         })?;
 
@@ -232,7 +231,7 @@ impl IssuerTrait for IssuerService {
         info!("Validating credential request");
 
         if issuance.token != token {
-            return Err(Errors::forbidden("token does not match", None));
+            return Err(Errors::forbidden("token does not match"));
         }
         let vc_config = requested_config(issuance, &cred_req)?;
 

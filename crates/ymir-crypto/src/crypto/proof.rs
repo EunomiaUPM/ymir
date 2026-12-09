@@ -61,11 +61,10 @@ impl Proof {
             Errors::format(
                 BadFormat::Received,
                 "proofValue must start with 'z' (multibase base58btc)",
-                None,
             )
         })?;
         bs58::decode(b58)
             .into_vec()
-            .map_err(|e| Errors::parse("base58 decode of proofValue failed", Some(Box::new(e))))
+            .map_err(|e| Errors::parse("base58 decode of proofValue failed").with_source(e))
     }
 }

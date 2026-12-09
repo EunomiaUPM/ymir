@@ -107,7 +107,6 @@ impl FromStr for ExtensionKey {
             Err(Errors::format(
                 BadFormat::Received,
                 format!("'{s}' is not an extension key (CORE_KEY or wasm:name@version)"),
-                None,
             ))
         }
     }
@@ -244,7 +243,6 @@ impl Ownership {
     fn core_is_permanent(point: &str, id: RegistrationId) -> Errors {
         Errors::forbidden(
             format!("{point}: registration {id:?} is core and cannot be removed"),
-            None,
         )
     }
 }

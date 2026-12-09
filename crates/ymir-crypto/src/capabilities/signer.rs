@@ -44,11 +44,11 @@ impl Signer {
         let key = sig_ctx.key();
 
         if key.alg() != Alg::EdDsa {
-            return Err(Errors::not_impl("Only EdDSA signing is supported", None));
+            return Err(Errors::not_impl("Only EdDSA signing is supported"));
         }
 
         if key.crv() != Some(Crv::Ed25519) {
-            return Err(Errors::not_impl("Only Ed25519 signing is supported", None));
+            return Err(Errors::not_impl("Only Ed25519 signing is supported"));
         }
 
         let cryptosuite = key.cryptosuite()?;
@@ -94,7 +94,6 @@ impl Signer {
             return Err(Errors::format(
                 BadFormat::Sent,
                 "Empty signature context",
-                None,
             ));
         }
 

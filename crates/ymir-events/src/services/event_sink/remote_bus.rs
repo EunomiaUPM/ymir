@@ -67,7 +67,7 @@ impl RemoteBusSink {
         };
         let mut headers = HeaderMap::new();
         let value = HeaderValue::from_str(&format!("Bearer {token}"))
-            .map_err(|e| Errors::validation(format!("invalid remote bus bearer token: {e}"), None))?;
+            .map_err(|e| Errors::validation(format!("invalid remote bus bearer token: {e}")))?;
         headers.insert(AUTHORIZATION, value);
         Ok(Some(headers))
     }

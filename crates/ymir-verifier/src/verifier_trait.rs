@@ -56,7 +56,6 @@ pub trait VerifierTrait: Send + Sync + 'static {
     ) -> Outcome<String> {
         Err(Errors::not_impl(
             "This verifier passes its requests by value",
-            None,
         ))
     }
 
