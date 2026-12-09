@@ -15,8 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+mod class;
 mod constructors;
 mod core;
+mod domain;
 mod helpers;
 mod not_found;
 #[cfg(feature = "axum")]
@@ -24,7 +26,9 @@ mod response;
 mod sub_errors;
 
 // Re-expose primary structural error representation entity.
+pub use class::ErrorClass;
 pub use core::Errors;
+pub use domain::DomainError;
 pub use not_found::{NotFoundExt, ResourceError};
 pub use sub_errors::*;
 

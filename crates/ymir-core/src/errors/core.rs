@@ -18,7 +18,10 @@
 use std::backtrace::Backtrace;
 use std::fmt::{Display, Formatter};
 
-use super::{AnyError, CredentialErrorCode, ErrorInfo, HttpContext, MissingAction, PetitionFailure};
+use super::{
+    AnyError, CredentialErrorCode, DomainError, ErrorInfo, HttpContext, MissingAction,
+    PetitionFailure,
+};
 
 /// Centralized Operational Error Taxonomy for the Identity and Data Space Ecosystem.
 ///
@@ -191,6 +194,16 @@ pub enum Errors {
         source: Option<AnyError>,
         backtrace: Box<Backtrace>,
     },
+
+    // ===== ERRORS DEFINED OUTSIDE YMIR-CORE ======================================================
+    /// Error of another crate, carried as a [`DomainError`].
+    Domain {
+        info: Box<ErrorInfo>,
+        error: Box<dyn DomainError>,
+        reason: String,
+        source: Option<AnyError>,
+        backtrace: Box<Backtrace>,
+    },
 }
 
 impl Display for Errors {
@@ -223,6 +236,7 @@ impl Display for Errors {
             }
             Errors::VaultError { info, .. } => write!(f, "{}\n", info.message),
             Errors::CrazyError { info, .. } => write!(f, "{}\n", info.message),
+            Errors::Domain { info, .. } => write!(f, "{}\n", info.message),
         }
     }
 }

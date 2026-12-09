@@ -18,7 +18,7 @@
 use http::StatusCode;
 use tracing::error;
 
-use super::{ErrorInfo, Errors, HttpContext};
+use super::{AnyError, ErrorInfo, Errors, HttpContext};
 
 impl Errors {
     /// Factory builder initializing unified HTTP tracing context frames.
@@ -59,6 +59,37 @@ impl Errors {
             Errors::ParseError { info, .. } => info.details = details,
             Errors::VaultError { info, .. } => info.details = details,
             Errors::CrazyError { info, .. } => info.details = details,
+            Errors::Domain { info, .. } => info.details = details,
+        }
+        self
+    }
+
+    /// Sets the underlying error that caused this one.
+    pub fn with_source(mut self, error: impl std::error::Error + Send + Sync + 'static) -> Self {
+        let new: AnyError = Box::new(error);
+        match &mut self {
+            Errors::PetitionError { source, .. }
+            | Errors::WalletError { source, .. }
+            | Errors::ProviderError { source, .. }
+            | Errors::ConsumerError { source, .. }
+            | Errors::AuthorityError { source, .. }
+            | Errors::MissingActionError { source, .. }
+            | Errors::MissingResourceError { source, .. }
+            | Errors::ReadError { source, .. }
+            | Errors::WriteError { source, .. }
+            | Errors::FormatError { source, .. }
+            | Errors::CredentialRequestError { source, .. }
+            | Errors::UnauthorizedError { source, .. }
+            | Errors::ForbiddenError { source, .. }
+            | Errors::SecurityError { source, .. }
+            | Errors::DatabaseError { source, .. }
+            | Errors::FeatureNotImplError { source, .. }
+            | Errors::EnvVarError { source, .. }
+            | Errors::ModuleNotActiveError { source, .. }
+            | Errors::ParseError { source, .. }
+            | Errors::VaultError { source, .. }
+            | Errors::CrazyError { source, .. }
+            | Errors::Domain { source, .. } => *source = Some(new),
         }
         self
     }
@@ -102,6 +133,7 @@ impl Errors {
             Errors::ParseError { info, .. } => info,
             Errors::VaultError { info, .. } => info,
             Errors::CrazyError { info, .. } => info,
+            Errors::Domain { info, .. } => info,
         }
     }
 
@@ -290,6 +322,12 @@ impl Errors {
                 source,
                 backtrace,
                 ..
+            }
+            | Errors::Domain {
+                reason,
+                source,
+                backtrace,
+                ..
             } => (reason, source, backtrace),
         };
 
@@ -325,7 +363,8 @@ impl Errors {
             | Errors::ModuleNotActiveError { reason, .. }
             | Errors::ParseError { reason, .. }
             | Errors::VaultError { reason, .. }
-            | Errors::CrazyError { reason, .. } => reason.as_str(),
+            | Errors::CrazyError { reason, .. }
+            | Errors::Domain { reason, .. } => reason.as_str(),
         }
     }
 

@@ -36,6 +36,10 @@ impl IntoResponse for Errors {
             return (StatusCode::BAD_REQUEST, Json(body)).into_response();
         }
 
+        if let Some(body) = self.domain_error().and_then(|e| e.body()) {
+            return (self.info().status_code, Json(body)).into_response();
+        }
+
         let mut info = self.info().clone();
 
         // Fallback boundary: guarantees client payloads always obtain precise context

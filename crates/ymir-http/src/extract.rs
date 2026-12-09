@@ -23,7 +23,7 @@ use axum::http::HeaderMap;
 use axum::{Form, Json};
 use urn::Urn;
 
-use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::errors::{BadFormat, ErrorClass, Errors, Outcome};
 use ymir_gnap::grant_response::ErrorCode;
 
 // ===== AXUM EXTRACTOR LAYER UNWRAPPERS ===========================================================
@@ -127,5 +127,23 @@ pub fn errors_to_error_code(e: &Errors) -> ErrorCode {
         | Errors::ConsumerError { .. }
         | Errors::AuthorityError { .. }
         | Errors::WalletError { .. } => ErrorCode::Other("upstream_error".to_string()),
+
+        Errors::Domain { error, .. } => class_to_error_code(error.class()),
+    }
+}
+
+/// GNAP error code for an [`ErrorClass`], as the variants above map it.
+pub fn class_to_error_code(class: ErrorClass) -> ErrorCode {
+    match class {
+        ErrorClass::Invalid
+        | ErrorClass::NotFound
+        | ErrorClass::Conflict
+        | ErrorClass::NotImplemented => ErrorCode::InvalidRequest,
+        ErrorClass::Unauthorized | ErrorClass::Rejected => ErrorCode::InvalidClient,
+        ErrorClass::Forbidden | ErrorClass::Precondition => ErrorCode::RequestDenied,
+        ErrorClass::Upstream | ErrorClass::Unavailable => {
+            ErrorCode::Other("upstream_error".to_string())
+        }
+        ErrorClass::Internal => ErrorCode::Other("server_error".to_string()),
     }
 }
