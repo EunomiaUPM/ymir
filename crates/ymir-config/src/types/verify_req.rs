@@ -45,6 +45,30 @@ pub struct CertConfig {
     pub is_cert_allowed: bool,
     /// Whether such a grant is approved without an operator.
     pub auto_approve_cert: bool,
+    /// How far the certificate is trusted: light (dates) or strict (chain to a trust anchor).
+    #[serde(default)]
+    pub mode: TrustMode,
+    /// In strict mode, a certificate whose revocation cannot be checked (no OCSP answer, no CRL).
+    #[serde(default)]
+    pub revocation_unknown: RevocationUnknown,
+}
+
+/// What strict mode does when the revocation of a certificate cannot be checked.
+#[derive(Deserialize, Serialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum RevocationUnknown {
+    #[default]
+    Refuse,
+    Accept,
+}
+
+/// Light: dates only, the chain is checked and only logged. Strict: it has to reach a trust anchor.
+#[derive(Deserialize, Serialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum TrustMode {
+    #[default]
+    Light,
+    Strict,
 }
 
 impl VerifyReqConfigTrait for VerifyReqConfig {
