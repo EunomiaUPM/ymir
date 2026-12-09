@@ -209,11 +209,10 @@ impl SecretRepoTrait for SeaOrmSecretRepo {
 
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn delete_secret(&self, user_id: &str, key: &Key) -> Outcome<()> {
-        let result =
-            secret::Entity::delete_by_id((user_id.to_string(), key.as_str().to_string()))
-                .exec(&self.db)
-                .await
-                .map_err(|e| SecretRepoErrors::ErrorDeletingSecret(e.into()).into_errors())?;
+        let result = secret::Entity::delete_by_id((user_id.to_string(), key.as_str().to_string()))
+            .exec(&self.db)
+            .await
+            .map_err(|e| SecretRepoErrors::ErrorDeletingSecret(e.into()).into_errors())?;
 
         if result.rows_affected == 0 {
             return Err(SecretRepoErrors::SecretNotFound.into_errors());

@@ -19,9 +19,11 @@
 
 use std::sync::Arc;
 
+use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use axum::Router;
+use serde_json::{Map, Value, json};
+use tower::ServiceExt;
 use ymir_config::live::Live;
 use ymir_core::errors::RepoIntoErrors;
 use ymir_core::types::oauth::{RolePath, SYSTEM_USER_ID, UserInfo};
@@ -35,8 +37,6 @@ use ymir_keystore::http::parameters::ParameterRouter;
 use ymir_keystore::live::{LiveConfig, LiveConfigEdit};
 use ymir_keystore::services::parameters::service::ParameterStoreImpl;
 use ymir_keystore::services::secrets::service::SecretStoreImpl;
-use serde_json::{Map, Value, json};
-use tower::ServiceExt;
 use ymir_oauth::token_validator::{FixedUserValidator, OauthTokenValidatorTrait};
 
 use crate::support::fixtures::metadata;
@@ -61,8 +61,13 @@ async fn post(app: Router, body: Value) -> (StatusCode, Value) {
         .unwrap();
     let response = app.oneshot(request).await.unwrap();
     let status = response.status();
-    let bytes = axum::body::to_bytes(response.into_body(), usize::MAX).await.unwrap();
-    (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
+    let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    (
+        status,
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+    )
 }
 
 fn parameter(context: &str) -> Value {
@@ -134,14 +139,15 @@ async fn live_config_stale_expected_version_returns_409_conflict() {
     let live_val = Live::leak(json!({"feature": false}));
 
     let mut repo = MockParameterRepoTrait::new();
-    repo.expect_get_batch_parameters().returning(|tenant, keys| {
-        let mut meta = metadata(tenant, keys[0].clone());
-        meta.version = Version::new(3);
-        Ok(vec![Entry {
-            metadata: meta,
-            value: json!({"feature": true}),
-        }])
-    });
+    repo.expect_get_batch_parameters()
+        .returning(|tenant, keys| {
+            let mut meta = metadata(tenant, keys[0].clone());
+            meta.version = Version::new(3);
+            Ok(vec![Entry {
+                metadata: meta,
+                value: json!({"feature": true}),
+            }])
+        });
 
     let store = Arc::new(ParameterStoreImpl::new(Arc::new(repo)));
     let live_cfg = LiveConfig::new(live_val, store, |_| Ok(()));

@@ -30,13 +30,13 @@ use vaultrs::client::{VaultClient, VaultClientSettings, VaultClientSettingsBuild
 use vaultrs::kv2;
 use vaultrs::sys::mount;
 
-use ymir_config::traits::DatabaseConfigTrait;
-use ymir_core::errors::{Errors, Outcome};
 use crate::example::{or_example, stored};
 use crate::{DbPoolConnector, VaultTrait};
+use ymir_config::traits::DatabaseConfigTrait;
+use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::secrets::{DbSecrets, StringHelper};
-use ymir_crypto::PemHelper;
 use ymir_core::utils::{expect_from_env, read, read_json};
+use ymir_crypto::PemHelper;
 
 /// Production Vault service backed by HashiCorp Vault.
 ///

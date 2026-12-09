@@ -82,7 +82,11 @@ where
         params: Arc<dyn ParameterStore<Value>>,
         validate: fn(&T) -> Outcome<()>,
     ) -> Self {
-        Self { live, params, validate }
+        Self {
+            live,
+            params,
+            validate,
+        }
     }
 
     /// At boot: the saved value when there is one that reads and validates, else `fallback`.
@@ -114,7 +118,11 @@ where
             return Ok(None);
         };
         let value = serde_json::from_value(entry.value).map_err(|e| {
-            Errors::format(BadFormat::Received, "Saved runtime config does not read", Some(Box::new(e)))
+            Errors::format(
+                BadFormat::Received,
+                "Saved runtime config does not read",
+                Some(Box::new(e)),
+            )
         })?;
         Ok(Some((value, entry.metadata.version)))
     }
@@ -147,7 +155,11 @@ where
         let value = serde_json::to_value(&edit.value)?;
         let version = match edit.expected_version {
             None => {
-                let cmd = NewParameterCommand { key, value, description: Some("Runtime config".into()) };
+                let cmd = NewParameterCommand {
+                    key,
+                    value,
+                    description: Some("Runtime config".into()),
+                };
                 self.params.create(&system(), &cmd).await?.metadata.version
             }
             Some(expected) => {

@@ -24,13 +24,13 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use ymir_config::traits::DatabaseConfigTrait;
-use ymir_core::errors::{Errors, Outcome};
 use crate::example::{or_example, stored};
 use crate::{DbPoolConnector, VaultTrait};
+use ymir_config::traits::DatabaseConfigTrait;
+use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::secrets::{DbSecrets, StringHelper};
-use ymir_crypto::PemHelper;
 use ymir_core::utils::{expect_from_env, read, read_json, write_json};
+use ymir_crypto::PemHelper;
 
 /// Sandbox Vault service backed by the local filesystem.
 ///
@@ -47,10 +47,14 @@ impl FakeVaultService {
             .map_err(|e| Errors::vault("VAULT_PATH env var not set", Some(Box::new(e))))?;
         let db_path = std::env::var("VAULT_APP_DB")
             .map_err(|e| Errors::vault("VAULT_APP_DB env var not set", Some(Box::new(e))))?;
-        Ok(FakeVaultService {
-            path: PathBuf::from(path),
-            db_path,
-        })
+        Ok(Self::from_paths(path, db_path))
+    }
+
+    pub fn from_paths(path: impl Into<PathBuf>, db_path: impl Into<String>) -> Self {
+        FakeVaultService {
+            path: path.into(),
+            db_path: db_path.into(),
+        }
     }
 }
 

@@ -26,8 +26,8 @@ use crate::entities::filters::PrefixFilter;
 use crate::entities::key::{Key, KeyPrefix};
 use crate::entities::secret_value::SecretValue;
 use crate::entities::version::Version;
-use ymir_core::types::oauth::UserInfo;
 use ymir_core::errors::Outcome;
+use ymir_core::types::oauth::UserInfo;
 
 /// Per-user secrets: credentials connectors and services resolve at runtime.
 #[async_trait::async_trait]
@@ -39,12 +39,8 @@ pub trait SecretStore: Send + Sync {
     async fn read(&self, user: &UserInfo, key: &Key) -> Outcome<SecretEntry>;
 
     /// Replaces the value; fails when `expected_version` is stale.
-    async fn update(
-        &self,
-        user: &UserInfo,
-        key: &Key,
-        cmd: &EditSecretCommand,
-    ) -> Outcome<Version>;
+    async fn update(&self, user: &UserInfo, key: &Key, cmd: &EditSecretCommand)
+    -> Outcome<Version>;
 
     async fn delete(&self, user: &UserInfo, key: &Key) -> Outcome<()>;
 

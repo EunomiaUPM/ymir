@@ -17,10 +17,10 @@
 
 //! Response views of parameters.
 
-use chrono::{DateTime, Utc};
 use crate::EUNOMIA_KEYSTORE_CONTEXT_URL;
-use ymir_core::types::jsonld::JsonLdType;
+use chrono::{DateTime, Utc};
 use serde::Serialize;
+use ymir_core::types::jsonld::JsonLdType;
 
 use crate::entities::entry::Entry;
 use crate::entities::metadata::Metadata;

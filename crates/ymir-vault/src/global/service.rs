@@ -25,9 +25,9 @@ use serde_json::Value;
 
 use super::super::fake_vault::FakeVaultService;
 use super::super::vault_rs::RealVaultService;
+use crate::VaultTrait;
 use ymir_config::traits::DatabaseConfigTrait;
 use ymir_core::errors::Outcome;
-use crate::VaultTrait;
 
 /// Dispatcher Enum for Vault Strategies.
 ///

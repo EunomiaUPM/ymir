@@ -79,8 +79,10 @@ impl BackgroundWorker for KeystoreListener {
                 }
             };
             let topic = envelope.topic.to_string();
-            let written = topic == "keystore_parameters:created" || topic == "keystore_parameters:updated";
-            let ours = envelope.payload.get("name").and_then(|n| n.as_str()) == Some(self.key.as_str());
+            let written =
+                topic == "keystore_parameters:created" || topic == "keystore_parameters:updated";
+            let ours =
+                envelope.payload.get("name").and_then(|n| n.as_str()) == Some(self.key.as_str());
             if written && ours {
                 tracing::info!(key = %self.key, worker = self.name, "Keystore change, reacting");
                 if let Err(e) = (self.action)().await {

@@ -21,12 +21,12 @@ use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 
-use ymir_events::schemas::dataspace::{KeystoreAuditPayload, ResourceAction};
-use ymir_events::{EventContext, EventSinkTrait, NoopEventSink, TypedEventSink};
 use ymir_core::errors::{NotFoundExt, Outcome};
-use ymir_data::query::QueryFilter;
 use ymir_core::types::oauth::UserInfo;
 use ymir_core::types::participants::Visibility;
+use ymir_data::query::QueryFilter;
+use ymir_events::schemas::dataspace::{KeystoreAuditPayload, ResourceAction};
+use ymir_events::{EventContext, EventSinkTrait, NoopEventSink, TypedEventSink};
 
 use crate::data::repo::secrets::SecretRepoTrait;
 use crate::entities::commands::{EditSecretCommand, NewSecretCommand};
@@ -144,10 +144,7 @@ impl SecretStore for SecretStoreImpl {
         key: &Key,
         cmd: &EditSecretCommand,
     ) -> Outcome<Version> {
-        let entry = self
-            .repo
-            .put_secret(user.id(), key, cmd)
-            .await?;
+        let entry = self.repo.put_secret(user.id(), key, cmd).await?;
         self.write_l1(user.id(), &entry);
         self.emit_audit(user, ResourceAction::Updated, &entry.metadata.key)
             .await;
@@ -180,9 +177,7 @@ impl SecretStore for SecretStoreImpl {
         if keys.is_empty() {
             return Ok(vec![]);
         }
-        self.repo
-            .get_batch_secrets(user.id(), keys)
-            .await
+        self.repo.get_batch_secrets(user.id(), keys).await
     }
 
     #[tracing::instrument(
@@ -192,11 +187,7 @@ impl SecretStore for SecretStoreImpl {
         fields(user = %user.id(), key = %key)
     )]
     async fn upsert(&self, user: &UserInfo, key: &Key, value: SecretValue) -> Outcome<()> {
-        match self
-            .repo
-            .get_secret_by_key(user.id(), key)
-            .await?
-        {
+        match self.repo.get_secret_by_key(user.id(), key).await? {
             None => {
                 let cmd = NewSecretCommand {
                     key: key.clone(),

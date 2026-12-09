@@ -36,15 +36,16 @@ pub mod services;
 pub mod setup;
 
 /// Context of the keystore API.
-pub const EUNOMIA_KEYSTORE_CONTEXT_URL: &str = "https://w3id.org/eunomia/v1/keystore-context.jsonld";
+pub const EUNOMIA_KEYSTORE_CONTEXT_URL: &str =
+    "https://w3id.org/eunomia/v1/keystore-context.jsonld";
 
 pub use data::sea_orm::migrations::get_keystore_migrations;
 pub use entities::entry::{Entry, SecretEntry};
 pub use entities::key::{Key, KeyPrefix};
 pub use entities::secret_value::SecretValue;
-pub use services::parameters::ParameterStore;
-pub use services::secrets::SecretStore;
 pub use identity::{CertificateInfo, IDENTITY_KEY, IdentityStore};
 pub use listener::KeystoreListener;
 pub use live::{LiveConfig, LiveConfigEdit, LiveConfigView};
+pub use services::parameters::ParameterStore;
+pub use services::secrets::SecretStore;
 pub use setup::KeystoreModule;

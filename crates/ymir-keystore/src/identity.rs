@@ -31,8 +31,8 @@ use ymir_core::errors::{AppResult, BadFormat, Errors, Outcome};
 use ymir_core::types::oauth::{RoleTrait, SYSTEM_USER_ID, UserInfo};
 use ymir_core::types::secrets::StringHelper;
 use ymir_core::utils::expect_from_env;
-use ymir_crypto::keys::{Certificate, PrivateKey, oid};
 use ymir_crypto::PemHelper;
+use ymir_crypto::keys::{Certificate, PrivateKey, oid};
 use ymir_vault::{VaultService, VaultTrait};
 
 use crate::entities::commands::{EditParameterCommand, NewParameterCommand};
@@ -87,6 +87,8 @@ pub struct IdentityStore {
     params: Arc<dyn ParameterStore<Value>>,
     /// Fingerprints of the example certificates, to tell a test one.
     test_fingerprints: Arc<Vec<String>>,
+    cert_path: Option<String>,
+    priv_key_path: Option<String>,
 }
 
 impl IdentityStore {
@@ -95,7 +97,36 @@ impl IdentityStore {
         params: Arc<dyn ParameterStore<Value>>,
         test_fingerprints: Vec<String>,
     ) -> Self {
-        Self { vault, params, test_fingerprints: Arc::new(test_fingerprints) }
+        Self {
+            vault,
+            params,
+            test_fingerprints: Arc::new(test_fingerprints),
+            cert_path: None,
+            priv_key_path: None,
+        }
+    }
+
+    /// Overrides the Vault secret paths for certificate and private key storage.
+    pub fn with_vault_paths(
+        mut self,
+        cert_path: impl Into<String>,
+        priv_key_path: impl Into<String>,
+    ) -> Self {
+        self.cert_path = Some(cert_path.into());
+        self.priv_key_path = Some(priv_key_path.into());
+        self
+    }
+
+    fn resolve_cert_path(&self) -> String {
+        self.cert_path
+            .clone()
+            .unwrap_or_else(|| expect_from_env("VAULT_APP_CERT"))
+    }
+
+    fn resolve_priv_key_path(&self) -> String {
+        self.priv_key_path
+            .clone()
+            .unwrap_or_else(|| expect_from_env("VAULT_APP_PRIV_KEY"))
     }
 
     /// Fingerprints of PEM certificates; the ones that do not parse are left out.
@@ -108,12 +139,16 @@ impl IdentityStore {
 
     pub async fn info(&self, user: &UserInfo) -> Outcome<CertificateInfo> {
         user.require_root()?;
-        let path = expect_from_env("VAULT_APP_CERT");
+        let path = self.resolve_cert_path();
         let pem: StringHelper = self.vault.read(None, &path).await?;
         let cert = Certificate::try_from_pem(pem.data())?;
         let (not_before, not_after) = cert.validity();
         let fingerprint = cert.thumbprint_sha256();
-        let test_kept = !self.params.batch(&system(), &[Key::new(KEEP_TEST_KEY)?]).await?.is_empty();
+        let test_kept = !self
+            .params
+            .batch(&system(), &[Key::new(KEEP_TEST_KEY)?])
+            .await?
+            .is_empty();
         Ok(CertificateInfo {
             subject: cert.subject(),
             issuer: cert.issuer(),
@@ -129,7 +164,11 @@ impl IdentityStore {
 
     /// Checks the pair (the certificate holds this key, and is valid now), writes it where the
     /// boot put the old one and records the change, which the wallet listens for.
-    pub async fn replace(&self, user: &UserInfo, upload: CertificateUpload) -> Outcome<CertificateInfo> {
+    pub async fn replace(
+        &self,
+        user: &UserInfo,
+        upload: CertificateUpload,
+    ) -> Outcome<CertificateInfo> {
         user.require_root()?;
         let bad = |why: &str| Errors::format(BadFormat::Received, why.to_string(), None);
         let cert = Certificate::try_from_pem(&upload.certificate)?;
@@ -141,8 +180,16 @@ impl IdentityStore {
         }
 
         let cert_pem = upload.certificate.trim().to_string();
-        self.vault.write(None, &expect_from_env("VAULT_APP_PRIV_KEY"), &key_pem).await?;
-        self.vault.write(None, &expect_from_env("VAULT_APP_CERT"), &StringHelper::new(cert_pem)).await?;
+        self.vault
+            .write(None, &self.resolve_priv_key_path(), &key_pem)
+            .await?;
+        self.vault
+            .write(
+                None,
+                &self.resolve_cert_path(),
+                &StringHelper::new(cert_pem),
+            )
+            .await?;
 
         let record = json!({
             "fingerprint": cert.thumbprint_sha256(),
@@ -150,7 +197,8 @@ impl IdentityStore {
             "changedAt": Utc::now(),
             "changedBy": user.id(),
         });
-        self.record(IDENTITY_KEY, record, "Certificate in use").await?;
+        self.record(IDENTITY_KEY, record, "Certificate in use")
+            .await?;
         tracing::info!(subject = %cert.subject(), by = %user.id(), "Certificate replaced");
         self.info(user).await
     }
@@ -158,8 +206,12 @@ impl IdentityStore {
     /// The root keeps the test certificate: the console stops asking.
     pub async fn keep_test(&self, user: &UserInfo) -> Outcome<CertificateInfo> {
         user.require_root()?;
-        self.record(KEEP_TEST_KEY, json!({ "keptAt": Utc::now(), "by": user.id() }), "Test certificate kept")
-            .await?;
+        self.record(
+            KEEP_TEST_KEY,
+            json!({ "keptAt": Utc::now(), "by": user.id() }),
+            "Test certificate kept",
+        )
+        .await?;
         self.info(user).await
     }
 
@@ -169,7 +221,11 @@ impl IdentityStore {
         let found = self.params.batch(&system(), &[key.clone()]).await?;
         match found.into_iter().next() {
             None => {
-                let cmd = NewParameterCommand { key, value, description: Some(description.into()) };
+                let cmd = NewParameterCommand {
+                    key,
+                    value,
+                    description: Some(description.into()),
+                };
                 self.params.create(&system(), &cmd).await?;
             }
             Some(entry) => {
@@ -178,7 +234,9 @@ impl IdentityStore {
                     expected_version: entry.metadata.version,
                     description: Some(description.into()),
                 };
-                self.params.update(&system(), &key, &cmd, SYSTEM_USER_ID).await?;
+                self.params
+                    .update(&system(), &key, &cmd, SYSTEM_USER_ID)
+                    .await?;
             }
         }
         Ok(())
@@ -191,7 +249,10 @@ impl IdentityStore {
             .with_state(self)
     }
 
-    async fn get_cert(State(s): State<IdentityStore>, user: UserInfo) -> AppResult<Json<CertificateInfo>> {
+    async fn get_cert(
+        State(s): State<IdentityStore>,
+        user: UserInfo,
+    ) -> AppResult<Json<CertificateInfo>> {
         Ok(Json(s.info(&user).await?))
     }
 
@@ -203,7 +264,10 @@ impl IdentityStore {
         Ok(Json(s.replace(&user, upload).await?))
     }
 
-    async fn keep(State(s): State<IdentityStore>, user: UserInfo) -> AppResult<Json<CertificateInfo>> {
+    async fn keep(
+        State(s): State<IdentityStore>,
+        user: UserInfo,
+    ) -> AppResult<Json<CertificateInfo>> {
         Ok(Json(s.keep_test(&user).await?))
     }
 }

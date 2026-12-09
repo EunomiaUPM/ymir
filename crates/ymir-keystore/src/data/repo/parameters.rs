@@ -88,7 +88,9 @@ pub enum ParameterRepoErrors {
 impl RepoIntoErrors for ParameterRepoErrors {
     fn into_errors(self) -> Errors {
         match &self {
-            Self::ParameterNotFound => Errors::missing_resource("parameter", self.to_string(), None),
+            Self::ParameterNotFound => {
+                Errors::missing_resource("parameter", self.to_string(), None)
+            }
             Self::ParameterAlreadyExists | Self::VersionConflict { .. } => {
                 Errors::conflict(self.to_string(), None)
             }

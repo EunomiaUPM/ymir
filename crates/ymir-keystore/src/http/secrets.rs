@@ -21,17 +21,17 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
-use ymir_core::types::oauth::UserInfo;
 use ymir_core::errors::AppResult;
+use ymir_core::types::oauth::UserInfo;
 
 use crate::entities::commands::{EditSecretCommand, NewSecretCommand};
 use crate::entities::filters::PrefixFilter;
 use crate::entities::key::Key;
+use crate::routes;
 use crate::services::secrets::SecretStore;
 use crate::services::secrets::views::{SecretView, VersionResponse};
 use ymir_core::types::jsonld::JsonLd;
 use ymir_data::query::QuerySpec;
-use crate::routes;
 
 #[derive(Clone)]
 pub struct SecretRouter {
@@ -61,7 +61,12 @@ impl SecretRouter {
         Query(params): Query<PrefixQuery>,
     ) -> AppResult<Json<Vec<JsonLd<SecretView>>>> {
         let items = state.service.list(&user, &params.filter).await?;
-        Ok(Json(items.into_iter().map(|item| JsonLd(SecretView::from(item))).collect()))
+        Ok(Json(
+            items
+                .into_iter()
+                .map(|item| JsonLd(SecretView::from(item)))
+                .collect(),
+        ))
     }
 
     async fn create(

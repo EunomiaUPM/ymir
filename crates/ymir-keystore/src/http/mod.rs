@@ -103,7 +103,8 @@ fn caller(req: &Request) -> AppResult<UserInfo> {
 /// System scope: only the root, acting as the `system` owner (the agent's own entries).
 async fn as_system(mut req: Request, next: Next) -> AppResult<Response> {
     caller(&req)?.require_root()?;
-    req.extensions_mut().insert(ymir_oauth::acting_as(SYSTEM_USER_ID));
+    req.extensions_mut()
+        .insert(ymir_oauth::acting_as(SYSTEM_USER_ID));
     Ok(next.run(req).await)
 }
 
@@ -121,7 +122,10 @@ async fn not_system(req: Request, next: Next) -> AppResult<Response> {
 }
 
 /// Rejects mutations on keys under the reserved `/system` prefix by non-root users.
-pub(crate) fn ensure_user_key_writable(user: &UserInfo, key: & crate::entities::key::Key) -> AppResult<()> {
+pub(crate) fn ensure_user_key_writable(
+    user: &UserInfo,
+    key: &crate::entities::key::Key,
+) -> AppResult<()> {
     let raw = key.as_str();
     if !user.is_root() && (raw == "/system" || raw.starts_with("/system/")) {
         return Err(Errors::forbidden(
@@ -131,4 +135,3 @@ pub(crate) fn ensure_user_key_writable(user: &UserInfo, key: & crate::entities::
     }
     Ok(())
 }
-
