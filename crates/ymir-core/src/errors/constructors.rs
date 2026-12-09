@@ -59,86 +59,10 @@ impl Errors {
     }
 
 
-    /// Factory constructor processing operational failures under the Provider role context.
-    pub fn provider(
-        url: impl Into<String>,
-        method: impl Into<String>,
-        http_code: Option<StatusCode>,
-        reason: impl Into<String>,
-        source: Option<AnyError>,
-    ) -> Self {
-        Errors::ProviderError {
-            info: Box::new(ErrorInfo {
-                message: "Provider Error".to_string(),
-                error_code: 1300,
-                status_code: StatusCode::BAD_GATEWAY,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            ctx: Errors::build_ctx(http_code, url, method),
-            reason: reason.into(),
-            source,
-            backtrace: Box::new(Backtrace::capture()),
-        }
-    }
-
-    /// Shorthand constructor tracking failures at the inbound Provider Grant endpoint.
-    pub fn provider_grant(reason: impl Into<String>) -> Self {
-        Errors::ProviderError {
-            info: Box::new(ErrorInfo {
-                message: "Provider Error".to_string(),
-                error_code: 1300,
-                status_code: StatusCode::BAD_GATEWAY,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            ctx: Errors::build_ctx(None, "Provider Grant Endpoint", "POST"),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
-        }
-    }
 
 
-    /// Factory constructor tracking infrastructure or handshake failures inside external Authorization Servers.
-    pub fn authority(
-        url: impl Into<String>,
-        method: impl Into<String>,
-        http_code: Option<StatusCode>,
-        reason: impl Into<String>,
-        source: Option<AnyError>,
-    ) -> Self {
-        Errors::AuthorityError {
-            info: Box::new(ErrorInfo {
-                message: "Authority Error".to_string(),
-                error_code: 1500,
-                status_code: StatusCode::BAD_GATEWAY,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            ctx: Errors::build_ctx(http_code, url, method),
-            reason: reason.into(),
-            source,
-            backtrace: Box::new(Backtrace::capture()),
-        }
-    }
 
-    /// Shorthand constructor targeting transactional authorization loops at raw AS continuation endpoints.
-    pub fn authority_grant(reason: impl Into<String>) -> Self {
-        Errors::AuthorityError {
-            info: Box::new(ErrorInfo {
-                message: "Authority Error".to_string(),
-                error_code: 1500,
-                status_code: StatusCode::BAD_GATEWAY,
-                details: None,
-                reasons: Vec::new(),
-            }),
-            ctx: Errors::build_ctx(None, "Authority Grant Endpoint", "POST"),
-            reason: reason.into(),
-            source: None,
-            backtrace: Box::new(Backtrace::capture()),
-        }
-    }
+
 
     /// Factory constructor tracking state prerequisites or setup capabilities missing during protocol evaluations.
     pub fn missing_action(

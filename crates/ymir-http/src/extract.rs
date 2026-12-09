@@ -118,9 +118,7 @@ pub fn errors_to_error_code(e: &Errors) -> ErrorCode {
         | Errors::CrazyError { .. } => ErrorCode::Other("server_error".to_string()),
 
         // Server-side: Errors encountered when executing external network data boundaries
-        Errors::PetitionError { .. }
-        | Errors::ProviderError { .. }
-        | Errors::AuthorityError { .. } => ErrorCode::Other("upstream_error".to_string()),
+        Errors::PetitionError { .. } => ErrorCode::Other("upstream_error".to_string()),
 
         Errors::Domain { error, .. } => class_to_error_code(error.class()),
     }

@@ -39,22 +39,6 @@ pub enum Errors {
         source: Option<AnyError>,
         backtrace: Box<Backtrace>,
     },
-    /// Data Space error context occurring when operating under the **Provider** role.
-    ProviderError {
-        info: Box<ErrorInfo>,
-        ctx: HttpContext,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
-    /// Authorization Server or trust anchor domain validation error context.
-    AuthorityError {
-        info: Box<ErrorInfo>,
-        ctx: HttpContext,
-        reason: String,
-        source: Option<AnyError>,
-        backtrace: Box<Backtrace>,
-    },
 
     // ===== PROTOCOL LIFECYCLE ERRORS ============================================================
     /// Occurs when a mandatory GNAP or OAuth transactional action state is requested but missing.
@@ -165,8 +149,6 @@ impl Display for Errors {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Errors::PetitionError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::ProviderError { info, .. } => write!(f, "{}\n", info.message),
-            Errors::AuthorityError { info, .. } => write!(f, "{}\n", info.message),
             Errors::MissingActionError { info, .. } => write!(f, "{}\n", info.message),
             Errors::MissingResourceError { info, .. } => write!(f, "{}\n", info.message),
             Errors::FormatError { info, .. } => write!(f, "{}\n", info.message),

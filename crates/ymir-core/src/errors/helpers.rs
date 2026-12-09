@@ -39,8 +39,6 @@ impl Errors {
         let details = Some(details.into());
         match &mut self {
             Errors::PetitionError { info, .. } => info.details = details,
-            Errors::ProviderError { info, .. } => info.details = details,
-            Errors::AuthorityError { info, .. } => info.details = details,
             Errors::MissingActionError { info, .. } => info.details = details,
             Errors::MissingResourceError { info, .. } => info.details = details,
             Errors::ReadError { info, .. } => info.details = details,
@@ -70,8 +68,6 @@ impl Errors {
         };
         match &mut self {
             Errors::PetitionError { source, .. }
-            | Errors::ProviderError { source, .. }
-            | Errors::AuthorityError { source, .. }
             | Errors::MissingActionError { source, .. }
             | Errors::MissingResourceError { source, .. }
             | Errors::ReadError { source, .. }
@@ -94,9 +90,7 @@ impl Errors {
     /// bare response, which does not carry it.
     pub fn with_method<S: Into<String>>(mut self, method: S) -> Self {
         match &mut self {
-            Errors::PetitionError { ctx, .. }
-            | Errors::ProviderError { ctx, .. }
-            | Errors::AuthorityError { ctx, .. } => ctx.method = method.into(),
+            Errors::PetitionError { ctx, .. } => ctx.method = method.into(),
             _ => {}
         }
         self
@@ -106,8 +100,6 @@ impl Errors {
     pub fn info(&self) -> &ErrorInfo {
         match self {
             Errors::PetitionError { info, .. } => info,
-            Errors::ProviderError { info, .. } => info,
-            Errors::AuthorityError { info, .. } => info,
             Errors::MissingActionError { info, .. } => info,
             Errors::MissingResourceError { info, .. } => info,
             Errors::ReadError { info, .. } => info,
@@ -128,8 +120,6 @@ impl Errors {
     pub fn context(&self) -> String {
         let ctx = match self {
             Errors::PetitionError { ctx, .. } => ctx,
-            Errors::ProviderError { ctx, .. } => ctx,
-            Errors::AuthorityError { ctx, .. } => ctx,
             Errors::Domain { error, .. } => match error.context() {
                 Some(ctx) => ctx,
                 None => return "".to_string(),
@@ -187,18 +177,6 @@ impl Errors {
     pub fn rest(&self) -> String {
         let (reason, source, backtrace) = match self {
             Errors::PetitionError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
-            | Errors::ProviderError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
-            | Errors::AuthorityError {
                 reason,
                 source,
                 backtrace,
@@ -297,8 +275,6 @@ impl Errors {
     pub fn reason(&self) -> &str {
         match self {
             Errors::PetitionError { reason, .. }
-            | Errors::ProviderError { reason, .. }
-            | Errors::AuthorityError { reason, .. }
             | Errors::MissingActionError { reason, .. }
             | Errors::MissingResourceError { reason, .. }
             | Errors::ReadError { reason, .. }
