@@ -17,7 +17,7 @@
 
 use std::fmt::{Display, Formatter};
 
-use ymir_core::errors::{AnyError, DomainError, ErrorClass, Errors};
+use ymir_core::errors::{DomainError, ErrorClass, Errors};
 
 /// Configuration that is missing or does not allow what was asked.
 #[derive(Debug)]
@@ -60,18 +60,17 @@ impl DomainError for ConfigError {
 
 /// `Errors::env_var(...)` and `Errors::not_active(...)`, available with this trait in scope.
 pub trait ConfigErrors {
-    /// A [`ConfigError::EnvVar`] with its reason and, optionally, its source.
-    fn env_var(reason: impl Into<String>, source: Option<AnyError>) -> Errors;
-    /// A [`ConfigError::ModuleNotActive`] with its reason and, optionally, its source.
-    fn not_active(reason: impl Into<String>, source: Option<AnyError>) -> Errors;
+    /// A [`ConfigError::EnvVar`] with its reason.
+    fn env_var(reason: impl Into<String>) -> Errors;
+    /// A [`ConfigError::ModuleNotActive`] with its reason.
+    fn not_active(reason: impl Into<String>) -> Errors;
 }
 
 impl ConfigErrors for Errors {
-    fn env_var(reason: impl Into<String>, source: Option<AnyError>) -> Errors {
-        Errors::domain(ConfigError::EnvVar { reason: reason.into() }).with_boxed_source(source)
+    fn env_var(reason: impl Into<String>) -> Errors {
+        Errors::domain(ConfigError::EnvVar { reason: reason.into() })
     }
-    fn not_active(reason: impl Into<String>, source: Option<AnyError>) -> Errors {
+    fn not_active(reason: impl Into<String>) -> Errors {
         Errors::domain(ConfigError::ModuleNotActive { reason: reason.into() })
-            .with_boxed_source(source)
     }
 }

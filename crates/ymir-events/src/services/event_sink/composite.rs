@@ -266,7 +266,6 @@ impl EventPipelineBuilder {
     ) -> Outcome<()> {
         Err(Errors::validation(
             "events.kafka.enabled is true, but ymir-events was compiled without the 'kafka' feature",
-            None,
         ))
     }
 }

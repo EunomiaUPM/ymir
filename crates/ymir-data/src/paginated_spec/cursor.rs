@@ -110,15 +110,13 @@ impl Cursor {
                 Errors::format(
                     BadFormat::Received,
                     "invalid cursor base64",
-                    Some(Box::new(e)),
-                )
+                ).with_source(e)
             })?;
         let s = String::from_utf8(bytes).map_err(|e| {
             Errors::format(
                 BadFormat::Received,
                 "invalid cursor utf8",
-                Some(Box::new(e)),
-            )
+            ).with_source(e)
         })?;
 
         if let Some((ts_str, id_str)) = s.split_once('#') {
@@ -126,8 +124,7 @@ impl Cursor {
                 Errors::format(
                     BadFormat::Received,
                     "invalid cursor rfc3339",
-                    Some(Box::new(e)),
-                )
+                ).with_source(e)
             })?;
             Ok(DecodedCursor {
                 timestamp: dt,
@@ -138,8 +135,7 @@ impl Cursor {
                 Errors::format(
                     BadFormat::Received,
                     "invalid cursor rfc3339",
-                    Some(Box::new(e)),
-                )
+                ).with_source(e)
             })?;
             Ok(DecodedCursor {
                 timestamp: dt,

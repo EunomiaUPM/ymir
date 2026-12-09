@@ -74,7 +74,7 @@ impl FromStr for DbType {
             "sqlite" => Ok(DbType::Sqlite),
             "mongodb" => Ok(DbType::Mongo),
             "memory" => Ok(DbType::Memory),
-            _ => Err(Errors::parse("unknown database type", None)),
+            _ => Err(Errors::parse("unknown database type")),
         }
     }
 }

@@ -46,9 +46,9 @@ pub struct FakeVaultService {
 impl FakeVaultService {
     pub fn new() -> Outcome<Self> {
         let path = std::env::var("VAULT_PATH")
-            .map_err(|e| Errors::vault("VAULT_PATH env var not set", Some(Box::new(e))))?;
+            .map_err(|e| Errors::vault("VAULT_PATH env var not set").with_source(e))?;
         let db_path = std::env::var("VAULT_APP_DB")
-            .map_err(|e| Errors::vault("VAULT_APP_DB env var not set", Some(Box::new(e))))?;
+            .map_err(|e| Errors::vault("VAULT_APP_DB env var not set").with_source(e))?;
         Ok(FakeVaultService {
             path: PathBuf::from(path),
             db_path,

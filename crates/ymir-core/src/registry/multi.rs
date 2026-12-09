@@ -117,7 +117,6 @@ impl<K: RegistryKey, V: ?Sized + Send + Sync + 'static> MultiRegistry<K, V> {
                 None => Err(Errors::missing_resource(
                     format!("{id:?}"),
                     format!("{}: no registration {id:?}", self.point),
-                    None,
                 )),
                 Some(Origin::Core) => Err(Ownership::core_is_permanent(self.point, id)),
                 Some(_) => {

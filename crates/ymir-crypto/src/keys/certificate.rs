@@ -39,14 +39,14 @@ pub struct Certificate {
 impl Certificate {
     pub fn try_from_der(der: &[u8]) -> Outcome<Self> {
         X509Certificate::from_der(der)
-            .map_err(|e| Errors::parse("Invalid certificate structure", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Invalid certificate structure").with_source(e))?;
         Ok(Self { der: der.to_vec() })
     }
 
     pub fn try_from_pem(cert_pem: &str) -> Outcome<Self> {
         let normalized = normalize_pem(cert_pem);
         let (_, pem) = parse_x509_pem(normalized.as_bytes())
-            .map_err(|e| Errors::parse("Failed to parse certificate PEM", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Failed to parse certificate PEM").with_source(e))?;
         Self::try_from_der(&pem.contents)
     }
 
@@ -56,8 +56,7 @@ impl Certificate {
             Errors::format(
                 BadFormat::Received,
                 "Unable to decode certificate (expected base64)",
-                Some(Box::new(e)),
-            )
+            ).with_source(e)
         })?;
         Self::try_from_der(&der)
     }
@@ -117,28 +116,28 @@ impl Certificate {
 
     pub fn check_validity(&self) -> Outcome<()> {
         let (_, cert) = X509Certificate::from_der(&self.der)
-            .map_err(|e| Errors::security("Failed to re-parse certificate", Some(Box::new(e))))?;
+            .map_err(|e| Errors::security("Failed to re-parse certificate").with_source(e))?;
 
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
-            .map_err(|e| Errors::security("System clock is before UNIX epoch", Some(Box::new(e))))?
+            .map_err(|e| Errors::security("System clock is before UNIX epoch").with_source(e))?
             .as_secs() as i64;
 
         let not_before = cert.validity().not_before.timestamp();
         let not_after = cert.validity().not_after.timestamp();
 
         if now < not_before {
-            return Err(Errors::security("Certificate is not yet valid", None));
+            return Err(Errors::security("Certificate is not yet valid"));
         }
         if now > not_after {
-            return Err(Errors::security("Certificate has expired", None));
+            return Err(Errors::security("Certificate has expired"));
         }
         Ok(())
     }
 
     pub fn public_key(&self) -> Outcome<PublicKey> {
         let (_, cert) = X509Certificate::from_der(&self.der)
-            .map_err(|e| Errors::parse("Failed to re-parse certificate", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Failed to re-parse certificate").with_source(e))?;
 
         PublicKey::try_from_pkcs8_der(cert.public_key().raw)
     }

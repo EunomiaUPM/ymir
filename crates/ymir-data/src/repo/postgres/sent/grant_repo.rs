@@ -168,7 +168,7 @@ impl SentGrantRepoTrait for SentGrantPostgresRepo {
             .order_by_desc(grant::Column::CreatedAt)
             .one(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to get active access grant", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to get active access grant").with_source(e))
     }
 
     async fn has_open_access(
@@ -192,7 +192,7 @@ impl SentGrantRepoTrait for SentGrantPostgresRepo {
             )
             .count(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to count open access grants", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to count open access grants").with_source(e))?;
         Ok(open > 0)
     }
 
@@ -217,7 +217,7 @@ impl SentGrantRepoTrait for SentGrantPostgresRepo {
             )
             .exec(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to finalize expired grants", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to finalize expired grants").with_source(e))?;
         Ok(result.rows_affected)
     }
     async fn finalize_stale_pending(
@@ -236,7 +236,7 @@ impl SentGrantRepoTrait for SentGrantPostgresRepo {
             .filter(grant::Column::CreatedAt.lt(created_before))
             .exec(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to finalize stale grants", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to finalize stale grants").with_source(e))?;
         Ok(result.rows_affected)
     }
 }

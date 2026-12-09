@@ -74,7 +74,6 @@ impl DateRange {
                 return Err(Errors::format(
                     BadFormat::Received,
                     "createdAfter must be strictly before createdBefore",
-                    None,
                 ));
             }
         }

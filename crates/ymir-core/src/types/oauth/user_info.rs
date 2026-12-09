@@ -89,13 +89,12 @@ impl UserInfo {
             return Err(Errors::format(
                 BadFormat::Received,
                 "token is not a JWT",
-                None,
             ));
         };
         let claims: UserClaims = serde_json::from_slice(&decode_url_safe_no_pad(payload)?)
             .map_err(|e| {
                 let reason = "token payload is not valid claims";
-                Errors::format(BadFormat::Received, reason, Some(Box::new(e)))
+                Errors::format(BadFormat::Received, reason).with_source(e)
             })?;
 
         let role = claims
@@ -105,7 +104,7 @@ impl UserInfo {
             .collect::<Outcome<Vec<_>>>()?
             .into_iter()
             .min_by_key(|role| role.as_str().len())
-            .ok_or_else(|| Errors::format(BadFormat::Received, "token carries no role", None))?;
+            .ok_or_else(|| Errors::format(BadFormat::Received, "token carries no role"))?;
 
         Ok(Self {
             user_id: claims.sub,

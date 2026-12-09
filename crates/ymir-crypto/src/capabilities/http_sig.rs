@@ -77,31 +77,31 @@ impl HttpSig {
         headers.insert(
             "content-digest",
             content_digest.parse().map_err(|e| {
-                Errors::parse("Failed to parse content-digest header", Some(Box::new(e)))
+                Errors::parse("Failed to parse content-digest header").with_source(e)
             })?,
         );
         headers.insert(
             "content-length",
             content_length.to_string().parse().map_err(|e| {
-                Errors::parse("Failed to parse content-length header", Some(Box::new(e)))
+                Errors::parse("Failed to parse content-length header").with_source(e)
             })?,
         );
         headers.insert(
             "content-type",
             content_type.parse().map_err(|e| {
-                Errors::parse("Failed to parse content-type header", Some(Box::new(e)))
+                Errors::parse("Failed to parse content-type header").with_source(e)
             })?,
         );
         headers.insert(
             "signature-input",
             format!("sig1={sig_params}").parse().map_err(|e| {
-                Errors::parse("Failed to parse signature-input header", Some(Box::new(e)))
+                Errors::parse("Failed to parse signature-input header").with_source(e)
             })?,
         );
         headers.insert(
             "signature",
             format!("sig1=:{signature_b64}:").parse().map_err(|e| {
-                Errors::parse("Failed to parse signature header", Some(Box::new(e)))
+                Errors::parse("Failed to parse signature header").with_source(e)
             })?,
         );
 
@@ -128,7 +128,6 @@ impl HttpSig {
         if !signature_input.contains("tag=\"gnap\"") {
             return Err(Errors::security(
                 "Missing required tag=\"gnap\" in Signature-Input",
-                None,
             ));
         }
 
@@ -136,14 +135,13 @@ impl HttpSig {
         if content_digest != expected_digest {
             return Err(Errors::security(
                 "Content-Digest mismatch — body may have been tampered",
-                None,
             ));
         }
 
         let created = Self::extract_sig_param(&signature_input, "created")?
             .parse::<u64>()
             .map_err(|_| {
-                Errors::security("Invalid `created` timestamp in Signature-Input", None)
+                Errors::security("Invalid `created` timestamp in Signature-Input")
             })?;
 
         check_clock_skew(created)?;
@@ -154,14 +152,13 @@ impl HttpSig {
         if keyid_in_sig != thumbprint {
             return Err(Errors::security(
                 "keyid in Signature-Input does not match thumbprint of declared certificate",
-                None,
             ));
         }
 
         let signature_value = Self::extract_sig_value(&signature_header)?;
         let signature_bytes = URL_SAFE_NO_PAD
             .decode(signature_value)
-            .map_err(|e| Errors::security("Failed to decode signature value", Some(Box::new(e))))?;
+            .map_err(|e| Errors::security("Failed to decode signature value").with_source(e))?;
 
         let authorization = if signature_input.contains("\"authorization\"") {
             headers.get("authorization").and_then(|v| v.to_str().ok())
@@ -254,14 +251,13 @@ impl HttpSig {
     fn extract_header(headers: &HeaderMap, name: &str) -> Outcome<String> {
         headers
             .get(name)
-            .ok_or_else(|| Errors::security(format!("Missing required header: {name}"), None))?
+            .ok_or_else(|| Errors::security(format!("Missing required header: {name}")))?
             .to_str()
             .map(|s| s.to_string())
             .map_err(|e| {
                 Errors::security(
                     format!("Header {name} contains invalid UTF-8"),
-                    Some(Box::new(e)),
-                )
+                ).with_source(e)
             })
     }
 
@@ -286,20 +282,19 @@ impl HttpSig {
 
         Err(Errors::security(
             format!("Parameter `{param}` not found in Signature-Input"),
-            None,
         ))
     }
 
     /// Evaluates internal data slices to trim framing parameters out of standard cryptographic arrays.
     fn extract_sig_value(signature_header: &str) -> Outcome<&str> {
         let start = signature_header.find("=:").ok_or_else(|| {
-            Errors::security("Malformed Signature header — expected sig1=:<value>:", None)
+            Errors::security("Malformed Signature header — expected sig1=:<value>:")
         })?;
 
         let rest = &signature_header[start + 2..];
 
         let end = rest.rfind(':').ok_or_else(|| {
-            Errors::security("Malformed Signature header — missing closing ':'", None)
+            Errors::security("Malformed Signature header — missing closing ':'")
         })?;
 
         Ok(&rest[..end])
@@ -340,7 +335,6 @@ fn check_clock_skew(created: u64) -> Outcome<()> {
                 "Signature timestamp out of acceptable range \
                  (created={created}, now={now}, max_skew={MAX_CLOCK_SKEW_SECS}s)"
             ),
-            None,
         ));
     }
     Ok(())

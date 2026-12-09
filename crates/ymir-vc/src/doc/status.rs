@@ -58,7 +58,7 @@ impl FromStr for StatusPurpose {
             "suspension" => Ok(StatusPurpose::Suspension),
             "refresh" => Ok(StatusPurpose::Refresh),
             "message" => Ok(StatusPurpose::Message),
-            other => Err(Errors::parse(format!("Invalid status purpose '{other}'"), None)),
+            other => Err(Errors::parse(format!("Invalid status purpose '{other}'"))),
         }
     }
 }
@@ -114,8 +114,7 @@ impl BitstringStatusListEntry {
             Errors::format(
                 BadFormat::Received,
                 "statusListIndex is not a non-negative integer",
-                Some(Box::new(e)),
-            )
+            ).with_source(e)
         })
     }
 }

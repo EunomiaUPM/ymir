@@ -64,7 +64,7 @@ impl VerifyPayload {
                     }
                     None => format!("wallet refused to present ({error})"),
                 };
-                Some(Errors::forbidden(reason, None))
+                Some(Errors::forbidden(reason))
             }
         }
     }

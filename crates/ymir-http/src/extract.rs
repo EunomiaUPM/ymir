@@ -34,8 +34,7 @@ pub fn extract_payload<T>(payload: Result<Json<T>, JsonRejection>) -> Outcome<T>
         Errors::format(
             BadFormat::Received,
             "Error extracting Json payload",
-            Some(Box::new(e)),
-        )
+        ).with_source(e)
     })
 }
 
@@ -45,8 +44,7 @@ pub fn extract_form_payload<T>(payload: Result<Form<T>, FormRejection>) -> Outco
         Errors::format(
             BadFormat::Received,
             "Error extracting form payload",
-            Some(Box::new(e)),
-        )
+        ).with_source(e)
     })
 }
 
@@ -56,7 +54,6 @@ pub fn extract_query_param(params: &HashMap<String, String>, key: &str) -> Outco
         Errors::format(
             BadFormat::Received,
             format!("Unable to retrieve '{}' from query params", key),
-            None,
         )
     })
 }
@@ -70,7 +67,7 @@ pub fn extract_gnap_token(headers: &HeaderMap) -> Outcome<String> {
         .and_then(|value| value.to_str().ok())
         .and_then(|s| s.strip_prefix("GNAP "))
         .map(|token| token.to_string())
-        .ok_or_else(|| Errors::unauthorized("GNAP token missing", None))
+        .ok_or_else(|| Errors::unauthorized("GNAP token missing"))
 }
 
 /// Validates perimeter headers to parse standard OAuth2 style Bearer authorization strings.
@@ -80,13 +77,13 @@ pub fn extract_bearer_token(headers: &HeaderMap) -> Outcome<String> {
         .and_then(|value| value.to_str().ok())
         .and_then(|s| s.strip_prefix("Bearer "))
         .map(|token| token.to_string())
-        .ok_or_else(|| Errors::unauthorized("Bearer token missing", None))
+        .ok_or_else(|| Errors::unauthorized("Bearer token missing"))
 }
 
 /// Parses unstructured network payload parameters safely into strongly typed data space [`Urn`] footprints.
 pub fn extract_path_urn(urn: &String) -> Outcome<Urn> {
     let id_urn =
-        Urn::from_str(urn).map_err(|e| Errors::parse(format!("Invalid Urn: {}", e), None))?;
+        Urn::from_str(urn).map_err(|e| Errors::parse(format!("Invalid Urn: {}", e)))?;
     Ok(id_urn)
 }
 

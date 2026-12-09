@@ -55,6 +55,6 @@ pub trait RepoIntoErrors: std::error::Error + Send + Sync + 'static {
     where
         Self: Sized,
     {
-        Errors::db(self.to_string(), Some(Box::new(self)))
+        Errors::db(self.to_string()).with_source(self)
     }
 }

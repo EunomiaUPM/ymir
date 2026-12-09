@@ -50,7 +50,7 @@ impl DbPoolConnector {
             .sqlx_logging(false);
         Database::connect(options)
             .await
-            .map_err(|e| Errors::db("Error connecting to database", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Error connecting to database").with_source(e))
     }
 }
 

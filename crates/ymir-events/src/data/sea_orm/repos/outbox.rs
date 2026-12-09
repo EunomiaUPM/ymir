@@ -48,7 +48,7 @@ impl EventOutboxRepo for SeaOrmOutboxRepo {
         outbox::Entity::insert(active)
             .exec_without_returning(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to enqueue event outbox record", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to enqueue event outbox record").with_source(e))?;
         Ok(())
     }
 
@@ -61,7 +61,7 @@ impl EventOutboxRepo for SeaOrmOutboxRepo {
             .limit(limit)
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to query due outbox records", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to query due outbox records").with_source(e))?;
         Ok(models.into_iter().map(outbox::Model::into_domain).collect())
     }
 
@@ -78,7 +78,7 @@ impl EventOutboxRepo for SeaOrmOutboxRepo {
             .filter(outbox::Column::Id.eq(id))
             .exec(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to mark outbox record delivered", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to mark outbox record delivered").with_source(e))?;
         Ok(())
     }
 
@@ -100,7 +100,7 @@ impl EventOutboxRepo for SeaOrmOutboxRepo {
             .filter(outbox::Column::Id.eq(id))
             .exec(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to reschedule outbox record", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to reschedule outbox record").with_source(e))?;
         Ok(())
     }
 
@@ -119,8 +119,7 @@ impl EventOutboxRepo for SeaOrmOutboxRepo {
             .map_err(|e| {
                 Errors::db(
                     "failed to move outbox record to dead letter",
-                    Some(Box::new(e)),
-                )
+                ).with_source(e)
             })?;
         Ok(())
     }

@@ -108,9 +108,9 @@ impl Model {
     /// Decodes a stored event row into its canonical v2 domain envelope.
     pub fn into_domain(self) -> Outcome<EventEnvelope> {
         let topic = Topic::new(self.topic)
-            .map_err(|e| Errors::db(format!("invalid event topic: {e}"), None))?;
+            .map_err(|e| Errors::db(format!("invalid event topic: {e}")))?;
         let id = Urn::from_str(&self.id)
-            .map_err(|e| Errors::db(format!("invalid event URN: {e}"), None))?;
+            .map_err(|e| Errors::db(format!("invalid event URN: {e}")))?;
         let event_type = EventCategory::from_str(&self.event_type)
             .unwrap_or(EventCategory::AuditLifecycle);
         let severity = EventSeverity::from_str(&self.severity).unwrap_or(EventSeverity::Info);

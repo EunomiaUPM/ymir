@@ -46,26 +46,22 @@ impl Key {
         if !key.starts_with('/') {
             return Err(Errors::validation(
                 format!("invalid key '{key}': must start with '/'"),
-                None,
             ));
         }
         if key.len() == 1 {
             return Err(Errors::validation(
                 format!("invalid key '{key}': must have at least one segment"),
-                None,
             ));
         }
         if key.ends_with('/') {
             return Err(Errors::validation(
                 format!("invalid key '{key}': must not end with '/'"),
-                None,
             ));
         }
         for segment in key[1..].split('/') {
             if segment.is_empty() {
                 return Err(Errors::validation(
                     format!("invalid key '{key}': empty segment (double slash)"),
-                    None,
                 ));
             }
             if !segment
@@ -76,7 +72,6 @@ impl Key {
                     format!(
                         "invalid key '{key}': segment '{segment}' contains invalid characters (allowed: a-z A-Z 0-9 _ - .)"
                     ),
-                    None,
                 ));
             }
         }

@@ -83,7 +83,7 @@ pub trait HostsConfigTrait {
             HostType::Graphql => self.graphql(),
         };
 
-        host.ok_or_else(|| Errors::not_active(&format!("{} host is not defined", host_type), None))
+        host.ok_or_else(|| Errors::not_active(&format!("{} host is not defined", host_type)))
             .expect(&format!("{} host is not defined", host_type))
     }
 }

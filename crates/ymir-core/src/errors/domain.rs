@@ -35,6 +35,10 @@ pub trait DomainError: std::error::Error + Send + Sync + 'static {
     fn context(&self) -> Option<&HttpContext> {
         None
     }
+    /// The same context, to complete it after creation (`with_method`, `with_http_code`).
+    fn context_mut(&mut self) -> Option<&mut HttpContext> {
+        None
+    }
 }
 
 impl Errors {

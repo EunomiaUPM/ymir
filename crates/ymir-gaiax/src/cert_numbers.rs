@@ -54,7 +54,6 @@ pub fn registration_number(cert: &Certificate, vc_type: &VcType) -> Outcome<(Str
     } else {
         return Err(Errors::not_impl(
             format!("VC type {vc_type} cannot be derived from certificate"),
-            None,
         ));
     };
 
@@ -72,7 +71,6 @@ pub fn registration_number(cert: &Certificate, vc_type: &VcType) -> Outcome<(Str
                     "Certificate organizationIdentifier does not contain a {vc_type} \
                  value (expected one of prefixes {allowed_prefixes:?})"
                 ),
-                None,
             )
         })?;
 
@@ -83,7 +81,6 @@ pub fn registration_number(cert: &Certificate, vc_type: &VcType) -> Outcome<(Str
             format!(
                 "Country mismatch: cert country '{cert_country}' vs prefix country '{prefix_country}'"
             ),
-            None,
         ));
     }
 
@@ -112,7 +109,6 @@ fn subject_attr(cert: &Certificate, oid: &str) -> Outcome<String> {
         Errors::format(
             BadFormat::Received,
             format!("Certificate missing required subject attribute {oid}"),
-            None,
         )
     })
 }

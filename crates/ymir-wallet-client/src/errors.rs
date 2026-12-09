@@ -17,8 +17,7 @@
 
 use std::fmt::{Display, Formatter};
 
-use http::StatusCode;
-use ymir_core::errors::{AnyError, DomainError, ErrorClass, Errors, HttpContext};
+use ymir_core::errors::{DomainError, ErrorClass, Errors, HttpContext};
 
 /// The wallet answered with an error or could not be reached.
 #[derive(Debug)]
@@ -48,17 +47,18 @@ impl DomainError for WalletError {
     fn context(&self) -> Option<&HttpContext> {
         Some(&self.ctx)
     }
+    fn context_mut(&mut self) -> Option<&mut HttpContext> {
+        Some(&mut self.ctx)
+    }
 }
 
 /// `Errors::wallet(...)`, available with this trait in scope.
 pub trait WalletErrors {
-    /// A [`WalletError`] for the call to `url` with `method`, and the status it got if any.
+    /// A [`WalletError`] for the call to `url` with `method`.
     fn wallet(
         url: impl Into<String>,
         method: impl Into<String>,
-        http_code: Option<StatusCode>,
         reason: impl Into<String>,
-        source: Option<AnyError>,
     ) -> Errors;
 }
 
@@ -66,14 +66,12 @@ impl WalletErrors for Errors {
     fn wallet(
         url: impl Into<String>,
         method: impl Into<String>,
-        http_code: Option<StatusCode>,
         reason: impl Into<String>,
-        source: Option<AnyError>,
     ) -> Errors {
         let error = WalletError {
-            ctx: Errors::build_ctx(http_code, url, method),
+            ctx: Errors::build_ctx(None, url, method),
             reason: reason.into(),
         };
-        Errors::domain(error).with_boxed_source(source)
+        Errors::domain(error)
     }
 }

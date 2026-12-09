@@ -76,7 +76,7 @@ impl TokenService {
             claims,
             &EncodingKey::from_secret(self.config.jwt_secret.as_bytes()),
         )
-        .map_err(|e| Errors::crazy("JWT encoding failed", Some(Box::new(e))))
+        .map_err(|e| Errors::crazy("JWT encoding failed").with_source(e))
     }
 
     /// Verifies a token this service issued, and that it is the kind `T` stands for.
@@ -86,7 +86,6 @@ impl TokenService {
             return Err(Errors::format(
                 BadFormat::Received,
                 "invalid or expired token",
-                None,
             ));
         }
         Ok(claims)
@@ -107,8 +106,7 @@ impl TokenService {
             Errors::format(
                 BadFormat::Received,
                 "invalid or expired token",
-                Some(Box::new(e)),
-            )
+            ).with_source(e)
         })
     }
 
@@ -186,9 +184,9 @@ impl OauthTokenValidator for TokenService {
                 .pat_repo
                 .get_by_hash(&hash)
                 .await?
-                .ok_or_else(|| Errors::unauthorized("invalid or revoked PAT", None))?;
+                .ok_or_else(|| Errors::unauthorized("invalid or revoked PAT"))?;
             if !pat.is_active() {
-                return Err(Errors::unauthorized("PAT is expired or revoked", None));
+                return Err(Errors::unauthorized("PAT is expired or revoked"));
             }
             let _ = self.pat_repo.update_last_used(pat.id).await;
             let now = Utc::now().timestamp();
@@ -206,7 +204,7 @@ impl OauthTokenValidator for TokenService {
 
         let ac: AccessClaims = self
             .verify(access_token)
-            .map_err(|e| Errors::unauthorized("invalid or expired token", Some(Box::new(e))))?;
+            .map_err(|e| Errors::unauthorized("invalid or expired token").with_source(e))?;
         Ok(Claims {
             sub: ac.sub,
             role: ac.role,
@@ -235,7 +233,7 @@ impl TokenServiceTrait for TokenService {
             .get_by_email(email)
             .await?
             .or(self.user_repo.get_by_tenant_id(email).await?)
-            .ok_or_else(|| Errors::format(BadFormat::Received, "invalid credentials", None))?;
+            .ok_or_else(|| Errors::format(BadFormat::Received, "invalid credentials"))?;
 
         password::verify_password(password, &user.password_hash)?;
 
@@ -268,7 +266,7 @@ impl TokenServiceTrait for TokenService {
             .get_by_client_id(client_id)
             .await?
             .ok_or_else(|| {
-                Errors::format(BadFormat::Received, "invalid client credentials", None)
+                Errors::format(BadFormat::Received, "invalid client credentials")
             })?;
 
         password::verify_password(client_secret, &client.client_secret_hash)?;
@@ -282,7 +280,6 @@ impl TokenServiceTrait for TokenService {
                             return Err(Errors::format(
                                 BadFormat::Received,
                                 format!("requested scope '{req}' exceeds client authorized scopes"),
-                                None,
                             ));
                         }
                     }
@@ -329,13 +326,12 @@ impl TokenServiceTrait for TokenService {
             .client_repo
             .get_by_client_id(client_id)
             .await?
-            .ok_or_else(|| Errors::format(BadFormat::Received, "client not found", None))?;
+            .ok_or_else(|| Errors::format(BadFormat::Received, "client not found"))?;
 
         if code_challenge.trim().is_empty() {
             return Err(Errors::format(
                 BadFormat::Received,
                 "code_challenge is required for PKCE",
-                None,
             ));
         }
 
@@ -344,19 +340,18 @@ impl TokenServiceTrait for TokenService {
             return Err(Errors::format(
                 BadFormat::Received,
                 "unsupported code_challenge_method: only S256 and plain are supported",
-                None,
             ));
         }
 
         let uid = user_id.ok_or_else(|| {
-            Errors::format(BadFormat::Received, "user identification required", None)
+            Errors::format(BadFormat::Received, "user identification required")
         })?;
         let user = self
             .user_repo
             .get_by_tenant_id(uid)
             .await?
             .or(self.user_repo.get_by_email(uid).await?)
-            .ok_or_else(|| Errors::format(BadFormat::Received, "user not found", None))?;
+            .ok_or_else(|| Errors::format(BadFormat::Received, "user not found"))?;
 
         let scopes: Vec<String> = scope
             .map(|s| s.split_whitespace().map(String::from).collect())
@@ -398,26 +393,24 @@ impl TokenServiceTrait for TokenService {
             .get_by_code(code)
             .await?
             .ok_or_else(|| {
-                Errors::format(BadFormat::Received, "invalid authorization code", None)
+                Errors::format(BadFormat::Received, "invalid authorization code")
             })?;
 
         if record.used {
             return Err(Errors::format(
                 BadFormat::Received,
                 "authorization code has already been used",
-                None,
             ));
         }
         if record.expires_at <= Utc::now() {
             return Err(Errors::format(
                 BadFormat::Received,
                 "authorization code expired",
-                None,
             ));
         }
         if let Some(cid) = client_id {
             if record.client_id != cid {
-                return Err(Errors::format(BadFormat::Received, "client mismatch", None));
+                return Err(Errors::format(BadFormat::Received, "client mismatch"));
             }
         }
         if let Some(r_uri) = record.redirect_uri.as_deref() {
@@ -425,7 +418,6 @@ impl TokenServiceTrait for TokenService {
                 return Err(Errors::format(
                     BadFormat::Received,
                     "redirect_uri mismatch",
-                    None,
                 ));
             }
         }
@@ -433,7 +425,6 @@ impl TokenServiceTrait for TokenService {
             return Err(Errors::format(
                 BadFormat::Received,
                 "invalid PKCE code_verifier",
-                None,
             ));
         }
 
@@ -514,7 +505,6 @@ impl TokenServiceTrait for TokenService {
                             return Err(Errors::format(
                                 BadFormat::Received,
                                 format!("requested scope '{req}' exceeds authorized scopes"),
-                                None,
                             ));
                         }
                     }
@@ -558,12 +548,11 @@ impl TokenServiceTrait for TokenService {
             .refresh_repo
             .get_by_jti(&rc.jti)
             .await?
-            .ok_or_else(|| Errors::format(BadFormat::Received, "unknown refresh token", None))?;
+            .ok_or_else(|| Errors::format(BadFormat::Received, "unknown refresh token"))?;
         if record.revoked {
             return Err(Errors::format(
                 BadFormat::Received,
                 "refresh token revoked",
-                None,
             ));
         }
         self.refresh_repo.revoke(record.id).await?;
@@ -572,7 +561,7 @@ impl TokenServiceTrait for TokenService {
             .user_repo
             .get_by_tenant_id(&rc.sub)
             .await?
-            .ok_or_else(|| Errors::crazy("user not found for refresh token", None))?;
+            .ok_or_else(|| Errors::crazy("user not found for refresh token"))?;
 
         let extra = as_map(user.extra_fields);
         let scope_str = scope.map(ToString::to_string);
@@ -598,7 +587,7 @@ impl TokenServiceTrait for TokenService {
             .refresh_repo
             .get_by_jti(&rc.jti)
             .await?
-            .ok_or_else(|| Errors::format(BadFormat::Received, "unknown refresh token", None))?;
+            .ok_or_else(|| Errors::format(BadFormat::Received, "unknown refresh token"))?;
         self.refresh_repo.revoke(record.id).await
     }
 

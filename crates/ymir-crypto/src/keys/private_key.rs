@@ -54,7 +54,6 @@ impl PrivateKey {
         Err(Errors::format(
             BadFormat::Received,
             "PEM is not a supported Ed25519/RSA PKCS#8",
-            None,
         ))
     }
 
@@ -68,7 +67,6 @@ impl PrivateKey {
             }),
             _ => Err(Errors::not_impl(
                 format!("Unsupported key/alg combination: kty={kty}, crv={crv:?}"),
-                None,
             )),
         }
     }
@@ -97,7 +95,6 @@ impl PrivateKey {
             Self::Ed25519 { .. } => Ok(Cryptosuite::EddsaJcs2022),
             Self::Rsa { .. } => Err(Errors::not_impl(
                 "RSA does not have an active cryptosuite",
-                None,
             )),
         }
     }
@@ -128,7 +125,6 @@ impl PrivateKey {
                 Alg::Ps512 => sign_ps::<Sha512>(sk, data),
                 other => Err(Errors::not_impl(
                     format!("Unsupported alg  {}", other),
-                    None,
                 )),
             },
             PrivateKey::Ed25519 { sk } => {
@@ -169,10 +165,10 @@ where
 
 fn parse_rsa(pem: &str) -> Outcome<RsaPrivateKey> {
     RsaPrivateKey::from_pkcs8_pem(pem)
-        .map_err(|e| Errors::parse("Invalid RSA PKCS#8 PEM", Some(Box::new(e))))
+        .map_err(|e| Errors::parse("Invalid RSA PKCS#8 PEM").with_source(e))
 }
 
 fn parse_ed25519(pem: &str) -> Outcome<Ed25519SigningKey> {
     Ed25519SigningKey::from_pkcs8_pem(pem)
-        .map_err(|e| Errors::parse("Invalid Ed25519 PKCS#8 PEM", Some(Box::new(e))))
+        .map_err(|e| Errors::parse("Invalid Ed25519 PKCS#8 PEM").with_source(e))
 }

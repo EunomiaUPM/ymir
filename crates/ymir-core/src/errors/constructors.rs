@@ -16,7 +16,7 @@
  */
 
 use super::{
-    AnyError, BadFormat, ErrorInfo, ErrorReason, Errors, MissingAction,
+    BadFormat, ErrorInfo, ErrorReason, Errors, MissingAction,
     PetitionFailure,
 };
 use http::StatusCode;
@@ -27,10 +27,8 @@ impl Errors {
     pub fn petition(
         url: impl Into<String>,
         method: impl Into<String>,
-        http_code: Option<StatusCode>,
         failure: PetitionFailure,
         reason: impl Into<String>,
-        source: Option<AnyError>,
     ) -> Self {
         let (status_code, error_code) = match &failure {
             PetitionFailure::Network => (StatusCode::BAD_GATEWAY, 1100),
@@ -50,10 +48,10 @@ impl Errors {
                 details: None,
                 reasons: Vec::new(),
             }),
-            ctx: Errors::build_ctx(http_code, url, method),
+            ctx: Errors::build_ctx(None, url, method),
             failure,
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
@@ -68,7 +66,6 @@ impl Errors {
     pub fn missing_action(
         action: MissingAction,
         reason: impl Into<String>,
-        source: Option<AnyError>,
     ) -> Self {
         let error_code = match action {
             MissingAction::Token => 3110,
@@ -88,7 +85,7 @@ impl Errors {
             }),
             action,
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
@@ -97,7 +94,6 @@ impl Errors {
     pub fn missing_resource(
         id: impl Into<String>,
         reason: impl Into<String>,
-        source: Option<AnyError>,
     ) -> Self {
         Errors::MissingResourceError {
             info: Box::new(ErrorInfo {
@@ -109,13 +105,13 @@ impl Errors {
             }),
             resource_id: id.into(),
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
 
     /// Factory constructor checking schema structural validation mismatches.
-    pub fn format(option: BadFormat, reason: impl Into<String>, source: Option<AnyError>) -> Self {
+    pub fn format(option: BadFormat, reason: impl Into<String>) -> Self {
         let (error_code, status_code) = match option {
             BadFormat::Sent => (3110, StatusCode::BAD_GATEWAY),
             BadFormat::Received => (3120, StatusCode::BAD_REQUEST),
@@ -130,14 +126,14 @@ impl Errors {
                 reasons: Vec::new(),
             }),
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
 
 
     /// Standard identity validation tracking builder.
-    pub fn unauthorized(reason: impl Into<String>, source: Option<AnyError>) -> Self {
+    pub fn unauthorized(reason: impl Into<String>) -> Self {
         Errors::UnauthorizedError {
             info: Box::new(ErrorInfo {
                 message: "Unauthorized Error".to_string(),
@@ -147,13 +143,13 @@ impl Errors {
                 reasons: Vec::new(),
             }),
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
 
     /// Resource access privilege denial tracking builder.
-    pub fn forbidden(reason: impl Into<String>, source: Option<AnyError>) -> Self {
+    pub fn forbidden(reason: impl Into<String>) -> Self {
         Errors::ForbiddenError {
             info: Box::new(ErrorInfo {
                 message: "Forbidden Error".to_string(),
@@ -163,13 +159,13 @@ impl Errors {
                 reasons: Vec::new(),
             }),
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
 
     /// Cryptographic verify, decryption, or message tracking integrity error factory.
-    pub fn security(reason: impl Into<String>, source: Option<AnyError>) -> Self {
+    pub fn security(reason: impl Into<String>) -> Self {
         Errors::SecurityError {
             info: Box::new(ErrorInfo {
                 message: "Security Error".to_string(),
@@ -179,13 +175,13 @@ impl Errors {
                 reasons: Vec::new(),
             }),
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
 
     /// Standard internal database mapping tracker.
-    pub fn db(reason: impl Into<String>, source: Option<AnyError>) -> Self {
+    pub fn db(reason: impl Into<String>) -> Self {
         Errors::DatabaseError {
             info: Box::new(ErrorInfo {
                 message: "Database Error".to_string(),
@@ -195,13 +191,13 @@ impl Errors {
                 reasons: Vec::new(),
             }),
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
 
     /// Stubs development tracking engine constructor.
-    pub fn not_impl(reason: impl Into<String>, source: Option<AnyError>) -> Self {
+    pub fn not_impl(reason: impl Into<String>) -> Self {
         Errors::FeatureNotImplError {
             info: Box::new(ErrorInfo {
                 message: "Feature Not Implemented".to_string(),
@@ -211,7 +207,7 @@ impl Errors {
                 reasons: Vec::new(),
             }),
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
@@ -222,7 +218,6 @@ impl Errors {
     pub fn read(
         path: impl Into<String>,
         reason: impl Into<String>,
-        source: Option<AnyError>,
     ) -> Self {
         Errors::ReadError {
             info: Box::new(ErrorInfo {
@@ -234,7 +229,7 @@ impl Errors {
             }),
             path: path.into(),
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
@@ -243,7 +238,6 @@ impl Errors {
     pub fn write(
         path: impl Into<String>,
         reason: impl Into<String>,
-        source: Option<AnyError>,
     ) -> Self {
         Errors::WriteError {
             info: Box::new(ErrorInfo {
@@ -255,13 +249,13 @@ impl Errors {
             }),
             path: path.into(),
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
 
     /// Data transformations parsing evaluation step failure tracker.
-    pub fn parse(reason: impl Into<String>, source: Option<AnyError>) -> Self {
+    pub fn parse(reason: impl Into<String>) -> Self {
         Errors::ParseError {
             info: Box::new(ErrorInfo {
                 message: "Parse Error".to_string(),
@@ -271,13 +265,13 @@ impl Errors {
                 reasons: Vec::new(),
             }),
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
 
     /// Specialized validation failure factory tailored for Data Space component templates.
-    pub fn validation(reason: impl Into<String>, source: Option<AnyError>) -> Self {
+    pub fn validation(reason: impl Into<String>) -> Self {
         let reason = reason.into();
         Errors::ParseError {
             info: Box::new(ErrorInfo {
@@ -288,7 +282,7 @@ impl Errors {
                 reasons: Vec::new(),
             }),
             reason,
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }
@@ -316,7 +310,7 @@ impl Errors {
 
 
     /// High level irregular fallback tracking panic-equivalent entry point factory.
-    pub fn crazy(reason: impl Into<String>, source: Option<AnyError>) -> Self {
+    pub fn crazy(reason: impl Into<String>) -> Self {
         Errors::CrazyError {
             info: Box::new(ErrorInfo {
                 message: "Something unexpected happened".to_string(),
@@ -326,7 +320,7 @@ impl Errors {
                 reasons: Vec::new(),
             }),
             reason: reason.into(),
-            source,
+            source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
     }

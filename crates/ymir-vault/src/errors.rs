@@ -17,7 +17,7 @@
 
 use std::fmt::{Display, Formatter};
 
-use ymir_core::errors::{AnyError, DomainError, ErrorClass, Errors};
+use ymir_core::errors::{DomainError, ErrorClass, Errors};
 
 /// Failure of the Vault or of reading its secrets.
 #[derive(Debug)]
@@ -47,12 +47,12 @@ impl DomainError for VaultError {
 
 /// `Errors::vault(...)`, available with this trait in scope.
 pub trait VaultErrors {
-    /// A [`VaultError`] with its reason and, optionally, its source.
-    fn vault(reason: impl Into<String>, source: Option<AnyError>) -> Errors;
+    /// A [`VaultError`] with its reason.
+    fn vault(reason: impl Into<String>) -> Errors;
 }
 
 impl VaultErrors for Errors {
-    fn vault(reason: impl Into<String>, source: Option<AnyError>) -> Errors {
-        Errors::domain(VaultError { reason: reason.into() }).with_boxed_source(source)
+    fn vault(reason: impl Into<String>) -> Errors {
+        Errors::domain(VaultError { reason: reason.into() })
     }
 }

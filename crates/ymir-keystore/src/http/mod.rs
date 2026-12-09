@@ -99,7 +99,7 @@ fn caller(req: &Request) -> AppResult<UserInfo> {
     req.extensions()
         .get::<UserInfo>()
         .cloned()
-        .ok_or_else(|| Errors::unauthorized("authentication required: missing user", None))
+        .ok_or_else(|| Errors::unauthorized("authentication required: missing user"))
 }
 
 /// System scope: only the root, acting as the `system` owner (the agent's own entries).
@@ -113,7 +113,7 @@ async fn as_system(mut req: Request, next: Next) -> AppResult<Response> {
 #[allow(dead_code)]
 async fn not_system(req: Request, next: Next) -> AppResult<Response> {
     if caller(&req)?.id() == SYSTEM_USER_ID {
-        return Err(Errors::forbidden("the system entries are under /system", None));
+        return Err(Errors::forbidden("the system entries are under /system"));
     }
     Ok(next.run(req).await)
 }

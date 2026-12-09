@@ -53,14 +53,13 @@ impl Verifier {
         proof_purpose: ProofPurpose,
     ) -> Outcome<()> {
         if proof.data.r#type != "DataIntegrityProof" || proof.data.cryptosuite != Cryptosuite::EddsaJcs2022 {
-            return Err(Errors::security("unexpected proof type or cryptosuite", None));
+            return Err(Errors::security("unexpected proof type or cryptosuite"));
         }
 
         if let Some(ctx) = &proof.data.context {
             if canon_doc.context() != Some(ctx) {
                 return Err(Errors::security(
                     "proof @context does not match document",
-                    None,
                 ));
             }
         }
@@ -71,7 +70,6 @@ impl Verifier {
                     "Unexpected proofPurpose: got {}, expected {}",
                     proof.data.proof_purpose, proof_purpose
                 ),
-                None,
             ));
         }
 

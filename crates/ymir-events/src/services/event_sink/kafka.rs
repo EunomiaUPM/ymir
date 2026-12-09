@@ -557,7 +557,7 @@ mod rdkafka_impl {
 
             let producer: FutureProducer = client
                 .create()
-                .map_err(|e| Errors::validation(format!("failed to create Kafka producer: {e}"), None))?;
+                .map_err(|e| Errors::validation(format!("failed to create Kafka producer: {e}")))?;
 
             Ok(Self {
                 producer,

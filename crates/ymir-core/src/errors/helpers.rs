@@ -89,11 +89,32 @@ impl Errors {
     /// unchanged. Meant for callers that know the method when the error was raised from a
     /// bare response, which does not carry it.
     pub fn with_method<S: Into<String>>(mut self, method: S) -> Self {
-        match &mut self {
-            Errors::PetitionError { ctx, .. } => ctx.method = method.into(),
-            _ => {}
+        if let Some(ctx) = self.context_mut() {
+            ctx.method = method.into();
         }
         self
+    }
+
+    /// Sets the HTTP status the remote call answered. Variants without a request context are left
+    /// unchanged.
+    pub fn with_http_code(self, code: StatusCode) -> Self {
+        self.with_http_code_opt(Some(code))
+    }
+
+    /// Sets the HTTP status the remote call answered, if there is one.
+    pub fn with_http_code_opt(mut self, code: Option<StatusCode>) -> Self {
+        if let Some(ctx) = self.context_mut() {
+            ctx.http_code = code;
+        }
+        self
+    }
+
+    fn context_mut(&mut self) -> Option<&mut HttpContext> {
+        match self {
+            Errors::PetitionError { ctx, .. } => Some(ctx),
+            Errors::Domain { error, .. } => error.context_mut(),
+            _ => None,
+        }
     }
 
     /// Reflective extraction yielding access to the shared core metadata [`ErrorInfo`].
@@ -310,12 +331,12 @@ impl Errors {
 
 impl From<serde_json::Error> for Errors {
     fn from(e: serde_json::Error) -> Self {
-        Errors::parse(e.to_string(), Some(Box::new(e)))
+        Errors::parse(e.to_string()).with_source(e)
     }
 }
 
 impl From<urn::Error> for Errors {
     fn from(e: urn::Error) -> Self {
-        Errors::parse(e.to_string(), Some(Box::new(e)))
+        Errors::parse(e.to_string()).with_source(e)
     }
 }

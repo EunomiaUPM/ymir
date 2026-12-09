@@ -74,7 +74,6 @@ where
             return Err(Errors::format(
                 BadFormat::Received,
                 "Object to verify has no proofs",
-                None,
             ));
         }
         for proof in proofs {

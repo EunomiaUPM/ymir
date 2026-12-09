@@ -41,8 +41,7 @@ impl Model {
         let role = self.role.parse::<RbacRole>().map_err(|e| {
             Errors::crazy(
                 "invalid role stored in database",
-                Some(e.to_string().into()),
-            )
+            ).with_boxed_source(Some(e.to_string().into()))
         })?;
         let scopes: Vec<String> = serde_json::from_value(self.scopes).unwrap_or_default();
         Ok(Client {

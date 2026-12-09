@@ -27,7 +27,7 @@ use ymir_core::errors::{Errors, Outcome};
 pub fn show_table(config: &impl Serialize) -> Outcome<()> {
     let table = json_to_table::json_to_table(
         &serde_json::to_value(config)
-            .map_err(|e| Errors::parse("Error with config table", Some(Box::new(e))))?,
+            .map_err(|e| Errors::parse("Error with config table").with_source(e))?,
     )
     .collapse()
     .to_string();
@@ -38,7 +38,7 @@ pub fn show_table(config: &impl Serialize) -> Outcome<()> {
 /// Parses YAML text (not a path, despite the name).
 pub fn parse_yaml<T: DeserializeOwned>(path: &str) -> Outcome<T> {
     serde_norway::from_str(path)
-        .map_err(|e| Errors::parse("Unable to parse config file", Some(Box::new(e))))
+        .map_err(|e| Errors::parse("Unable to parse config file").with_source(e))
 }
 
 /// Overwrites the top-level keys of `base` with those of `patch`; non-objects are ignored.

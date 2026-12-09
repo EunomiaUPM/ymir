@@ -476,11 +476,9 @@ impl ClientService {
                 error: Errors::petition(
                     url,
                     method.as_str(),
-                    Some(status),
                     PetitionFailure::HttpStatus(status),
                     message,
-                    None,
-                ),
+                ).with_http_code(status),
                 retry_after,
             });
         }
@@ -492,21 +490,17 @@ impl ClientService {
         Errors::petition(
             url,
             method.as_str(),
-            e.status(),
             PetitionFailure::Network,
             "Error sending petition",
-            Some(Box::new(e)),
-        )
+        ).with_http_code_opt(e.status()).with_source(e)
     }
 
     fn circuit_open(method: &Method, url: &str) -> Errors {
         Errors::petition(
             url,
             method.as_str(),
-            None,
             PetitionFailure::CircuitOpen,
             "Circuit open: host is failing, call not attempted",
-            None,
         )
     }
 
@@ -514,10 +508,8 @@ impl ClientService {
         Errors::petition(
             url,
             method.as_str(),
-            None,
             PetitionFailure::Network,
             "Call deadline exceeded",
-            None,
         )
     }
 
@@ -525,10 +517,8 @@ impl ClientService {
         Errors::petition(
             url,
             method.as_str(),
-            None,
             PetitionFailure::Concurrency,
             "Semaphore closed",
-            None,
         )
     }
 
@@ -544,7 +534,7 @@ impl ClientService {
                         "application/x-www-form-urlencoded",
                     )
                     .body(encoded),
-                Err(e) => return Err(Errors::parse("Unable to parse form", Some(Box::new(e)))),
+                Err(e) => return Err(Errors::parse("Unable to parse form").with_source(e)),
             },
             HttpBody::None => req,
         };

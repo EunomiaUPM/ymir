@@ -107,7 +107,6 @@ impl IssuerTrait for IssuerService {
                 return Err(Errors::format(
                     BadFormat::Received,
                     "Unable to issue tokens, just credentials",
-                    None,
                 ));
             }
             GrantRequestKind::CredentialRequest { credential_request } => credential_request,
@@ -117,7 +116,6 @@ impl IssuerTrait for IssuerService {
             Errors::format(
                 BadFormat::Received,
                 "Missing field class_id in the petition",
-                None,
             )
         })?;
 
@@ -233,7 +231,7 @@ impl IssuerTrait for IssuerService {
         info!("Validating credential request");
 
         if issuance.token != token {
-            return Err(Errors::forbidden("token does not match", None));
+            return Err(Errors::forbidden("token does not match"));
         }
         let vc_config = requested_config(issuance, &cred_req)?;
 
