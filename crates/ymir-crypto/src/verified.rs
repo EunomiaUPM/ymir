@@ -51,6 +51,11 @@ impl<T> Verified<T> {
     pub fn into_inner(self) -> T {
         self.0
     }
+
+    #[cfg(feature = "mock")]
+    pub fn unchecked(value: T) -> Self {
+        Verified(value)
+    }
 }
 
 impl<T> Deref for Verified<T> {

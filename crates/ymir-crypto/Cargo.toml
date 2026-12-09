@@ -6,6 +6,7 @@ license.workspace = true
 
 [features]
 default = []
+mock = []
 sea-orm = ["dep:sea-orm", "ymir-core/sea-orm"]
 client = ["ymir-core/client"]
 
