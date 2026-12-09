@@ -19,7 +19,6 @@ mod did_search;
 mod identity;
 mod oidc_uri;
 mod presentation_choice;
-pub mod waltid;
 
 pub use did_search::DidSearch;
 pub use identity::Identity;
