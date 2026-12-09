@@ -52,9 +52,9 @@ impl Default for ProxiedTokenValidator {
 #[async_trait]
 impl OauthTokenValidatorTrait for ProxiedTokenValidator {
     async fn validate_token<'a>(&self, token: Option<&'a str>) -> Outcome<UserInfo> {
-        let token = token.ok_or_else(|| Errors::unauthorized("missing bearer token", None))?;
+        let token = token.ok_or_else(|| Errors::unauthorized("missing bearer token"))?;
         UserInfo::from_token(token)
-            .map_err(|e| Errors::unauthorized("token carries no valid user", Some(Box::new(e))))
+            .map_err(|e| Errors::unauthorized("token carries no valid user").with_source(e))
     }
 
     fn user_header(&self) -> &str {

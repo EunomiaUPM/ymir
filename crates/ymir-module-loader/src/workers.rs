@@ -114,7 +114,7 @@ impl WorkerSet {
             },
             Err(e) => WorkerExit {
                 name: self.names.remove(&e.id()).unwrap_or("unknown"),
-                result: Err(Errors::crazy("Worker panicked", Some(Box::new(e)))),
+                result: Err(Errors::crazy("Worker panicked").with_source(e)),
             },
         }
     }

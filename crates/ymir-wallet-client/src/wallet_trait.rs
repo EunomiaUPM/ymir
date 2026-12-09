@@ -38,7 +38,6 @@ pub trait WalletTrait: Send + Sync + 'static {
     async fn rebind_identity(&self) -> Outcome<()> {
         Err(ymir_core::errors::Errors::not_impl(
             "This wallet does not rebind its identity",
-            None,
         ))
     }
 

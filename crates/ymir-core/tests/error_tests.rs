@@ -54,7 +54,7 @@ async fn reasons_are_serialized_only_when_present() {
     assert_eq!(json["reasons"][0]["path"], "offer");
     assert_eq!(json["reasons"][0]["code"], 1);
 
-    let without = Errors::parse("bad", None);
+    let without = Errors::parse("bad");
     let body = axum::body::to_bytes(without.into_response().into_body(), 4096)
         .await
         .unwrap();

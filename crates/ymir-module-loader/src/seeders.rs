@@ -61,17 +61,17 @@ impl RedisCacheFlush {
     /// Runs `FLUSHALL` on the Redis at `url`.
     pub async fn flush(url: &str) -> Outcome<()> {
         let client = redis::Client::open(url)
-            .map_err(|err| Errors::crazy("Redis client open url failed", Some(Box::new(err))))?;
+            .map_err(|err| Errors::crazy("Redis client open url failed").with_source(err))?;
         let mut con = client
             .get_multiplexed_async_connection()
             .await
             .map_err(|err| {
-                Errors::crazy("Redis getting async connection failed", Some(Box::new(err)))
+                Errors::crazy("Redis getting async connection failed").with_source(err)
             })?;
         redis::cmd("FLUSHALL")
             .query_async::<()>(&mut con)
             .await
-            .map_err(|err| Errors::crazy("Redis command failed", Some(Box::new(err))))
+            .map_err(|err| Errors::crazy("Redis command failed").with_source(err))
     }
 }
 

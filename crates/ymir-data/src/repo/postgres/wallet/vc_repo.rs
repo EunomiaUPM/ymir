@@ -52,7 +52,7 @@ impl VcRepoTrait for VcPostgresRepo {
             .filter(vc::Column::VcType.eq(r#type))
             .all(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to get participant by type", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to get participant by type").with_source(e))
     }
     async fn filter_by_desc(&self, input_descriptor: &InputDescriptor) -> Outcome<Vec<vc::Model>> {
         let mut condition = Condition::all();
@@ -109,8 +109,7 @@ impl VcRepoTrait for VcPostgresRepo {
             .map_err(|e| {
                 Errors::db(
                     "Unable to filter VCs by input descriptor",
-                    Some(Box::new(e)),
-                )
+                ).with_source(e)
             })
     }
 }

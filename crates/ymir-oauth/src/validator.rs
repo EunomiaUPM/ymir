@@ -39,11 +39,10 @@ impl OauthConfigValidator for OauthConfig {
         match self {
             OauthConfig::BuiltIn => Err(Errors::security(
                 "the built_in OAuth provider is not operational yet; use keycloak or static",
-                None,
             )),
             OauthConfig::Keycloak(keycloak) if keycloak.strict => {
                 let issuer = keycloak.issuer.clone().ok_or_else(|| {
-                    Errors::security("oauth: strict keycloak needs the issuer of the realm", None)
+                    Errors::security("oauth: strict keycloak needs the issuer of the realm")
                 })?;
                 Ok(Arc::new(VerifiedTokenValidator::new(
                     &keycloak.user_header,
@@ -56,7 +55,6 @@ impl OauthConfigValidator for OauthConfig {
             }
             OauthConfig::Static(_) if is_prod => Err(Errors::security(
                 "the static identity provider cannot run in production",
-                None,
             )),
             OauthConfig::Static(user) => Ok(Arc::new(FixedUserValidator::new(user.clone()))),
         }

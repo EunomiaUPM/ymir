@@ -116,7 +116,7 @@ impl EventsRouter {
         req: PublishEventRequest,
     ) -> AppResult<EventEnvelope> {
         let owner = Owner::of(user, req.visibility);
-        let topic = Topic::new(req.topic).map_err(|e| Errors::validation(e, None))?;
+        let topic = Topic::new(req.topic).map_err(|e| Errors::validation(e))?;
         let crate_name = req.source_crate.unwrap_or_else(|| "events".to_string());
         let schema_version = req.schema_version.unwrap_or(1);
         let payload_type = req
@@ -243,7 +243,7 @@ impl EventsRouter {
             .event_repo()
             .get_event_by_id(&OwnerScope::seeing(&user), &urn, Some(user.id().to_string()))
             .await?
-            .ok_or_else(|| Errors::missing_resource(uuid.to_string(), "event not found", None))?;
+            .ok_or_else(|| Errors::missing_resource(uuid.to_string(), "event not found"))?;
         Ok(Json(EventView::assemble(stored)))
     }
 
@@ -303,17 +303,16 @@ impl EventsRouter {
     fn parse_id(id: &str) -> AppResult<(Urn, Uuid)> {
         if let Some(uuid_str) = id.strip_prefix("urn:uuid:") {
             let u =
-                Uuid::parse_str(uuid_str).map_err(|e| Errors::validation(e.to_string(), None))?;
-            let urn = Urn::from_str(id).map_err(|e| Errors::validation(e.to_string(), None))?;
+                Uuid::parse_str(uuid_str).map_err(|e| Errors::validation(e.to_string()))?;
+            let urn = Urn::from_str(id).map_err(|e| Errors::validation(e.to_string()))?;
             Ok((urn, u))
         } else if let Ok(u) = Uuid::parse_str(id) {
             let urn = Urn::from_str(&format!("urn:uuid:{u}"))
-                .map_err(|e| Errors::validation(e.to_string(), None))?;
+                .map_err(|e| Errors::validation(e.to_string()))?;
             Ok((urn, u))
         } else {
             Err(Errors::validation(
                 "id must be a valid UUID or urn:uuid:<uuid>",
-                None,
             ))
         }
     }

@@ -67,7 +67,7 @@ pub trait RoleTrait {
     fn require_root(&self) -> Outcome<()> {
         match self.is_root() {
             true => Ok(()),
-            false => Err(Errors::forbidden("Only admins can perform this action", None)),
+            false => Err(Errors::forbidden("Only admins can perform this action")),
         }
     }
 
@@ -82,7 +82,7 @@ pub trait RoleTrait {
         if self.handles(role) {
             Ok(())
         } else {
-            Err(Errors::missing_resource(id, "resource not found", None))
+            Err(Errors::missing_resource(id, "resource not found"))
         }
     }
 
@@ -96,7 +96,7 @@ pub trait RoleTrait {
         if self.sees_team(role, visibility) {
             Ok(())
         } else {
-            Err(Errors::missing_resource(id, "resource not found", None))
+            Err(Errors::missing_resource(id, "resource not found"))
         }
     }
 }
@@ -119,7 +119,7 @@ pub trait UserTrait: RoleTrait {
         if self.reaches(owner_id, owner_role) {
             Ok(())
         } else {
-            Err(Errors::missing_resource(id, "resource not found", None))
+            Err(Errors::missing_resource(id, "resource not found"))
         }
     }
 
@@ -140,7 +140,7 @@ pub trait UserTrait: RoleTrait {
         if self.sees(owner_id, owner_role, visibility) {
             Ok(())
         } else {
-            Err(Errors::missing_resource(id, "resource not found", None))
+            Err(Errors::missing_resource(id, "resource not found"))
         }
     }
 }

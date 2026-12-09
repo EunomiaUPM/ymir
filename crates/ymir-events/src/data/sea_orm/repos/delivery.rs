@@ -50,7 +50,7 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
         delivery::Entity::insert(active)
             .exec_without_returning(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to create delivery record", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to create delivery record").with_source(e))?;
         Ok(d.clone())
     }
 
@@ -66,7 +66,7 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
                 .exec_without_returning(&self.db)
                 .await
                 .map_err(|e| {
-                    Errors::db("failed to batch create delivery records", Some(Box::new(e)))
+                    Errors::db("failed to batch create delivery records").with_source(e)
                 })?;
         }
         Ok(())
@@ -87,7 +87,7 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
             ))
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to query delivery record", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to query delivery record").with_source(e))?;
 
         match model {
             Some(m) => Ok(Some(m.into_domain()?)),
@@ -107,7 +107,7 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
             .limit(limit)
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to query due retries", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to query due retries").with_source(e))?;
 
         let mut list = Vec::with_capacity(models.len());
         for m in models {
@@ -121,7 +121,7 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
         if let Some(model) = delivery::Entity::find_by_id(id.to_string())
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to find delivery", Some(Box::new(e))))?
+            .map_err(|e| Errors::db("failed to find delivery").with_source(e))?
         {
             let mut active: delivery::ActiveModel = model.into();
             active.status = ActiveValue::Set(DeliveryStatus::Delivered.as_str().to_string());
@@ -134,7 +134,7 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
             active
                 .update(&self.db)
                 .await
-                .map_err(|e| Errors::db("failed to update delivery", Some(Box::new(e))))?;
+                .map_err(|e| Errors::db("failed to update delivery").with_source(e))?;
         }
         Ok(())
     }
@@ -151,7 +151,7 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
         if let Some(model) = delivery::Entity::find_by_id(id.to_string())
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to find delivery", Some(Box::new(e))))?
+            .map_err(|e| Errors::db("failed to find delivery").with_source(e))?
         {
             let mut active: delivery::ActiveModel = model.into();
             active.status = ActiveValue::Set(DeliveryStatus::Failed.as_str().to_string());
@@ -163,7 +163,7 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
             active
                 .update(&self.db)
                 .await
-                .map_err(|e| Errors::db("failed to update delivery", Some(Box::new(e))))?;
+                .map_err(|e| Errors::db("failed to update delivery").with_source(e))?;
         }
         Ok(())
     }
@@ -173,7 +173,7 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
         if let Some(model) = delivery::Entity::find_by_id(id.to_string())
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to find delivery", Some(Box::new(e))))?
+            .map_err(|e| Errors::db("failed to find delivery").with_source(e))?
         {
             let mut active: delivery::ActiveModel = model.into();
             active.status = ActiveValue::Set(DeliveryStatus::DeadLetter.as_str().to_string());
@@ -181,7 +181,7 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
             active
                 .update(&self.db)
                 .await
-                .map_err(|e| Errors::db("failed to update delivery", Some(Box::new(e))))?;
+                .map_err(|e| Errors::db("failed to update delivery").with_source(e))?;
         }
         Ok(())
     }
@@ -197,7 +197,7 @@ impl EventDeliveryRepo for SeaOrmDeliveryRepo {
             .filter(scope.condition(delivery::Column::UserId, delivery::Column::UserRole, delivery::Column::Visibility))
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to list deliveries", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to list deliveries").with_source(e))?;
 
         let mut list = Vec::with_capacity(models.len());
         for m in models {

@@ -37,7 +37,7 @@ impl OauthTokenValidatorTrait for StubValidator {
         match token.unwrap_or_default() {
             "root" => Ok(UserInfo::new("root", None, RolePath::root(), Map::new())),
             "user" => Ok(UserInfo::new("ana", None, "/admin/upm/dit".parse()?, Map::new())),
-            _ => Err(Errors::unauthorized("invalid token", None)),
+            _ => Err(Errors::unauthorized("invalid token")),
         }
     }
 }

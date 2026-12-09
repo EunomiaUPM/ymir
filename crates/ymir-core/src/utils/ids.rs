@@ -46,12 +46,12 @@ pub fn generate_uuid_urn(prefix: &str) -> Urn {
 /// Parses a string slice into a `Urn`.
 pub fn parse_urn(s: &str) -> Outcome<Urn> {
     s.parse::<Urn>()
-        .map_err(|e| Errors::crazy("invalid URN in database", Some(Box::new(e))))
+        .map_err(|e| Errors::crazy("invalid URN in database").with_source(e))
 }
 
 /// Parses a string slice into a `Url`.
 pub fn parse_url(s: &str) -> Outcome<Url> {
-    Url::parse(s).map_err(|e| Errors::parse("Error parsing url", Some(Box::new(e))))
+    Url::parse(s).map_err(|e| Errors::parse("Error parsing url").with_source(e))
 }
 
 /// Parses a string slice into a `Urn` (backwards-compatible alias).

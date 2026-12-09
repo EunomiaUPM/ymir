@@ -74,7 +74,7 @@ impl EventFilter {
     pub fn topic_pattern(&self) -> Outcome<Option<TopicPattern>> {
         self.topic
             .as_deref()
-            .map(|t| TopicPattern::new(t).map_err(|e| Errors::format(BadFormat::Received, e, None)))
+            .map(|t| TopicPattern::new(t).map_err(|e| Errors::format(BadFormat::Received, e)))
             .transpose()
     }
 }

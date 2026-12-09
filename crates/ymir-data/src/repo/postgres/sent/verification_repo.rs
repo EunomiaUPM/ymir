@@ -60,7 +60,7 @@ impl SentVerificationRepoTrait for SentVerificationPostgresRepo {
             .order_by_asc(verification::Column::CreatedAt)
             .all(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to get the verifications of a grant", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to get the verifications of a grant").with_source(e))
     }
 
     async fn expire_stale_pending(
@@ -79,7 +79,7 @@ impl SentVerificationRepoTrait for SentVerificationPostgresRepo {
             .filter(verification::Column::CreatedAt.lt(created_before))
             .exec(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to expire stale verifications", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to expire stale verifications").with_source(e))?;
         Ok(result.rows_affected)
     }
 }

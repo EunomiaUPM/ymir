@@ -140,10 +140,10 @@ impl PatServiceTrait for PatService {
             .pat_repo
             .get_by_hash(&hash)
             .await?
-            .ok_or_else(|| Errors::unauthorized("invalid or revoked PAT", None))?;
+            .ok_or_else(|| Errors::unauthorized("invalid or revoked PAT"))?;
 
         if !pat.is_active() {
-            return Err(Errors::unauthorized("PAT is expired or revoked", None));
+            return Err(Errors::unauthorized("PAT is expired or revoked"));
         }
 
         let _ = self.pat_repo.update_last_used(pat.id).await;

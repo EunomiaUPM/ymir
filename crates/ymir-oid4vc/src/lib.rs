@@ -17,5 +17,6 @@
 
 //! OpenID for Verifiable Credentials: issuance (OID4VCI) and verification (OID4VP) messages.
 
+pub mod errors;
 pub mod issuance;
 pub mod verification;

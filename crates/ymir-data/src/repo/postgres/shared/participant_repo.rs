@@ -87,7 +87,7 @@ impl ParticipantRepoTrait for ParticipantPostgresRepo {
             .filter(participant::Column::ParticipantId.is_in(ids))
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to get participant batch", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to get participant batch").with_source(e))
     }
 
     async fn get_visible(&self, user: &UserInfo, id: &str) -> Outcome<participant::Model> {
@@ -95,8 +95,8 @@ impl ParticipantRepoTrait for ParticipantPostgresRepo {
             .filter(Self::visible_to(user))
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to get participant", Some(Box::new(e))))?
-            .ok_or_else(|| Errors::missing_resource(id, "participant not found", None))
+            .map_err(|e| Errors::db("Unable to get participant").with_source(e))?
+            .ok_or_else(|| Errors::missing_resource(id, "participant not found"))
     }
 
     async fn get_visible_batch(
@@ -109,7 +109,7 @@ impl ParticipantRepoTrait for ParticipantPostgresRepo {
             .filter(Self::visible_to(user))
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to get participant batch", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to get participant batch").with_source(e))
     }
 
     async fn find_page(
@@ -167,7 +167,7 @@ impl ParticipantRepoTrait for ParticipantPostgresRepo {
             )
             .exec_with_returning(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to upsert participant", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to upsert participant").with_source(e))
     }
 
     async fn create_if_absent(&self, plan: participant::Plan) -> Outcome<participant::Model> {
@@ -180,11 +180,11 @@ impl ParticipantRepoTrait for ParticipantPostgresRepo {
             )
             .exec_without_returning(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to create participant", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to create participant").with_source(e))?;
         participant::Entity::find_by_id(id.clone())
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to get participant", Some(Box::new(e))))?
-            .ok_or_else(|| Errors::missing_resource(id, "participant not found", None))
+            .map_err(|e| Errors::db("Unable to get participant").with_source(e))?
+            .ok_or_else(|| Errors::missing_resource(id, "participant not found"))
     }
 }

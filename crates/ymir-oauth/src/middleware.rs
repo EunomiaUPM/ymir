@@ -125,7 +125,7 @@ impl OauthHttpMiddleware {
             .and_then(|v| v.strip_prefix("Bearer "))
             .map(str::trim)
             .filter(|s| !s.is_empty())
-            .ok_or_else(|| Errors::unauthorized("missing or malformed Authorization header", None))
+            .ok_or_else(|| Errors::unauthorized("missing or malformed Authorization header"))
     }
 
     /// Middleware handler injecting security headers and validating identity.

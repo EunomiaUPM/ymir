@@ -33,6 +33,6 @@ impl<S: Send + Sync> FromRequestParts<S> for UserInfo {
             .extensions
             .get::<UserInfo>()
             .cloned()
-            .ok_or_else(|| Errors::unauthorized("authentication required: missing user", None))
+            .ok_or_else(|| Errors::unauthorized("authentication required: missing user"))
     }
 }

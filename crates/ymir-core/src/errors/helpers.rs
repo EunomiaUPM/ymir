@@ -18,7 +18,7 @@
 use http::StatusCode;
 use tracing::error;
 
-use super::{ErrorInfo, Errors, HttpContext};
+use super::{AnyError, ErrorInfo, Errors, HttpContext};
 
 impl Errors {
     /// Factory builder initializing unified HTTP tracing context frames.
@@ -39,26 +39,48 @@ impl Errors {
         let details = Some(details.into());
         match &mut self {
             Errors::PetitionError { info, .. } => info.details = details,
-            Errors::WalletError { info, .. } => info.details = details,
-            Errors::ProviderError { info, .. } => info.details = details,
-            Errors::ConsumerError { info, .. } => info.details = details,
-            Errors::AuthorityError { info, .. } => info.details = details,
             Errors::MissingActionError { info, .. } => info.details = details,
             Errors::MissingResourceError { info, .. } => info.details = details,
             Errors::ReadError { info, .. } => info.details = details,
             Errors::WriteError { info, .. } => info.details = details,
             Errors::FormatError { info, .. } => info.details = details,
-            Errors::CredentialRequestError { info, .. } => info.details = details,
             Errors::UnauthorizedError { info, .. } => info.details = details,
             Errors::ForbiddenError { info, .. } => info.details = details,
             Errors::SecurityError { info, .. } => info.details = details,
             Errors::DatabaseError { info, .. } => info.details = details,
             Errors::FeatureNotImplError { info, .. } => info.details = details,
-            Errors::EnvVarError { info, .. } => info.details = details,
-            Errors::ModuleNotActiveError { info, .. } => info.details = details,
             Errors::ParseError { info, .. } => info.details = details,
-            Errors::VaultError { info, .. } => info.details = details,
             Errors::CrazyError { info, .. } => info.details = details,
+            Errors::Domain { info, .. } => info.details = details,
+        }
+        self
+    }
+
+    /// Sets the underlying error that caused this one.
+    pub fn with_source(self, error: impl std::error::Error + Send + Sync + 'static) -> Self {
+        self.with_boxed_source(Some(Box::new(error)))
+    }
+
+    /// Sets the underlying error, already boxed; `None` leaves the error as it is.
+    pub fn with_boxed_source(mut self, error: Option<AnyError>) -> Self {
+        let Some(new) = error else {
+            return self;
+        };
+        match &mut self {
+            Errors::PetitionError { source, .. }
+            | Errors::MissingActionError { source, .. }
+            | Errors::MissingResourceError { source, .. }
+            | Errors::ReadError { source, .. }
+            | Errors::WriteError { source, .. }
+            | Errors::FormatError { source, .. }
+            | Errors::UnauthorizedError { source, .. }
+            | Errors::ForbiddenError { source, .. }
+            | Errors::SecurityError { source, .. }
+            | Errors::DatabaseError { source, .. }
+            | Errors::FeatureNotImplError { source, .. }
+            | Errors::ParseError { source, .. }
+            | Errors::CrazyError { source, .. }
+            | Errors::Domain { source, .. } => *source = Some(new),
         }
         self
     }
@@ -67,41 +89,51 @@ impl Errors {
     /// unchanged. Meant for callers that know the method when the error was raised from a
     /// bare response, which does not carry it.
     pub fn with_method<S: Into<String>>(mut self, method: S) -> Self {
-        match &mut self {
-            Errors::PetitionError { ctx, .. }
-            | Errors::WalletError { ctx, .. }
-            | Errors::ProviderError { ctx, .. }
-            | Errors::ConsumerError { ctx, .. }
-            | Errors::AuthorityError { ctx, .. } => ctx.method = method.into(),
-            _ => {}
+        if let Some(ctx) = self.context_mut() {
+            ctx.method = method.into();
         }
         self
+    }
+
+    /// Sets the HTTP status the remote call answered. Variants without a request context are left
+    /// unchanged.
+    pub fn with_http_code(self, code: StatusCode) -> Self {
+        self.with_http_code_opt(Some(code))
+    }
+
+    /// Sets the HTTP status the remote call answered, if there is one.
+    pub fn with_http_code_opt(mut self, code: Option<StatusCode>) -> Self {
+        if let Some(ctx) = self.context_mut() {
+            ctx.http_code = code;
+        }
+        self
+    }
+
+    fn context_mut(&mut self) -> Option<&mut HttpContext> {
+        match self {
+            Errors::PetitionError { ctx, .. } => Some(ctx),
+            Errors::Domain { error, .. } => error.context_mut(),
+            _ => None,
+        }
     }
 
     /// Reflective extraction yielding access to the shared core metadata [`ErrorInfo`].
     pub fn info(&self) -> &ErrorInfo {
         match self {
             Errors::PetitionError { info, .. } => info,
-            Errors::WalletError { info, .. } => info,
-            Errors::ProviderError { info, .. } => info,
-            Errors::ConsumerError { info, .. } => info,
-            Errors::AuthorityError { info, .. } => info,
             Errors::MissingActionError { info, .. } => info,
             Errors::MissingResourceError { info, .. } => info,
             Errors::ReadError { info, .. } => info,
             Errors::WriteError { info, .. } => info,
             Errors::FormatError { info, .. } => info,
-            Errors::CredentialRequestError { info, .. } => info,
             Errors::UnauthorizedError { info, .. } => info,
             Errors::ForbiddenError { info, .. } => info,
             Errors::SecurityError { info, .. } => info,
             Errors::DatabaseError { info, .. } => info,
             Errors::FeatureNotImplError { info, .. } => info,
-            Errors::EnvVarError { info, .. } => info,
-            Errors::ModuleNotActiveError { info, .. } => info,
             Errors::ParseError { info, .. } => info,
-            Errors::VaultError { info, .. } => info,
             Errors::CrazyError { info, .. } => info,
+            Errors::Domain { info, .. } => info,
         }
     }
 
@@ -109,10 +141,10 @@ impl Errors {
     pub fn context(&self) -> String {
         let ctx = match self {
             Errors::PetitionError { ctx, .. } => ctx,
-            Errors::WalletError { ctx, .. } => ctx,
-            Errors::ProviderError { ctx, .. } => ctx,
-            Errors::ConsumerError { ctx, .. } => ctx,
-            Errors::AuthorityError { ctx, .. } => ctx,
+            Errors::Domain { error, .. } => match error.context() {
+                Some(ctx) => ctx,
+                None => return "".to_string(),
+            },
             _ => return "".to_string(),
         };
 
@@ -171,30 +203,6 @@ impl Errors {
                 backtrace,
                 ..
             }
-            | Errors::WalletError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
-            | Errors::ProviderError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
-            | Errors::ConsumerError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
-            | Errors::AuthorityError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
             | Errors::MissingActionError {
                 reason,
                 source,
@@ -220,12 +228,6 @@ impl Errors {
                 ..
             }
             | Errors::FormatError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
-            | Errors::CredentialRequestError {
                 reason,
                 source,
                 backtrace,
@@ -261,31 +263,19 @@ impl Errors {
                 backtrace,
                 ..
             }
-            | Errors::EnvVarError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
-            | Errors::ModuleNotActiveError {
-                reason,
-                source,
-                backtrace,
-                ..
-            }
             | Errors::ParseError {
                 reason,
                 source,
                 backtrace,
                 ..
             }
-            | Errors::VaultError {
+            | Errors::CrazyError {
                 reason,
                 source,
                 backtrace,
                 ..
             }
-            | Errors::CrazyError {
+            | Errors::Domain {
                 reason,
                 source,
                 backtrace,
@@ -306,26 +296,19 @@ impl Errors {
     pub fn reason(&self) -> &str {
         match self {
             Errors::PetitionError { reason, .. }
-            | Errors::WalletError { reason, .. }
-            | Errors::ProviderError { reason, .. }
-            | Errors::ConsumerError { reason, .. }
-            | Errors::AuthorityError { reason, .. }
             | Errors::MissingActionError { reason, .. }
             | Errors::MissingResourceError { reason, .. }
             | Errors::ReadError { reason, .. }
             | Errors::WriteError { reason, .. }
             | Errors::FormatError { reason, .. }
-            | Errors::CredentialRequestError { reason, .. }
             | Errors::UnauthorizedError { reason, .. }
             | Errors::ForbiddenError { reason, .. }
             | Errors::SecurityError { reason, .. }
             | Errors::DatabaseError { reason, .. }
             | Errors::FeatureNotImplError { reason, .. }
-            | Errors::EnvVarError { reason, .. }
-            | Errors::ModuleNotActiveError { reason, .. }
             | Errors::ParseError { reason, .. }
-            | Errors::VaultError { reason, .. }
-            | Errors::CrazyError { reason, .. } => reason.as_str(),
+            | Errors::CrazyError { reason, .. }
+            | Errors::Domain { reason, .. } => reason.as_str(),
         }
     }
 
@@ -348,12 +331,12 @@ impl Errors {
 
 impl From<serde_json::Error> for Errors {
     fn from(e: serde_json::Error) -> Self {
-        Errors::parse(e.to_string(), Some(Box::new(e)))
+        Errors::parse(e.to_string()).with_source(e)
     }
 }
 
 impl From<urn::Error> for Errors {
     fn from(e: urn::Error) -> Self {
-        Errors::parse(e.to_string(), Some(Box::new(e)))
+        Errors::parse(e.to_string()).with_source(e)
     }
 }

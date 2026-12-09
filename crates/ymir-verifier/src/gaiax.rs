@@ -80,7 +80,6 @@ pub fn check_bindings(vcs: &[PresentedVc]) -> Outcome<()> {
         if !tied {
             return Err(Errors::security(
                 format!("Credential {subject} is not tied to the holder by a legal person"),
-                None,
             ));
         }
     }

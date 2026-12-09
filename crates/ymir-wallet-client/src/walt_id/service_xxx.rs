@@ -117,7 +117,6 @@ impl WalletTrait for WaltIdService {
             Errors::missing_action(
                 MissingAction::Wallet,
                 "There is no wallet to retrieve dids from",
-                None,
             )
         })
     }
@@ -126,9 +125,9 @@ impl WalletTrait for WaltIdService {
         let guard = self
             .identity
             .read()
-            .map_err(|_| Errors::read("identity", "identity lock poisoned", None))?;
+            .map_err(|_| Errors::read("identity", "identity lock poisoned"))?;
         guard.as_ref().map(|id| id.did().clone()).ok_or_else(|| {
-            Errors::missing_action(MissingAction::Did, "wallet not linked yet", None)
+            Errors::missing_action(MissingAction::Did, "wallet not linked yet")
         })
     }
 
@@ -136,12 +135,12 @@ impl WalletTrait for WaltIdService {
         let guard = self
             .identity
             .read()
-            .map_err(|_| Errors::read("identity", "identity lock poisoned", None))?;
+            .map_err(|_| Errors::read("identity", "identity lock poisoned"))?;
         guard
             .as_ref()
             .map(|id| id.did_doc().clone())
             .ok_or_else(|| {
-                Errors::missing_action(MissingAction::Did, "wallet not linked yet", None)
+                Errors::missing_action(MissingAction::Did, "wallet not linked yet")
             })
     }
 
@@ -149,8 +148,8 @@ impl WalletTrait for WaltIdService {
         let guard = self
             .identity
             .read()
-            .map_err(|_| Errors::read("identity", "identity lock poisoned", None))?;
-        let iden = guard.as_ref().ok_or_else(|| Errors::missing_action(MissingAction::Onboarding, "wallet has not onboarded yet (crazy)", None))?;
+            .map_err(|_| Errors::read("identity", "identity lock poisoned"))?;
+        let iden = guard.as_ref().ok_or_else(|| Errors::missing_action(MissingAction::Onboarding, "wallet has not onboarded yet (crazy)"))?;
         Ok(Arc::new(iden.clone()))
     }
 
@@ -178,7 +177,7 @@ impl WalletTrait for WaltIdService {
             .iter()
             .find(|d| d.default)
             .cloned()
-            .ok_or_else(|| Errors::missing_action(MissingAction::Did, "No default did", None))?;
+            .ok_or_else(|| Errors::missing_action(MissingAction::Did, "No default did"))?;
         dids_info_to_did_model(info)
     }
 
@@ -266,7 +265,7 @@ impl WalletTrait for WaltIdService {
         self.retrieve_wallet_keys().await?;
         let keys = self.key_data.lock().await;
         let last = keys.last().cloned().ok_or_else(|| {
-            Errors::missing_action(MissingAction::Key, "Key register failed", None)
+            Errors::missing_action(MissingAction::Key, "Key register failed")
         })?;
         Ok(key::Model {
             id: last.key_id.id,
@@ -293,7 +292,6 @@ impl WalletTrait for WaltIdService {
             DidConfig::Other(s) => {
                 return Err(Errors::not_impl(
                     format!("did type {s} not supported"),
-                    None,
                 ));
             }
         };
@@ -301,10 +299,8 @@ impl WalletTrait for WaltIdService {
             return Err(Errors::wallet(
                 "register_did",
                 "POST",
-                Some(res.status()),
                 "Register did failed",
-                None,
-            ));
+            ).with_http_code(res.status()));
         }
         let did_str = res.parse_text().await?;
         let did_str = did_str.trim().to_string();
@@ -317,7 +313,7 @@ impl WalletTrait for WaltIdService {
             .cloned()
             .or_else(|| wallet.dids.last().cloned())
             .ok_or_else(|| {
-                Errors::missing_action(MissingAction::Did, "Just-registered did not found", None)
+                Errors::missing_action(MissingAction::Did, "Just-registered did not found")
             })?;
         let mut entry = dids_info_to_did_model(info)?;
         if let Some(a) = alias {
@@ -344,10 +340,8 @@ impl WalletTrait for WaltIdService {
             return Err(Errors::wallet(
                 "register_did",
                 "POST",
-                Some(res.status()),
                 "Register did failed",
-                None,
-            ));
+            ).with_http_code(res.status()));
         }
 
         res.parse_json().await
@@ -372,7 +366,7 @@ impl WalletTrait for WaltIdService {
             .cloned()
             .or_else(|| wallet.dids.last().cloned())
             .ok_or_else(|| {
-                Errors::missing_action(MissingAction::Did, "Just-registered did not found", None)
+                Errors::missing_action(MissingAction::Did, "Just-registered did not found")
             })?;
         dids_info_to_did_model(info)
     }
@@ -469,7 +463,7 @@ impl WaltIdService {
             "GET" => http_client().get(&url, Some(headers)).await?,
             "POST" => http_client().post(&url, Some(headers), body).await?,
             "DELETE" => http_client().delete(&url, Some(headers), body).await?,
-            _ => return Err(Errors::not_impl(format!("Method {}", method), None)),
+            _ => return Err(Errors::not_impl(format!("Method {}", method))),
         };
 
         if res.status().is_success() {
@@ -478,10 +472,8 @@ impl WaltIdService {
             Err(Errors::wallet(
                 &url,
                 method,
-                Some(res.status()),
                 error_msg,
-                None,
-            ))
+            ).with_http_code(res.status()))
         }
     }
 
@@ -491,7 +483,6 @@ impl WaltIdService {
             Errors::missing_action(
                 MissingAction::Token,
                 "There is no token available for use",
-                None,
             )
         })
     }
@@ -499,7 +490,7 @@ impl WaltIdService {
     async fn get_key(&self) -> Outcome<KeyDefinition> {
         let key_data = self.key_data.lock().await;
         key_data.first().cloned().ok_or_else(|| {
-            Errors::missing_action(MissingAction::Key, "No key found in wallet", None)
+            Errors::missing_action(MissingAction::Key, "No key found in wallet")
         })
     }
 
@@ -509,7 +500,6 @@ impl WaltIdService {
             Err(Errors::missing_action(
                 MissingAction::Wallet,
                 "There is no wallet available",
-                None,
             ))
         } else {
             Ok(wallet_session)
@@ -539,10 +529,8 @@ impl WaltIdService {
             Err(Errors::wallet(
                 &url,
                 "POST",
-                Some(res.status()),
                 "Petition to register Wallet failed",
-                None,
-            ))
+            ).with_http_code(res.status()))
         }
     }
 
@@ -574,7 +562,6 @@ impl WaltIdService {
             return Err(Errors::format(
                 BadFormat::Sent,
                 "The jwt does not have the correct format",
-                None,
             ));
         }
 
@@ -697,7 +684,6 @@ impl WaltIdService {
             DidConfig::Other(method) => {
                 return Err(Errors::not_impl(
                     format!("did type {method} not supported"),
-                    None,
                 ));
             }
         };
@@ -712,10 +698,8 @@ impl WaltIdService {
             Err(Errors::wallet(
                 "http://register_did_in_wallet",
                 "POST",
-                Some(res.status()),
                 "Petition to register did failed",
-                None,
-            ))
+            ).with_http_code(res.status()))
         }
     }
 
@@ -766,7 +750,7 @@ impl WaltIdService {
             None => {
                 let wallet = self.get_wallet().await?;
                 wallet.dids.first().map(|d| d.did.clone()).ok_or_else(|| {
-                    Errors::missing_action(MissingAction::Did, "No DIDs found in wallet", None)
+                    Errors::missing_action(MissingAction::Did, "No DIDs found in wallet")
                 })?
             }
         };
@@ -813,7 +797,7 @@ impl WaltIdService {
     async fn cache_identity(&self) -> Outcome<()> {
         let wallet = self.get_wallet().await?;
         let info = wallet.dids.first().ok_or_else(|| {
-            Errors::missing_action(MissingAction::Did, "No dids in wallet to cache", None)
+            Errors::missing_action(MissingAction::Did, "No dids in wallet to cache")
         })?;
 
         let did_doc: DidDocument = serde_json::from_str(&info.document)?;
@@ -823,7 +807,7 @@ impl WaltIdService {
         let mut guard = self
             .identity
             .write()
-            .map_err(|_| Errors::read("identity", "identity lock poisoned", None))?;
+            .map_err(|_| Errors::read("identity", "identity lock poisoned"))?;
         *guard = Some(Identity::new(did, did_doc, KeyRef::new("", "")));
         Ok(())
     }
@@ -857,10 +841,8 @@ impl WaltIdService {
             Err(Errors::wallet(
                 &url,
                 "POST",
-                Some(res.status()),
                 "Petition to resolve credential offer failed",
-                None,
-            ))
+            ).with_http_code(res.status()))
         }
     }
 
@@ -938,10 +920,10 @@ impl WaltIdService {
     fn parse_vpd(&self, vpd_as_string: &str) -> Outcome<VPDef> {
         let url = Url::parse(
             decode(vpd_as_string)
-                .map_err(|e| Errors::parse("Unable to decode vpd", Some(Box::new(e))))?
+                .map_err(|e| Errors::parse("Unable to decode vpd").with_source(e))?
                 .as_ref(),
         )
-            .map_err(|e| Errors::parse("Unable to extract url from string", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Unable to extract url from string").with_source(e))?;
 
         let vpd_json = &url
             .query_pairs()
@@ -951,7 +933,6 @@ impl WaltIdService {
                 Errors::format(
                     BadFormat::Received,
                     "Missing query parameter presentation_definition",
-                    None,
                 )
             })?;
         Ok(serde_json::from_str(&vpd_json)?)
@@ -969,7 +950,6 @@ impl WaltIdService {
                 Errors::missing_action(
                     MissingAction::Credentials,
                     "There are no VCs that match the specified input descriptor",
-                    None,
                 )
             })?;
             vcs_id.push(vc_id);
@@ -1065,7 +1045,6 @@ fn dids_info_to_did_model(d: DidsInfo) -> Outcome<did::Model> {
     } else {
         return Err(Errors::not_impl(
             format!("Did method {} not supported", d.did),
-            None,
         ));
     };
     let keys = did_document

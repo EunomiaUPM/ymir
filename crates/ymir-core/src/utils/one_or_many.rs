@@ -69,7 +69,6 @@ impl<T> OneOrMany<T> {
             other => Err(Errors::format(
                 BadFormat::Received,
                 format!("Expected exactly one element, found {}", other.len()),
-                None,
             )),
         }
     }

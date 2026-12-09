@@ -84,7 +84,7 @@ impl ActiveModelBehavior for ActiveModel {}
 impl Model {
     pub fn into_domain(self) -> Outcome<EventDeliveryRecord> {
         let status = DeliveryStatus::from_str(&self.status)
-            .map_err(|e| Errors::db(format!("invalid delivery status: {e}"), None))?;
+            .map_err(|e| Errors::db(format!("invalid delivery status: {e}")))?;
 
         Ok(EventDeliveryRecord {
             id: self.id,

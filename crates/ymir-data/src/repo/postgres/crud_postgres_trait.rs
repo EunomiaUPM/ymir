@@ -63,7 +63,7 @@ where
             .offset(offset.unwrap_or(0))
             .all(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to get all models", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to get all models").with_source(e))
     }
 
     async fn basic_get_by_id(&self, id: &str) -> Outcome<<Self::Entity as EntityTrait>::Model> {
@@ -73,10 +73,9 @@ where
             .map_err(|e| {
                 Errors::db(
                     format!("Unable to get model with id: {}", id),
-                    Some(Box::new(e)),
-                )
+                ).with_source(e)
             })?
-            .ok_or_else(|| Errors::missing_resource(id, format!("Model not found: {}", id), None))
+            .ok_or_else(|| Errors::missing_resource(id, format!("Model not found: {}", id)))
     }
 
     async fn basic_create(
@@ -86,7 +85,7 @@ where
         let am = plan.into_active();
         am.insert(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to create model", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to create model").with_source(e))
     }
 
     async fn basic_update(
@@ -96,14 +95,14 @@ where
         let am = model.into_active();
         am.update(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to update model", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to update model").with_source(e))
     }
 
     async fn basic_delete(&self, id: &str) -> Outcome<()> {
         Self::Entity::delete_by_id(id.to_string())
             .exec(self.db())
             .await
-            .map_err(|e| Errors::db(format!("delete {} failed", id), Some(Box::new(e))))?;
+            .map_err(|e| Errors::db(format!("delete {} failed", id)).with_source(e))?;
         Ok(())
     }
     async fn basic_filter(
@@ -121,8 +120,7 @@ where
                         "Unable to find model with column '{}' with value {}",
                         resource, id
                     ),
-                    Some(Box::new(e)),
-                )
+                ).with_source(e)
             })?
             .ok_or_else(|| {
                 Errors::missing_resource(
@@ -131,7 +129,6 @@ where
                         "Unable to find model with column '{}' with value {}",
                         resource, id
                     ),
-                    None,
                 )
             })
     }

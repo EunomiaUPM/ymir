@@ -43,8 +43,7 @@ impl ParseHeaderExt for str {
         self.parse().map_err(|e| {
             Errors::parse(
                 format!("Invalid header value: '{}'", self),
-                Some(Box::new(e)),
-            )
+            ).with_source(e)
         })
     }
 }
@@ -56,8 +55,7 @@ pub fn decode_url_safe_no_pad(data: &str) -> Outcome<Vec<u8>> {
     URL_SAFE_NO_PAD.decode(data).map_err(|e| {
         Errors::parse(
             format!("Unable to decode url safe no pad: {}", data),
-            Some(Box::new(e)),
-        )
+        ).with_source(e)
     })
 }
 
@@ -69,7 +67,7 @@ pub fn encode_url_safe_no_pad(data: impl AsRef<[u8]>) -> String {
 pub fn decode_std_b64(data: &str) -> Outcome<Vec<u8>> {
     STANDARD
         .decode(data)
-        .map_err(|e| Errors::parse("Invalid base64", Some(Box::new(e))))
+        .map_err(|e| Errors::parse("Invalid base64").with_source(e))
 }
 
 // ===== FILESYSTEM RAW STORAGE PIPELINES ==========================================================
@@ -85,8 +83,7 @@ where
         Errors::read(
             path_ref.display().to_string(),
             format!("Unable to read file: {}", path_ref.display()),
-            Some(Box::new(e)),
-        )
+        ).with_source(e)
     })
 }
 
@@ -101,8 +98,7 @@ where
         Errors::write(
             path_ref.display().to_string(),
             format!("Unable to write file: {}", path_ref.display()),
-            Some(Box::new(e)),
-        )
+        ).with_source(e)
     })
 }
 
@@ -116,7 +112,7 @@ where
 {
     let data = read(path)?;
     serde_json::from_str(&data)
-        .map_err(|e| Errors::parse("Unable to parse JSON from file", Some(Box::new(e))))
+        .map_err(|e| Errors::parse("Unable to parse JSON from file").with_source(e))
 }
 
 /// Transforms data matrices into pretty-printed JSON configurations before writing them to disk.
@@ -126,7 +122,7 @@ where
     P: AsRef<Path>,
 {
     let data = serde_json::to_string_pretty(value)
-        .map_err(|e| Errors::parse("Unable to serialize value to JSON", Some(Box::new(e))))?;
+        .map_err(|e| Errors::parse("Unable to serialize value to JSON").with_source(e))?;
     write(path, data)
 }
 
@@ -152,7 +148,6 @@ pub fn get_query_param(parsed_uri: &Url, param_name: &str) -> Outcome<String> {
             Errors::format(
                 BadFormat::Received,
                 format!("Missing query parameter '{}'", param_name),
-                None,
             )
         })
 }
@@ -163,7 +158,6 @@ pub fn require_field<T>(opt: Option<T>, field: &str) -> Outcome<T> {
         Errors::missing_resource(
             field,
             format!("Required field '{}' is missing", field),
-            None,
         )
     })
 }

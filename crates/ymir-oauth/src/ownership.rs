@@ -184,7 +184,7 @@ pub trait OwnershipTrait: UserTrait {
         if self.acts_on(user_id, role) {
             Ok(())
         } else {
-            Err(Errors::missing_resource(id, "resource not found", None))
+            Err(Errors::missing_resource(id, "resource not found"))
         }
     }
 

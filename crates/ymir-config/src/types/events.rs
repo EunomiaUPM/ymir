@@ -389,31 +389,26 @@ impl KafkaEventsConfig {
         if self.brokers.trim().is_empty() {
             return Err(Errors::validation(
                 "events.kafka.brokers cannot be empty when kafka is enabled",
-                None,
             ));
         }
         if self.topic.trim().is_empty() || self.topic_prefix.trim().is_empty() {
             return Err(Errors::validation(
                 "events.kafka topic settings cannot be empty",
-                None,
             ));
         }
         if self.queue_capacity == 0 {
             return Err(Errors::validation(
                 "events.kafka.queue_capacity must be positive",
-                None,
             ));
         }
         if !matches!(self.acks.as_str(), "all" | "-1" | "0" | "1") {
             return Err(Errors::validation(
                 "events.kafka.acks must be one of all, -1, 0, 1",
-                None,
             ));
         }
         if !matches!(self.compression.as_str(), "none" | "gzip" | "snappy" | "lz4" | "zstd") {
             return Err(Errors::validation(
                 "events.kafka.compression has an unsupported codec",
-                None,
             ));
         }
         Ok(())
@@ -536,15 +531,13 @@ impl RemoteBusEventsConfig {
         let raw = EventsConfig::non_empty(self.endpoint.as_deref()).ok_or_else(|| {
             Errors::validation(
                 "events.remote_bus.endpoint is required when remote_bus is enabled",
-                None,
             )
         })?;
         let parsed = Url::parse(&raw)
-            .map_err(|_| Errors::validation("events.remote_bus.endpoint must be a valid URL", None))?;
+            .map_err(|_| Errors::validation("events.remote_bus.endpoint must be a valid URL"))?;
         if !matches!(parsed.scheme(), "http" | "https") {
             return Err(Errors::validation(
                 "events.remote_bus.endpoint must use http or https",
-                None,
             ));
         }
         Ok(())

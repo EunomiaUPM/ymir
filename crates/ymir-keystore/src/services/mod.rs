@@ -37,7 +37,6 @@ pub(crate) fn owner_for_list(user: &UserInfo, requested: Option<&str>) -> Outcom
     match requested {
         Some(owner) if owner != user.id() => Err(Errors::forbidden(
             "forbidden: cannot query another user's entries",
-            None,
         )),
         _ => Ok(Some(user.id().to_string())),
     }

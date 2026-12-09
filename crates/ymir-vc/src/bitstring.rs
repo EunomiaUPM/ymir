@@ -65,10 +65,10 @@ impl Bitstring {
     pub fn encode(&self) -> Outcome<String> {
         let mut gz = GzEncoder::new(Vec::new(), Compression::default());
         gz.write_all(&self.0)
-            .map_err(|e| Errors::parse("Unable to compress the status list", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Unable to compress the status list").with_source(e))?;
         let compressed = gz
             .finish()
-            .map_err(|e| Errors::parse("Unable to compress the status list", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Unable to compress the status list").with_source(e))?;
         Ok(format!("u{}", URL_SAFE_NO_PAD.encode(compressed)))
     }
 
@@ -77,15 +77,13 @@ impl Bitstring {
             Errors::format(
                 BadFormat::Received,
                 "encodedList is not multibase base64url",
-                None,
             )
         })?;
         let compressed = URL_SAFE_NO_PAD.decode(b64).map_err(|e| {
             Errors::format(
                 BadFormat::Received,
                 "encodedList is not valid base64url",
-                Some(Box::new(e)),
-            )
+            ).with_source(e)
         })?;
         let mut bytes = Vec::new();
         GzDecoder::new(compressed.as_slice())
@@ -94,14 +92,12 @@ impl Bitstring {
                 Errors::format(
                     BadFormat::Received,
                     "encodedList is not valid GZIP",
-                    Some(Box::new(e)),
-                )
+                ).with_source(e)
             })?;
         if bytes.len() * 8 < MIN_STATUS_LIST_BITS {
             return Err(Errors::format(
                 BadFormat::Received,
                 "Status list is shorter than 131072 bits",
-                None,
             ));
         }
         Ok(Self(bytes))
@@ -113,7 +109,6 @@ impl Bitstring {
             _ => Err(Errors::format(
                 BadFormat::Received,
                 format!("Status list index {index} is out of range"),
-                None,
             )),
         }
     }
