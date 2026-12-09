@@ -50,6 +50,7 @@ impl Errors {
             Errors::FormatError { info, .. } => info.details = details,
             Errors::CredentialRequestError { info, .. } => info.details = details,
             Errors::UnauthorizedError { info, .. } => info.details = details,
+            Errors::ConflictError { info, .. } => info.details = details,
             Errors::ForbiddenError { info, .. } => info.details = details,
             Errors::SecurityError { info, .. } => info.details = details,
             Errors::DatabaseError { info, .. } => info.details = details,
@@ -93,6 +94,7 @@ impl Errors {
             Errors::FormatError { info, .. } => info,
             Errors::CredentialRequestError { info, .. } => info,
             Errors::UnauthorizedError { info, .. } => info,
+            Errors::ConflictError { info, .. } => info,
             Errors::ForbiddenError { info, .. } => info,
             Errors::SecurityError { info, .. } => info,
             Errors::DatabaseError { info, .. } => info,
@@ -237,6 +239,12 @@ impl Errors {
                 backtrace,
                 ..
             }
+            | Errors::ConflictError {
+                reason,
+                source,
+                backtrace,
+                ..
+            }
             | Errors::ForbiddenError {
                 reason,
                 source,
@@ -317,6 +325,7 @@ impl Errors {
             | Errors::FormatError { reason, .. }
             | Errors::CredentialRequestError { reason, .. }
             | Errors::UnauthorizedError { reason, .. }
+            | Errors::ConflictError { reason, .. }
             | Errors::ForbiddenError { reason, .. }
             | Errors::SecurityError { reason, .. }
             | Errors::DatabaseError { reason, .. }
@@ -341,6 +350,11 @@ impl Errors {
             self.path(),
             self.rest(),
         );
+    }
+
+    /// Whether this error represents an HTTP 409 Conflict condition.
+    pub fn is_conflict(&self) -> bool {
+        self.info().status_code == StatusCode::CONFLICT
     }
 }
 

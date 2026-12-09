@@ -288,6 +288,23 @@ impl Errors {
         }
     }
 
+    /// Resource state or optimistic concurrency conflict builder (HTTP 409).
+    pub fn conflict(reason: impl Into<String>, source: Option<AnyError>) -> Self {
+        let reason = reason.into();
+        Errors::ConflictError {
+            info: Box::new(ErrorInfo {
+                message: "Conflict Error".to_string(),
+                error_code: 4090,
+                status_code: StatusCode::CONFLICT,
+                details: Some(reason.clone()),
+                reasons: Vec::new(),
+            }),
+            reason,
+            source,
+            backtrace: Box::new(Backtrace::capture()),
+        }
+    }
+
     /// Resource access privilege denial tracking builder.
     pub fn forbidden(reason: impl Into<String>, source: Option<AnyError>) -> Self {
         Errors::ForbiddenError {

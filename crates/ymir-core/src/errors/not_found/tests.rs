@@ -69,3 +69,18 @@ fn or_not_found_turns_none_into_404() {
         other => panic!("expected MissingResourceError, got {other:?}"),
     }
 }
+
+/// `Errors::conflict` produces `ConflictError` with HTTP 409 and `is_conflict() == true`.
+#[test]
+fn conflict_error_carries_409_status_and_reason() {
+    let err = Errors::conflict("Version conflict: expected 2, found 3", None);
+    assert!(err.is_conflict());
+    match err {
+        Errors::ConflictError { reason, info, .. } => {
+            assert_eq!(reason, "Version conflict: expected 2, found 3");
+            assert_eq!(info.status_code, 409);
+            assert_eq!(info.error_code, 4090);
+        }
+        other => panic!("expected ConflictError, got {other:?}"),
+    }
+}
