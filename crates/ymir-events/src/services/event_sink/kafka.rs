@@ -27,7 +27,9 @@ use opentelemetry::{KeyValue, global};
 use tokio::sync::Semaphore;
 use tracing::{debug, info, warn};
 use uuid::Uuid;
-use ymir_config::types::{KafkaEventsConfig, KafkaFailureMode, KafkaKeyStrategy, KafkaTopicStrategy};
+use ymir_config::types::{
+    KafkaEventsConfig, KafkaFailureMode, KafkaKeyStrategy, KafkaTopicStrategy,
+};
 use ymir_core::errors::Outcome;
 
 use crate::data::repo::EventOutboxRepo;
@@ -88,7 +90,11 @@ impl KafkaRouting {
                 format!("{}.{}", config.topic_prefix, slug)
             }
             KafkaTopicStrategy::ByCategory => {
-                format!("{}.{}", config.topic_prefix, envelope.event_type.as_kebab_str())
+                format!(
+                    "{}.{}",
+                    config.topic_prefix,
+                    envelope.event_type.as_kebab_str()
+                )
             }
         }
     }
@@ -131,10 +137,7 @@ impl KafkaRouting {
                 "severity".to_string(),
                 envelope.severity.as_str().to_string(),
             ),
-            (
-                "payload_type".to_string(),
-                envelope.payload_type.clone(),
-            ),
+            ("payload_type".to_string(), envelope.payload_type.clone()),
             (
                 "delivery_class".to_string(),
                 envelope.delivery_class.as_str().to_string(),
@@ -146,8 +149,16 @@ impl KafkaRouting {
             ("service".to_string(), envelope.source.service.clone()),
         ];
 
-        Self::push_opt(&mut headers, "outcome", envelope.outcome.map(|o| o.to_string()));
-        Self::push_opt(&mut headers, "dataspace_id", envelope.source.dataspace_id.clone());
+        Self::push_opt(
+            &mut headers,
+            "outcome",
+            envelope.outcome.map(|o| o.to_string()),
+        );
+        Self::push_opt(
+            &mut headers,
+            "dataspace_id",
+            envelope.source.dataspace_id.clone(),
+        );
         Self::push_opt(
             &mut headers,
             "participant_id",
@@ -438,11 +449,17 @@ impl KafkaOutboxWorker {
         match self.producer.produce(msg).await {
             Ok(()) => {
                 KAFKA_SENT.add(1, &[KeyValue::new("kafka.topic", record.destination)]);
-                let _ = self.outbox_repo.mark_delivered(&record.id, next_attempt).await;
+                let _ = self
+                    .outbox_repo
+                    .mark_delivered(&record.id, next_attempt)
+                    .await;
                 true
             }
             Err(err) => {
-                KAFKA_FAILED.add(1, &[KeyValue::new("kafka.topic", record.destination.clone())]);
+                KAFKA_FAILED.add(
+                    1,
+                    &[KeyValue::new("kafka.topic", record.destination.clone())],
+                );
                 if next_attempt >= self.max_attempts {
                     let _ = self
                         .outbox_repo
@@ -467,11 +484,11 @@ impl ymir_module_loader::workers::BackgroundWorker for KafkaOutboxWorker {
         "kafka-event-outbox"
     }
 
-    async fn run(
-        self: Box<Self>,
-        token: tokio_util::sync::CancellationToken,
-    ) -> Outcome<()> {
-        info!(interval_secs = self.poll_interval.as_secs(), "Kafka outbox worker started");
+    async fn run(self: Box<Self>, token: tokio_util::sync::CancellationToken) -> Outcome<()> {
+        info!(
+            interval_secs = self.poll_interval.as_secs(),
+            "Kafka outbox worker started"
+        );
         loop {
             tokio::select! {
                 _ = token.cancelled() => {
@@ -531,7 +548,10 @@ mod rdkafka_impl {
                 .set("linger.ms", config.linger_ms.to_string())
                 .set("request.timeout.ms", config.request_timeout_ms.to_string())
                 .set("message.timeout.ms", config.request_timeout_ms.to_string())
-                .set("security.protocol", config.security_protocol.as_rdkafka_str());
+                .set(
+                    "security.protocol",
+                    config.security_protocol.as_rdkafka_str(),
+                );
 
             if let Some(mech) = config.sasl_mechanism {
                 client.set("sasl.mechanism", mech.as_rdkafka_str());

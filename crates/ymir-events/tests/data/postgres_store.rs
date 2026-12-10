@@ -20,17 +20,17 @@
 use chrono::{Duration, Utc};
 use sea_orm::{ConnectOptions, ConnectionTrait, Database, DatabaseConnection};
 use sea_orm_migration::{MigrationTrait, MigratorTrait};
-use ymir_oauth::OwnerScope;
-use ymir_data::paginated_spec::{Page, Sort};
 use ymir_core::types::oauth::UserInfo;
 use ymir_core::types::participants::Visibility;
+use ymir_data::paginated_spec::{Page, Sort};
+use ymir_events::data::DataFactory;
 use ymir_events::data::migrations::get_events_migrations;
 use ymir_events::data::sea_orm::SeaOrmDataFactory;
-use ymir_events::data::DataFactory;
 use ymir_events::entities::outbox::{OutboxRecord, OutboxStatus};
 use ymir_events::entities::queries::EventFilter;
 use ymir_events::schemas::dataspace::{KeystoreAuditPayload, ResourceAction};
 use ymir_events::{EventActor, EventContext, EventPayload, EventSource};
+use ymir_oauth::OwnerScope;
 
 struct PgTestMigrator;
 
@@ -96,7 +96,10 @@ async fn postgres_handles_long_did_jwk_identifiers_and_queries() {
     let user = UserInfo::system();
     let ctx = EventContext::for_user_with_visibility(&user, Visibility::Private)
         .with_peer_id(long_did.clone())
-        .with_actor(EventActor::peer(long_did.clone(), Some("/admin".to_string())));
+        .with_actor(EventActor::peer(
+            long_did.clone(),
+            Some("/admin".to_string()),
+        ));
 
     let env = long_did_keystore_envelope(
         &ctx,
@@ -117,18 +120,42 @@ async fn postgres_handles_long_did_jwk_identifiers_and_queries() {
         ..Default::default()
     };
     let (items, total) = events
-        .list_events(&scope, &filter, Some("system".to_string()), &Page::default(), &Sort::CreatedAtDesc)
+        .list_events(
+            &scope,
+            &filter,
+            Some("system".to_string()),
+            &Page::default(),
+            &Sort::CreatedAtDesc,
+        )
         .await
         .unwrap();
     assert_eq!(total, 1);
-    assert_eq!(items[0].envelope.source.participant_id.as_deref(), Some(long_did.as_str()));
-
-    assert_eq!(events.count_unread(&scope, Some("system".to_string())).await.unwrap(), 1);
     assert_eq!(
-        events.mark_read(&scope, Some("system".to_string()), Some(env.id.clone())).await.unwrap(),
+        items[0].envelope.source.participant_id.as_deref(),
+        Some(long_did.as_str())
+    );
+
+    assert_eq!(
+        events
+            .count_unread(&scope, Some("system".to_string()))
+            .await
+            .unwrap(),
         1
     );
-    assert_eq!(events.count_unread(&scope, Some("system".to_string())).await.unwrap(), 0);
+    assert_eq!(
+        events
+            .mark_read(&scope, Some("system".to_string()), Some(env.id.clone()))
+            .await
+            .unwrap(),
+        1
+    );
+    assert_eq!(
+        events
+            .count_unread(&scope, Some("system".to_string()))
+            .await
+            .unwrap(),
+        0
+    );
     let fetched = events
         .get_event_by_id(&scope, &env.id, Some("system".to_string()))
         .await
@@ -142,7 +169,13 @@ async fn postgres_handles_long_did_jwk_identifiers_and_queries() {
         ..Default::default()
     };
     let (_, unread_total) = events
-        .list_events(&scope, &unread_filter, Some("system".to_string()), &Page::default(), &Sort::CreatedAtDesc)
+        .list_events(
+            &scope,
+            &unread_filter,
+            Some("system".to_string()),
+            &Page::default(),
+            &Sort::CreatedAtDesc,
+        )
         .await
         .unwrap();
     assert_eq!(unread_total, 0);
@@ -152,16 +185,30 @@ async fn postgres_handles_long_did_jwk_identifiers_and_queries() {
         ..Default::default()
     };
     let (_, read_total) = events
-        .list_events(&scope, &read_filter, Some("system".to_string()), &Page::default(), &Sort::CreatedAtDesc)
+        .list_events(
+            &scope,
+            &read_filter,
+            Some("system".to_string()),
+            &Page::default(),
+            &Sort::CreatedAtDesc,
+        )
         .await
         .unwrap();
     assert_eq!(read_total, 1);
 
     // Shrinking back to varchar(255) must fail now that a >500-char DID row is stored.
-    db.execute_unprepared(r#"ALTER TABLE "events" ALTER COLUMN "participant_id" TYPE varchar(255)"#)
-        .await
-        .unwrap_err();
-    assert_eq!(events.mark_read(&scope, Some("system".to_string()), None).await.unwrap(), 0);
+    db.execute_unprepared(
+        r#"ALTER TABLE "events" ALTER COLUMN "participant_id" TYPE varchar(255)"#,
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(
+        events
+            .mark_read(&scope, Some("system".to_string()), None)
+            .await
+            .unwrap(),
+        0
+    );
 
     let now = Utc::now();
     let outbox = factory.outbox_repository();
@@ -191,7 +238,9 @@ async fn postgres_handles_long_did_jwk_identifiers_and_queries() {
 async fn postgres_widen_migration_upgrades_existing_varchar_255_schema() {
     let db = connect_isolated_schema("ymir_test_widen").await;
     let migrations = get_events_migrations();
-    PgTestMigrator::up(&db, Some((migrations.len() - 1) as u32)).await.unwrap();
+    PgTestMigrator::up(&db, Some((migrations.len() - 1) as u32))
+        .await
+        .unwrap();
 
     db.execute_unprepared(
         r#"ALTER TABLE "events" ALTER COLUMN "participant_id" TYPE varchar(255), ALTER COLUMN "actor_id" TYPE varchar(255)"#,
@@ -209,7 +258,8 @@ async fn postgres_widen_migration_upgrades_existing_varchar_255_schema() {
     let long_did = format!("did:jwk:{}", "B".repeat(520));
     let user = UserInfo::system();
     let ctx = EventContext::for_user_with_visibility(&user, Visibility::Private);
-    let env = long_did_keystore_envelope(&ctx, None, long_did, "node-1".to_string(), "/upgrade/test");
+    let env =
+        long_did_keystore_envelope(&ctx, None, long_did, "node-1".to_string(), "/upgrade/test");
 
     SeaOrmDataFactory::new(db)
         .event_repository()

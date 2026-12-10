@@ -22,7 +22,6 @@ use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderName, HeaderValue};
 use ymir_core::errors::Errors;
 
-
 /// Request tracing headers extracted for propagation and response echoing.
 #[derive(Debug, Clone)]
 pub struct ExtractedHeaders {

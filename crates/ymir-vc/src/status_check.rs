@@ -22,18 +22,18 @@ use std::time::{Duration, Instant};
 use chrono::Utc;
 use tracing::{info, warn};
 
-use ymir_crypto::capabilities::Verifier;
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_core::client::ClientTrait;
-use ymir_crypto::jwt::Jwt;
+use crate::Rejection;
 use crate::doc::{
     BITSTRING_STATUS_LIST, BITSTRING_STATUS_LIST_CREDENTIAL, BitstringStatusList,
     BitstringStatusListEntry, StatusPurpose, VcDocument,
 };
 use crate::{Bitstring, VcPayload};
-use crate::Rejection;
+use ymir_core::client::ClientTrait;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::utils::{ResponseExt, has_expired, http_client};
 use ymir_crypto::Verified;
+use ymir_crypto::capabilities::Verifier;
+use ymir_crypto::jwt::Jwt;
 
 pub const DEFAULT_STATUS_LIST_TTL_MS: u64 = 300_000;
 const MAX_STATUS_LIST_TTL_MS: u64 = 3_600_000;
@@ -142,7 +142,11 @@ impl VcStatusCheck {
                 "Status list is not signed by the VC issuer",
             ));
         }
-        if !doc.r#type.iter().any(|t| t == BITSTRING_STATUS_LIST_CREDENTIAL) {
+        if !doc
+            .r#type
+            .iter()
+            .any(|t| t == BITSTRING_STATUS_LIST_CREDENTIAL)
+        {
             return Err(Errors::security(
                 "Status list is not a BitstringStatusListCredential",
             ));

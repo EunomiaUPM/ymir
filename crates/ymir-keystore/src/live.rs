@@ -82,7 +82,11 @@ where
         params: Arc<dyn ParameterStore<Value>>,
         validate: fn(&T) -> Outcome<()>,
     ) -> Self {
-        Self { live, params, validate }
+        Self {
+            live,
+            params,
+            validate,
+        }
     }
 
     /// At boot: the saved value when there is one that reads and validates, else `fallback`.
@@ -132,11 +136,10 @@ where
     pub async fn edit(&self, user: &UserInfo, edit: LiveConfigEdit<T>) -> Outcome<u64> {
         user.require_root()?;
         (self.validate)(&edit.value)?;
-        // Checked here so a stale edit reads as such (the store answers a generic database error).
+        // Checked here so a stale edit reads as HTTP 409 Conflict.
         let saved = Self::saved(&*self.params).await?.map(|(_, v)| v.value());
         if saved != edit.expected_version {
-            return Err(Errors::format(
-                BadFormat::Received,
+            return Err(Errors::conflict(
                 format!(
                     "The runtime config changed meanwhile (saved version {saved:?}, expected {:?}); reload it",
                     edit.expected_version
@@ -147,7 +150,11 @@ where
         let value = serde_json::to_value(&edit.value)?;
         let version = match edit.expected_version {
             None => {
-                let cmd = NewParameterCommand { key, value, description: Some("Runtime config".into()) };
+                let cmd = NewParameterCommand {
+                    key,
+                    value,
+                    description: Some("Runtime config".into()),
+                };
                 self.params.create(&system(), &cmd).await?.metadata.version
             }
             Some(expected) => {

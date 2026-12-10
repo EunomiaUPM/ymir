@@ -37,7 +37,6 @@ use ymir_config::types::{
     StdoutEventsConfig,
 };
 use ymir_core::errors::Errors;
-use ymir_oauth::Owner;
 use ymir_core::types::participants::Visibility;
 use ymir_events::data::repo::MockEventOutboxRepo;
 use ymir_events::entities::commands::PublishEventRequest;
@@ -45,16 +44,17 @@ use ymir_events::entities::outbox::{OutboxRecord, OutboxStatus};
 use ymir_events::schemas::dataspace::DataAccessPayload;
 use ymir_events::schemas::identity::{GrantAction, GrantDirection, IdentityGrantPayload};
 use ymir_events::{
-    CompositeEventSink, DeliveryClass, EventCategory, EventContext, EventEnvelope, EventPayload,
+    CompositeEventSink, DeliveryClass, EventCategory, EventContext, EventPayload,
     EventPipelineBuilder, EventSeverity, EventSinkTrait, EventSource, KafkaRouting,
     MockEventSinkTrait, MockKafkaProducerPort, OtlpEventSink, RemoteBusSink, TracingJsonSink,
     TypedEventSink,
 };
+use ymir_oauth::Owner;
 
-#[cfg(feature = "kafka")]
-use ymir_events::{KafkaEventSink, KafkaOutboxWorker};
 #[cfg(not(feature = "kafka"))]
 use ymir_events::services::event_sink::kafka::{KafkaEventSink, KafkaOutboxWorker};
+#[cfg(feature = "kafka")]
+use ymir_events::{KafkaEventSink, KafkaOutboxWorker};
 
 fn test_owner() -> Owner {
     Owner::new("user-1", "/admin/upm".parse().unwrap(), Visibility::Public)
@@ -72,7 +72,11 @@ fn node_identity() -> Arc<EventNodeIdentity> {
     id
 }
 
-fn sample_data_access(transfer_id: &str, dataset_id: Option<&str>, bytes: Option<u64>) -> DataAccessPayload {
+fn sample_data_access(
+    transfer_id: &str,
+    dataset_id: Option<&str>,
+    bytes: Option<u64>,
+) -> DataAccessPayload {
     DataAccessPayload {
         allowed: true,
         transfer_id: transfer_id.to_string(),
@@ -165,7 +169,10 @@ async fn otlp_sink_exports_canonical_attributes_severity_and_trace_context() {
     let record = &logs[0].record;
     assert_eq!(record.event_name(), Some("dataspace.event"));
     assert_eq!(record.severity_text(), Some("WARN"));
-    assert_eq!(attr_string(record, "dataspace.id").as_deref(), Some("ds-demo"));
+    assert_eq!(
+        attr_string(record, "dataspace.id").as_deref(),
+        Some("ds-demo")
+    );
     assert_eq!(
         attr_string(record, "participant.id").as_deref(),
         Some("did:web:alice.example")
@@ -262,10 +269,7 @@ async fn remote_bus_sink_preserves_identity_headers_and_correlation() {
     assert_eq!(headers["authorization"], "Bearer relay-token-123");
     assert_eq!(body.id.as_ref(), Some(&env.id));
     assert_eq!(body.topic, "dataplane:data:accessed");
-    assert_eq!(
-        body.source.as_ref().unwrap().service,
-        "control-plane"
-    );
+    assert_eq!(body.source.as_ref().unwrap().service, "control-plane");
     assert_eq!(
         body.flow_refs.as_ref().unwrap().transfer_id.as_deref(),
         Some("tr-55")
@@ -289,10 +293,7 @@ fn kafka_routing_supports_single_domain_and_category_strategies() {
         key_strategy: KafkaKeyStrategy::CorrelationOrSubject,
         ..Default::default()
     };
-    assert_eq!(
-        KafkaRouting::resolve_topic(&cfg, &env),
-        "dataspace.events"
-    );
+    assert_eq!(KafkaRouting::resolve_topic(&cfg, &env), "dataspace.events");
     assert_eq!(KafkaRouting::resolve_key(&cfg, &env), "corr-abc");
 
     cfg.topic_strategy = KafkaTopicStrategy::ByDomain;
@@ -517,8 +518,8 @@ fn event_severity_orders_cleanly() {
 async fn async_telemetry_sink_queues_telemetry_for_worker_and_keeps_audit_sync() {
     use tokio::sync::Notify;
     use tokio_util::sync::CancellationToken;
-    use ymir_module_loader::workers::BackgroundWorker;
     use ymir_events::AsyncTelemetrySink;
+    use ymir_module_loader::workers::BackgroundWorker;
 
     let flushed = Arc::new(Notify::new());
     let flushed_signal = flushed.clone();

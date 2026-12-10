@@ -21,12 +21,11 @@
 use chrono::{Duration, Utc};
 use sea_orm::{Database, DatabaseConnection};
 use sea_orm_migration::{MigrationTrait, MigratorTrait};
-use ymir_oauth::{Owner, OwnerScope};
-use ymir_data::paginated_spec::{Page, Sort};
 use ymir_core::types::participants::Visibility;
+use ymir_data::paginated_spec::{Page, Sort};
+use ymir_events::data::DataFactory;
 use ymir_events::data::migrations::get_events_migrations;
 use ymir_events::data::sea_orm::SeaOrmDataFactory;
-use ymir_events::data::DataFactory;
 use ymir_events::entities::commands::CreateSubscriptionDto;
 use ymir_events::entities::outbox::{OutboxRecord, OutboxStatus};
 use ymir_events::entities::queries::EventFilter;
@@ -34,6 +33,7 @@ use ymir_events::entities::subscription::WebhookDeliveryFormat;
 use ymir_events::schemas::dataspace::DataAccessPayload;
 use ymir_events::schemas::identity::{GrantAction, GrantDirection, IdentityGrantPayload};
 use ymir_events::{EventContext, EventPayload, EventSource};
+use ymir_oauth::{Owner, OwnerScope};
 
 struct TestMigrator;
 
@@ -115,7 +115,10 @@ async fn per_reader_read_state_is_isolated_between_users_on_immutable_events() {
     let alice = Some("user-alice".to_string());
     let bob = Some("user-bob".to_string());
 
-    assert_eq!(event_repo.count_unread(&all, alice.clone()).await.unwrap(), 2);
+    assert_eq!(
+        event_repo.count_unread(&all, alice.clone()).await.unwrap(),
+        2
+    );
     assert_eq!(event_repo.count_unread(&all, bob.clone()).await.unwrap(), 2);
 
     // Alice marks one event read; Bob's unread count must remain untouched.
@@ -132,7 +135,10 @@ async fn per_reader_read_state_is_isolated_between_users_on_immutable_events() {
         .unwrap();
     assert_eq!(repeated, 0);
 
-    assert_eq!(event_repo.count_unread(&all, alice.clone()).await.unwrap(), 1);
+    assert_eq!(
+        event_repo.count_unread(&all, alice.clone()).await.unwrap(),
+        1
+    );
     assert_eq!(event_repo.count_unread(&all, bob.clone()).await.unwrap(), 2);
 
     let fetched_alice = event_repo
@@ -155,7 +161,13 @@ async fn per_reader_read_state_is_isolated_between_users_on_immutable_events() {
         ..Default::default()
     };
     let (items, total) = event_repo
-        .list_events(&all, &unread_for_alice, alice.clone(), &Page::default(), &Sort::CreatedAtDesc)
+        .list_events(
+            &all,
+            &unread_for_alice,
+            alice.clone(),
+            &Page::default(),
+            &Sort::CreatedAtDesc,
+        )
         .await
         .unwrap();
     assert_eq!(total, 1);
@@ -167,12 +179,21 @@ async fn per_reader_read_state_is_isolated_between_users_on_immutable_events() {
         ..Default::default()
     };
     let (items, total) = event_repo
-        .list_events(&all, &by_transfer, bob.clone(), &Page::default(), &Sort::CreatedAtDesc)
+        .list_events(
+            &all,
+            &by_transfer,
+            bob.clone(),
+            &Page::default(),
+            &Sort::CreatedAtDesc,
+        )
         .await
         .unwrap();
     assert_eq!(total, 1);
     assert_eq!(items[0].envelope.id, access.id);
-    assert_eq!(items[0].envelope.source.dataspace_id.as_deref(), Some("ds-test"));
+    assert_eq!(
+        items[0].envelope.source.dataspace_id.as_deref(),
+        Some("ds-test")
+    );
 }
 
 #[tokio::test]
@@ -205,7 +226,10 @@ async fn subscription_persists_delivery_format_and_topic_pattern() {
         .await
         .unwrap();
     assert_eq!(matched.len(), 1);
-    assert_eq!(matched[0].delivery_format, WebhookDeliveryFormat::PayloadOnly);
+    assert_eq!(
+        matched[0].delivery_format,
+        WebhookDeliveryFormat::PayloadOnly
+    );
 }
 
 #[tokio::test]
@@ -253,6 +277,198 @@ async fn outbox_repository_handles_enqueue_reschedule_delivery_and_dlq() {
     assert_eq!(due_after[0].id, "ob-2");
     assert_eq!(due_after[0].attempts, 2);
 
-    outbox.mark_dead_letter("ob-2", 3, "permanent").await.unwrap();
+    outbox
+        .mark_dead_letter("ob-2", 3, "permanent")
+        .await
+        .unwrap();
     assert!(outbox.get_due_pending(now, 10).await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn transactional_outbox_commits_or_rolls_back_with_uow_and_recovers_stale_pending_deliveries()
+{
+    use std::sync::Arc;
+    use tokio::sync::Notify;
+    use ymir_data::db::{SeaOrmUnitOfWorkFactory, UnitOfWork, UnitOfWorkFactoryTrait};
+    use ymir_events::entities::delivery::{DeliveryStatus, EventDeliveryRecord};
+    use ymir_events::{
+        EventBus, EventDispatcher, EventSinkTrait, OutboxDispatcher, RetryPolicy, RetryWorker,
+        TypedEventSink,
+    };
+
+    let db = setup_db().await;
+    let factory: Arc<dyn DataFactory> = Arc::new(SeaOrmDataFactory::new(db.clone()));
+    let uow_factory: Arc<dyn UnitOfWorkFactoryTrait> =
+        Arc::new(SeaOrmUnitOfWorkFactory::new(db.clone()));
+
+    let sub = factory
+        .subscription_repository()
+        .create_subscription(
+            shared_owner(),
+            CreateSubscriptionDto {
+                visibility: Some(Visibility::Public),
+                callback_address: "http://127.0.0.1:1/unreachable-hook".to_string(),
+                topic_pattern: "dataplane:**".to_string(),
+                secret: None,
+                headers: None,
+                retry_limit: Some(3),
+                delivery_format: Some(WebhookDeliveryFormat::Envelope),
+                expiration_time: None,
+            },
+        )
+        .await
+        .unwrap();
+
+    let outbox_notify = Arc::new(Notify::new());
+    let retry_notify = Arc::new(Notify::new());
+    let policy = RetryPolicy {
+        max_attempts: 3,
+        initial_backoff_secs: 1,
+        timeout_secs: 1,
+        poll_interval_secs: 1,
+        ..RetryPolicy::default()
+    };
+
+    let bus = Arc::new(
+        EventBus::new(
+            factory.event_repository(),
+            factory.subscription_repository(),
+            factory.delivery_repository(),
+            factory.dlq_repository(),
+            policy.clone(),
+            64,
+        )
+        .with_outbox(factory.clone(), outbox_notify.clone()),
+    );
+    let mut subscriber = bus.subscribe();
+
+    let dispatcher = OutboxDispatcher::new(
+        factory.clone(),
+        uow_factory,
+        bus.broadcast_sender(),
+        outbox_notify.clone(),
+        retry_notify.clone(),
+    );
+
+    let ctx = EventContext::for_owner(shared_owner()).with_transfer_id("tr-uow");
+    let payload = DataAccessPayload {
+        allowed: true,
+        transfer_id: "tr-uow".to_string(),
+        agreement_id: Some("ag-uow".to_string()),
+        dataset_id: None,
+        channel: "http_proxy".to_string(),
+        method: Some("GET".to_string()),
+        path: Some("/".to_string()),
+        status_code: Some(200),
+        bytes_transferred: Some(42),
+        duration_ms: None,
+        peer_id: None,
+        denial_reason: None,
+    };
+
+    // 1. Rollback discards both the SQL event row and the commit notification.
+    {
+        let uow = UnitOfWork::begin(&db).await.unwrap();
+        {
+            let scoped_sink = bus.within(&uow).expect("outbox sink");
+            scoped_sink.emit(&ctx, &payload).await.unwrap();
+        }
+        uow.rollback().await.unwrap();
+    }
+    assert_eq!(dispatcher.process_batch().await.unwrap(), 0);
+    assert!(subscriber.try_recv().is_err());
+
+    // 2. Commit persists `dispatched_at = NULL`, wakes `outbox_notify`, and `OutboxDispatcher` dispatches once.
+    let notified = outbox_notify.notified();
+    tokio::pin!(notified);
+    notified.as_mut().enable();
+    {
+        let uow = UnitOfWork::begin(&db).await.unwrap();
+        {
+            let scoped_sink = bus.within(&uow).expect("outbox sink");
+            scoped_sink.emit(&ctx, &payload).await.unwrap();
+        }
+        uow.commit().await.unwrap();
+    }
+    tokio::time::timeout(std::time::Duration::from_millis(200), notified)
+        .await
+        .expect("outbox_notify fired on commit");
+
+    assert_eq!(dispatcher.process_batch().await.unwrap(), 1);
+    // Second sweep finds 0 pending events because `dispatched_at` is now stamped.
+    assert_eq!(dispatcher.process_batch().await.unwrap(), 0);
+    let broadcasted = subscriber
+        .try_recv()
+        .expect("event broadcast after outbox commit");
+    assert_eq!(
+        broadcasted.correlation.flow_refs.transfer_id.as_deref(),
+        Some("tr-uow")
+    );
+
+    // Verify delivery was created as Pending with `next_retry_at <= now` and is picked up by RetryWorker.
+    let deliveries = factory
+        .delivery_repository()
+        .list_by_event(&OwnerScope::All, broadcasted.id.as_str())
+        .await
+        .unwrap();
+    assert_eq!(deliveries.len(), 1);
+    assert_eq!(deliveries[0].status, DeliveryStatus::Pending);
+
+    // 3. Simulate a crash-stranded legacy Pending delivery (`next_retry_at = None`, created 60s ago)
+    //    plus a fresh in-flight Pending delivery (`next_retry_at = None`, created 2s ago).
+    let now = Utc::now();
+    let stale_pending = EventDeliveryRecord {
+        id: "urn:uuid:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa".to_string(),
+        owner: shared_owner(),
+        event_id: broadcasted.id.to_string(),
+        subscription_id: sub.id.clone(),
+        status: DeliveryStatus::Pending,
+        attempts: 0,
+        last_attempt_at: None,
+        next_retry_at: None,
+        error_message: None,
+        response_status_code: None,
+        delivered_at: None,
+        created_at: now - Duration::seconds(60),
+    };
+    let fresh_pending = EventDeliveryRecord {
+        id: "urn:uuid:bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb".to_string(),
+        created_at: now - Duration::seconds(2),
+        ..stale_pending.clone()
+    };
+    factory
+        .delivery_repository()
+        .create_deliveries_batch(&[stale_pending.clone(), fresh_pending.clone()])
+        .await
+        .unwrap();
+
+    let due = factory
+        .delivery_repository()
+        .get_due_retries(now, 50)
+        .await
+        .unwrap();
+    let due_ids: Vec<&str> = due.iter().map(|d| d.id.as_str()).collect();
+    assert!(due_ids.contains(&deliveries[0].id.as_str()));
+    assert!(due_ids.contains(&stale_pending.id.as_str()));
+    assert!(!due_ids.contains(&fresh_pending.id.as_str()));
+
+    let retry_worker = RetryWorker::new(
+        factory.event_repository(),
+        factory.subscription_repository(),
+        factory.delivery_repository(),
+        factory.dlq_repository(),
+        Arc::new(EventDispatcher::new(std::time::Duration::from_millis(250))),
+        policy,
+    );
+    assert_eq!(retry_worker.process_batch().await.unwrap(), 2);
+
+    let recovered = factory
+        .delivery_repository()
+        .get_delivery(&OwnerScope::All, &stale_pending.id)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(recovered.status, DeliveryStatus::Failed);
+    assert_eq!(recovered.attempts, 1);
+    assert!(recovered.next_retry_at.is_some());
 }

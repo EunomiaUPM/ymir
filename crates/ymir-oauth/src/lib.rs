@@ -84,13 +84,13 @@ mod validator;
 
 pub use ownership::{OwnedTrait, Owner, OwnerScope, OwnershipTrait, acting_as};
 
-pub use ymir_config::types::OauthConfig;
-pub use middleware::OauthHttpMiddleware;
-pub use validator::OauthConfigValidator;
-pub use ymir_core::types::http::USER_TOKEN_HEADER;
 pub use crate::token_validator::{
     FixedUserValidator, OauthTokenValidatorTrait, ProxiedTokenValidator, VerifiedTokenValidator,
 };
+pub use middleware::OauthHttpMiddleware;
+pub use validator::OauthConfigValidator;
+pub use ymir_config::types::OauthConfig;
+pub use ymir_core::types::http::USER_TOKEN_HEADER;
 pub use ymir_core::types::oauth::{RolePath, RoleTrait, SYSTEM_USER_ID, UserInfo, UserTrait};
 
 /// Header / metadata key carrying the bearer token.

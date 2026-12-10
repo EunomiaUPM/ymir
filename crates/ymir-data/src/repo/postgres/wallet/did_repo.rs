@@ -16,12 +16,14 @@
  */
 
 use crate::entities::wallet::did;
-use ymir_core::errors::Outcome;
-use crate::repo::postgres::BasicPostgresRepo;
-use crate::repo::traits::CrudRepoTrait;
+use crate::repo::postgres::{BasicPostgresRepo, IntoOverwriteActive};
 use crate::repo::traits::wallet::DidRepoTrait;
 use async_trait::async_trait;
-use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
+use sea_orm::prelude::Expr;
+use sea_orm::{
+    ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, TransactionTrait,
+};
+use ymir_core::errors::{Errors, Outcome};
 
 pub struct DidPostgresRepo {
     db: DatabaseConnection,
@@ -30,6 +32,32 @@ pub struct DidPostgresRepo {
 impl DidPostgresRepo {
     pub fn new(db: DatabaseConnection) -> Self {
         Self { db }
+    }
+
+    async fn promote_to_default(&self, mut target: did::Model) -> Outcome<did::Model> {
+        let txn = self.db.begin().await.map_err(|e| {
+            Errors::db("Unable to begin DID default transaction").with_source(e)
+        })?;
+
+        did::Entity::update_many()
+            .col_expr(did::Column::Default, Expr::value(false))
+            .filter(did::Column::Default.eq(true))
+            .filter(did::Column::Id.ne(&target.id))
+            .exec(&txn)
+            .await
+            .map_err(|e| Errors::db("Unable to clear previous default DID").with_source(e))?;
+
+        target.default = true;
+        let updated = target
+            .into_active()
+            .update(&txn)
+            .await
+            .map_err(|e| Errors::db("Unable to set new default DID").with_source(e))?;
+
+        txn.commit().await.map_err(|e| {
+            Errors::db("Unable to commit default DID transaction").with_source(e)
+        })?;
+        Ok(updated)
     }
 }
 
@@ -56,21 +84,15 @@ impl DidRepoTrait for DidPostgresRepo {
     }
 
     async fn set_default_id(&self, id: &str) -> Outcome<did::Model> {
-        let mut def_model = self.get_default().await?;
-        def_model.default = false;
-        self.basic_update(def_model).await?;
-        let mut def_model = self.basic_get_by_id(id).await?;
-        def_model.default = true;
-        self.update(def_model).await
+        let target = self.basic_get_by_id(id).await?;
+        self.promote_to_default(target).await
     }
+
     async fn set_default_by_did(&self, did: &str) -> Outcome<did::Model> {
-        let mut def_model = self.get_default().await?;
-        def_model.default = false;
-        self.basic_update(def_model).await?;
-        let mut def_model = self.get_by_did(did).await?;
-        def_model.default = true;
-        self.update(def_model).await
+        let target = self.get_by_did(did).await?;
+        self.promote_to_default(target).await
     }
+
     async fn delete_by_did(&self, did: &str) -> Outcome<()> {
         let model = self.get_by_did(did).await?;
         self.basic_delete(&model.id).await

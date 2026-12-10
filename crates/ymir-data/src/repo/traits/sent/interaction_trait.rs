@@ -16,9 +16,9 @@
  */
 
 use crate::entities::sent::interaction::{Model, Plan};
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
+use ymir_core::errors::Outcome;
 
 /// Data Repository Contract for Outbound GNAP User Interaction sessions.
 ///

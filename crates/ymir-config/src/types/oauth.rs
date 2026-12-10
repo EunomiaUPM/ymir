@@ -89,7 +89,7 @@ impl Default for KeycloakConfig {
 //             )),
 //             OauthConfig::Keycloak(keycloak) if keycloak.strict => {
 //                 let issuer = keycloak.issuer.clone().ok_or_else(|| {
-//                     Errors::security("oauth: strict keycloak needs the issuer of the realm", None)
+//                     Errors::security("oauth: strict keycloak needs the issuer of the realm")
 //                 })?;
 //                 Ok(Arc::new(VerifiedTokenValidator::new(
 //                     &keycloak.user_header,

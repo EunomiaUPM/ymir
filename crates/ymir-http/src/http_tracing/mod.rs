@@ -37,12 +37,12 @@ use http::{HeaderMap, Request, Response};
 use opentelemetry::metrics::Histogram;
 use opentelemetry::propagation::Extractor;
 use opentelemetry::trace::TraceContextExt;
-use opentelemetry::{global, KeyValue};
+use opentelemetry::{KeyValue, global};
 use tower_http::trace::{
     GrpcMakeClassifier, HttpMakeClassifier, MakeSpan, OnRequest, OnResponse, TraceLayer,
 };
-use tracing::field::Empty;
 use tracing::Span;
+use tracing::field::Empty;
 use tracing_opentelemetry::OpenTelemetrySpanExt;
 use uuid::Uuid;
 

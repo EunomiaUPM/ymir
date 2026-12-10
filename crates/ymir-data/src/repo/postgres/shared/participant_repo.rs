@@ -18,16 +18,16 @@
 use crate::entities::received::grant as recv_grant;
 use crate::entities::shared::participant::Plan;
 use crate::entities::shared::{participant, participant_relation};
-use ymir_core::errors::{Errors, Outcome};
+use crate::listing::{ListPage, Listed, ParticipantListFilter, ParticipantSort};
 use crate::repo::postgres::listing::KeysetPager;
 use crate::repo::postgres::{BasicPostgresRepo, IntoOverwriteActive};
 use crate::repo::traits::shared::ParticipantRepoTrait;
-use crate::listing::{ListPage, Listed, ParticipantListFilter, ParticipantSort};
-use ymir_core::types::oauth::UserInfo;
-use ymir_core::types::participants::{ParticipantType, Visibility};
 use async_trait::async_trait;
 use sea_orm::sea_query::{Condition, Expr, Func, OnConflict, Query};
 use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
+use ymir_core::errors::{Errors, Outcome};
+use ymir_core::types::oauth::UserInfo;
+use ymir_core::types::participants::{ParticipantType, Visibility};
 
 pub struct ParticipantPostgresRepo {
     db: DatabaseConnection,
@@ -47,9 +47,7 @@ impl ParticipantPostgresRepo {
             .cond_where(
                 Condition::any()
                     .add(participant_relation::Column::UserId.eq(user.id()))
-                    .add(
-                        participant_relation::Column::Visibility.ne(Visibility::Private),
-                    )
+                    .add(participant_relation::Column::Visibility.ne(Visibility::Private))
                     .add(participant_relation::Column::Role.like(KeysetPager::below(user.role()))),
             )
             .to_owned();

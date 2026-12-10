@@ -15,18 +15,19 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Client side of the wallets (fafnir, walt.id): service, identity manager, flow module and router.
+//! Client side of the Fafnir wallet: service, identity manager, flow module and router.
 
 pub mod errors;
 pub mod fafnir;
 mod wallet_info;
 mod wallet_trait;
+#[deprecated(note = "WaltId wallet adapter has been retired; use fafnir instead")]
 pub mod walt_id;
 
+pub use wallet_info::WalletInfo;
 #[cfg(feature = "mock")]
 pub use wallet_trait::MockWalletTrait;
 pub use wallet_trait::WalletTrait;
-pub use wallet_info::WalletInfo;
 
 pub mod identity;
 mod module;
@@ -57,4 +58,3 @@ pub trait HasIdentity {
     /// Returns a reference-counted pointer to the live Identity manager trait object.
     fn identity(&self) -> Arc<dyn IdentityTrait>;
 }
-

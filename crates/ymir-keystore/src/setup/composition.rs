@@ -55,9 +55,20 @@ impl KeystoreModule {
         root: &RootContext,
         events: Arc<dyn EventSinkTrait>,
     ) -> Self {
+        let (parameter_svc, secret_svc) = Self::build_stores(root, events);
+        Self::compose_with_stores(config, root, parameter_svc, secret_svc)
+    }
+
+    /// Composes the module reusing pre-built parameter and secret stores.
+    pub fn compose_with_stores<C: CommonConfigTrait>(
+        config: &C,
+        root: &RootContext,
+        parameter_svc: Arc<dyn ParameterStore<serde_json::Value>>,
+        secret_svc: Arc<dyn SecretStore>,
+    ) -> Self {
         Self {
             prefix: format!("{}/keystore", config.common().get_api_version()),
-            ctx: AppContext::build(root, events),
+            ctx: AppContext::from_stores(parameter_svc, secret_svc, root),
             extra: Vec::new(),
             per_user: true,
             vault: root.vault.clone(),
@@ -69,7 +80,9 @@ impl KeystoreModule {
     /// The agent's certificate and key under `{api}/keystore/identity`; the example certificates of
     /// the repos count as test ones.
     pub fn with_identity(self) -> Self {
-        let test = crate::identity::EXAMPLE_FINGERPRINTS.map(String::from).to_vec();
+        let test = crate::identity::EXAMPLE_FINGERPRINTS
+            .map(String::from)
+            .to_vec();
         let identity = IdentityStore::new(self.vault.clone(), self.parameter_store(), test);
         self.with_routes(crate::routes::identity::PREFIX, identity.router())
     }

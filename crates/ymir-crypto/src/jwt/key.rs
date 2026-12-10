@@ -14,11 +14,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
+use crate::dids::Kid;
+use crate::keys::{Certificate, PublicKey};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::dids::Kid;
-use crate::keys::{Certificate, PublicKey};
 use ymir_core::utils::decode_std_b64;
 
 /// The header member naming the signing key (RFC 7515 §4.1); serialized as that member.
@@ -70,7 +70,7 @@ impl JwtKey {
         let got = match self {
             JwtKey::Kid(_) => "kid",
             JwtKey::Jwk(_) => "jwk",
-            JwtKey::X5c(_) => "x5c"
+            JwtKey::X5c(_) => "x5c",
         };
         Errors::security(format!("JWT header names its key as '{got}', '{expected}' expected"))
     }

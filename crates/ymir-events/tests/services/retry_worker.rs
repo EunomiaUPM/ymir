@@ -26,7 +26,7 @@ use ymir_events::data::repo::{DeadLetterStatus, StoredEvent};
 use ymir_events::entities::envelope::EventEnvelope;
 use ymir_events::{EventDispatcher, RetryWorker};
 
-use crate::support::fixtures::{delivery, envelope, policy, subscription, Repos};
+use crate::support::fixtures::{Repos, delivery, envelope, policy, subscription};
 use crate::support::webhook::Webhook;
 
 fn worker(repos: Repos) -> RetryWorker {

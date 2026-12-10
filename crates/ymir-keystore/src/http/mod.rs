@@ -74,12 +74,10 @@ impl KeystoreRouter {
             .nest(routes::secrets::PREFIX, secrets_router.clone())
             .route_layer(from_fn(as_system));
         let per_user = if self.per_user {
-            // In dev the static user is `system` itself, the owner of the system entries: refusing it
-            // here left the console without its own parameters and secrets.
             Router::new()
                 .nest(routes::parameters::PREFIX, parameters_router)
                 .nest(routes::secrets::PREFIX, secrets_router)
-            // .route_layer(from_fn(not_system))
+                .route_layer(from_fn(not_system))
         } else {
             Router::new()
         };
@@ -105,16 +103,30 @@ fn caller(req: &Request) -> AppResult<UserInfo> {
 /// System scope: only the root, acting as the `system` owner (the agent's own entries).
 async fn as_system(mut req: Request, next: Next) -> AppResult<Response> {
     caller(&req)?.require_root()?;
-    req.extensions_mut().insert(ymir_oauth::acting_as(SYSTEM_USER_ID));
+    req.extensions_mut()
+        .insert(ymir_oauth::acting_as(SYSTEM_USER_ID));
     Ok(next.run(req).await)
 }
 
-/// The system entries are only reached through the system scope.
-#[allow(dead_code)]
+/// Blocks non-root callers from impersonating the `system` owner on per-user routes, while keeping
+/// the dev `static` root user (`id = "system"`, `is_root() == true`) operational.
 async fn not_system(req: Request, next: Next) -> AppResult<Response> {
-    if caller(&req)?.id() == SYSTEM_USER_ID {
-        return Err(Errors::forbidden("the system entries are under /system"));
+    let user = caller(&req)?;
+    if user.id() == SYSTEM_USER_ID && !user.is_root() {
+        return Err(Errors::forbidden(
+            "the system entries are under /system and require root"));
     }
     Ok(next.run(req).await)
 }
 
+/// Rejects mutations on keys under the reserved `/system` prefix by non-root users.
+pub(crate) fn ensure_user_key_writable(
+    user: &UserInfo,
+    key: &crate::entities::key::Key,
+) -> AppResult<()> {
+    let raw = key.as_str();
+    if !user.is_root() && (raw == "/system" || raw.starts_with("/system/")) {
+        return Err(Errors::forbidden("keys under /system are reserved for root"));
+    }
+    Ok(())
+}

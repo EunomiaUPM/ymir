@@ -20,8 +20,8 @@
 use std::sync::Arc;
 
 use serde_json::Map;
-use tonic::metadata::MetadataMap;
 use tonic::Code;
+use tonic::metadata::MetadataMap;
 use ymir_core::errors::{Errors, Outcome};
 
 use crate::grpc::GrpcAuth;

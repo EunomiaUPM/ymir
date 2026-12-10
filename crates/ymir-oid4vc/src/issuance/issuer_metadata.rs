@@ -18,8 +18,8 @@
 use std::collections::HashMap;
 
 use super::{CredentialConfiguration, DisplayLogo};
-use ymir_vc::{VcFormat, VcType, VcTypeConfig};
 use serde::{Deserialize, Serialize};
+use ymir_vc::{VcFormat, VcType, VcTypeConfig};
 
 // ════════════════════════════════════════════════════════════════════════════════
 //   IssuerMetadata

@@ -41,6 +41,14 @@ pub struct AppContext {
 impl AppContext {
     pub fn build(root: &RootContext, events: Arc<dyn ymir_events::EventSinkTrait>) -> Self {
         let (parameter_svc, secret_svc) = Self::build_stores(root, events);
+        Self::from_stores(parameter_svc, secret_svc, root)
+    }
+
+    pub fn from_stores(
+        parameter_svc: Arc<dyn ParameterStore<serde_json::Value>>,
+        secret_svc: Arc<dyn SecretStore>,
+        root: &RootContext,
+    ) -> Self {
         Self {
             parameter_svc,
             secret_svc,

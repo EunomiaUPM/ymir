@@ -73,10 +73,16 @@ kafka:
     let cfg: EventsConfig = from_str(yaml).expect("valid Kafka EventsConfig");
     assert!(cfg.validate().is_ok());
     assert_eq!(cfg.kafka.topic_strategy, KafkaTopicStrategy::ByCategory);
-    assert_eq!(cfg.kafka.key_strategy, KafkaKeyStrategy::CorrelationOrSubject);
+    assert_eq!(
+        cfg.kafka.key_strategy,
+        KafkaKeyStrategy::CorrelationOrSubject
+    );
     assert_eq!(cfg.kafka.failure_mode, KafkaFailureMode::OutboxRelay);
     assert_eq!(cfg.kafka.security_protocol, KafkaSecurityProtocol::SaslSsl);
-    assert_eq!(cfg.kafka.sasl_mechanism, Some(KafkaSaslMechanism::ScramSha256));
+    assert_eq!(
+        cfg.kafka.sasl_mechanism,
+        Some(KafkaSaslMechanism::ScramSha256)
+    );
 
     let debug_str = format!("{:?}", cfg.kafka);
     assert!(!debug_str.contains("super-secret-password"));
@@ -116,7 +122,10 @@ fn node_identity_tracks_service_and_late_bound_participant() {
     let snap = identity.snapshot();
     assert_eq!(snap.dataspace_id.as_deref(), Some("ds-1"));
     assert_eq!(snap.service, "monolith");
-    assert_eq!(snap.participant_id.as_deref(), Some("did:web:provider.example"));
+    assert_eq!(
+        snap.participant_id.as_deref(),
+        Some("did:web:provider.example")
+    );
 
     let mut pinned = EventsConfig::default();
     pinned.service_name = Some("custom-service".to_string());
@@ -127,10 +136,9 @@ fn node_identity_tracks_service_and_late_bound_participant() {
 
 #[test]
 fn traceparent_parser_extracts_valid_span_context() {
-    let parsed = TraceParent::parse_context(
-        "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
-    )
-    .expect("valid traceparent");
+    let parsed =
+        TraceParent::parse_context("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")
+            .expect("valid traceparent");
     assert_eq!(
         parsed.trace_id().to_string(),
         "4bf92f3577b34da6a3ce929d0e0e4736"

@@ -20,9 +20,9 @@ use chrono::{DateTime, Utc};
 use sea_orm::{ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder};
 
 use crate::entities::received::verification;
-use ymir_core::errors::{Errors, Outcome};
 use crate::repo::postgres::BasicPostgresRepo;
 use crate::repo::traits::received::RecvVerificationRepoTrait;
+use ymir_core::errors::{Errors, Outcome};
 use ymir_oid4vc::verification::VerificationStatus;
 
 pub struct RecvVerificationPostgresRepo {

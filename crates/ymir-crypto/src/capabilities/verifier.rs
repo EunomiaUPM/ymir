@@ -15,12 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::{Errors, Outcome};
+use crate::Verified;
 use crate::crypto::{Canon, HasProofPurpose, Proof, ProofPurpose, Proofed};
 use crate::jwt::{HasJwtType, Jwt};
 use crate::keys::{Alg, Cryptosuite};
 use serde::Serialize;
-use crate::Verified;
+use ymir_core::errors::{Errors, Outcome};
 
 /// Centralized Cryptographic Verification Engine validating asset authenticity.
 ///
@@ -96,7 +96,10 @@ impl Verifier {
     /// # Errors
     /// Returns an [`Errors::FormatError`] if verification bounds break or if the token's structural
     /// target `"aud"` vector claims fail to match the expected parameter constraint layout.
-    pub async fn verify_enveloped<T>(jwt: Jwt<T>, expected_aud: Option<String>) -> Outcome<Verified<Jwt<T>>>
+    pub async fn verify_enveloped<T>(
+        jwt: Jwt<T>,
+        expected_aud: Option<String>,
+    ) -> Outcome<Verified<Jwt<T>>>
     where
         T: HasProofPurpose + HasJwtType + Send + Sync,
     {

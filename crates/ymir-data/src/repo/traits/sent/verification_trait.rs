@@ -16,10 +16,10 @@
  */
 
 use crate::entities::sent::verification::{Model, Plan};
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use ymir_core::errors::Outcome;
 
 /// Data Repository Contract for Outbound OpenID4VP Verification Challenges.
 ///

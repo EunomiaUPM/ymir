@@ -15,12 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#[cfg(feature = "sea-orm")]
-use ymir_core::impl_seaorm_via_str;
-use ymir_core::impl_serde_via_str;
 use std::convert::Infallible;
 use std::fmt::{self, Display, Formatter};
 use std::str::FromStr;
+#[cfg(feature = "sea-orm")]
+use ymir_core::impl_seaorm_via_str;
+use ymir_core::impl_serde_via_str;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Kty {

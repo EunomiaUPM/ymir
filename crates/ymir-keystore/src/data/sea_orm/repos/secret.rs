@@ -15,7 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
+use chrono::Utc;
+use sea_orm::prelude::{DateTimeWithTimeZone, Expr};
+use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, SqlErr};
 use ymir_core::errors::{Outcome, RepoIntoErrors};
 
 use crate::data::repo::secrets::{SecretRepoErrors, SecretRepoTrait};
@@ -131,7 +133,12 @@ impl SecretRepoTrait for SeaOrmSecretRepo {
         let model = secret::Entity::insert(active)
             .exec_with_returning(&self.db)
             .await
-            .map_err(|e| SecretRepoErrors::ErrorCreatingSecret(e.into()).into_errors())?;
+            .map_err(|e| match e.sql_err() {
+                Some(SqlErr::UniqueConstraintViolation(_)) => {
+                    SecretRepoErrors::SecretAlreadyExists.into_errors()
+                }
+                _ => SecretRepoErrors::ErrorCreatingSecret(e.into()).into_errors(),
+            })?;
 
         model
             .into_entry()
@@ -145,30 +152,55 @@ impl SecretRepoTrait for SeaOrmSecretRepo {
         key: &Key,
         cmd: &EditSecretCommand,
     ) -> Outcome<SecretEntry> {
-        let current = secret::Entity::find_by_id((user_id.to_string(), key.as_str().to_string()))
+        use crate::entities::version::Version;
+
+        let expected = cmd.expected_version.value() as i64;
+        let now: DateTimeWithTimeZone = Utc::now().into();
+
+        let mut update = secret::Entity::update_many()
+            .col_expr(
+                secret::Column::Value,
+                Expr::value(cmd.value.expose().clone()),
+            )
+            .col_expr(secret::Column::Version, Expr::value(expected + 1))
+            .col_expr(secret::Column::UpdatedAt, Expr::value(now))
+            .col_expr(secret::Column::UpdatedBy, Expr::value(String::new()));
+        if let Some(desc) = &cmd.description {
+            update = update.col_expr(secret::Column::Description, Expr::value(Some(desc.clone())));
+        }
+
+        let res = update
+            .filter(secret::Column::UserId.eq(user_id))
+            .filter(secret::Column::Key.eq(key.as_str()))
+            .filter(secret::Column::DeletedAt.is_null())
+            .filter(secret::Column::Version.eq(expected))
+            .exec(&self.db)
+            .await
+            .map_err(|e| SecretRepoErrors::ErrorUpdatingSecret(e.into()).into_errors())?;
+
+        if res.rows_affected == 0 {
+            let current =
+                secret::Entity::find_by_id((user_id.to_string(), key.as_str().to_string()))
+                    .filter(secret::Column::DeletedAt.is_null())
+                    .one(&self.db)
+                    .await
+                    .map_err(|e| SecretRepoErrors::ErrorFetchingSecret(e.into()).into_errors())?;
+            return match current {
+                None => Err(SecretRepoErrors::SecretNotFound.into_errors()),
+                Some(actual) => Err(SecretRepoErrors::VersionConflict {
+                    expected: cmd.expected_version,
+                    actual: Version::new(actual.version as u64),
+                }
+                .into_errors()),
+            };
+        }
+
+        let updated = secret::Entity::find_by_id((user_id.to_string(), key.as_str().to_string()))
             .filter(secret::Column::DeletedAt.is_null())
             .one(&self.db)
             .await
-            .map_err(|e| SecretRepoErrors::ErrorFetchingSecret(e.into()).into_errors())?
+            .map_err(|e| SecretRepoErrors::ErrorUpdatingSecret(e.into()).into_errors())?
             .ok_or_else(|| SecretRepoErrors::SecretNotFound.into_errors())?;
-
-        let current_version = current.version;
-        let expected = cmd.expected_version.value() as i64;
-
-        if current_version != expected {
-            use crate::entities::version::Version;
-            return Err(SecretRepoErrors::VersionConflict {
-                expected: cmd.expected_version,
-                actual: Version::new(current_version as u64),
-            }
-            .into_errors());
-        }
-
-        let updated = secret::ActiveModel::from(current)
-            .apply_edit_cmd(cmd, expected + 1)
-            .update(&self.db)
-            .await
-            .map_err(|e| SecretRepoErrors::ErrorUpdatingSecret(e.into()).into_errors())?;
 
         updated
             .into_entry()
@@ -177,11 +209,10 @@ impl SecretRepoTrait for SeaOrmSecretRepo {
 
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn delete_secret(&self, user_id: &str, key: &Key) -> Outcome<()> {
-        let result =
-            secret::Entity::delete_by_id((user_id.to_string(), key.as_str().to_string()))
-                .exec(&self.db)
-                .await
-                .map_err(|e| SecretRepoErrors::ErrorDeletingSecret(e.into()).into_errors())?;
+        let result = secret::Entity::delete_by_id((user_id.to_string(), key.as_str().to_string()))
+            .exec(&self.db)
+            .await
+            .map_err(|e| SecretRepoErrors::ErrorDeletingSecret(e.into()).into_errors())?;
 
         if result.rows_affected == 0 {
             return Err(SecretRepoErrors::SecretNotFound.into_errors());

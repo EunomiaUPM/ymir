@@ -22,8 +22,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use x509_parser::pem::{parse_x509_pem, Pem};
 use x509_parser::prelude::*;
 
-use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::keys::PublicKey;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 /// Subject attributes read from certificates.
 pub mod oid {
@@ -132,7 +132,12 @@ impl Certificate {
     /// Validity as Unix timestamps: `(not_before, not_after)`.
     pub fn validity(&self) -> (i64, i64) {
         X509Certificate::from_der(&self.der)
-            .map(|(_, c)| (c.validity().not_before.timestamp(), c.validity().not_after.timestamp()))
+            .map(|(_, c)| {
+                (
+                    c.validity().not_before.timestamp(),
+                    c.validity().not_after.timestamp(),
+                )
+            })
             .unwrap_or((0, 0))
     }
 

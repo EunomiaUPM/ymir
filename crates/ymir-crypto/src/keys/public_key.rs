@@ -15,17 +15,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::{BadFormat, Errors, Outcome};
+use crate::PemHelper;
 use crate::crypto::{Canon, HashAlg};
 use crate::dids::{VerificationMaterial, VerificationMethod};
 use crate::keys::{Alg, Crv, Kty};
-use crate::PemHelper;
-use ymir_core::utils::{decode_url_safe_no_pad, encode_url_safe_no_pad};
 use ed25519_dalek::{Signature as Ed25519Signature, VerifyingKey as Ed25519VerifyingKey};
 use p256::ecdsa::{Signature as P256Signature, VerifyingKey as P256VerifyingKey};
 use rsa::pkcs1v15::{Signature as PkcsSignature, VerifyingKey as PkcsVerifyingKey};
-use rsa::pkcs8::DecodePublicKey;
 use rsa::pkcs8::AssociatedOid;
+use rsa::pkcs8::DecodePublicKey;
 use rsa::pss::{Signature as PssSignature, VerifyingKey as PssVerifyingKey};
 use rsa::signature::Verifier;
 use rsa::traits::PublicKeyParts;
@@ -35,12 +33,20 @@ use sha2::{Sha256, Sha384, Sha512};
 use std::str::FromStr;
 use x509_parser::pem::parse_x509_pem;
 use x509_parser::prelude::*;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::utils::{decode_url_safe_no_pad, encode_url_safe_no_pad};
 
 pub enum PublicKey {
-    Rsa { vk: RsaPublicKey },
-    Ed25519 { vk: Ed25519VerifyingKey },
+    Rsa {
+        vk: RsaPublicKey,
+    },
+    Ed25519 {
+        vk: Ed25519VerifyingKey,
+    },
     /// EC P-256, for ES256.
-    P256 { vk: P256VerifyingKey },
+    P256 {
+        vk: P256VerifyingKey,
+    },
 }
 
 impl PublicKey {

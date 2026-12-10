@@ -19,6 +19,8 @@ use ymir_config::traits::{DidConfigTrait, HostsConfigTrait, WalletConfigTrait};
 use ymir_config::types::DidConfig;
 use ymir_config::types::{CommonHostsConfig, WalletConfig};
 
+/// Retired legacy configuration placeholder; use `FafnirConfig` instead.
+#[deprecated(note = "WaltId wallet adapter has been retired; use Fafnir instead")]
 pub struct WaltIdConfig {
     hosts: CommonHostsConfig,
     ssi_wallet_config: WalletConfig,
@@ -26,6 +28,7 @@ pub struct WaltIdConfig {
     did_config: DidConfig,
 }
 
+#[allow(deprecated)]
 impl WaltIdConfig {
     pub fn new(
         hosts: CommonHostsConfig,
@@ -40,18 +43,21 @@ impl WaltIdConfig {
     }
 }
 
+#[allow(deprecated)]
 impl HostsConfigTrait for WaltIdConfig {
     fn hosts(&self) -> &CommonHostsConfig {
         &self.hosts
     }
 }
 
+#[allow(deprecated)]
 impl WalletConfigTrait for WaltIdConfig {
     fn wallet_config(&self) -> &WalletConfig {
         &self.ssi_wallet_config
     }
 }
 
+#[allow(deprecated)]
 impl DidConfigTrait for WaltIdConfig {
     fn did_config(&self) -> &DidConfig {
         &self.did_config

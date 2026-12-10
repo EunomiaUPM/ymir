@@ -18,8 +18,8 @@
 mod gaiax;
 pub mod oid4vp_1_0;
 pub mod oid4vp_draft20;
-mod verifier_trait;
 pub mod validators;
+mod verifier_trait;
 
 #[cfg(feature = "mock")]
 pub use verifier_trait::MockVerifierTrait;

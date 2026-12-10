@@ -426,8 +426,12 @@ impl EventPayload for ConnectorLifecyclePayload {
     const CRATE_NAME: &'static str = "connector";
 
     fn topic(&self) -> Topic {
-        Topic::new(format!("connector_{}s:{}", self.connector_kind, self.action.as_str()))
-            .unwrap_or_else(|_| Topic::new(Self::TOPIC).expect("valid static connector topic"))
+        Topic::new(format!(
+            "connector_{}s:{}",
+            self.connector_kind,
+            self.action.as_str()
+        ))
+        .unwrap_or_else(|_| Topic::new(Self::TOPIC).expect("valid static connector topic"))
     }
 
     fn subject(&self) -> Option<EntityRef> {
@@ -462,8 +466,12 @@ impl EventPayload for KeystoreAuditPayload {
     const CRATE_NAME: &'static str = "keystore";
 
     fn topic(&self) -> Topic {
-        Topic::new(format!("keystore_{}s:{}", self.entry_kind, self.action.as_str()))
-            .unwrap_or_else(|_| Topic::new(Self::TOPIC).expect("valid static keystore topic"))
+        Topic::new(format!(
+            "keystore_{}s:{}",
+            self.entry_kind,
+            self.action.as_str()
+        ))
+        .unwrap_or_else(|_| Topic::new(Self::TOPIC).expect("valid static keystore topic"))
     }
 
     fn severity(&self) -> EventSeverity {
@@ -690,7 +698,9 @@ impl EventPayload for PolicyDecisionPayload {
         if let Some(agreement_id) = &self.agreement_id {
             return Some(EntityRef::new("agreement", agreement_id));
         }
-        self.policy_id.as_deref().map(|id| EntityRef::new("policy", id))
+        self.policy_id
+            .as_deref()
+            .map(|id| EntityRef::new("policy", id))
     }
 
     fn flow_refs(&self) -> FlowRefs {

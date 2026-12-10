@@ -47,6 +47,7 @@ pub enum Events {
     Timestamp,
     CreatedAt,
     ReadAt,
+    DispatchedAt,
 }
 
 /// Column names of `event_deliveries`.
@@ -117,6 +118,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(Events::Timestamp).date_time().not_null())
                     .col(ColumnDef::new(Events::CreatedAt).date_time().not_null())
                     .col(ColumnDef::new(Events::ReadAt).date_time())
+                    .col(ColumnDef::new(Events::DispatchedAt).date_time().null())
                     .to_owned(),
             )
             .await?;
@@ -141,6 +143,13 @@ impl MigrationTrait for Migration {
             )
             .await?;
 
+        manager
+            .get_connection()
+            .execute_unprepared(
+                "CREATE INDEX IF NOT EXISTS events_pending_idx ON events (created_at) WHERE dispatched_at IS NULL",
+            )
+            .await?;
+
         // 2. Create event_deliveries table
         manager
             .create_table(
@@ -154,8 +163,16 @@ impl MigrationTrait for Migration {
                             .primary_key(),
                     )
                     .col(ColumnDef::new(EventDeliveries::UserId).string().not_null())
-                    .col(ColumnDef::new(EventDeliveries::UserRole).string_len(255).not_null())
-                    .col(ColumnDef::new(EventDeliveries::Visibility).string_len(16).not_null())
+                    .col(
+                        ColumnDef::new(EventDeliveries::UserRole)
+                            .string_len(255)
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(EventDeliveries::Visibility)
+                            .string_len(16)
+                            .not_null(),
+                    )
                     .col(ColumnDef::new(EventDeliveries::EventId).string().not_null())
                     .col(
                         ColumnDef::new(EventDeliveries::SubscriptionId)
@@ -221,8 +238,16 @@ impl MigrationTrait for Migration {
                             .primary_key(),
                     )
                     .col(ColumnDef::new(DeadLetterQueue::UserId).string().not_null())
-                    .col(ColumnDef::new(DeadLetterQueue::UserRole).string_len(255).not_null())
-                    .col(ColumnDef::new(DeadLetterQueue::Visibility).string_len(16).not_null())
+                    .col(
+                        ColumnDef::new(DeadLetterQueue::UserRole)
+                            .string_len(255)
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(DeadLetterQueue::Visibility)
+                            .string_len(16)
+                            .not_null(),
+                    )
                     .col(ColumnDef::new(DeadLetterQueue::DeliveryId).string())
                     .col(ColumnDef::new(DeadLetterQueue::EventId).string().not_null())
                     .col(

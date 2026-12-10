@@ -16,13 +16,13 @@
  */
 
 use crate::identity::IdentityTrait;
+use crate::types::Identity;
 use async_trait::async_trait;
 use std::sync::Arc;
 use tokio::sync::RwLock;
-use ymir_data::entities::wallet::did::Model;
 use ymir_core::errors::Outcome;
 use ymir_crypto::dids::Did;
-use crate::types::Identity;
+use ymir_data::entities::wallet::did::Model;
 
 /// Concrete implementation of the operational dynamic identity supervisor.
 ///

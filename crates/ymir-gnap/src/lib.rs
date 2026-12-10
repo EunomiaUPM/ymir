@@ -20,9 +20,9 @@
 pub mod access_token;
 mod callback;
 mod continue_request;
-mod modify_request;
 pub mod grant_request;
 pub mod grant_response;
+mod modify_request;
 mod status;
 mod vc_decision_approval;
 

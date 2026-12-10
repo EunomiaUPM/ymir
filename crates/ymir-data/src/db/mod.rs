@@ -15,19 +15,16 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
+//! Transactional SQL executor, unit of work, and scoped context orchestration.
 
-#[derive(Deserialize, Serialize)]
-pub struct WalletCredentials {
-    pub id: String,
-    pub format: String,
-    pub pending: bool,
-    pub wallet: String,
-    #[serde(rename = "addedOn")]
-    pub added_on: String,
-    pub disclosures: String,
-    pub document: String,
-    #[serde(rename = "parsedDocument")]
-    pub parsed_document: Value,
-}
+pub mod executor;
+pub mod uow;
+
+pub use executor::{Executor, TxCell};
+pub use uow::{
+    AutocommitUnitOfWorkFactory, JoinedUnitOfWorkFactory, ScopedContextTrait,
+    SeaOrmUnitOfWorkFactory, UnitOfWork, UnitOfWorkFactoryTrait,
+};
+
+#[cfg(test)]
+mod tests;

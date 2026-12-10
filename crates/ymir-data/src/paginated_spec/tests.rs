@@ -19,7 +19,7 @@
 
 use chrono::Utc;
 
-use crate::paginated_spec::{Cursor, Page, Paginated, Sort, DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT};
+use crate::paginated_spec::{Cursor, DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT, Page, Paginated, Sort};
 
 /// A page defaults to the default limit; clamping caps it at the max and lifts zero to one.
 #[test]

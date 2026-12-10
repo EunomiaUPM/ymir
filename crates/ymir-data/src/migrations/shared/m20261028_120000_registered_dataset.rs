@@ -33,15 +33,31 @@ impl MigrationTrait for Migration {
                             .not_null()
                             .primary_key(),
                     )
-                    .col(ColumnDef::new(RegisteredDatasets::CatalogId).string().not_null())
-                    .col(ColumnDef::new(RegisteredDatasets::Location).string().not_null())
+                    .col(
+                        ColumnDef::new(RegisteredDatasets::CatalogId)
+                            .string()
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(RegisteredDatasets::Location)
+                            .string()
+                            .not_null(),
+                    )
                     .col(
                         ColumnDef::new(RegisteredDatasets::Requirements)
                             .json_binary()
                             .not_null(),
                     )
-                    .col(ColumnDef::new(RegisteredDatasets::OwnerUserId).string().not_null())
-                    .col(ColumnDef::new(RegisteredDatasets::OwnerRole).string().not_null())
+                    .col(
+                        ColumnDef::new(RegisteredDatasets::OwnerUserId)
+                            .string()
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(RegisteredDatasets::OwnerRole)
+                            .string()
+                            .not_null(),
+                    )
                     .col(
                         ColumnDef::new(RegisteredDatasets::OwnerVisibility)
                             .string_len(16)

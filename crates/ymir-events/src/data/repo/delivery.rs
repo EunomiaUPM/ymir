@@ -18,10 +18,10 @@
 //! Delivery attempt repository.
 
 use async_trait::async_trait;
-use ymir_oauth::OwnerScope;
 use chrono::{DateTime, Utc};
 use thiserror::Error;
 use ymir_core::errors::{Outcome, RepoIntoErrors};
+use ymir_oauth::OwnerScope;
 
 use crate::entities::delivery::EventDeliveryRecord;
 
@@ -42,7 +42,7 @@ impl RepoIntoErrors for DeliveryRepoError {}
 #[async_trait]
 pub trait EventDeliveryRepo: Send + Sync + 'static {
     async fn create_delivery(&self, delivery: &EventDeliveryRecord)
-        -> Outcome<EventDeliveryRecord>;
+    -> Outcome<EventDeliveryRecord>;
 
     /// Persists multiple pending deliveries in one batch; default falls back to sequential creates.
     async fn create_deliveries_batch(&self, deliveries: &[EventDeliveryRecord]) -> Outcome<()> {
@@ -51,8 +51,11 @@ pub trait EventDeliveryRepo: Send + Sync + 'static {
         }
         Ok(())
     }
-    async fn get_delivery(&self, scope: &OwnerScope, id: &str)
-        -> Outcome<Option<EventDeliveryRecord>>;
+    async fn get_delivery(
+        &self,
+        scope: &OwnerScope,
+        id: &str,
+    ) -> Outcome<Option<EventDeliveryRecord>>;
     /// Pending deliveries whose next retry is due by `now`, at most `limit`.
     async fn get_due_retries(
         &self,

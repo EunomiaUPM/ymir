@@ -16,18 +16,18 @@
  */
 
 use super::{DidDocument, DidType, JwkDid, VerificationMaterial, VerificationMethod, WebDid};
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-#[cfg(feature = "client")]
-use ymir_core::errors::PetitionFailure;
-use ymir_core::impl_serde_via_str;
-#[cfg(feature = "client")]
-use ymir_core::client::ClientTrait;
-use ymir_core::utils::decode_url_safe_no_pad;
-#[cfg(feature = "client")]
-use ymir_core::utils::{ResponseExt, http_client};
 use serde_json::Value;
 use std::fmt::{Display, Formatter};
 use std::str::FromStr;
+#[cfg(feature = "client")]
+use ymir_core::client::ClientTrait;
+#[cfg(feature = "client")]
+use ymir_core::errors::PetitionFailure;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::impl_serde_via_str;
+use ymir_core::utils::decode_url_safe_no_pad;
+#[cfg(feature = "client")]
+use ymir_core::utils::{ResponseExt, http_client};
 
 /// Decentralized Identifier (DID) polymorphic enum wrapper.
 ///

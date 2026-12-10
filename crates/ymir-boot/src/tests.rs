@@ -18,22 +18,22 @@
 //! WorkerSet, the workers a ServiceComposer collects and HttpServer as a worker, with stub
 //! workers that stop, fail, panic or ignore cancellation.
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use axum::routing::get;
 use axum::Router;
+use axum::routing::get;
 use tokio_util::sync::CancellationToken;
-use ymir_core::errors::{Errors, Outcome};
 use ymir_core::client::ClientTrait;
+use ymir_core::errors::{Errors, Outcome};
 use ymir_core::utils::http_client;
 
 use crate::servers::HttpServer;
-use ymir_module_loader::workers::{BackgroundWorker, WorkerSet};
 use ymir_module_loader::module_group::ModuleGroup;
 use ymir_module_loader::service_composer::ServiceComposer;
 use ymir_module_loader::service_module::ServiceModuleTrait;
+use ymir_module_loader::workers::{BackgroundWorker, WorkerSet};
 
 /// Runs until cancelled, recording that it saw the cancellation.
 struct UntilCancelled {

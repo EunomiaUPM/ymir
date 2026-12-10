@@ -20,11 +20,11 @@
 //! The boot calls it once and keeps the result in the root context. A production config must
 //! use the real Vault: the fake keeps secrets in clear.
 
-use ymir_config::traits::ConnectionConfigTrait;
-use ymir_core::errors::{Errors, Outcome};
+use crate::VaultService;
 use crate::fake_vault::FakeVaultService;
 use crate::vault_rs::RealVaultService;
-use crate::VaultService;
+use ymir_config::traits::ConnectionConfigTrait;
+use ymir_core::errors::{Errors, Outcome};
 
 /// Builds the [`VaultService`] a config asks for.
 pub struct VaultSelector;

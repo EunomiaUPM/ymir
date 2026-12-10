@@ -17,15 +17,9 @@
 
 use std::sync::Arc;
 
-use ymir_data::entities::wallet::vc::Model;
-use ymir_data::entities::wallet::{did, key};
-use ymir_core::errors::AppResult;
-use ymir_http::routes::wallet;
-use crate::WalletModuleTrait;
-use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
-use crate::types::{DidSearch, OidcUri};
 use crate::WalletInfo;
-use ymir_http::extract::extract_payload;
+use crate::WalletModuleTrait;
+use crate::types::{DidSearch, OidcUri};
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
@@ -33,6 +27,12 @@ use axum::response::IntoResponse;
 use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use serde::Deserialize;
+use ymir_core::errors::AppResult;
+use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
+use ymir_data::entities::wallet::vc::Model;
+use ymir_data::entities::wallet::{did, key};
+use ymir_http::extract::extract_payload;
+use ymir_http::routes::wallet;
 
 /// Internal operational payload to register and pair raw asymmetric private keys.
 #[derive(Deserialize)]
@@ -92,7 +92,10 @@ impl WalletRouter {
             .route(wallet::KEY, post(Self::register_key))
             .route(wallet::KEYS, get(Self::get_wallet_keys))
             .route(wallet::KEY_BY_ID, delete(Self::delete_key))
-            .route(wallet::DID, get(Self::get_wallet_did).post(Self::register_did))
+            .route(
+                wallet::DID,
+                get(Self::get_wallet_did).post(Self::register_did),
+            )
             .route(wallet::DID_BY_ID, delete(Self::delete_did))
             .route(wallet::DID_DEFAULT, post(Self::set_default_did))
             .route(

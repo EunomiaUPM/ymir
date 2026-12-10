@@ -27,32 +27,32 @@ use urlencoding;
 
 use super::super::IssuerTrait;
 use super::IssuerConfig;
-use ymir_crypto::capabilities::{Signer, Verifier};
 use ymir_config::traits::HostsConfigTrait;
 use ymir_config::types::HostType;
-use ymir_data::entities::shared::issuance;
 use ymir_oid4vc::errors::CredentialErrorCode::{
     InvalidCredentialRequest, InvalidNonce, InvalidProof, UnknownCredentialConfiguration,
 };
 use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::oauth::RolePath;
+use ymir_core::utils::{create_opaque_token, is_active};
+use ymir_crypto::PemHelper;
+use ymir_crypto::Verified;
+use ymir_crypto::capabilities::{Signer, Verifier};
 use ymir_oid4vc::errors::CredentialErrors;
-use ymir_vault::{VaultService, VaultTrait};
 use ymir_crypto::dids::Did;
+use ymir_crypto::jwt::{Jwt, JwtClaims, JwtHeaderTrait};
+use ymir_crypto::keys::{PrivateKey, SigningCtx};
+use ymir_data::entities::shared::issuance;
 use ymir_gnap::grant_request::GrantRequestKind;
 use ymir_gnap::grant_request::client::{Client, KeyMaterial};
+use ymir_oid4vc::issuance::build_ctx::BuildCtx;
 use ymir_oid4vc::issuance::{
     AuthServerMetadata, CredReqProof, CredentialRequest, DidPossession, IssuerMetadata,
     IssuingToken, VcCredOffer, VcTransmissionOffer,
 };
-use ymir_crypto::jwt::{Jwt, JwtClaims, JwtHeaderTrait};
-use ymir_crypto::keys::{PrivateKey, SigningCtx};
-use ymir_crypto::PemHelper;
-use ymir_core::types::oauth::RolePath;
-use ymir_oid4vc::issuance::build_ctx::BuildCtx;
+use ymir_vault::{VaultService, VaultTrait};
 use ymir_vc::{VcPayload, VcType, VcTypeConfig};
 use ymir_wallet_client::types::Identity;
-use ymir_core::utils::{create_opaque_token, is_active};
-use ymir_crypto::Verified;
 
 /// How long a nonce of the Nonce Endpoint is good for.
 const NONCE_LIFETIME: Duration = Duration::minutes(5);
@@ -88,7 +88,9 @@ impl IssuerService {
     /// Whether `nonce` came from the Nonce Endpoint and is still good; it is spent either way.
     fn take_nonce(&self, nonce: &str) -> bool {
         let mut nonces = self.nonces.lock().unwrap_or_else(|e| e.into_inner());
-        nonces.remove(nonce).is_some_and(|expiry| expiry > Utc::now())
+        nonces
+            .remove(nonce)
+            .is_some_and(|expiry| expiry > Utc::now())
     }
 }
 
@@ -272,10 +274,19 @@ impl IssuerService {
 // ===== Free helpers ==========================================================
 
 /// The configuration asked for, which must be one of those offered.
-fn requested_config(issuance: &issuance::Model, cred_req: &CredentialRequest) -> Outcome<VcTypeConfig> {
-    let vc_config = cred_req.credential_configuration_id.clone().ok_or_else(|| {
-        Errors::credential_request(InvalidCredentialRequest, "Credential configuration id missing")
-    })?;
+fn requested_config(
+    issuance: &issuance::Model,
+    cred_req: &CredentialRequest,
+) -> Outcome<VcTypeConfig> {
+    let vc_config = cred_req
+        .credential_configuration_id
+        .clone()
+        .ok_or_else(|| {
+            Errors::credential_request(
+                InvalidCredentialRequest,
+                "Credential configuration id missing",
+            )
+        })?;
     if !issuance.vc_type_config.contains(&vc_config) {
         return Err(Errors::credential_request(
             UnknownCredentialConfiguration,
@@ -331,7 +342,10 @@ fn validate_did_possession(
         None => return Err(invalid_proof("Proof lacks the c_nonce")),
     }
 
-    let iat = proof.claims().iat().ok_or_else(|| invalid_proof("Proof lacks iat"))?;
+    let iat = proof
+        .claims()
+        .iat()
+        .ok_or_else(|| invalid_proof("Proof lacks iat"))?;
     is_active(iat).map_err(|e| invalid_proof(e.reason()))?;
 
     if let Some(iss) = proof.claims().iss() {

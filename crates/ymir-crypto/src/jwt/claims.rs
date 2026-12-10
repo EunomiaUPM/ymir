@@ -108,7 +108,7 @@ impl<T> JwtClaims<T> {
         self
     }
 
-    pub fn with_sub(mut self, sub: impl Into<String>) -> Self {  
+    pub fn with_sub(mut self, sub: impl Into<String>) -> Self {
         self.sub = Some(sub.into());
         self
     }
@@ -158,7 +158,6 @@ impl<T> JwtClaims<T> {
             body,
         }
     }
-
 
     /// Whether `aud` names `audience`.
     pub fn has_audience(&self, audience: &str) -> bool {

@@ -101,8 +101,9 @@ pub fn errors_to_error_code(e: &Errors) -> ErrorCode {
         Errors::UnauthorizedError { .. } => ErrorCode::InvalidClient,
         Errors::SecurityError { .. } => ErrorCode::InvalidClient,
 
-        // Client-side: Valid identities explicitly denied by policies
+        // Client-side: Valid identities explicitly denied by policies or state conflicts
         Errors::ForbiddenError { .. } => ErrorCode::RequestDenied,
+        Errors::ConflictError { .. } => ErrorCode::RequestDenied,
         Errors::MissingActionError { .. } => ErrorCode::RequestDenied,
 
         // Client-side: Unknown target identifiers

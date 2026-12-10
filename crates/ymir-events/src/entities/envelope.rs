@@ -28,9 +28,9 @@ use sha2::{Digest, Sha256};
 use urn::Urn;
 use uuid::Uuid;
 use ymir_config::types::{EventSeverityLevel, NodeIdentitySnapshot};
-use ymir_oauth::Owner;
-use ymir_http::telemetry::TraceParent;
 use ymir_core::types::oauth::UserTrait;
+use ymir_http::telemetry::TraceParent;
+use ymir_oauth::Owner;
 
 use crate::entities::topic::Topic;
 
@@ -101,7 +101,9 @@ impl FromStr for EventCategory {
 }
 
 /// Ordered event severity aligned with `EventSeverityLevel` and OTel Logs.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+)]
 pub enum EventSeverity {
     Debug,
     #[default]

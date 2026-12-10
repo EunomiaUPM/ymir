@@ -17,8 +17,8 @@
 
 //! Connection and naming contract a Redis-backed entity cache must provide.
 
-use serde::de::DeserializeOwned;
 use serde::Serialize;
+use serde::de::DeserializeOwned;
 
 use crate::cache::DEFAULT_CACHE_TTL;
 

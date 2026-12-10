@@ -16,14 +16,14 @@
  */
 
 use crate::entities::wallet::vc;
-use ymir_core::errors::{Errors, Outcome};
 use crate::repo::postgres::BasicPostgresRepo;
 use crate::repo::traits::wallet::VcRepoTrait;
-use ymir_oid4vc::verification::input_descriptor::InputDescriptor;
-use ymir_vc::VcType;
 use async_trait::async_trait;
 use sea_orm::prelude::Expr;
 use sea_orm::{ColumnTrait, Condition, DatabaseConnection, EntityTrait, QueryFilter};
+use ymir_core::errors::{Errors, Outcome};
+use ymir_oid4vc::verification::input_descriptor::InputDescriptor;
+use ymir_vc::VcType;
 
 pub struct VcPostgresRepo {
     db: DatabaseConnection,

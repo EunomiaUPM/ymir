@@ -16,13 +16,13 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
-use ymir_oid4vc::issuance::VcBody;
-use ymir_vc::{VcFormat, VcType};
 use chrono::{DateTime, Utc};
 use sea_orm::entity::prelude::*;
 use sea_orm::{ActiveValue, DeriveEntityModel};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ymir_oid4vc::issuance::VcBody;
+use ymir_vc::{VcFormat, VcType};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, DeriveEntityModel)]
 #[sea_orm(table_name = "vcs")]

@@ -17,7 +17,6 @@
 
 use super::VcFormat;
 use super::VcType;
-use ymir_core::impl_serde_via_str;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
 use std::convert::Infallible;
@@ -25,6 +24,7 @@ use std::fmt;
 use std::fmt::{Display, Formatter};
 use std::hash::{Hash, Hasher};
 use std::str::FromStr;
+use ymir_core::impl_serde_via_str;
 
 /// A credential configuration id read as type and format. Equal by them; written back as it came,
 /// since other issuers' ids are opaque (OID4VCI 1.0 §12.2.4); ours are `<type>_<format>`.
@@ -82,7 +82,11 @@ impl FromStr for VcTypeConfig {
         let vc_type_str = prefix.replacen('_', ":", 1);
         let Ok(vc_type) = VcType::from_str(&vc_type_str);
 
-        Ok(VcTypeConfig { vc_type, format, id: s.to_string() })
+        Ok(VcTypeConfig {
+            vc_type,
+            format,
+            id: s.to_string(),
+        })
     }
 }
 
@@ -91,7 +95,11 @@ impl_serde_via_str!(VcTypeConfig);
 impl VcTypeConfig {
     pub fn new(vc_type: VcType, format: VcFormat) -> Self {
         let id = format!("{}_{}", vc_type.to_string().replace(':', "_"), format);
-        VcTypeConfig { vc_type, format, id }
+        VcTypeConfig {
+            vc_type,
+            format,
+            id,
+        }
     }
     // The types are open since 0.11: which ones an issuer gives is its own list (heimdall's role).
     // pub fn supported() -> Vec<VcTypeConfig> {

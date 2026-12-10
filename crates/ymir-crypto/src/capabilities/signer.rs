@@ -15,15 +15,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::crypto::{Canon, HasProofPurpose, Proof, ProofOptions, ProofPurpose, Proofed};
 use crate::dids::kid::Kid;
 use crate::jwt::{HasJwtType, Jwt, JwtClaims, JwtHeader, JwtKey, JwtType};
 use crate::keys::{Alg, Crv, SigningCtx};
-use ymir_core::utils::OneOrMany;
+use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
-use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::utils::OneOrMany;
 
 /// Centralized Signing Engine managing payload cryptographic proof enrichment.
 ///
@@ -118,8 +118,11 @@ impl Signer {
     {
         let kid = Kid::new(sig_ctx.did().clone(), sig_ctx.keys_frag());
         let typ = value.jwt_type();
-        let iss = matches!(typ, JwtType::Vc | JwtType::VcLd | JwtType::Vp | JwtType::VpLd)
-            .then(|| sig_ctx.did().id().to_string());
+        let iss = matches!(
+            typ,
+            JwtType::Vc | JwtType::VcLd | JwtType::Vp | JwtType::VpLd
+        )
+        .then(|| sig_ctx.did().id().to_string());
         let header = JwtHeader {
             alg: sig_ctx.key().alg(),
             typ: Some(typ),

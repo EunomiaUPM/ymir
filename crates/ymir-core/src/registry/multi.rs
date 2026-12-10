@@ -18,10 +18,10 @@
 //! Registry with an ordered list of entries per key, plus entries that apply to every key.
 
 use super::{Entry, EntryInfo, Origin, Ownership, RegistrationId, RegistryKey};
+use crate::errors::{Errors, Outcome};
 use arc_swap::ArcSwap;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
-use crate::errors::{Errors, Outcome};
 
 /// Immutable view of a [`MultiRegistry`] at one moment.
 pub struct MultiSnapshot<K, V: ?Sized> {

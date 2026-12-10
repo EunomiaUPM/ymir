@@ -16,19 +16,19 @@
  */
 
 use super::{Alg, Crv, Cryptosuite, Kty, PublicKey};
-use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::PemHelper;
-use ed25519_dalek::ed25519::signature::rand_core::OsRng;
 use ed25519_dalek::SigningKey as Ed25519SigningKey;
+use ed25519_dalek::ed25519::signature::rand_core::OsRng;
 use rsa::RsaPrivateKey;
 use rsa::pkcs1v15::SigningKey as PkcsSigningKey;
-use rsa::pkcs8::DecodePrivateKey;
 use rsa::pkcs8::AssociatedOid;
+use rsa::pkcs8::DecodePrivateKey;
 use rsa::pss::SigningKey as PssSigningKey;
 use rsa::signature::Signer;
 use rsa::signature::{RandomizedSigner, SignatureEncoding};
 use serde_json::Value;
 use sha2::{Sha256, Sha384, Sha512};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 pub enum PrivateKey {
     Rsa { sk: RsaPrivateKey },

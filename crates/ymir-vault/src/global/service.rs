@@ -25,9 +25,9 @@ use serde_json::Value;
 
 use super::super::fake_vault::FakeVaultService;
 use super::super::vault_rs::RealVaultService;
+use crate::VaultTrait;
 use ymir_config::traits::DatabaseConfigTrait;
 use ymir_core::errors::Outcome;
-use crate::VaultTrait;
 
 /// Dispatcher Enum for Vault Strategies.
 ///
@@ -66,6 +66,13 @@ impl VaultTrait for VaultService {
         match self {
             VaultService::Real(v) => v.write(mount, path, secret).await,
             VaultService::Fake(v) => v.write(mount, path, secret).await,
+        }
+    }
+
+    async fn delete(&self, mount: Option<&str>, path: &str) -> Outcome<()> {
+        match self {
+            VaultService::Real(v) => v.delete(mount, path).await,
+            VaultService::Fake(v) => v.delete(mount, path).await,
         }
     }
 

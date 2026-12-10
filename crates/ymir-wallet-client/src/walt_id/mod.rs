@@ -16,9 +16,6 @@
  */
 
 mod config;
-mod service;
-mod wallet_session;
 
+#[allow(deprecated)]
 pub use config::WaltIdConfig;
-pub use service::WaltIdService;
-pub use wallet_session::WalletSession;

@@ -18,13 +18,15 @@
 //! No-op sink, adapters over `EventBus`, and smart pointer delegating impls.
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_trait::async_trait;
 use ymir_core::errors::Outcome;
+use ymir_data::db::UnitOfWork;
 
 use crate::entities::envelope::EventEnvelope;
 use crate::services::event_bus::EventBus;
-use crate::services::event_sink::EventSinkTrait;
+use crate::services::event_sink::{EventSinkTrait, OutboxSink};
 
 /// Drops every event: used when no sink is wired or in lightweight unit tests.
 #[derive(Debug, Clone, Default)]
@@ -67,6 +69,24 @@ impl EventSinkTrait for EventBus {
         self.publish_batch(envelopes).await?;
         Ok(())
     }
+
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        let exec = uow.executor()?;
+        let (factory, notify) = self.outbox_runtime()?;
+        let scoped_repo = factory.scoped(exec).event_repository();
+        let emitted = Arc::new(AtomicBool::new(false));
+        let emitted_flag = emitted.clone();
+        uow.on_commit(move || {
+            if emitted_flag.load(Ordering::Acquire) {
+                notify.notify_one();
+            }
+        });
+        Some(Arc::new(OutboxSink::new(
+            scoped_repo,
+            self.node_identity().cloned(),
+            emitted,
+        )))
+    }
 }
 
 #[async_trait]
@@ -84,6 +104,10 @@ impl<T: EventSinkTrait> EventSinkTrait for Option<T> {
             None => Ok(()),
         }
     }
+
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        self.as_ref().and_then(|sink| sink.within(uow))
+    }
 }
 
 #[async_trait]
@@ -95,6 +119,10 @@ impl<T: EventSinkTrait + ?Sized> EventSinkTrait for &T {
     async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
         (**self).emit_envelopes(envelopes).await
     }
+
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        (**self).within(uow)
+    }
 }
 
 #[async_trait]
@@ -105,5 +133,9 @@ impl<T: EventSinkTrait + ?Sized> EventSinkTrait for Arc<T> {
 
     async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
         (**self).emit_envelopes(envelopes).await
+    }
+
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        (**self).within(uow)
     }
 }

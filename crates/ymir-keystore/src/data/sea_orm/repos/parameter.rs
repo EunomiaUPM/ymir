@@ -15,7 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
+use chrono::Utc;
+use sea_orm::prelude::{DateTimeWithTimeZone, Expr};
+use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, SqlErr};
 use ymir_core::errors::{Outcome, RepoIntoErrors};
 
 use crate::data::repo::parameters::{ParameterRepoErrors, ParameterRepoTrait};
@@ -148,7 +150,12 @@ impl ParameterRepoTrait for SeaOrmParameterRepo {
         let model = parameter::Entity::insert(active)
             .exec_with_returning(&self.db)
             .await
-            .map_err(|e| ParameterRepoErrors::ErrorCreatingParameter(e.into()).into_errors())?;
+            .map_err(|e| match e.sql_err() {
+                Some(SqlErr::UniqueConstraintViolation(_)) => {
+                    ParameterRepoErrors::ParameterAlreadyExists.into_errors()
+                }
+                _ => ParameterRepoErrors::ErrorCreatingParameter(e.into()).into_errors(),
+            })?;
 
         model
             .into_entry()
@@ -162,31 +169,58 @@ impl ParameterRepoTrait for SeaOrmParameterRepo {
         key: &Key,
         cmd: &EditParameterCommand<Self::Value>,
     ) -> Outcome<Entry<Self::Value>> {
-        let current =
+        use crate::entities::version::Version;
+
+        let expected = cmd.expected_version.value() as i64;
+        let now: DateTimeWithTimeZone = Utc::now().into();
+
+        let mut update = parameter::Entity::update_many()
+            .col_expr(parameter::Column::Value, Expr::value(cmd.value.clone()))
+            .col_expr(parameter::Column::Version, Expr::value(expected + 1))
+            .col_expr(parameter::Column::UpdatedAt, Expr::value(now))
+            .col_expr(parameter::Column::UpdatedBy, Expr::value(String::new()));
+        if let Some(desc) = &cmd.description {
+            update = update.col_expr(
+                parameter::Column::Description,
+                Expr::value(Some(desc.clone())),
+            );
+        }
+
+        let res = update
+            .filter(parameter::Column::UserId.eq(user_id))
+            .filter(parameter::Column::Key.eq(key.as_str()))
+            .filter(parameter::Column::DeletedAt.is_null())
+            .filter(parameter::Column::Version.eq(expected))
+            .exec(&self.db)
+            .await
+            .map_err(|e| ParameterRepoErrors::ErrorUpdatingParameter(e.into()).into_errors())?;
+
+        if res.rows_affected == 0 {
+            let current =
+                parameter::Entity::find_by_id((user_id.to_string(), key.as_str().to_string()))
+                    .filter(parameter::Column::DeletedAt.is_null())
+                    .one(&self.db)
+                    .await
+                    .map_err(|e| {
+                        ParameterRepoErrors::ErrorFetchingParameter(e.into()).into_errors()
+                    })?;
+            return match current {
+                None => Err(ParameterRepoErrors::ParameterNotFound.into_errors()),
+                Some(actual) => Err(ParameterRepoErrors::VersionConflict {
+                    expected: cmd.expected_version,
+                    actual: Version::new(actual.version as u64),
+                }
+                .into_errors()),
+            };
+        }
+
+        let updated =
             parameter::Entity::find_by_id((user_id.to_string(), key.as_str().to_string()))
                 .filter(parameter::Column::DeletedAt.is_null())
                 .one(&self.db)
                 .await
-                .map_err(|e| ParameterRepoErrors::ErrorFetchingParameter(e.into()).into_errors())?
+                .map_err(|e| ParameterRepoErrors::ErrorUpdatingParameter(e.into()).into_errors())?
                 .ok_or_else(|| ParameterRepoErrors::ParameterNotFound.into_errors())?;
-
-        let current_version = current.version;
-        let expected = cmd.expected_version.value() as i64;
-
-        if current_version != expected {
-            use crate::entities::version::Version;
-            return Err(ParameterRepoErrors::VersionConflict {
-                expected: cmd.expected_version,
-                actual: Version::new(current_version as u64),
-            }
-            .into_errors());
-        }
-
-        let updated = parameter::ActiveModel::from(current)
-            .apply_edit_cmd(cmd, expected + 1)
-            .update(&self.db)
-            .await
-            .map_err(|e| ParameterRepoErrors::ErrorUpdatingParameter(e.into()).into_errors())?;
 
         updated
             .into_entry()

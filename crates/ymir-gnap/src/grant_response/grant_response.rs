@@ -23,8 +23,8 @@ use super::subject::SubjectResponse;
 // Pending and processing answers are built from the stored interaction:
 // `interaction::Model::{pending_response, processing_response}` (ymir::data).
 use crate::access_token::{AccessToken, TokenManagement};
-use ymir_vc::VcTypeConfig;
 use serde::{Deserialize, Serialize};
+use ymir_vc::VcTypeConfig;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(untagged)]
@@ -102,9 +102,7 @@ impl GrantResponse {
         manage: TokenManagement,
         r#continue: Option<Continuation>,
     ) -> Self {
-        let access_token = access_token
-            .with_expires_in(expires_in)
-            .with_manage(manage);
+        let access_token = access_token.with_expires_in(expires_in).with_manage(manage);
         GrantResponse::Approved(ApprovedResponse {
             r#continue,
             kind: GrantResponseKind::AccessToken { access_token },

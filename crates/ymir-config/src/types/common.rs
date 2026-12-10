@@ -16,8 +16,8 @@
  */
 
 use crate::traits::{
-    ApiConfigTrait, ConnectionConfigTrait, DatabaseConfigTrait, EventsConfigTrait, HostsConfigTrait,
-    OauthConfigTrait,
+    ApiConfigTrait, ConnectionConfigTrait, DatabaseConfigTrait, EventsConfigTrait,
+    HostsConfigTrait, OauthConfigTrait,
 };
 use crate::types::{
     ApiConfig, CommonHostsConfig, ConnectionConfig, DatabaseConfig, EventsConfig, OauthConfig,

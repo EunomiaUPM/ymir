@@ -22,23 +22,23 @@ use urlencoding::encode;
 
 use super::super::VerifierTrait;
 use super::VerifierConfig;
-use ymir_crypto::capabilities::Verifier;
-use ymir_config::traits::HostsConfigTrait;
-use ymir_config::types::HostType;
-use ymir_data::entities::received::verification::{Model, Plan};
-use ymir_core::errors::{Errors, Outcome};
-use ymir_http::routes::{base, fill, verifier};
 use crate::gaiax::with_legal_person;
 use crate::validators::{
     PresentedVc, check_bindings, validate_nonce, validate_vp_holder, validate_vp_id,
 };
+use ymir_config::traits::HostsConfigTrait;
+use ymir_config::types::HostType;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_crypto::Verified;
+use ymir_crypto::capabilities::Verifier;
 use ymir_crypto::dids::Did;
 use ymir_crypto::jwt::{Jwt, JwtHeaderTrait};
-use ymir_vc::vps::VpPayload;
-use ymir_oid4vc::verification::vp_def::VPDef;
-use ymir_vc::{VcRequirement, VcType, W3cDataModelVersion};
+use ymir_data::entities::received::verification::{Model, Plan};
+use ymir_http::routes::{base, fill, verifier};
 use ymir_oid4vc::verification::VerificationStatus;
-use ymir_crypto::Verified;
+use ymir_oid4vc::verification::vp_def::VPDef;
+use ymir_vc::vps::VpPayload;
+use ymir_vc::{VcRequirement, VcType, W3cDataModelVersion};
 
 /// Verifiable Presentation verification service backed by an OpenID4VP implementation.
 ///
@@ -82,8 +82,16 @@ impl VerifierTrait for VerifierService {
     async fn generate_verification_uri(&self, model: &Model) -> Outcome<String> {
         info!("Generating verification exchange URI");
 
-        let pd_uri = format!("{}{}", self.verifier_url(), fill(verifier::PD, &model.state));
-        let response_uri = format!("{}{}", self.verifier_url(), fill(verifier::VERIFY, &model.state));
+        let pd_uri = format!(
+            "{}{}",
+            self.verifier_url(),
+            fill(verifier::PD, &model.state)
+        );
+        let response_uri = format!(
+            "{}{}",
+            self.verifier_url(),
+            fill(verifier::VERIFY, &model.state)
+        );
 
         let uri = format!(
             "openid4vp://authorize\
@@ -106,12 +114,24 @@ impl VerifierTrait for VerifierService {
     fn generate_vpd(&self, verification: &Model) -> Outcome<VPDef> {
         info!("Generating VP definition");
 
-        let vc_types: Vec<VcType> =
-            verification.vc_type.iter().filter_map(VcRequirement::single).cloned().collect();
-        Ok(VPDef::new(&verification.id, &vc_types, W3cDataModelVersion::default()))
+        let vc_types: Vec<VcType> = verification
+            .vc_type
+            .iter()
+            .filter_map(VcRequirement::single)
+            .cloned()
+            .collect();
+        Ok(VPDef::new(
+            &verification.id,
+            &vc_types,
+            W3cDataModelVersion::default(),
+        ))
     }
 
-    async fn verify_all(&self, model: &mut Model, vp_token: &str) -> Outcome<Verified<Jwt<VpPayload>>> {
+    async fn verify_all(
+        &self,
+        model: &mut Model,
+        vp_token: &str,
+    ) -> Outcome<Verified<Jwt<VpPayload>>> {
         info!("Verifying all");
 
         let result: Outcome<Verified<Jwt<VpPayload>>> = async {
@@ -129,7 +149,7 @@ impl VerifierTrait for VerifierService {
 
             Ok(vp)
         }
-            .await;
+        .await;
 
         model.ended_at = Some(Utc::now());
         model.status = match &result {
@@ -155,7 +175,11 @@ impl VerifierService {
             verifier::PREFIX
         )
     }
-    async fn verify_vp(&self, model: &mut Model, vp: Jwt<VpPayload>) -> Outcome<Verified<Jwt<VpPayload>>> {
+    async fn verify_vp(
+        &self,
+        model: &mut Model,
+        vp: Jwt<VpPayload>,
+    ) -> Outcome<Verified<Jwt<VpPayload>>> {
         info!("Verifying vp");
         model.vpt = Some(vp.to_string());
 
@@ -174,4 +198,3 @@ impl VerifierService {
         crate::validators::verify_vc(vc_token, holder_did).await
     }
 }
-

@@ -15,10 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::impl_serde_via_str;
 use std::convert::Infallible;
 use std::fmt::{self, Display, Formatter};
 use std::str::FromStr;
+use ymir_core::impl_serde_via_str;
 
 /// A W3C Data Integrity proof purpose (`https://www.w3.org/TR/vc-data-integrity/#proof-purposes`).
 #[derive(Debug, Clone, PartialEq, Eq)]

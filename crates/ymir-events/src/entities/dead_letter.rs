@@ -18,8 +18,8 @@
 //! Dead letters.
 
 use chrono::{DateTime, Utc};
-use ymir_oauth::Owner;
 use serde::{Deserialize, Serialize};
+use ymir_oauth::Owner;
 
 /// Delivery that failed for good, kept until replayed or purged.
 #[derive(Debug, Clone, Serialize, Deserialize)]

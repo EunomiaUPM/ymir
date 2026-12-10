@@ -18,9 +18,9 @@
 //! Webhook subscription repository.
 
 use async_trait::async_trait;
-use ymir_oauth::{Owner, OwnerScope};
 use thiserror::Error;
 use ymir_core::errors::{Outcome, RepoIntoErrors};
+use ymir_oauth::{Owner, OwnerScope};
 
 use crate::entities::commands::{CreateSubscriptionDto, UpdateSubscriptionDto};
 use crate::entities::queries::SubscriptionFilter;

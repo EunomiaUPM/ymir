@@ -24,7 +24,7 @@ use crate::entities::key::Key;
 use crate::entities::version::Version;
 use serde::{Serialize, de::DeserializeOwned};
 use thiserror::Error;
-use ymir_core::errors::{Outcome, RepoIntoErrors};
+use ymir_core::errors::{Errors, Outcome, RepoIntoErrors};
 
 /// Persistence of parameters, keyed by user and path.
 #[mockall::automock(type Value = serde_json::Value;)]
@@ -85,4 +85,16 @@ pub enum ParameterRepoErrors {
     ErrorDeserializingParameter(#[source] serde_json::Error),
 }
 
-impl RepoIntoErrors for ParameterRepoErrors {}
+impl RepoIntoErrors for ParameterRepoErrors {
+    fn into_errors(self) -> Errors {
+        match &self {
+            Self::ParameterNotFound => {
+                Errors::missing_resource("parameter", self.to_string())
+            }
+            Self::ParameterAlreadyExists | Self::VersionConflict { .. } => {
+                Errors::conflict(self.to_string())
+            }
+            _ => Errors::db(self.to_string()).with_source(self),
+        }
+    }
+}

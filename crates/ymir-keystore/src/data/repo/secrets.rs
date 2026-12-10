@@ -23,7 +23,7 @@ use crate::entities::filters::PrefixFilter;
 use crate::entities::key::Key;
 use crate::entities::version::Version;
 use thiserror::Error;
-use ymir_core::errors::{Outcome, RepoIntoErrors};
+use ymir_core::errors::{Errors, Outcome, RepoIntoErrors};
 
 /// Persistence of secrets, keyed by user and path.
 #[mockall::automock]
@@ -71,4 +71,14 @@ pub enum SecretRepoErrors {
     ErrorUpdatingSecret(Box<dyn std::error::Error + Send + Sync>),
 }
 
-impl RepoIntoErrors for SecretRepoErrors {}
+impl RepoIntoErrors for SecretRepoErrors {
+    fn into_errors(self) -> Errors {
+        match &self {
+            Self::SecretNotFound => Errors::missing_resource("secret", self.to_string()),
+            Self::SecretAlreadyExists | Self::VersionConflict { .. } => {
+                Errors::conflict(self.to_string())
+            }
+            _ => Errors::db(self.to_string()).with_source(self),
+        }
+    }
+}

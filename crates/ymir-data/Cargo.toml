@@ -30,3 +30,6 @@ uuid = { workspace = true }
 url = { workspace = true }
 jsonschema = { workspace = true }
 mockall = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

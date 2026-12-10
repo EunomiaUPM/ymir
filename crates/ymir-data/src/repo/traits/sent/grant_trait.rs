@@ -16,11 +16,11 @@
  */
 
 use crate::entities::sent::grant::{Model, Plan};
-use ymir_core::errors::Outcome;
-use crate::repo::traits::CrudRepoTrait;
 use crate::listing::{GrantSort, ListPage, Listed, SentGrantListFilter, VcRequestListFilter};
+use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use ymir_core::errors::Outcome;
 
 /// Data Repository Contract for Outbound Grant Requests (*Sent Grants*).
 ///

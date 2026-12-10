@@ -19,12 +19,12 @@
 
 use std::sync::Arc;
 
-use ymir_events::schemas::dataspace::{KeystoreAuditPayload, ResourceAction};
-use ymir_events::{EventContext, EventSinkTrait, NoopEventSink, TypedEventSink};
 use ymir_core::errors::{NotFoundExt, Outcome};
-use ymir_data::query::QueryFilter;
 use ymir_core::types::oauth::UserInfo;
 use ymir_core::types::participants::Visibility;
+use ymir_data::query::QueryFilter;
+use ymir_events::schemas::dataspace::{KeystoreAuditPayload, ResourceAction};
+use ymir_events::{EventContext, EventSinkTrait, NoopEventSink, TypedEventSink};
 
 use crate::data::repo::parameters::ParameterRepoTrait;
 use crate::entities::commands::{EditParameterCommand, NewParameterCommand};
@@ -111,10 +111,7 @@ impl ParameterStore<serde_json::Value> for ParameterStoreImpl {
         actor: &str,
     ) -> Outcome<Version> {
         let _ = actor;
-        let entry = self
-            .repo
-            .put_parameter(user.id(), key, cmd)
-            .await?;
+        let entry = self.repo.put_parameter(user.id(), key, cmd).await?;
         self.emit_audit(user, ResourceAction::Updated, &entry.metadata.key)
             .await;
         Ok(entry.metadata.version)
@@ -127,9 +124,7 @@ impl ParameterStore<serde_json::Value> for ParameterStoreImpl {
         fields(user = %user.id(), key = %key)
     )]
     async fn delete(&self, user: &UserInfo, key: &Key) -> Outcome<()> {
-        self.repo
-            .delete_parameter(user.id(), key)
-            .await?;
+        self.repo.delete_parameter(user.id(), key).await?;
         self.emit_audit(user, ResourceAction::Deleted, key).await;
         Ok(())
     }
@@ -147,16 +142,10 @@ impl ParameterStore<serde_json::Value> for ParameterStoreImpl {
     }
 
     #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id()))]
-    async fn batch(
-        &self,
-        user: &UserInfo,
-        keys: &[Key],
-    ) -> Outcome<Vec<Entry<serde_json::Value>>> {
+    async fn batch(&self, user: &UserInfo, keys: &[Key]) -> Outcome<Vec<Entry<serde_json::Value>>> {
         if keys.is_empty() {
             return Ok(vec![]);
         }
-        self.repo
-            .get_batch_parameters(user.id(), keys)
-            .await
+        self.repo.get_batch_parameters(user.id(), keys).await
     }
 }

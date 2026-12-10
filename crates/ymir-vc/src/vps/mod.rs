@@ -25,15 +25,17 @@ pub mod jwt;
 
 pub use jwt::{VpJwtClaimsBuilder, VpPayload, VpPayloadV1};
 
-use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::W3cDataModelVersion;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::utils::OneOrMany;
 
 /// Type of a credential carried as a `data:` URL (VC DM 2.0 §4.13.1).
 pub const ENVELOPED_VC_TYPE: &str = "EnvelopedVerifiableCredential";
 /// `data:` URL prefixes of a JWT-secured VC: VC-JOSE-COSE, then Gaia-X 24.07's.
-pub const VC_JWT_DATA_URL_PREFIXES: [&str; 2] =
-    ["data:application/vc+jwt,", "data:application/vc+ld+json+jwt,"];
+pub const VC_JWT_DATA_URL_PREFIXES: [&str; 2] = [
+    "data:application/vc+jwt,",
+    "data:application/vc+ld+json+jwt,",
+];
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct VpDocument {

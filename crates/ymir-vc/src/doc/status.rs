@@ -74,7 +74,9 @@ pub enum VcStatus {
 impl VcStatus {
     pub fn as_bitstring(&self) -> Option<&BitstringStatusListEntry> {
         match self {
-            VcStatus::Bitstring(entry) if entry.r#type == BITSTRING_STATUS_LIST_ENTRY => Some(entry),
+            VcStatus::Bitstring(entry) if entry.r#type == BITSTRING_STATUS_LIST_ENTRY => {
+                Some(entry)
+            }
             _ => None,
         }
     }
@@ -133,7 +135,12 @@ pub struct BitstringStatusList {
 }
 
 impl BitstringStatusList {
-    pub fn new(list_url: &str, purpose: StatusPurpose, encoded_list: String, ttl: Option<u64>) -> Self {
+    pub fn new(
+        list_url: &str,
+        purpose: StatusPurpose,
+        encoded_list: String,
+        ttl: Option<u64>,
+    ) -> Self {
         Self {
             id: format!("{list_url}#list"),
             r#type: BITSTRING_STATUS_LIST.to_string(),

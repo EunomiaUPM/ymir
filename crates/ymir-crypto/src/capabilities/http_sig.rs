@@ -18,15 +18,15 @@
 use std::str::FromStr;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use http::HeaderMap;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+use http::HeaderMap;
 
 use rand::Rng;
 use rand::distributions::Alphanumeric;
 use sha2::{Digest, Sha256};
 
-use ymir_core::errors::{Errors, Outcome};
 use crate::keys::{Alg, KeySource, PrivateKey};
+use ymir_core::errors::{Errors, Outcome};
 
 const MAX_CLOCK_SKEW_SECS: u64 = 30;
 

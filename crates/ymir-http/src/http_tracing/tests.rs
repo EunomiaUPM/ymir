@@ -18,10 +18,10 @@
 //! The HTTP tracing layer with an in-memory span exporter. It sets the global W3C propagator,
 //! the same one production installs, and keeps its subscriber thread-local.
 
+use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use axum::routing::get;
-use axum::Router;
 use opentelemetry::global;
 use opentelemetry::trace::{SpanKind, TracerProvider as _};
 use opentelemetry_sdk::propagation::TraceContextPropagator;

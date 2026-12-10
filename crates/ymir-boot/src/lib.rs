@@ -160,20 +160,20 @@
 //! and some module registers a descriptor set, and it adds reflection.
 
 pub mod bootstrapper;
+#[cfg(feature = "redis")]
+pub mod cache;
 pub mod cli;
 pub mod migrations;
 pub mod servers;
 pub mod shutdown;
-#[cfg(feature = "redis")]
-pub mod cache;
 
 use sea_orm_migration::MigrationTrait;
 use serde::Serialize;
 use ymir_core::errors::Outcome;
 
-use ymir_module_loader::seeders::BootSeeder;
 use ymir_config::traits::{CommonConfigTrait, ConfigLoader};
 use ymir_module_loader::root_context::RootContext;
+use ymir_module_loader::seeders::BootSeeder;
 use ymir_module_loader::service_composer::ServiceComposer;
 
 /// What makes a binary an agent: its config, schema, module graph and boot tasks.

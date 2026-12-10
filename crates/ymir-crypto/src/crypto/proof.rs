@@ -16,11 +16,11 @@
  */
 
 use super::ProofPurpose;
-use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::crypto::{Canon, HashAlg};
 use crate::dids::kid::Kid;
 use crate::keys::Cryptosuite;
 use serde::{Deserialize, Serialize};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Proof {

@@ -18,14 +18,15 @@
 //! Non-blocking telemetry sink buffering `DeliveryClass::TelemetryStream` events off request paths.
 
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 use tracing::warn;
-use ymir_module_loader::workers::BackgroundWorker;
 use ymir_core::errors::Outcome;
+use ymir_data::db::UnitOfWork;
+use ymir_module_loader::workers::BackgroundWorker;
 
 use crate::entities::envelope::{DeliveryClass, EventEnvelope};
 use crate::services::event_sink::EventSinkTrait;
@@ -58,7 +59,10 @@ impl AsyncTelemetrySink {
         if self.tx.try_send(envelope).is_err() {
             let count = self.dropped.fetch_add(1, Ordering::Relaxed) + 1;
             if count == 1 || count.is_multiple_of(256) {
-                warn!(dropped = count, "Telemetry event queue full or closed; dropping event");
+                warn!(
+                    dropped = count,
+                    "Telemetry event queue full or closed; dropping event"
+                );
             }
         }
     }
@@ -83,6 +87,70 @@ impl EventSinkTrait for AsyncTelemetrySink {
                 DeliveryClass::TelemetryStream => self.enqueue_telemetry(envelope),
                 DeliveryClass::AuditDurable => audit.push(envelope),
             }
+        }
+        if audit.is_empty() {
+            Ok(())
+        } else {
+            self.inner.emit_envelopes(audit).await
+        }
+    }
+
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        let scoped_inner = self.inner.within(uow)?;
+        let telem_buffer: Arc<Mutex<Vec<EventEnvelope>>> = Arc::new(Mutex::new(Vec::new()));
+        let commit_buffer = telem_buffer.clone();
+        let tx = self.tx.clone();
+        uow.on_commit(move || {
+            let drained = std::mem::take(
+                &mut *commit_buffer
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner()),
+            );
+            for envelope in drained {
+                let _ = tx.try_send(envelope);
+            }
+        });
+        Some(Arc::new(ScopedAsyncTelemetrySink {
+            inner: scoped_inner,
+            telem_buffer,
+        }))
+    }
+}
+
+struct ScopedAsyncTelemetrySink {
+    inner: Arc<dyn EventSinkTrait>,
+    telem_buffer: Arc<Mutex<Vec<EventEnvelope>>>,
+}
+
+#[async_trait]
+impl EventSinkTrait for ScopedAsyncTelemetrySink {
+    async fn emit_envelope(&self, envelope: EventEnvelope) -> Outcome<()> {
+        match envelope.delivery_class {
+            DeliveryClass::TelemetryStream => {
+                self.telem_buffer
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+                    .push(envelope);
+                Ok(())
+            }
+            DeliveryClass::AuditDurable => self.inner.emit_envelope(envelope).await,
+        }
+    }
+
+    async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
+        let mut audit = Vec::new();
+        let mut telem = Vec::new();
+        for envelope in envelopes {
+            match envelope.delivery_class {
+                DeliveryClass::TelemetryStream => telem.push(envelope),
+                DeliveryClass::AuditDurable => audit.push(envelope),
+            }
+        }
+        if !telem.is_empty() {
+            self.telem_buffer
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .extend(telem);
         }
         if audit.is_empty() {
             Ok(())

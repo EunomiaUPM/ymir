@@ -19,10 +19,10 @@
 
 use serde::Serialize;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_oauth::Owner;
-use ymir_http::telemetry::TraceParent;
 use ymir_core::types::oauth::UserTrait;
 use ymir_core::types::participants::Visibility;
+use ymir_http::telemetry::TraceParent;
+use ymir_oauth::Owner;
 
 use crate::entities::envelope::{
     DeliveryClass, EntityRef, EventActor, EventAttestation, EventCategory, EventEnvelope,

@@ -91,6 +91,13 @@ pub enum Errors {
         source: Option<AnyError>,
         backtrace: Box<Backtrace>,
     },
+    /// Write conflicts with existing state or optimistic concurrency version expectations.
+    ConflictError {
+        info: Box<ErrorInfo>,
+        reason: String,
+        source: Option<AnyError>,
+        backtrace: Box<Backtrace>,
+    },
     /// Client identity is authenticated but lacks required access privileges for the resource.
     ForbiddenError {
         info: Box<ErrorInfo>,
@@ -153,6 +160,7 @@ impl Display for Errors {
             Errors::MissingResourceError { info, .. } => write!(f, "{}\n", info.message),
             Errors::FormatError { info, .. } => write!(f, "{}\n", info.message),
             Errors::UnauthorizedError { info, .. } => write!(f, "{}\n", info.message),
+            Errors::ConflictError { info, .. } => write!(f, "{}\n", info.message),
             Errors::ForbiddenError { info, .. } => write!(f, "{}\n", info.message),
             Errors::SecurityError { info, .. } => write!(f, "{}\n", info.message),
             Errors::DatabaseError { info, .. } => write!(f, "{}\n", info.message),

@@ -22,9 +22,9 @@ use sea_orm::{
 };
 
 use crate::entities::shared::registered_dataset;
-use ymir_core::errors::{Errors, Outcome};
 use crate::repo::postgres::IntoOverwriteActive;
 use crate::repo::traits::shared::RegisteredDatasetRepoTrait;
+use ymir_core::errors::{Errors, Outcome};
 
 const UPSERT_BATCH_SIZE: usize = 500;
 
@@ -68,10 +68,16 @@ impl RegisteredDatasetRepoTrait for RegisteredDatasetPostgresRepo {
     async fn replace_all(&self, datasets: Vec<registered_dataset::Model>) -> Outcome<()> {
         let fail = |e| Errors::db("Unable to replace the registered datasets").with_source(e);
         let txn = self.db.begin().await.map_err(fail)?;
-        registered_dataset::Entity::delete_many().exec(&txn).await.map_err(fail)?;
+        registered_dataset::Entity::delete_many()
+            .exec(&txn)
+            .await
+            .map_err(fail)?;
         if !datasets.is_empty() {
             let rows = datasets.into_iter().map(IntoOverwriteActive::into_active);
-            registered_dataset::Entity::insert_many(rows).exec(&txn).await.map_err(fail)?;
+            registered_dataset::Entity::insert_many(rows)
+                .exec(&txn)
+                .await
+                .map_err(fail)?;
         }
         txn.commit().await.map_err(fail)
     }

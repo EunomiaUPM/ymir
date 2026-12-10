@@ -26,7 +26,8 @@ pub const ISSUER: VcType = VcType::from_static("gx:Issuer");
 /// `gx:LabelCredential`.
 pub const LABEL: VcType = VcType::from_static("gx:LabelCredential");
 /// `gx:ParticipantComplianceCredential`: the label without a level, read like [`LABEL`].
-pub const PARTICIPANT_COMPLIANCE: VcType = VcType::from_static("gx:ParticipantComplianceCredential");
+pub const PARTICIPANT_COMPLIANCE: VcType =
+    VcType::from_static("gx:ParticipantComplianceCredential");
 
 pub const COUNTRY_COMPANY_NUMBER: VcType = VcType::from_static("gx:CountryCompanyNumber");
 pub const EORI: VcType = VcType::from_static("gx:EORI");
@@ -37,13 +38,29 @@ pub const TAX_ID: VcType = VcType::from_static("gx:TaxID");
 pub const VAT_ID: VcType = VcType::from_static("gx:VatID");
 
 /// The registration numbers a Gaia-X Notary issues.
-pub const REGISTRATION_NUMBERS: [VcType; 7] =
-    [VAT_ID, COUNTRY_COMPANY_NUMBER, LEI_CODE, TAX_ID, LOCAL_REGISTRATION_NUMBER, EORI, EUID];
+pub const REGISTRATION_NUMBERS: [VcType; 7] = [
+    VAT_ID,
+    COUNTRY_COMPANY_NUMBER,
+    LEI_CODE,
+    TAX_ID,
+    LOCAL_REGISTRATION_NUMBER,
+    EORI,
+    EUID,
+];
 
 /// Every Gaia-X type this crate knows.
 pub const ALL: [VcType; 11] = [
-    COUNTRY_COMPANY_NUMBER, EORI, EUID, LEI_CODE, LOCAL_REGISTRATION_NUMBER, TAX_ID, VAT_ID,
-    LEGAL_PERSON, ISSUER, LABEL, PARTICIPANT_COMPLIANCE,
+    COUNTRY_COMPANY_NUMBER,
+    EORI,
+    EUID,
+    LEI_CODE,
+    LOCAL_REGISTRATION_NUMBER,
+    TAX_ID,
+    VAT_ID,
+    LEGAL_PERSON,
+    ISSUER,
+    LABEL,
+    PARTICIPANT_COMPLIANCE,
 ];
 
 /// Whether `vc_type` is a registration number (`gx:VatID`, `gx:LeiCode`…).

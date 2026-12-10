@@ -30,7 +30,7 @@ pub use subscriptions::SubscriptionsRouter;
 use ymir_oauth::OauthHttpMiddleware;
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 
-use crate::routes as routes;
+use crate::routes;
 use crate::services::event_bus::EventBus;
 use crate::services::event_sink::EventSinkTrait;
 

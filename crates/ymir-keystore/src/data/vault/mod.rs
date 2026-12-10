@@ -21,8 +21,7 @@ use std::sync::Arc;
 use futures_util::future::try_join_all;
 use serde_json::Value;
 use ymir_core::errors::Outcome;
-use ymir_vault::VaultService;
-use ymir_vault::VaultTrait;
+use ymir_vault::{VaultService, VaultTrait};
 
 use crate::data::repo::secrets::SecretRepoTrait;
 use crate::entities::commands::{EditSecretCommand, NewSecretCommand};
@@ -31,8 +30,32 @@ use crate::entities::filters::PrefixFilter;
 use crate::entities::key::Key;
 use crate::entities::secret_value::SecretValue;
 
+/// Object-safe Vault KV2 operations required by `VaultSecretRepo`.
+#[mockall::automock]
+#[async_trait::async_trait]
+pub trait SecretBackendTrait: Send + Sync + 'static {
+    async fn read_secret_map(&self, path: &str) -> Outcome<HashMap<String, Value>>;
+    async fn write_secret_map(&self, path: &str, secret: &HashMap<String, Value>) -> Outcome<()>;
+    async fn delete_secret_path(&self, path: &str) -> Outcome<()>;
+}
+
+#[async_trait::async_trait]
+impl SecretBackendTrait for VaultService {
+    async fn read_secret_map(&self, path: &str) -> Outcome<HashMap<String, Value>> {
+        self.read(None, path).await
+    }
+
+    async fn write_secret_map(&self, path: &str, secret: &HashMap<String, Value>) -> Outcome<()> {
+        self.write(None, path, secret).await
+    }
+
+    async fn delete_secret_path(&self, path: &str) -> Outcome<()> {
+        self.delete(None, path).await
+    }
+}
+
 pub struct VaultSecretRepo {
-    vault_service: Arc<VaultService>,
+    backend: Arc<dyn SecretBackendTrait>,
     repo: Arc<dyn SecretRepoTrait>,
 }
 
@@ -42,25 +65,37 @@ impl VaultSecretRepo {
             matches!(*vault_service, VaultService::Real(_)),
             "VaultService must be Real for VaultSecretRepo"
         );
-        Self {
-            vault_service,
-            repo,
-        }
+        Self::with_backend(vault_service, repo)
+    }
+
+    pub fn with_backend(
+        backend: Arc<dyn SecretBackendTrait>,
+        repo: Arc<dyn SecretRepoTrait>,
+    ) -> Self {
+        Self { backend, repo }
+    }
+
+    fn vault_path(user_id: &str, key: &Key) -> String {
+        format!("{}/{}", user_id, key.as_str().trim_start_matches('/'))
     }
 
     async fn vault_read(&self, user_id: &str, key: &Key) -> Outcome<SecretValue> {
-        let vault_path = format!("{}/{}", user_id, key.as_str().trim_start_matches('/'));
-        let map: HashMap<String, serde_json::Value> =
-            self.vault_service.read(None, &vault_path).await?;
-        let inner = map.get("value").cloned().unwrap_or(serde_json::Value::Null);
+        let path = Self::vault_path(user_id, key);
+        let map = self.backend.read_secret_map(&path).await?;
+        let inner = map.get("value").cloned().unwrap_or(Value::Null);
         Ok(SecretValue::new(inner))
     }
 
     async fn vault_write(&self, user_id: &str, key: &Key, value: &SecretValue) -> Outcome<()> {
-        let vault_path = format!("{}/{}", user_id, key.as_str().trim_start_matches('/'));
+        let path = Self::vault_path(user_id, key);
         let mut map = HashMap::new();
         map.insert("value".to_string(), value.expose().clone());
-        self.vault_service.write(None, &vault_path, &map).await
+        self.backend.write_secret_map(&path, &map).await
+    }
+
+    async fn vault_delete(&self, user_id: &str, key: &Key) -> Outcome<()> {
+        let path = Self::vault_path(user_id, key);
+        self.backend.delete_secret_path(&path).await
     }
 
     async fn hydrate(&self, entries: Vec<SecretEntry>) -> Outcome<Vec<SecretEntry>> {
@@ -81,8 +116,8 @@ impl VaultSecretRepo {
 impl SecretRepoTrait for VaultSecretRepo {
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn get_all_secrets(&self, filter: &PrefixFilter) -> Outcome<Vec<SecretEntry>> {
-        let entries = self.repo.get_all_secrets(filter).await?;
-        self.hydrate(entries).await
+        // Listings only expose masked values (`*****`), avoiding N+1 Vault round-trips.
+        self.repo.get_all_secrets(filter).await
     }
 
     #[tracing::instrument(level = "debug", skip_all, err)]
@@ -114,11 +149,21 @@ impl SecretRepoTrait for VaultSecretRepo {
         user_id: &str,
         new_model: &NewSecretCommand,
     ) -> Outcome<SecretEntry> {
-        self.vault_write(user_id, &new_model.key, &new_model.value)
-            .await?;
+        // DB first: rejects duplicates (409) before writing Vault; compensates DB row on Vault failure.
         let mut entry_model = new_model.clone();
         entry_model.value = SecretValue::new(Value::String("vault".to_string()));
-        self.repo.create_secret(user_id, &entry_model).await
+        let created = self.repo.create_secret(user_id, &entry_model).await?;
+        if let Err(err) = self
+            .vault_write(user_id, &new_model.key, &new_model.value)
+            .await
+        {
+            let _ = self.repo.delete_secret(user_id, &new_model.key).await;
+            return Err(err);
+        }
+        Ok(Entry {
+            metadata: created.metadata,
+            value: new_model.value.clone(),
+        })
     }
 
     #[tracing::instrument(level = "debug", skip_all, err)]
@@ -128,7 +173,6 @@ impl SecretRepoTrait for VaultSecretRepo {
         key: &Key,
         edit_model: &EditSecretCommand,
     ) -> Outcome<SecretEntry> {
-        // DB first: validates version conflict before touching vault
         let mut entry_model = edit_model.clone();
         entry_model.value = SecretValue::new(Value::String("vault".to_string()));
         let entry = self.repo.put_secret(user_id, key, &entry_model).await?;
@@ -141,6 +185,7 @@ impl SecretRepoTrait for VaultSecretRepo {
 
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn delete_secret(&self, user_id: &str, key: &Key) -> Outcome<()> {
-        self.repo.delete_secret(user_id, key).await
+        self.repo.delete_secret(user_id, key).await?;
+        self.vault_delete(user_id, key).await
     }
 }

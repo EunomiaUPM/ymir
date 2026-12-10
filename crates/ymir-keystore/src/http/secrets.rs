@@ -21,17 +21,17 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
-use ymir_core::types::oauth::UserInfo;
 use ymir_core::errors::AppResult;
+use ymir_core::types::oauth::UserInfo;
 
 use crate::entities::commands::{EditSecretCommand, NewSecretCommand};
 use crate::entities::filters::PrefixFilter;
 use crate::entities::key::Key;
+use crate::routes;
 use crate::services::secrets::SecretStore;
 use crate::services::secrets::views::{SecretView, VersionResponse};
 use ymir_core::types::jsonld::JsonLd;
 use ymir_data::query::QuerySpec;
-use crate::routes;
 
 #[derive(Clone)]
 pub struct SecretRouter {
@@ -61,7 +61,12 @@ impl SecretRouter {
         Query(params): Query<PrefixQuery>,
     ) -> AppResult<Json<Vec<JsonLd<SecretView>>>> {
         let items = state.service.list(&user, &params.filter).await?;
-        Ok(Json(items.into_iter().map(|item| JsonLd(SecretView::from(item))).collect()))
+        Ok(Json(
+            items
+                .into_iter()
+                .map(|item| JsonLd(SecretView::from(item)))
+                .collect(),
+        ))
     }
 
     async fn create(
@@ -69,6 +74,7 @@ impl SecretRouter {
         user: UserInfo,
         Json(JsonLd(cmd)): Json<JsonLd<NewSecretCommand>>,
     ) -> AppResult<(StatusCode, Json<JsonLd<SecretView>>)> {
+        super::ensure_user_key_writable(&user, &cmd.key)?;
         let entry = state.service.create(&user, &cmd).await?;
         Ok((StatusCode::CREATED, Json(JsonLd(SecretView::from(entry)))))
     }
@@ -90,6 +96,7 @@ impl SecretRouter {
         Json(JsonLd(cmd)): Json<JsonLd<EditSecretCommand>>,
     ) -> AppResult<Json<JsonLd<VersionResponse>>> {
         let key = Key::new(format!("/{key}"))?;
+        super::ensure_user_key_writable(&user, &key)?;
         let version = state.service.update(&user, &key, &cmd).await?;
         Ok(Json(JsonLd(VersionResponse::from(version))))
     }
@@ -100,6 +107,7 @@ impl SecretRouter {
         Path(key): Path<String>,
     ) -> AppResult<StatusCode> {
         let key = Key::new(format!("/{key}"))?;
+        super::ensure_user_key_writable(&user, &key)?;
         state.service.delete(&user, &key).await?;
         Ok(StatusCode::NO_CONTENT)
     }

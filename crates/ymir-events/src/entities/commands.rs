@@ -26,8 +26,8 @@ use ymir_core::secret::Secret;
 use ymir_core::types::participants::Visibility;
 
 use crate::entities::envelope::{
-    DeliveryClass, EntityRef, EventActor, EventCategory, EventEnvelope, EventOutcome, EventSeverity,
-    EventSource, FlowRefs,
+    DeliveryClass, EntityRef, EventActor, EventCategory, EventEnvelope, EventOutcome,
+    EventSeverity, EventSource, FlowRefs,
 };
 use crate::entities::subscription::WebhookDeliveryFormat;
 

@@ -21,8 +21,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use ymir_vc::{VcFormat, VcRequirement, VcType};
 use ymir_core::utils::OneOrMany;
+use ymir_vc::{VcFormat, VcRequirement, VcType};
 
 /// A DCQL query (§6): the credentials requested and, optionally, which combinations of them
 /// satisfy the request.
@@ -90,7 +90,10 @@ impl DcqlQuery {
         for requirement in requirements {
             let options = match requirement {
                 VcRequirement::AnyOf(types) => {
-                    vec![vec![Self::add(&mut credentials, CredentialQuery::for_alternatives(types))]]
+                    vec![vec![Self::add(
+                        &mut credentials,
+                        CredentialQuery::for_alternatives(types),
+                    )]]
                 }
                 VcRequirement::OneOf { one_of } => one_of
                     .iter()
@@ -102,9 +105,14 @@ impl DcqlQuery {
                     })
                     .collect(),
             };
-            sets.push(CredentialSetQuery { options, required: true });
+            sets.push(CredentialSetQuery {
+                options,
+                required: true,
+            });
         }
-        let packages = requirements.iter().any(|r| matches!(r, VcRequirement::OneOf { .. }));
+        let packages = requirements
+            .iter()
+            .any(|r| matches!(r, VcRequirement::OneOf { .. }));
         Self {
             credentials,
             credential_sets: packages.then_some(sets),
@@ -156,7 +164,13 @@ impl CredentialQuery {
     pub fn id_for(type_name: &str) -> String {
         type_name
             .chars()
-            .map(|c| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' })
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || c == '_' || c == '-' {
+                    c
+                } else {
+                    '_'
+                }
+            })
             .collect()
     }
 

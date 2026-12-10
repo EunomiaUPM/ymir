@@ -18,8 +18,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::traits::VerifyReqConfigTrait;
-use ymir_vc::VcRequirement;
 use ymir_oid4vc::verification::RequestPassing;
+use ymir_vc::VcRequirement;
 
 /// Verification compliance matrix specifying required credential parameters and trust anchors.
 #[derive(Deserialize, Serialize, Clone, Debug)]
@@ -35,7 +35,7 @@ pub struct VerifyReqConfig {
     /// (an option of several types needs all of them).
     pub vcs_requested: Vec<VcRequirement>,
     #[serde(default)]
-    pub request_passing: RequestPassing
+    pub request_passing: RequestPassing,
 }
 
 /// GNAP clients that present a certificate instead of credentials.

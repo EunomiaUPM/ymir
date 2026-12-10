@@ -18,9 +18,9 @@
 //! Dead letter queue repository.
 
 use async_trait::async_trait;
-use ymir_oauth::OwnerScope;
 use thiserror::Error;
 use ymir_core::errors::{Outcome, RepoIntoErrors};
+use ymir_oauth::OwnerScope;
 
 use crate::entities::dead_letter::DeadLetterRecord;
 use crate::entities::queries::DeadLetterFilter;

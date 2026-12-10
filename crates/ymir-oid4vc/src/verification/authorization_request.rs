@@ -15,12 +15,12 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::verification::{DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, REDIRECT_URI_PREFIX};
+use crate::verification::{DcqlQuery, RequestObjectPayload};
 use url::Url;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::verification::{DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, REDIRECT_URI_PREFIX};
-use ymir_crypto::jwt::Jwt;
-use crate::verification::{DcqlQuery, RequestObjectPayload};
 use ymir_crypto::Verified;
+use ymir_crypto::jwt::Jwt;
 
 use super::{PresentationRequest, Requested, VerifierProof};
 use ymir_core::utils::get_query_param;
@@ -268,7 +268,10 @@ mod tests {
     /// The client must be the response URI itself.
     #[test]
     fn refuses_a_client_other_than_the_response_uri() {
-        let uri = uri("redirect_uri:http://elsewhere", "http://verifier/verify/s-1");
+        let uri = uri(
+            "redirect_uri:http://elsewhere",
+            "http://verifier/verify/s-1",
+        );
         assert!(AuthorizationRequest::parse(&uri).is_err());
     }
 }

@@ -27,30 +27,30 @@ use urlencoding::encode;
 
 use super::super::VerifierTrait;
 use super::VerifierConfig;
-use ymir_crypto::capabilities::{Signer, Verifier};
-use ymir_config::traits::HostsConfigTrait;
-use ymir_config::types::HostType;
-use ymir_data::entities::received::verification::{Model, Plan};
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_http::routes::{base, fill, verifier};
-use ymir_vault::{VaultService, VaultTrait};
 use crate::gaiax::with_legal_person;
 use crate::validators::{PresentedVc, check_bindings, validate_nonce, validate_vp_holder};
+use ymir_config::traits::HostsConfigTrait;
+use ymir_config::types::HostType;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_crypto::PemHelper;
+use ymir_crypto::Verified;
+use ymir_crypto::capabilities::{Signer, Verifier};
 use ymir_crypto::dids::Did;
 use ymir_crypto::jwt::{Jwt, JwtClaims, JwtHeaderTrait};
 use ymir_crypto::keys::{Alg, PrivateKey, SigningCtx};
-use ymir_crypto::PemHelper;
-use ymir_oid4vc::verification::vp_def::VPDef;
-use ymir_vc::{VcFormat, VcRequirement};
+use ymir_data::entities::received::verification::{Model, Plan};
+use ymir_http::routes::{base, fill, verifier};
 use ymir_oid4vc::verification::request_object::SELF_ISSUED_AUDIENCE;
+use ymir_oid4vc::verification::vp_def::VPDef;
 use ymir_oid4vc::verification::{
     CredentialQuery, DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, DcqlQuery, REDIRECT_URI_PREFIX,
     RequestObjectPayload, RequestPassing, VerificationStatus,
 };
-use ymir_vc::vps::VpPayload;
-use ymir_wallet_client::types::Identity;
+use ymir_vault::{VaultService, VaultTrait};
 use ymir_vc::Rejection;
-use ymir_crypto::Verified;
+use ymir_vc::vps::VpPayload;
+use ymir_vc::{VcFormat, VcRequirement};
+use ymir_wallet_client::types::Identity;
 
 /// How long a served Request Object stays valid.
 const REQUEST_OBJECT_TTL_SECS: i64 = 300;
@@ -203,7 +203,11 @@ impl VerifierTrait for VerifierService {
 
     /// Every presentation of the `vp_token` is verified; the first one is returned (they all
     /// come from the same holder).
-    async fn verify_all(&self, model: &mut Model, vp_token: &str) -> Outcome<Verified<Jwt<VpPayload>>> {
+    async fn verify_all(
+        &self,
+        model: &mut Model,
+        vp_token: &str,
+    ) -> Outcome<Verified<Jwt<VpPayload>>> {
         info!("Verifying all");
 
         let result = self.verify_vp_token(model, vp_token).await;
@@ -265,7 +269,13 @@ impl VerifierService {
         for credential in queries_to_check(&query, &presentations)? {
             for presentation in answers_to(credential, &presentations)? {
                 let vp = self
-                    .verify_presentation(model, &client_id, credential, presentation, &mut presented)
+                    .verify_presentation(
+                        model,
+                        &client_id,
+                        credential,
+                        presentation,
+                        &mut presented,
+                    )
                     .await?;
                 check_same_holder(vps.first(), &vp)?;
                 vps.push(vp);
@@ -390,10 +400,16 @@ fn queries_to_check<'a>(
     let answered = |id: &String| presentations.get(id).is_some_and(|vps| !vps.is_empty());
     for set in sets.iter().filter(|set| set.required) {
         if !set.options.iter().any(|option| option.iter().all(answered)) {
-            return Err(Rejection::CredentialMissing.error(format!("credential set {:?}", set.options)));
+            return Err(
+                Rejection::CredentialMissing.error(format!("credential set {:?}", set.options))
+            );
         }
     }
-    Ok(query.credentials.iter().filter(|q| answered(&q.id)).collect())
+    Ok(query
+        .credentials
+        .iter()
+        .filter(|q| answered(&q.id))
+        .collect())
 }
 
 /// The presentations answering `credential`: required, and only one unless the query allows

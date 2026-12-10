@@ -23,8 +23,8 @@ use std::str::FromStr;
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use ymir_oauth::Owner;
 use ymir_core::secret::Secret;
+use ymir_oauth::Owner;
 
 use crate::entities::topic::Topic;
 use crate::entities::topic_pattern::TopicPattern;

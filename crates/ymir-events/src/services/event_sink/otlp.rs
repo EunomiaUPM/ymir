@@ -184,7 +184,8 @@ impl OtlpEventSink {
 #[async_trait]
 impl EventSinkTrait for OtlpEventSink {
     async fn emit_envelope(&self, envelope: EventEnvelope) -> Outcome<()> {
-        if !self.config.enabled || envelope.severity < EventSeverity::from(self.config.min_severity) {
+        if !self.config.enabled || envelope.severity < EventSeverity::from(self.config.min_severity)
+        {
             return Ok(());
         }
         let logger = self.provider.logger(self.scope_name);

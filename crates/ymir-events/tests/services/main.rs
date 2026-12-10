@@ -23,6 +23,7 @@ mod support;
 
 mod dispatcher;
 mod event_bus;
+mod outbox;
 mod retry_policy;
 mod retry_worker;
 mod sinks;

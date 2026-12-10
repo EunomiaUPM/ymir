@@ -17,9 +17,9 @@
 
 //! Pagination request configuration and bounds validation.
 
+use crate::listing::{Keyset, ListPage, SortDirection};
 use serde::{Deserialize, Serialize};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::listing::{Keyset, ListPage, SortDirection};
 
 use super::{Cursor, Sort};
 

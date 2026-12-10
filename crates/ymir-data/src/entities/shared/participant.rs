@@ -16,11 +16,11 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
-use ymir_core::types::participants::ParticipantType;
 use chrono::{DateTime, Utc};
 use sea_orm::entity::prelude::*;
 use sea_orm::{ActiveValue, DeriveEntityModel};
 use serde::{Deserialize, Serialize};
+use ymir_core::types::participants::ParticipantType;
 
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "participants")]

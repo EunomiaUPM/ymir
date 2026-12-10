@@ -26,7 +26,7 @@ use axum::http::header::AUTHORIZATION;
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::get;
-use axum::{middleware, Json, Router};
+use axum::{Json, Router, middleware};
 use serde_json::Map;
 use tower::ServiceExt;
 use ymir_core::errors::{Errors, Outcome};
@@ -239,18 +239,27 @@ fn user_token_header_wins_over_authorization() {
         .header(AUTHORIZATION, "Bearer peer_gnap_token")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(OauthHttpMiddleware::extract_token(&both).as_deref(), Some("user_jwt"));
+    assert_eq!(
+        OauthHttpMiddleware::extract_token(&both).as_deref(),
+        Some("user_jwt")
+    );
 
     let only_bearer = Request::builder()
         .header(AUTHORIZATION, "Bearer user_jwt")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(OauthHttpMiddleware::extract_token(&only_bearer).as_deref(), Some("user_jwt"));
+    assert_eq!(
+        OauthHttpMiddleware::extract_token(&only_bearer).as_deref(),
+        Some("user_jwt")
+    );
 
     let blank = Request::builder()
         .header(USER_TOKEN_HEADER, "  ")
         .header(AUTHORIZATION, "Bearer user_jwt")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(OauthHttpMiddleware::extract_token(&blank).as_deref(), Some("user_jwt"));
+    assert_eq!(
+        OauthHttpMiddleware::extract_token(&blank).as_deref(),
+        Some("user_jwt")
+    );
 }

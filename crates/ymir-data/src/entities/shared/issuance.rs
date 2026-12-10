@@ -16,13 +16,13 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
-use ymir_core::types::oauth::RolePath;
-use ymir_oid4vc::issuance::build_ctx::BuildCtx;
-use ymir_vc::VcTypeConfig;
-use ymir_core::utils::create_opaque_token;
 use sea_orm::ActiveValue;
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use ymir_core::types::oauth::RolePath;
+use ymir_core::utils::create_opaque_token;
+use ymir_oid4vc::issuance::build_ctx::BuildCtx;
+use ymir_vc::VcTypeConfig;
 
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "issuance")]

@@ -24,15 +24,14 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use ymir_config::traits::DatabaseConfigTrait;
-use ymir_core::errors::{Errors, Outcome};
-
 use crate::errors::VaultErrors;
 use crate::example::{or_example, stored};
 use crate::{DbPoolConnector, VaultTrait};
+use ymir_config::traits::DatabaseConfigTrait;
+use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::secrets::{DbSecrets, StringHelper};
-use ymir_crypto::PemHelper;
 use ymir_core::utils::{expect_from_env, read, read_json, write_json};
+use ymir_crypto::PemHelper;
 
 /// Sandbox Vault service backed by the local filesystem.
 ///
@@ -49,10 +48,14 @@ impl FakeVaultService {
             .map_err(|e| Errors::vault("VAULT_PATH env var not set").with_source(e))?;
         let db_path = std::env::var("VAULT_APP_DB")
             .map_err(|e| Errors::vault("VAULT_APP_DB env var not set").with_source(e))?;
-        Ok(FakeVaultService {
-            path: PathBuf::from(path),
-            db_path,
-        })
+        Ok(Self::from_paths(path, db_path))
+    }
+
+    pub fn from_paths(path: impl Into<PathBuf>, db_path: impl Into<String>) -> Self {
+        FakeVaultService {
+            path: path.into(),
+            db_path: db_path.into(),
+        }
     }
 }
 
@@ -77,9 +80,18 @@ impl VaultTrait for FakeVaultService {
     where
         T: Serialize + Send + Sync,
     {
-        // let path = self.path.join(path);
         let path = self.path.join(stored(path));
         write_json(path, secret)
+    }
+
+    async fn delete(&self, _mount: Option<&str>, path: &str) -> Outcome<()> {
+        let target = self.path.join(stored(path));
+        if target.exists() {
+            std::fs::remove_file(&target).map_err(|e| {
+                Errors::vault(format!("Error deleting fake vault secret at {}", target.display())).with_source(e)
+            })?;
+        }
+        Ok(())
     }
 
     async fn write_all_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()> {

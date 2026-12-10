@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::{Errors, Outcome};
 use crate::repo::postgres::IntoOverwriteActive;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
@@ -23,6 +22,7 @@ use sea_orm::{
     ActiveModelBehavior, ActiveModelTrait, DatabaseConnection, EntityTrait, IntoActiveModel,
     PrimaryKeyTrait, QuerySelect, Select,
 };
+use ymir_core::errors::{Errors, Outcome};
 
 /// Structural Mixin for automated Sea-ORM Postgres CRUD execution.
 ///

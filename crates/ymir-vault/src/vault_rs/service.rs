@@ -30,15 +30,14 @@ use vaultrs::client::{VaultClient, VaultClientSettings, VaultClientSettingsBuild
 use vaultrs::kv2;
 use vaultrs::sys::mount;
 
-use ymir_config::traits::DatabaseConfigTrait;
-use ymir_core::errors::{Errors, Outcome};
-
 use crate::errors::VaultErrors;
 use crate::example::{or_example, stored};
 use crate::{DbPoolConnector, VaultTrait};
+use ymir_config::traits::DatabaseConfigTrait;
+use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::secrets::{DbSecrets, StringHelper};
-use ymir_crypto::PemHelper;
 use ymir_core::utils::{expect_from_env, read, read_json};
+use ymir_crypto::PemHelper;
 
 /// Production Vault service backed by HashiCorp Vault.
 ///
@@ -94,8 +93,7 @@ impl VaultTrait for RealVaultService {
         let path = stored(path);
         kv2::read(&*self.client, mount, path).await.map_err(|e| {
             Errors::vault(
-                format!("Error reading from vault at {mount}/{path}"),
-            ).with_source(e)
+                format!("Error reading from vault at {mount}/{path}")).with_source(e)
         })
     }
     async fn write<T>(&self, mount: Option<&str>, path: &str, secret: &T) -> Outcome<()>
@@ -108,11 +106,20 @@ impl VaultTrait for RealVaultService {
             .await
             .map_err(|e| {
                 Errors::vault(
-                    format!("Error writing to vault at {mount}/{path}"),
-                ).with_source(e)
+                    format!("Error writing to vault at {mount}/{path}")).with_source(e)
             })?;
 
         Ok(())
+    }
+
+    async fn delete(&self, mount: Option<&str>, path: &str) -> Outcome<()> {
+        let mount = mount.unwrap_or(&self.mount);
+        let path = stored(path);
+        kv2::delete_metadata(&*self.client, mount, path)
+            .await
+            .map_err(|e| {
+                Errors::vault(format!("Error deleting from vault at {mount}/{path}")).with_source(e)
+            })
     }
 
     async fn write_all_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()> {
@@ -159,8 +166,7 @@ impl VaultTrait for RealVaultService {
                 .await
                 .map_err(|e| {
                     Errors::vault(
-                        format!("Error creating mount '{}'", self.mount),
-                    ).with_source(e)
+                        format!("Error creating mount '{}'", self.mount)).with_source(e)
                 })?;
 
             info!("Mount '{}' created successfully", self.mount);

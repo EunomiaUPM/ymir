@@ -16,15 +16,15 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
+use chrono::{DateTime, Utc};
+use sea_orm::ActiveValue;
+use sea_orm::entity::prelude::*;
+use serde::{Deserialize, Serialize};
 use ymir_core::errors::Outcome;
 use ymir_oid4vc::verification::{
     AuthorizationRequest, DIRECT_POST, DefinitionSource, Draft20Request, RequestReference,
     VerificationStatus,
 };
-use chrono::{DateTime, Utc};
-use sea_orm::ActiveValue;
-use sea_orm::entity::prelude::*;
-use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "sent_verifications")]

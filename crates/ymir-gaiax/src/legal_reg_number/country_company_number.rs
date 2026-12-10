@@ -24,7 +24,10 @@ pub struct CountryCompanyNumber {
     #[serde(rename = "gx:countryCompanyNumber")]
     pub country_company_number: String,
     /// The numbering scheme, unique within the country.
-    #[serde(rename = "gx:companyNumberQualifier", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "gx:companyNumberQualifier",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub company_number_qualifier: Option<String>,
     #[serde(rename = "gx:countryCode")]
     pub country_code: String,

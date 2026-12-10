@@ -19,10 +19,10 @@
 
 use chrono::{DateTime, Utc};
 
-use ymir_gnap::GrantStatus;
-use ymir_gnap::grant_request::GrantKind;
 use ymir_core::types::oauth::{RolePath, UserInfo};
 use ymir_core::types::participants::ParticipantType;
+use ymir_gnap::GrantStatus;
+use ymir_gnap::grant_request::GrantKind;
 
 /// Order a listing runs in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

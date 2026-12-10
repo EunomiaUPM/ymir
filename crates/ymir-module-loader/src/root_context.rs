@@ -19,16 +19,16 @@
 
 use std::sync::Arc;
 
+use sea_orm::DatabaseConnection;
 use ymir_core::errors::Outcome;
 use ymir_vault::VaultTrait;
 use ymir_vault::global::VaultService;
-use sea_orm::DatabaseConnection;
 
 use ymir_config::traits::{ConnectionConfigTrait, EventsConfigTrait, OauthConfigTrait};
 use ymir_config::types::{CommonConfig, EventNodeIdentity, EventsConfig};
+use ymir_http::telemetry::Telemetry;
 use ymir_oauth::OauthConfigValidator;
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
-use ymir_http::telemetry::Telemetry;
 
 /// One vault, one DB pool, one token validator and event pipeline settings for the whole process.
 #[derive(Clone)]
@@ -47,7 +47,10 @@ impl RootContext {
         let db = vault.get_db_connection(common).await?;
         let events_config = common.events().clone();
         let default_service = Telemetry::service_name().unwrap_or_else(|| "ymir-agent".to_string());
-        let node_identity = Arc::new(EventNodeIdentity::from_config(&events_config, &default_service));
+        let node_identity = Arc::new(EventNodeIdentity::from_config(
+            &events_config,
+            &default_service,
+        ));
         Ok(Self {
             validator: common.oauth().validator(common.connection().is_prod)?,
             vault,

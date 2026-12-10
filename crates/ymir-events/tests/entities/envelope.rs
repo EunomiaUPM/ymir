@@ -20,7 +20,6 @@
 use std::sync::Arc;
 
 use ymir_config::types::{EventNodeIdentity, EventsConfig};
-use ymir_oauth::Owner;
 use ymir_core::types::participants::Visibility;
 use ymir_events::schemas::dataspace::{
     DataAccessPayload, ObligationExecutionPayload, PolicyDecisionOutcome, PolicyDecisionPayload,
@@ -34,6 +33,7 @@ use ymir_events::{
     DeliveryClass, EventAttestation, EventCategory, EventContext, EventEnvelope, EventOutcome,
     EventPayload, EventSeverity, EventSource, WebhookDeliveryFormat,
 };
+use ymir_oauth::Owner;
 
 fn test_owner() -> Owner {
     Owner::new(
@@ -92,7 +92,9 @@ fn typed_payloads_populate_canonical_categories_outcomes_and_flow_refs() {
         peer_participant_id: None,
         peer_participant_nick: Some("peer-1".to_string()),
         vc_types: vec!["ParticipantVC".to_string()],
-        token_fingerprint: Some(IdentityGrantPayload::fingerprint_token("secret-token-value")),
+        token_fingerprint: Some(IdentityGrantPayload::fingerprint_token(
+            "secret-token-value",
+        )),
         expires_at: None,
         reason: Some("signature invalid".to_string()),
     };
@@ -296,11 +298,8 @@ fn webhook_delivery_format_parses_aliases() {
 #[test]
 fn context_attestation_populates_integrity_without_exposing_raw_material() {
     let raw_jwt = "eyJhbGciOiJFZERTQSJ9.super-secret-vp-claims.sig-bytes";
-    let attestation = EventAttestation::from_material_digest(
-        "jwt_vp_json",
-        "did:web:holder.example",
-        raw_jwt,
-    );
+    let attestation =
+        EventAttestation::from_material_digest("jwt_vp_json", "did:web:holder.example", raw_jwt);
     assert_eq!(attestation.format, "jwt_vp_json");
     assert_eq!(attestation.signer_did, "did:web:holder.example");
     assert!(attestation.signature.starts_with("sha256:"));

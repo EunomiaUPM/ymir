@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use serde::{Deserialize, Serialize};
-use crate::verification::vp_def::VPDef;
 use crate::verification::DcqlQuery;
+use crate::verification::vp_def::VPDef;
+use serde::{Deserialize, Serialize};
 
 /// What a verifier asks for: a Presentation Definition (draft 20) or a DCQL query (1.0).
 #[derive(Debug, Serialize, Deserialize)]
@@ -35,7 +35,9 @@ pub const UNTRUSTED_REQUEST: u32 = 4401;
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum VerifierProof {
-    SignedBy { did: String },
+    SignedBy {
+        did: String,
+    },
     #[default]
     Unsigned,
 }

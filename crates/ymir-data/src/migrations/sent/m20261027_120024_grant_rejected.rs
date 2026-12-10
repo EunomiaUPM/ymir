@@ -27,7 +27,9 @@ impl MigrationTrait for Migration {
     async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
             .get_connection()
-            .execute_unprepared("UPDATE sent_grants SET status = 'Finalized' WHERE status = 'Rejected';")
+            .execute_unprepared(
+                "UPDATE sent_grants SET status = 'Finalized' WHERE status = 'Rejected';",
+            )
             .await?;
         Ok(())
     }

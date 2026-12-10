@@ -23,4 +23,4 @@ mod user_info;
 
 pub use roles::RolePath;
 pub use traits::{RoleTrait, UserTrait};
-pub use user_info::{UserInfo, SYSTEM_USER_ID};
+pub use user_info::{SYSTEM_USER_ID, UserInfo};

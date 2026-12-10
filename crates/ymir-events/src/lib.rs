@@ -46,14 +46,14 @@ pub use entities::topic::Topic;
 pub use entities::topic_pattern::TopicPattern;
 pub use services::event_bus::{
     DeadLetterView, DeliveryView, EventBus, EventBusTrait, EventDispatcher, EventPublisherTrait,
-    EventView, RetryPolicy, RetryWorker, SubscriptionView,
+    EventView, OutboxDispatcher, RetryPolicy, RetryWorker, SubscriptionView,
 };
-#[cfg(feature = "kafka")]
-pub use services::event_sink::{KafkaEventSink, KafkaOutboxWorker, RdkafkaProducerAdapter};
 pub use services::event_sink::async_telemetry::{AsyncTelemetrySink, TelemetryFlushWorker};
 pub use services::event_sink::{
     BuiltEventPipeline, CompositeEventSink, EventPipelineBuilder, EventSinkTrait, KafkaMessage,
     KafkaProducerPort, KafkaRouting, MockEventSinkTrait, MockKafkaProducerPort, NoopEventSink,
-    OtlpEventSink, RemoteBusSink, TracingJsonSink, TypedEventSink,
+    OtlpEventSink, OutboxSink, RemoteBusSink, TracingJsonSink, TypedEventSink,
 };
+#[cfg(feature = "kafka")]
+pub use services::event_sink::{KafkaEventSink, KafkaOutboxWorker, RdkafkaProducerAdapter};
 pub use setup::{EventsModule, StandaloneEventsModule};

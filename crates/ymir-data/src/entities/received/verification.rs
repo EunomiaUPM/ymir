@@ -16,14 +16,14 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
-use ymir_vc::VcRequirement;
-use ymir_oid4vc::verification::VerificationStatus;
 use chrono::{DateTime, Utc};
 use rand::Rng;
 use rand::distributions::Alphanumeric;
 use sea_orm::ActiveValue;
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use ymir_oid4vc::verification::VerificationStatus;
+use ymir_vc::VcRequirement;
 
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "recv_verification")]
@@ -31,8 +31,8 @@ pub struct Model {
     #[sea_orm(primary_key)]
     pub id: String, // RANDOM
     pub grant_id: String, // REQUEST
-    pub state: String, // RANDOM
-    pub nonce: String, // RANDOM
+    pub state: String,    // RANDOM
+    pub nonce: String,    // RANDOM
     #[sea_orm(column_type = "JsonBinary")]
     pub vc_type: Vec<VcRequirement>, // REQUEST
     pub audience: String, // SEMI-RANDOM
@@ -42,13 +42,13 @@ pub struct Model {
     pub status: VerificationStatus, // DEFAULT
     pub created_at: DateTime<Utc>, // DEFAULT
     pub ended_at: Option<DateTime<Utc>>, // RESPONSE
-                       // pub requirements: Value, TODO
+                          // pub requirements: Value, TODO
 }
 
 #[derive(Clone, Debug)]
 pub struct Plan {
-    pub grant_id: String,     // REQUEST
-    pub audience: String,     // SEMI-RANDOM
+    pub grant_id: String,            // REQUEST
+    pub audience: String,            // SEMI-RANDOM
     pub vc_type: Vec<VcRequirement>, // REQUEST
 }
 

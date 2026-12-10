@@ -17,6 +17,6 @@
 
 pub mod http;
 pub mod jsonld;
+pub mod oauth;
 pub mod participants;
 pub mod secrets;
-pub mod oauth;

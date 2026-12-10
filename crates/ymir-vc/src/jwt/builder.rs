@@ -20,10 +20,10 @@ use std::marker::PhantomData;
 use chrono::{DateTime, Utc};
 
 use super::{VcPayload, VcPayloadV1};
-use ymir_crypto::jwt::JwtClaims;
 use crate::W3cDataModelVersion;
 use crate::doc::VcDocument;
 use ymir_core::utils::{Missing, Present};
+use ymir_crypto::jwt::JwtClaims;
 
 /// Builds a VC's JWT claims; it does not compile without the document (`VC`).
 pub struct VcJwtClaimsBuilder<VC> {

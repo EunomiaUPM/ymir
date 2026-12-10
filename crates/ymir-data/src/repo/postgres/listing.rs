@@ -23,8 +23,8 @@ use sea_orm::{
     QuerySelect, Select,
 };
 
-use ymir_core::errors::{Errors, Outcome};
 use crate::listing::{Keyset, ListPage, Listed, SortDirection};
+use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::oauth::RolePath;
 
 /// Runs a filtered listing as one page in the database, never in memory.

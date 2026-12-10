@@ -18,6 +18,7 @@
 //! Persistence: entities, migrations, repositories, listings, queries and pagination.
 
 pub mod batch_requests;
+pub mod db;
 pub mod entities;
 pub mod json_schema;
 pub mod listing;

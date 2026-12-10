@@ -17,8 +17,8 @@
 
 use url::Url;
 
-use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::verification::vp_def::VPDef;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::utils::get_query_param;
 
 /// Where a draft 20 request puts its Presentation Definition.
@@ -47,9 +47,8 @@ impl Draft20Request {
     /// Whether `uri` carries a Presentation Definition, by value or by reference.
     pub fn is_draft20(uri: &str) -> bool {
         Url::parse(uri).is_ok_and(|url| {
-            url.query_pairs().any(|(k, _)| {
-                k == "presentation_definition" || k == "presentation_definition_uri"
-            })
+            url.query_pairs()
+                .any(|(k, _)| k == "presentation_definition" || k == "presentation_definition_uri")
         })
     }
 

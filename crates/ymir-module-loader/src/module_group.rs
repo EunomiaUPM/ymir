@@ -18,9 +18,9 @@
 //! Modules grouped into one module.
 
 use crate::seeders::BootSeeder;
-use crate::workers::BackgroundWorker;
 use crate::service_module::ServiceModuleTrait;
 use crate::utils::mount;
+use crate::workers::BackgroundWorker;
 use axum::Router;
 use sea_orm_migration::MigrationTrait;
 #[cfg(feature = "grpc")]

@@ -21,17 +21,17 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
-use ymir_core::types::oauth::UserInfo;
 use ymir_core::errors::AppResult;
+use ymir_core::types::oauth::UserInfo;
 
 use crate::entities::commands::{EditParameterCommand, NewParameterCommand};
 use crate::entities::filters::PrefixFilter;
 use crate::entities::key::Key;
+use crate::routes;
 use crate::services::parameters::ParameterStore;
 use crate::services::parameters::views::{ParameterView, VersionResponse};
 use ymir_core::types::jsonld::JsonLd;
 use ymir_data::query::QuerySpec;
-use crate::routes;
 
 #[derive(Clone)]
 pub struct ParameterRouter {
@@ -61,7 +61,12 @@ impl ParameterRouter {
         Query(params): Query<PrefixQuery>,
     ) -> AppResult<Json<Vec<JsonLd<ParameterView>>>> {
         let items = state.service.list(&user, &params.filter).await?;
-        Ok(Json(items.into_iter().map(|item| JsonLd(ParameterView::from(item))).collect()))
+        Ok(Json(
+            items
+                .into_iter()
+                .map(|item| JsonLd(ParameterView::from(item)))
+                .collect(),
+        ))
     }
 
     async fn create(
@@ -69,8 +74,12 @@ impl ParameterRouter {
         user: UserInfo,
         Json(JsonLd(cmd)): Json<JsonLd<NewParameterCommand<serde_json::Value>>>,
     ) -> AppResult<(StatusCode, Json<JsonLd<ParameterView>>)> {
+        super::ensure_user_key_writable(&user, &cmd.key)?;
         let entry = state.service.create(&user, &cmd).await?;
-        Ok((StatusCode::CREATED, Json(JsonLd(ParameterView::from(entry)))))
+        Ok((
+            StatusCode::CREATED,
+            Json(JsonLd(ParameterView::from(entry))),
+        ))
     }
 
     async fn read(
@@ -90,6 +99,7 @@ impl ParameterRouter {
         Json(JsonLd(cmd)): Json<JsonLd<EditParameterCommand<serde_json::Value>>>,
     ) -> AppResult<Json<JsonLd<VersionResponse>>> {
         let key = Key::new(format!("/{key}"))?;
+        super::ensure_user_key_writable(&user, &key)?;
         let version = state.service.update(&user, &key, &cmd, "").await?;
         Ok(Json(JsonLd(VersionResponse::from(version))))
     }
@@ -100,6 +110,7 @@ impl ParameterRouter {
         Path(key): Path<String>,
     ) -> AppResult<StatusCode> {
         let key = Key::new(format!("/{key}"))?;
+        super::ensure_user_key_writable(&user, &key)?;
         state.service.delete(&user, &key).await?;
         Ok(StatusCode::NO_CONTENT)
     }
