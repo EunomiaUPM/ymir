@@ -15,10 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod access_token;
 mod bound_token;
+mod token;
 mod token_management;
 
-pub use access_token::AccessToken;
 pub use bound_token::BoundToken;
+pub use token::AccessToken;
 pub use token_management::TokenManagement;

@@ -15,24 +15,20 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use super::Continuation;
-use super::credential_response::CredentialResponse;
-use super::error_code::ErrorCode;
 use super::interact::InteractResponse;
-use super::subject::SubjectResponse;
-// Pending and processing answers are built from the stored interaction:
-// `interaction::Model::{pending_response, processing_response}` (ymir::data).
+use super::{Continuation, CredentialResponse, ErrorResponse, SubjectResponse};
 use crate::access_token::{AccessToken, TokenManagement};
-use ymir_vc::VcTypeConfig;
+use ymir_vc::types::VcTypeConfig;
 use serde::{Deserialize, Serialize};
 
+/// RFC 9635 §3. Untagged: tried in order; `Error` first, as an error may also carry `continue`.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(untagged)]
 pub enum GrantResponse {
+    Error(ErrorResponse),
     Approved(ApprovedResponse),
     Pending(PendingResponse),
     Processing(ProcessingResponse),
-    Error(ErrorResponse),
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -63,11 +59,6 @@ pub struct ProcessingResponse {
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct ErrorResponse {
-    pub error: ErrorCode,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(untagged)]
 pub enum GrantResponseKind {
     AccessToken {
@@ -79,23 +70,22 @@ pub enum GrantResponseKind {
 }
 
 impl GrantResponse {
-    // pub fn token_issued(
-    //     token: impl Into<String>,
-    //     model: &resource_req::Model,
-    //     expires_in: u64,
-    //     manage: TokenManagement,
-    //     r#continue: Option<Continuation>,
-    // ) -> Self {
-    //     let access_token = AccessToken::new(token, model.clone())
-    //         .with_expires_in(expires_in)
-    //         .with_manage(manage);
-    //     GrantResponse::Approved(ApprovedResponse {
-    //         r#continue,
-    //         kind: GrantResponseKind::AccessToken { access_token },
-    //         subject: None,
-    //         instance_id: None,
-    //     })
-    // }
+    /// Waiting for the interaction (§3.3).
+    pub fn pending(r#continue: Continuation, interact: InteractResponse, instance_id: Option<String>) -> Self {
+        GrantResponse::Pending(PendingResponse { r#continue, interact, instance_id })
+    }
+
+    /// Still being decided; the client continues later (§3.1).
+    pub fn processing(r#continue: Continuation, instance_id: Option<String>) -> Self {
+        GrantResponse::Processing(ProcessingResponse { r#continue, instance_id })
+    }
+
+    /// An error: a bare code, or an [`ErrorResponse`] with description or `continue` (§3.6).
+    pub fn error(error: impl Into<ErrorResponse>) -> Self {
+        GrantResponse::Error(error.into())
+    }
+
+    /// Approved with an access token (§3.2.1), its lifetime and its management URI.
     pub fn token_issued(
         access_token: AccessToken,
         expires_in: u64,
@@ -113,6 +103,7 @@ impl GrantResponse {
         })
     }
 
+    /// Approved with the URI where the client gets its credentials (GNAP4DS).
     pub fn vc_approved(uri: impl Into<String>, credential_type_config: Vec<VcTypeConfig>) -> Self {
         let res = ApprovedResponse {
             r#continue: None,
@@ -128,48 +119,4 @@ impl GrantResponse {
 
         GrantResponse::Approved(res)
     }
-
-    // pub fn pending(uri: impl Into<String>, model: &interaction::Model) -> Self {
-    //     // BY DEFAULT IN THIS USE CASE, VERIFICATION IS DONE THROUGH OID4VC, THAT IS WHY THE REST REMAIN AS NONE
-    //     GrantResponse::Pending(PendingResponse {
-    //         r#continue: Continuation {
-    //             uri: model.continuation_endpoint.clone(),
-    //             wait: None,
-    //             access_token: BoundToken::new(model.continuation_token.clone()),
-    //         },
-    //         interact: InteractResponse {
-    //             oid4vp: Some(uri.into()),
-    //             redirect: None,
-    //             app: None,
-    //             user_code: None,
-    //             user_code_uri: None,
-    //             finish: Some(model.as_nonce.clone()),
-    //             expires_in: None,
-    //         },
-    //         instance_id: Some(model.grant_id.clone()),
-    //     })
-    // }
-
-    // pub fn processing(model: &interaction::Model) -> Self {
-    //     GrantResponse::Processing(ProcessingResponse {
-    //         r#continue: Continuation {
-    //             uri: model.continuation_endpoint.clone(),
-    //             wait: None,
-    //             access_token: BoundToken::new(model.continuation_token.clone()),
-    //         },
-    //         instance_id: Some(model.grant_id.clone()),
-    //     })
-    // }
-    //
-    // pub fn error(code: ErrorCode) -> Self {
-    //     Self {
-    //         r#continue: None,
-    //         access_token: None,
-    //         credential_response: None,
-    //         interact: None,
-    //         subject: None,
-    //         instance_id: None,
-    //         error: Some(code),
-    //     }
-    // }
 }

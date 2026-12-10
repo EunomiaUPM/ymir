@@ -17,10 +17,6 @@
 use super::{Alg, PublicKey};
 use crate::certs::Certificate;
 use ymir_core::errors::Outcome;
-#[cfg(feature = "sea-orm")]
-use sea_orm::FromJsonQueryResult;
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 /// The key that signs an HTTP request: a certificate or a bare public key.
 pub enum KeySource {
@@ -47,12 +43,18 @@ impl KeySource {
             KeySource::PublicKey(key) => key.verify_bytes(data, sig, alg),
         }
     }
-}
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
-/// [`KeySource`] as stored: the certificate PEM or the JWK.
-pub enum DbKeySource {
-    Cert(String),
-    PublicKey(Value),
+    pub fn cert(&self) -> Option<&Certificate> {
+        match self {
+            KeySource::Cert(cert) => Some(cert),
+            KeySource::PublicKey(_) => None,
+        }
+    }
+
+    pub fn public_key(&self) -> Option<&PublicKey> {
+        match self {
+            KeySource::PublicKey(key) => Some(key),
+            KeySource::Cert(_) => None,
+        }
+    }
 }

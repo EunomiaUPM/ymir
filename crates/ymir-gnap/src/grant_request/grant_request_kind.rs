@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 use std::fmt::{Display, Formatter};
 
 use super::access::AccessTokenRequest;
-use crate::grant_request::credential_request::AccessCredentialRequest;
+use super::CredentialRequest;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(untagged)]
@@ -30,7 +30,7 @@ pub enum GrantRequestKind {
         access_token: AccessTokenRequest,
     },
     CredentialRequest {
-        credential_request: AccessCredentialRequest,
+        credential_request: CredentialRequest,
     },
 }
 

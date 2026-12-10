@@ -37,7 +37,8 @@ pub enum AccessNeed {
 }
 
 impl AccessNeed {
-    /// The need of a DSP call to `url`, from its path; `dataset` for a dataset request or N1.
+    /// The need of a DSP call to `url`, from its path; `dataset` for a dataset request or the
+    /// offer target of a negotiation request.
     pub fn of_call(url: &str, dataset: Option<&str>, answering: bool) -> Self {
         let base = dsp_base(url);
         if url.ends_with(OFFERS) {

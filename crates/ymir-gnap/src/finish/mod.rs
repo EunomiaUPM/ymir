@@ -15,12 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
+mod callback;
+mod interaction_finish;
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
-#[serde(untagged)]
-pub enum KeyMaterial {
-    Jwk { jwk: Value },
-    Cert { cert: String },
-}
+pub use callback::{ApprovedCallbackBody, CallbackBody, RejectedCallbackBody};
+pub use interaction_finish::InteractionFinishResponse;

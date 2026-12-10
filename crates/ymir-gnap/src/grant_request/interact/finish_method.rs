@@ -17,10 +17,7 @@
 
 #[cfg(feature = "sea-orm")]
 use ymir_core::impl_seaorm_via_str;
-use ymir_core::impl_serde_via_str;
-use std::convert::Infallible;
-use std::fmt::{Display, Formatter};
-use std::str::FromStr;
+use ymir_core::impl_str_enum;
 
 #[derive(PartialEq, Eq, Debug, Clone)]
 pub enum FinishMethod {
@@ -29,29 +26,10 @@ pub enum FinishMethod {
     Other(String),
 }
 
-impl Display for FinishMethod {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        let s = match self {
-            FinishMethod::Redirect => "redirect",
-            FinishMethod::Push => "push",
-            FinishMethod::Other(other) => other.as_str(),
-        };
-        write!(f, "{}", s)
-    }
-}
+impl_str_enum!(FinishMethod, ignore_case {
+    Redirect => "redirect",
+    Push => "push",
+});
 
-impl FromStr for FinishMethod {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_ascii_lowercase().as_str() {
-            "redirect" => Ok(FinishMethod::Redirect),
-            "push" => Ok(FinishMethod::Push),
-            _ => Ok(FinishMethod::Other(s.to_string())),
-        }
-    }
-}
-
-impl_serde_via_str!(FinishMethod);
 #[cfg(feature = "sea-orm")]
 impl_seaorm_via_str!(FinishMethod, 32);

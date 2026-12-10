@@ -18,11 +18,12 @@
 pub mod access;
 pub mod client;
 mod credential_request;
-mod grant_request;
 mod grant_request_kind;
 pub mod interact;
+mod request;
 mod subject;
 
-pub use grant_request::GrantRequest;
+pub use credential_request::CredentialRequest;
 pub use grant_request_kind::{GrantKind, GrantRequestKind};
+pub use request::GrantRequest;
 pub use subject::SubjectRequest;

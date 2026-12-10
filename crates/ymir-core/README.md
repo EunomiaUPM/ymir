@@ -49,7 +49,7 @@ The `error_code` of the `ErrorInfo`; each one means a single thing.
 | 1xxx | A call to another service failed (`PetitionError`) | 1100 network · 1200 unexpected status · 1300 reading the body · 1400 deserializing the body · 1500 serializing what we send · 1700 too many calls in flight · 1800 circuit open |
 | 2xxx | The other party answered wrongly (domain errors) | 2100 `WalletError` (ymir-wallet-client) · 2200 provider · 2300 consumer (reserved) · 2400 authority (auth's `PeerError`) |
 | 3xxx | Something is missing | 3100 `MissingAction` unclassified · 3110 token · 3120 wallet · 3130 DID · 3140 onboarding · 3150 key · 3160 credentials · 3200 `MissingResource` |
-| 4xxx | What the client sends, or security | 4100 format unknown · 4110 format of what we received from a call · 4120 format of the request · 4200 unauthorized · 4300 forbidden · 4400 security · 4500 validation · 4600 `CredentialError` (ymir-oid4vc) · 4700 reserved for the VDS PoC's `VerificationCause` (4710 content · 4720 chain · 4730 VAD · 4740 binding · 4750 authorization · 4760 time) |
+| 4xxx | What the client sends, or security | 4100 format unknown · 4110 format of what we received from a call · 4120 format of the request · 4200 unauthorized · 4300 forbidden · 4400 security · 4500 validation · 4600 `CredentialError` (ymir-oid4vc) · 4700 reserved for the VDS PoC's `VerificationCause` (4710 content · 4720 chain · 4730 VAD · 4740 binding · 4750 authorization · 4760 time) · 4800 `GnapError` (ymir-gnap) |
 | 5xxx | Internal | 5100 database · 5200 not implemented · 5300 env var · 5400 module not active (ymir-config) · 5510 read · 5520 write · 5530 parse · 5600 `VaultError` (ymir-vault) |
 | 6000 | Unexpected | `CrazyError` |
 

@@ -15,25 +15,15 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! GNAP (RFC 9635) messages: grant requests and responses, access tokens, continuation.
+//! GNAP (RFC 9635) as profiled by GNAP4DS: grant messages, access tokens, continuation, and the
+//! GNAP4DS access types (`grant_request::access`).
 
 pub mod access_token;
-mod callback;
-mod continue_request;
-mod modify_request;
+pub mod continuation;
+pub mod errors;
+pub mod finish;
 pub mod grant_request;
 pub mod grant_response;
 mod status;
-mod vc_decision_approval;
 
-pub use callback::{ApprovedCallbackBody, CallbackBody, RejectedCallbackBody};
-pub use continue_request::ContinueRequest;
-pub use modify_request::ModifyRequest;
 pub use status::GrantStatus;
-pub use vc_decision_approval::VcDecisionApproval;
-
-pub enum InteractionFinishResponse {
-    Success(Option<String>),
-    /// Where to send the user, if anywhere, and what the holder may be told.
-    Failure(Option<String>, Option<String>),
-}

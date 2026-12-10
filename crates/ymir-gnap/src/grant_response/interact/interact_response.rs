@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 
 use super::UserCodeUri;
 
+/// RFC 9635 §3.3.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct InteractResponse {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -38,20 +39,16 @@ pub struct InteractResponse {
 }
 
 impl InteractResponse {
-    // pub fn new(params: InteractResponseParams) -> Self {
-    //     let oidc4vp = match params.start {
-    //         InteractStart::Oid4VP => params.oid4vp_uri,
-    //         _ => None,
-    //     };
-    //
-    //     Self {
-    //         oidc4vp,
-    //         redirect: None,
-    //         app: None,
-    //         user_code: None,
-    //         user_code_uri: None,
-    //         finish: Some(params.callback_nonce),
-    //         expires_in: None,
-    //     }
-    // }
+    /// Interaction by an OID4VP presentation at `uri`, with the AS's `finish` nonce.
+    pub fn oid4vp(uri: impl Into<String>, finish: impl Into<String>) -> Self {
+        Self {
+            oid4vp: Some(uri.into()),
+            redirect: None,
+            app: None,
+            user_code: None,
+            user_code_uri: None,
+            finish: Some(finish.into()),
+            expires_in: None,
+        }
+    }
 }

@@ -15,13 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use super::grant_request::access::AccessTokenRequest;
-use super::grant_request::interact::InteractRequest;
-use serde::{Deserialize, Serialize};
+mod continue_request;
+mod modify_request;
 
-#[derive(Debug, Deserialize, Serialize, Clone)]
-pub struct ModifyRequest {
-    pub access_token: AccessTokenRequest,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interact: Option<InteractRequest>,
-}
+pub use continue_request::ContinueRequest;
+pub use modify_request::ModifyRequest;

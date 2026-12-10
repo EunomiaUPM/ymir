@@ -17,7 +17,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::access_token::BoundToken;
+use super::BoundToken;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct TokenManagement {

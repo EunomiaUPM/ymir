@@ -18,12 +18,16 @@
 mod continuation;
 mod credential_response;
 mod error_code;
-mod grant_response;
+mod error_response;
 pub mod interact;
+mod response;
 mod subject;
 
 pub use continuation::Continuation;
 pub use credential_response::CredentialResponse;
 pub use error_code::ErrorCode;
-pub use grant_response::*;
+pub use error_response::{ErrorResponse, ErrorValue};
+pub use response::{
+    ApprovedResponse, GrantResponse, GrantResponseKind, PendingResponse, ProcessingResponse,
+};
 pub use subject::SubjectResponse;

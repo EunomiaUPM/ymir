@@ -15,12 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::impl_serde_via_str;
+use ymir_core::impl_str_enum;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
-use std::convert::Infallible;
-use std::fmt::{Display, Formatter};
-use std::str::FromStr;
 
 #[derive(PartialEq, Eq, Debug, Clone)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
@@ -29,25 +26,7 @@ pub enum InteractStart {
     Other(String),
 }
 
-impl Display for InteractStart {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        let s = match self {
-            InteractStart::Oid4VP => "oid4vp",
-            InteractStart::Other(other) => other.as_str(),
-        };
-        write!(f, "{}", s)
-    }
-}
+impl_str_enum!(InteractStart, ignore_case {
+    Oid4VP => "oid4vp" | "oidc4vp",
+});
 
-impl FromStr for InteractStart {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_ascii_lowercase().as_str() {
-            "oidc4vp" | "oid4vp" => Ok(InteractStart::Oid4VP),
-            _ => Ok(InteractStart::Other(s.to_string())),
-        }
-    }
-}
-
-impl_serde_via_str!(InteractStart);

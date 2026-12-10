@@ -17,9 +17,11 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ymir_crypto::keys::KeyMaterial;
 
-use super::{KeyMaterial, KeyProof};
+use super::KeyProof;
 
+/// RFC 9635 §2.3.2; the key goes as `"cert"` or `"jwk"` next to `proof` (§7.1).
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ClientKey {
     pub proof: KeyProof,
@@ -28,17 +30,11 @@ pub struct ClientKey {
 }
 
 impl ClientKey {
-    pub fn jwk(proof: KeyProof, jwk: Value) -> Self {
-        Self {
-            proof,
-            material: KeyMaterial::Jwk { jwk },
-        }
+    pub fn from_jwk(proof: KeyProof, jwk: Value) -> Self {
+        Self { proof, material: KeyMaterial::PublicKey(jwk) }
     }
 
-    pub fn cert(proof: KeyProof, cert: String) -> Self {
-        Self {
-            proof,
-            material: KeyMaterial::Cert { cert },
-        }
+    pub fn from_cert(proof: KeyProof, cert: String) -> Self {
+        Self { proof, material: KeyMaterial::Cert(cert) }
     }
 }

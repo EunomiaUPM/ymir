@@ -18,6 +18,7 @@
 mod alg;
 mod crv;
 mod crypto_suite;
+mod key_material;
 mod key_ref;
 mod key_source;
 mod kty;
@@ -29,8 +30,9 @@ mod sig_ctx;
 pub use alg::Alg;
 pub use crv::Crv;
 pub use crypto_suite::Cryptosuite;
+pub use key_material::KeyMaterial;
 pub use key_ref::KeyRef;
-pub use key_source::{DbKeySource, KeySource};
+pub use key_source::KeySource;
 pub use kty::Kty;
 pub use pem::KeyPem;
 pub use private_key::PrivateKey;

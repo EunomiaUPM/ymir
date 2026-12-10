@@ -17,10 +17,7 @@
 
 #[cfg(feature = "sea-orm")]
 use ymir_core::impl_seaorm_via_str;
-use ymir_core::impl_serde_via_str;
-use std::convert::Infallible;
-use std::fmt::{Display, Formatter};
-use std::str::FromStr;
+use ymir_core::impl_str_enum;
 
 #[derive(PartialEq, Eq, Debug, Clone)]
 pub enum HashMethod {
@@ -30,31 +27,11 @@ pub enum HashMethod {
     Other(String),
 }
 
-impl Display for HashMethod {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        let s = match self {
-            HashMethod::Sha256 => "sha-256",
-            HashMethod::Sha384 => "sha-384",
-            HashMethod::Sha512 => "sha-512",
-            HashMethod::Other(other) => other.as_str(),
-        };
-        write!(f, "{}", s)
-    }
-}
+impl_str_enum!(HashMethod, ignore_case {
+    Sha256 => "sha-256" | "sha256",
+    Sha384 => "sha-384" | "sha384",
+    Sha512 => "sha-512" | "sha512",
+});
 
-impl FromStr for HashMethod {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_ascii_lowercase().as_str() {
-            "sha-256" | "sha256" => Ok(HashMethod::Sha256),
-            "sha-384" | "sha384" => Ok(HashMethod::Sha384),
-            "sha-512" | "sha512" => Ok(HashMethod::Sha512),
-            _ => Ok(HashMethod::Other(s.to_string())),
-        }
-    }
-}
-
-impl_serde_via_str!(HashMethod);
 #[cfg(feature = "sea-orm")]
 impl_seaorm_via_str!(HashMethod, 32);

@@ -25,5 +25,5 @@ pub struct SubjectRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub assertion_formats: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub sub_ids: Option<Value>,
+    pub sub_ids: Option<Vec<Value>>,
 }

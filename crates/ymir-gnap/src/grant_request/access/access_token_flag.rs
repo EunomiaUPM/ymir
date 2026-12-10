@@ -15,12 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::impl_serde_via_str;
+use ymir_core::impl_str_enum;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
-use std::convert::Infallible;
-use std::fmt::{Display, Formatter};
-use std::str::FromStr;
 
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
@@ -31,29 +28,9 @@ pub enum AccessTokenFlag {
     Other(String),
 }
 
-impl Display for AccessTokenFlag {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        let s = match self {
-            AccessTokenFlag::Bearer => "bearer",
-            AccessTokenFlag::Durable => "durable",
-            AccessTokenFlag::Split => "split",
-            AccessTokenFlag::Other(other) => other.as_str(),
-        };
-        write!(f, "{}", s)
-    }
-}
+impl_str_enum!(AccessTokenFlag, ignore_case {
+    Bearer => "bearer",
+    Durable => "durable",
+    Split => "split",
+});
 
-impl FromStr for AccessTokenFlag {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_ascii_lowercase().as_str() {
-            "bearer" => Ok(AccessTokenFlag::Bearer),
-            "durable" => Ok(AccessTokenFlag::Durable),
-            "split" => Ok(AccessTokenFlag::Split),
-            _ => Ok(AccessTokenFlag::Other(s.to_string())),
-        }
-    }
-}
-
-impl_serde_via_str!(AccessTokenFlag);

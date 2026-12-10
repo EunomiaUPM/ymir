@@ -5706,7 +5706,6 @@ dependencies = [
  "uuid",
  "ymir-core",
  "ymir-data",
- "ymir-gnap",
 ]
 
 [[package]]

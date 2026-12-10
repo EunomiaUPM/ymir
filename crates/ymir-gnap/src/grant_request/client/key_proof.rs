@@ -15,13 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::convert::Infallible;
-use std::fmt::{Display, Formatter};
-use std::str::FromStr;
+use ymir_core::impl_str_enum;
 
-use ymir_core::impl_serde_via_str;
-
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum KeyProof {
     HttpSig,
     Mtls,
@@ -30,31 +26,10 @@ pub enum KeyProof {
     Other(String),
 }
 
-impl Display for KeyProof {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        let s = match self {
-            KeyProof::HttpSig => "httpsig",
-            KeyProof::Mtls => "mtls",
-            KeyProof::Jwsd => "jwsd",
-            KeyProof::Jws => "jws",
-            KeyProof::Other(other) => other.as_str(),
-        };
-        write!(f, "{}", s)
-    }
-}
+impl_str_enum!(KeyProof, ignore_case {
+    HttpSig => "httpsig",
+    Mtls => "mtls",
+    Jwsd => "jwsd",
+    Jws => "jws",
+});
 
-impl FromStr for KeyProof {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_ascii_lowercase().as_str() {
-            "httpsig" => Ok(KeyProof::HttpSig),
-            "mtls" => Ok(KeyProof::Mtls),
-            "jwsd" => Ok(KeyProof::Jwsd),
-            "jws" => Ok(KeyProof::Jws),
-            _ => Ok(KeyProof::Other(s.to_string())),
-        }
-    }
-}
-
-impl_serde_via_str!(KeyProof);

@@ -19,10 +19,17 @@ use serde::{Deserialize, Serialize};
 
 use crate::access_token::BoundToken;
 
+/// RFC 9635 §3.1.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Continuation {
     pub uri: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wait: Option<u64>,
     pub access_token: BoundToken,
+}
+
+impl Continuation {
+    pub fn new(uri: impl Into<String>, token: impl Into<String>) -> Self {
+        Self { uri: uri.into(), wait: None, access_token: BoundToken::new(token) }
+    }
 }

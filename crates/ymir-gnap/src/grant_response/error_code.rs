@@ -15,18 +15,18 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::convert::Infallible;
-use std::fmt::{Display, Formatter};
-use std::str::FromStr;
+use ymir_core::errors::ErrorClass;
+use ymir_core::impl_str_enum;
 
-use ymir_core::impl_serde_via_str;
-
-#[derive(Debug, Clone)]
+/// RFC 9635 §3.6.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ErrorCode {
     InvalidRequest,
     InvalidClient,
     InvalidInteraction,
+    InvalidFlag,
     InvalidRotation,
+    KeyRotationNotSupported,
     InvalidContinuation,
     UserDenied,
     RequestDenied,
@@ -34,48 +34,60 @@ pub enum ErrorCode {
     UnknownInteraction,
     TooFast,
     TooManyAttempts,
+    /// Ours, not in the RFC registry: the RFC has no code for our own failures.
+    ServerError,
+    /// Ours, not in the RFC registry: a service we called failed.
+    UpstreamError,
     Other(String),
 }
 
-impl Display for ErrorCode {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        let s = match self {
-            ErrorCode::InvalidRequest => "invalid_request",
-            ErrorCode::InvalidClient => "invalid_client",
-            ErrorCode::InvalidInteraction => "invalid_interaction",
-            ErrorCode::InvalidRotation => "invalid_rotation",
-            ErrorCode::InvalidContinuation => "invalid_continuation",
-            ErrorCode::UserDenied => "user_denied",
-            ErrorCode::RequestDenied => "request_denied",
-            ErrorCode::UnknownUser => "unknown_user",
-            ErrorCode::UnknownInteraction => "unknown_interaction",
-            ErrorCode::TooFast => "too_fast",
-            ErrorCode::TooManyAttempts => "too_many_attempts",
-            ErrorCode::Other(other) => other.as_str(),
-        };
-        write!(f, "{}", s)
-    }
-}
+impl_str_enum!(ErrorCode, ignore_case {
+    InvalidRequest => "invalid_request",
+    InvalidClient => "invalid_client",
+    InvalidInteraction => "invalid_interaction",
+    InvalidFlag => "invalid_flag",
+    InvalidRotation => "invalid_rotation",
+    KeyRotationNotSupported => "key_rotation_not_supported",
+    InvalidContinuation => "invalid_continuation",
+    UserDenied => "user_denied",
+    RequestDenied => "request_denied",
+    UnknownUser => "unknown_user",
+    UnknownInteraction => "unknown_interaction",
+    TooFast => "too_fast",
+    TooManyAttempts => "too_many_attempts",
+    ServerError => "server_error",
+    UpstreamError => "upstream_error",
+});
 
-impl FromStr for ErrorCode {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_ascii_lowercase().as_str() {
-            "invalid_request" => Ok(ErrorCode::InvalidRequest),
-            "invalid_client" => Ok(ErrorCode::InvalidClient),
-            "invalid_interaction" => Ok(ErrorCode::InvalidInteraction),
-            "invalid_rotation" => Ok(ErrorCode::InvalidRotation),
-            "invalid_continuation" => Ok(ErrorCode::InvalidContinuation),
-            "user_denied" => Ok(ErrorCode::UserDenied),
-            "request_denied" => Ok(ErrorCode::RequestDenied),
-            "unknown_user" => Ok(ErrorCode::UnknownUser),
-            "unknown_interaction" => Ok(ErrorCode::UnknownInteraction),
-            "too_fast" => Ok(ErrorCode::TooFast),
-            "too_many_attempts" => Ok(ErrorCode::TooManyAttempts),
-            _ => Ok(ErrorCode::Other(s.to_string())),
+impl ErrorCode {
+    /// Class of the failure, from which the HTTP status comes.
+    pub fn class(&self) -> ErrorClass {
+        match self {
+            Self::InvalidClient | Self::InvalidContinuation => ErrorClass::Unauthorized,
+            Self::UserDenied
+            | Self::RequestDenied
+            | Self::UnknownUser
+            | Self::UnknownInteraction
+            | Self::KeyRotationNotSupported => ErrorClass::Forbidden,
+            Self::ServerError => ErrorClass::Internal,
+            Self::UpstreamError => ErrorClass::Upstream,
+            // TODO: too_fast and too_many_attempts are a 429, which no class gives yet.
+            _ => ErrorClass::Invalid,
         }
     }
 }
 
-impl_serde_via_str!(ErrorCode);
+impl From<ErrorClass> for ErrorCode {
+    fn from(class: ErrorClass) -> Self {
+        match class {
+            ErrorClass::Invalid
+            | ErrorClass::NotFound
+            | ErrorClass::Conflict
+            | ErrorClass::NotImplemented => Self::InvalidRequest,
+            ErrorClass::Unauthorized | ErrorClass::Rejected => Self::InvalidClient,
+            ErrorClass::Forbidden | ErrorClass::Precondition => Self::RequestDenied,
+            ErrorClass::Upstream | ErrorClass::Unavailable => Self::UpstreamError,
+            ErrorClass::Internal => Self::ServerError,
+        }
+    }
+}

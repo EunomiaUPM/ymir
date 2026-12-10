@@ -23,8 +23,7 @@ use axum::http::HeaderMap;
 use axum::{Form, Json};
 use urn::Urn;
 
-use ymir_core::errors::{BadFormat, ErrorClass, Errors, Outcome};
-use ymir_gnap::grant_response::ErrorCode;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 // ===== AXUM EXTRACTOR LAYER UNWRAPPERS ===========================================================
 
@@ -85,54 +84,4 @@ pub fn extract_path_urn(urn: &String) -> Outcome<Urn> {
     let id_urn =
         Urn::from_str(urn).map_err(|e| Errors::parse(format!("Invalid Urn: {}", e)))?;
     Ok(id_urn)
-}
-
-// ===== TRUST FRAMEWORK SPECIFIC CONVERSIONS ======================================================
-
-/// Translates systemic internal Rust domain errors into formalized external GNAP payload error protocols.
-pub fn errors_to_error_code(e: &Errors) -> ErrorCode {
-    match e {
-        // Client-side: Malformed or unmappable inputs
-        Errors::FormatError { .. } => ErrorCode::InvalidRequest,
-        Errors::ParseError { .. } => ErrorCode::InvalidRequest,
-        Errors::FeatureNotImplError { .. } => ErrorCode::InvalidRequest,
-
-        // Client-side: Invalid cryptographic boundary assertions
-        Errors::UnauthorizedError { .. } => ErrorCode::InvalidClient,
-        Errors::SecurityError { .. } => ErrorCode::InvalidClient,
-
-        // Client-side: Valid identities explicitly denied by policies
-        Errors::ForbiddenError { .. } => ErrorCode::RequestDenied,
-        Errors::MissingActionError { .. } => ErrorCode::RequestDenied,
-
-        // Client-side: Unknown target identifiers
-        Errors::MissingResourceError { .. } => ErrorCode::InvalidRequest,
-
-        // Server-side: Opaque database or internal infrastructure failure boundaries
-        Errors::DatabaseError { .. }
-        | Errors::ReadError { .. }
-        | Errors::WriteError { .. }
-        | Errors::CrazyError { .. } => ErrorCode::Other("server_error".to_string()),
-
-        // Server-side: Errors encountered when executing external network data boundaries
-        Errors::PetitionError { .. } => ErrorCode::Other("upstream_error".to_string()),
-
-        Errors::Domain { error, .. } => class_to_error_code(error.class()),
-    }
-}
-
-/// GNAP error code for an [`ErrorClass`], as the variants above map it.
-pub fn class_to_error_code(class: ErrorClass) -> ErrorCode {
-    match class {
-        ErrorClass::Invalid
-        | ErrorClass::NotFound
-        | ErrorClass::Conflict
-        | ErrorClass::NotImplemented => ErrorCode::InvalidRequest,
-        ErrorClass::Unauthorized | ErrorClass::Rejected => ErrorCode::InvalidClient,
-        ErrorClass::Forbidden | ErrorClass::Precondition => ErrorCode::RequestDenied,
-        ErrorClass::Upstream | ErrorClass::Unavailable => {
-            ErrorCode::Other("upstream_error".to_string())
-        }
-        ErrorClass::Internal => ErrorCode::Other("server_error".to_string()),
-    }
 }

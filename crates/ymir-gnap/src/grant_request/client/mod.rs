@@ -15,12 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod client;
 mod client_key;
-mod key_material;
+mod instance;
 mod key_proof;
 
-pub use client::Client;
 pub use client_key::ClientKey;
-pub use key_material::KeyMaterial;
+pub use instance::Client;
 pub use key_proof::KeyProof;

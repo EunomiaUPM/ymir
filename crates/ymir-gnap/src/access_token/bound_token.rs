@@ -19,6 +19,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::grant_request::access::AccessTokenFlag;
 
+/// RFC 9635 §3.1: an access token (§3.2.1) without `manage`, `access` or `key`, bound to the
+/// client's key; used to continue the grant and to manage a token.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct BoundToken {
     pub value: String,

@@ -15,9 +15,13 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::grant_request::access::AccessTokenRequest;
+use crate::grant_request::interact::InteractRequest;
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize, Serialize)]
-pub struct VcDecisionApproval {
-    pub approve: bool,
+#[derive(Debug, Deserialize, Serialize, Clone)]
+pub struct ModifyRequest {
+    pub access_token: AccessTokenRequest,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interact: Option<InteractRequest>,
 }

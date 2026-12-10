@@ -16,31 +16,16 @@
  */
 
 use super::{FinishCallback, InteractStart};
-// Built from a stored interaction by `interaction::Model::interact_request` (ymir::data).
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
+/// RFC 9635 §2.5. Built by `interaction::Model::interact_request` (ymir-data).
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct InteractRequest {
     pub start: Vec<InteractStart>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub finish: Option<FinishCallback>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub hints: Option<String>,
-}
-
-impl InteractRequest {
-    // pub fn new(model: interaction::Model) -> Self {
-    //     let finish = FinishCallback {
-    //         method: model.method,
-    //         uri: Some(model.callback_uri.to_string()),
-    //         nonce: model.client_nonce,
-    //         hash_method: Some(model.hash_method),
-    //     };
-    //
-    //     Self {
-    //         start: model.start,
-    //         finish: Some(finish),
-    //         hints: model.hints,
-    //     }
-    // }
+    /// An object (RFC 9635 §2.5.3), e.g. `{"ui_locales": ["es"]}`.
+    pub hints: Option<Value>,
 }

@@ -15,11 +15,11 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_vc::VcTypeConfig;
+use ymir_vc::types::VcTypeConfig;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct AccessCredentialRequest {
+pub struct CredentialRequest {
     pub credential_configurations: Vec<VcTypeConfig>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,

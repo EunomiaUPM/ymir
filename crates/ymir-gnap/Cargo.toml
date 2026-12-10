@@ -6,7 +6,7 @@ license.workspace = true
 
 [features]
 default = []
-sea-orm = ["dep:sea-orm", "ymir-core/sea-orm", "ymir-crypto/sea-orm", "ymir-vc/sea-orm"]
+sea-orm = ["dep:sea-orm", "ymir-core/sea-orm", "ymir-vc/sea-orm"]
 
 [dependencies]
 ymir-core = { workspace = true }
