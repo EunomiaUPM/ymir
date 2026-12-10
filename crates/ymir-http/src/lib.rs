@@ -25,6 +25,8 @@ pub mod extract;
 pub mod grpc;
 pub mod http_global_404;
 pub mod http_tracing;
+#[cfg(feature = "ssrf")]
+pub mod ssrf;
 pub mod telemetry;
 
 pub use health_router::HealthRouter;
