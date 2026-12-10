@@ -17,7 +17,7 @@
 
 //! Gaia-X rules for verifying presentations: which credentials are linked or self-issued.
 
-use ymir_vc::{VcRequirement, VcType};
+use ymir_vc::types::{VcRequirement, VcType};
 use crate::vc_types as gx;
 
 /// Registration numbers and labels are their own nodes, as in Gaia-X.

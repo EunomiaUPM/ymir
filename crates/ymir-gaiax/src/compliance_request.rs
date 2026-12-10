@@ -17,7 +17,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use ymir_vc::VcType;
+use ymir_vc::types::VcType;
 
 /// Asks a Gaia-X compliance service for a credential by plain POST: a presentation of the
 /// newest usable credential of each type goes to `url`, and the credential it answers is stored.

@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use ymir_core::errors::Outcome;
-use ymir_crypto::crypto::{Canon, HashAlg};
+use ymir_crypto::integrity::{Canon, HashAlg};
 use ymir_crypto::jwt::Jwt;
 
 /// Subject of a `gx:LabelCredential`, or of a `gx:ParticipantComplianceCredential` without a level.
@@ -38,6 +38,7 @@ pub struct GxLabelCredSubject {
     pub validated_criteria: Vec<String>,
 }
 
+/// A credential the label covers, by its digest.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CompliantCredential {
     /// The `id` of the checked credential.

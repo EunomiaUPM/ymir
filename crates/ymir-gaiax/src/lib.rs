@@ -19,10 +19,10 @@
 
 pub mod cert_numbers;
 mod compliance_request;
-pub mod gx_issuer;
-pub mod gx_label;
+pub mod issuer;
+pub mod label;
 pub mod legal_person;
-pub mod legal_reg_number;
+pub mod registration_number;
 pub mod rules;
 pub mod vc_types;
 

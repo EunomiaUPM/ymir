@@ -17,6 +17,7 @@
 
 use serde::{Deserialize, Serialize};
 
+/// Subject of a `gx:LegalPerson`: the participant, its registration number and its addresses.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct LegalPersonCredentialSubject {
     pub id: String,

@@ -17,7 +17,11 @@
 
 //! The Gaia-X credential types (ontology 2.5.0) and their groups.
 
-use ymir_vc::VcType;
+use ymir_vc::types::VcType;
+use ymir_vc::vcs::VcDocumentBuilder;
+
+/// The `@context` of the Gaia-X ontology the `gx:` terms come from (2.5.0).
+pub const GAIA_X_CONTEXT: &str = "https://w3id.org/gaia-x/2.5.0#";
 
 /// `gx:LegalPerson`: the participant, issued by itself (CD 4.0.0 PA1.1).
 pub const LEGAL_PERSON: VcType = VcType::from_static("gx:LegalPerson");
@@ -45,6 +49,31 @@ pub const ALL: [VcType; 11] = [
     COUNTRY_COMPANY_NUMBER, EORI, EUID, LEI_CODE, LOCAL_REGISTRATION_NUMBER, TAX_ID, VAT_ID,
     LEGAL_PERSON, ISSUER, LABEL, PARTICIPANT_COMPLIANCE,
 ];
+
+/// Whether `vc_type` is a Gaia-X type (`gx:`).
+pub fn is_gaia_x(vc_type: &str) -> bool {
+    vc_type.get(..3).is_some_and(|prefix| prefix.eq_ignore_ascii_case("gx:"))
+}
+
+/// What Gaia-X adds to a credential of its own: its ontology context and, for a subject described
+/// by value, its type (ICAM 25.11 §5.3.3). A credential of another type is left as it is.
+pub trait GaiaXDocument {
+    fn gaia_x(self) -> Self;
+}
+
+impl<ID, ISS, CS> GaiaXDocument for VcDocumentBuilder<ID, ISS, CS> {
+    fn gaia_x(self) -> Self {
+        if !self.r#type.last().is_some_and(|t| is_gaia_x(t)) {
+            return self;
+        }
+        // Called twice, the context is still added once.
+        let builder = match self.context.iter().any(|c| c == GAIA_X_CONTEXT) {
+            true => self,
+            false => self.context(GAIA_X_CONTEXT),
+        };
+        builder.typed_subject()
+    }
+}
 
 /// Whether `vc_type` is a registration number (`gx:VatID`, `gx:LeiCode`…).
 pub fn is_registration_number(vc_type: &VcType) -> bool {

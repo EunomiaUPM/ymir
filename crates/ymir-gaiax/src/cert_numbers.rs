@@ -20,8 +20,8 @@
 
 use crate::vc_types as gx;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_crypto::keys::{Certificate, oid};
-use ymir_vc::VcType;
+use ymir_crypto::certs::{Certificate, oid};
+use ymir_vc::types::VcType;
 
 /// The types a certificate can give, in the order they are offered.
 pub const FROM_CERTIFICATE: [VcType; 5] = [
@@ -57,12 +57,14 @@ pub fn registration_number(cert: &Certificate, vc_type: &VcType) -> Outcome<(Str
         ));
     };
 
+    // `<3-letter prefix><2-letter country>-<number>`; ASCII, so the byte slices below are safe.
     let etsi_part = org_id_raw
         .split('+')
         .find(|part| {
-            allowed_prefixes.iter().any(|p| {
-                part.len() >= 6 && part.starts_with(p) && part.chars().nth(5) == Some('-')
-            })
+            part.is_ascii()
+                && part.len() >= 6
+                && part.as_bytes()[5] == b'-'
+                && allowed_prefixes.iter().any(|p| part.starts_with(p))
         })
         .ok_or_else(|| {
             Errors::format(
