@@ -189,3 +189,33 @@ fn oauth_config_reads_each_provider() {
         serde_json::from_value(serde_json::json!({ "provider": "built_in" })).unwrap();
     assert!(matches!(built_in, OauthConfig::BuiltIn));
 }
+
+const SERVICE_SECRET: &str = "0123456789abcdef0123456789abcdef";
+
+/// The service token authenticates as the system user; any other token goes to the wrapped one.
+#[tokio::test]
+async fn service_token_is_the_system_user_and_other_tokens_fall_through() {
+    use crate::token_validator::ServiceTokenValidator;
+    use std::sync::Arc;
+    use ymir_core::types::oauth::SYSTEM_USER_ID;
+
+    let inner = Arc::new(FixedUserValidator::new(user("ana", "/admin/upm")));
+    let validator = ServiceTokenValidator::wrap(inner, Some(SERVICE_SECRET)).unwrap();
+
+    let system = validator.validate_token(Some(SERVICE_SECRET)).await.unwrap();
+    assert_eq!(system.id(), SYSTEM_USER_ID);
+    assert!(system.is_root());
+    let other = validator.validate_token(Some("not-the-secret")).await.unwrap();
+    assert_eq!(other.id(), "ana");
+}
+
+/// A short or blank service secret is refused or ignored, never accepted as a weak token.
+#[test]
+fn short_service_secret_is_refused_and_blank_one_is_ignored() {
+    use crate::token_validator::ServiceTokenValidator;
+    use std::sync::Arc;
+
+    let inner = Arc::new(FixedUserValidator::new(user("ana", "/admin/upm")));
+    assert!(ServiceTokenValidator::wrap(inner.clone(), Some("short")).is_err());
+    assert!(ServiceTokenValidator::wrap(inner, Some("   ")).is_ok());
+}
