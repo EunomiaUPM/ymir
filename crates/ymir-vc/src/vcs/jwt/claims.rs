@@ -17,10 +17,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use ymir_crypto::crypto::{HasProofPurpose, ProofPurpose};
+use ymir_crypto::integrity::{HasProofPurpose, ProofPurpose};
 use ymir_crypto::jwt::{HasJwtType, JwtType, VcBody};
-use crate::W3cDataModelVersion;
-use crate::doc::VcDocument;
+use crate::types::W3cDataModelVersion;
+use crate::vcs::VcDocument;
 
 /// What a VC's JWT carries besides the registered claims, per data model version.
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -43,36 +43,23 @@ impl VcPayload {
             VcPayload::V2(_) => W3cDataModelVersion::V2,
         }
     }
-    pub fn vc_doc(&self) -> &VcDocument {
+}
+
+impl VcBody for VcPayload {
+    type Doc = VcDocument;
+
+    fn doc(&self) -> &VcDocument {
         match self {
             VcPayload::V1(v1) => &v1.vc,
             VcPayload::V2(doc) => doc,
         }
     }
-    pub fn vc_doc_mut(&mut self) -> &mut VcDocument {
+
+    fn doc_mut(&mut self) -> &mut VcDocument {
         match self {
             VcPayload::V1(v1) => &mut v1.vc,
             VcPayload::V2(doc) => doc,
         }
-    }
-}
-
-// JwtClaims is ymir-crypto's: its `vc_doc` comes from implementing `VcBody`.
-// impl JwtClaims<VcPayload> {
-//     pub fn vc_doc(&self) -> &VcDocument {
-//         self.body().vc_doc()
-//     }
-//     pub fn vc_doc_mut(&mut self) -> &mut VcDocument {
-//         self.body_mut().vc_doc_mut()
-//     }
-// }
-impl VcBody for VcPayload {
-    type Doc = VcDocument;
-    fn doc(&self) -> &VcDocument {
-        self.vc_doc()
-    }
-    fn doc_mut(&mut self) -> &mut VcDocument {
-        self.vc_doc_mut()
     }
 }
 

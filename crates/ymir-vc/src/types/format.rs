@@ -17,12 +17,9 @@
 
 #[cfg(feature = "sea-orm")]
 use ymir_core::impl_seaorm_via_str;
-use ymir_core::impl_serde_via_str;
-use std::convert::Infallible;
-use std::fmt;
-use std::fmt::{Display, Formatter};
-use std::str::FromStr;
+use ymir_core::impl_str_enum;
 
+/// The format a credential is issued in (OpenID4VCI 1.0 Appendix A).
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum VcFormat {
     JwtVcJson,
@@ -33,34 +30,13 @@ pub enum VcFormat {
     Other(String),
 }
 
-impl Display for VcFormat {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let s = match self {
-            VcFormat::JwtVcJson => "jwt_vc_json",
-            VcFormat::JwtVcJsonLd => "jwt_vc_json-ld",
-            VcFormat::LdpVc => "ldp_vc",
-            VcFormat::SdJwtVc => "vc+sd-jwt",
-            VcFormat::MsoMdoc => "mso_mdoc",
-            VcFormat::Other(s) => s.as_str(),
-        };
-        write!(f, "{s}")
-    }
-}
-
-impl FromStr for VcFormat {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(match s.to_ascii_lowercase().as_str() {
-            "jwt_vc_json" => VcFormat::JwtVcJson,
-            "jwt_vc_json-ld" => VcFormat::JwtVcJsonLd,
-            "ldp_vc" => VcFormat::LdpVc,
-            "vc+sd-jwt" => VcFormat::SdJwtVc,
-            "mso_mdoc" => VcFormat::MsoMdoc,
-            other => VcFormat::Other(other.to_string()),
-        })
-    }
-}
+impl_str_enum!(VcFormat, ignore_case {
+    JwtVcJson => "jwt_vc_json",
+    JwtVcJsonLd => "jwt_vc_json-ld",
+    LdpVc => "ldp_vc",
+    SdJwtVc => "vc+sd-jwt",
+    MsoMdoc => "mso_mdoc",
+});
 
 impl VcFormat {
     pub fn supported() -> &'static [VcFormat] {
@@ -71,6 +47,5 @@ impl VcFormat {
     }
 }
 
-impl_serde_via_str!(VcFormat);
 #[cfg(feature = "sea-orm")]
 impl_seaorm_via_str!(VcFormat, 32);

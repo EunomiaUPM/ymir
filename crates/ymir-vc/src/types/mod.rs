@@ -8,17 +8,25 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use serde::{Deserialize, Serialize};
+//! What kind of credential: its type, format, configuration id, data model version, and the
+//! types our data space defines.
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct VcSchema {
-    pub id: String,
-    pub r#type: String,
-}
+mod data_model;
+pub mod dataspace;
+mod format;
+mod requirement;
+mod type_config;
+mod vc_type;
+
+pub use data_model::W3cDataModelVersion;
+pub use format::VcFormat;
+pub use requirement::VcRequirement;
+pub use type_config::VcTypeConfig;
+pub use vc_type::VcType;

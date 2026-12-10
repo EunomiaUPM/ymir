@@ -17,33 +17,9 @@
 
 use serde::{Deserialize, Serialize};
 
+/// A `credentialSchema` entry.
 #[derive(Debug, Serialize, Deserialize, Clone)]
-#[serde(untagged)]
-pub enum VcIssuer {
-    Did(String),
-    Object(BaseIssuer),
-}
-
-impl VcIssuer {
-    pub fn new(id: impl Into<String>, name: Option<impl Into<String>>) -> VcIssuer {
-        match name {
-            Some(name) => VcIssuer::Object(BaseIssuer {
-                id: id.into(),
-                name: name.into(),
-            }),
-            None => VcIssuer::Did(id.into()),
-        }
-    }
-    pub fn id(&self) -> &str {
-        match self {
-            VcIssuer::Did(did) => did,
-            VcIssuer::Object(base_issuer) => &base_issuer.id,
-        }
-    }
-}
-
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct BaseIssuer {
+pub struct VcSchema {
     pub id: String,
-    pub name: String,
+    pub r#type: String,
 }

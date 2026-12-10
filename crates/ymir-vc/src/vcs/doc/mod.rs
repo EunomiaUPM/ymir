@@ -15,12 +15,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use serde::{Deserialize, Serialize};
+mod builder;
+mod document;
+mod evidence;
+mod issuer;
+mod refresh_service;
+mod schema;
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct VcRefreshService {
-    r#type: String,
-    url: String,
-    #[serde(rename = "refreshToken")]
-    refresh_token: String,
-}
+pub use builder::VcDocumentBuilder;
+pub use document::VcDocument;
+pub use evidence::VcEvidence;
+pub use issuer::{IssuerObject, VcIssuer};
+pub use refresh_service::VcRefreshService;
+pub use schema::VcSchema;

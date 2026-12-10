@@ -21,8 +21,8 @@ use std::fmt::{self, Display, Formatter};
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
 
-use crate::VcType;
-use ymir_core::utils::OneOrMany;
+use super::VcType;
+use ymir_core::types::one_or_many::OneOrMany;
 
 /// One entry of the credentials asked for; every entry is required.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

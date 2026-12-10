@@ -14,22 +14,23 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-use super::{VcRefreshService, VcSchema, VcStatus};
-use crate::{VcIssuer, VcType};
+use super::{VcIssuer, VcRefreshService, VcSchema};
+use crate::status::VcStatus;
+use crate::types::VcType;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use ymir_core::utils::OneOrMany;
+use ymir_core::types::one_or_many::OneOrMany;
 use std::str::FromStr;
 
+/// A Verifiable Credential (W3C VC Data Model 1.1 or 2.0).
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct VcDocument {
     /// URLs or embedded contexts (VC DM 2.0 §4.3).
     #[serde(rename = "@context")]
     pub context: Vec<Value>,
     pub id: String,
-    // pub r#type: Vec<String>,
     /// One or more types (VC DM §4.5): a string or an array.
     pub r#type: OneOrMany<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -38,7 +39,7 @@ pub struct VcDocument {
     pub description: Option<String>,
     pub issuer: VcIssuer,
     #[serde(rename = "credentialSubject")]
-    pub credential_subject: Value, // This is specific for each type of VC
+    pub credential_subject: Value,
     #[serde(rename = "validFrom", skip_serializing_if = "Option::is_none")]
     pub valid_from: Option<DateTime<Utc>>,
     #[serde(rename = "validUntil", skip_serializing_if = "Option::is_none")]
@@ -60,13 +61,21 @@ impl VcDocument {
     pub fn id(&self) -> &str {
         &self.id
     }
-    pub fn specialized_type(&self) -> Option<VcType> {
-        let t = self
-            .r#type
+    /// Its types other than `VerifiableCredential`, in order.
+    pub fn specialized_types(&self) -> impl Iterator<Item = VcType> + '_ {
+        self.r#type
             .iter()
-            .find(|t| t.as_str() != "VerifiableCredential")
-            .map(|s| s.as_str());
-        t.and_then(|t| VcType::from_str(t).ok())
+            .filter(|t| t.as_str() != "VerifiableCredential")
+            .map(|t| {
+                let Ok(vc_type) = VcType::from_str(t);
+                vc_type
+            })
+    }
+
+    /// Its first type other than `VerifiableCredential`.
+    // TODO: a VC may have several; this takes the first, as written in `type`.
+    pub fn specialized_type(&self) -> Option<VcType> {
+        self.specialized_types().next()
     }
     pub fn holder_did(&self) -> Option<&str> {
         self.credential_subject.get("id")?.as_str()
@@ -74,16 +83,16 @@ impl VcDocument {
     pub fn issuer_did(&self) -> &str {
         self.issuer.id()
     }
-    pub fn is_expired(&self) -> bool {
-        match self.valid_until {
-            Some(until) => Utc::now() > until,
-            None => false,
-        }
+    /// `validFrom` has been reached, or there is none.
+    pub fn has_started(&self) -> bool {
+        self.valid_from.is_none_or(|from| from <= Utc::now())
     }
+    /// `validUntil` has passed.
+    pub fn is_expired(&self) -> bool {
+        self.valid_until.is_some_and(|until| Utc::now() > until)
+    }
+    /// Started and not expired.
     pub fn is_active(&self) -> bool {
-        let now = Utc::now();
-        let started = self.valid_from.map_or(true, |from| from <= now);
-        let not_expired = self.valid_until.map_or(true, |until| now < until);
-        started && not_expired
+        self.has_started() && !self.is_expired()
     }
 }

@@ -28,6 +28,7 @@ pub const BITSTRING_STATUS_LIST_ENTRY: &str = "BitstringStatusListEntry";
 pub const BITSTRING_STATUS_LIST: &str = "BitstringStatusList";
 pub const BITSTRING_STATUS_LIST_CREDENTIAL: &str = "BitstringStatusListCredential";
 
+/// What a status list entry is for (VC Bitstring Status List §2.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum StatusPurpose {
@@ -58,7 +59,10 @@ impl FromStr for StatusPurpose {
             "suspension" => Ok(StatusPurpose::Suspension),
             "refresh" => Ok(StatusPurpose::Refresh),
             "message" => Ok(StatusPurpose::Message),
-            other => Err(Errors::parse(format!("Invalid status purpose '{other}'"))),
+            other => Err(Errors::format(
+                BadFormat::Received,
+                format!("Invalid status purpose '{other}'"),
+            )),
         }
     }
 }
@@ -86,6 +90,7 @@ impl From<BitstringStatusListEntry> for VcStatus {
     }
 }
 
+/// `credentialStatus` entry pointing to a bit of a status list.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct BitstringStatusListEntry {
     pub id: String,

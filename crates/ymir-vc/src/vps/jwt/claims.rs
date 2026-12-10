@@ -17,12 +17,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use ymir_crypto::crypto::{HasProofPurpose, ProofPurpose};
+use ymir_crypto::integrity::{HasProofPurpose, ProofPurpose};
 use ymir_crypto::jwt::{HasJwtType, JwtType, VpBody};
-use crate::W3cDataModelVersion;
+use crate::types::W3cDataModelVersion;
 use crate::vps::VpDocument;
-
-/// The claims of a VP secured as a JWT; `aud` and `nonce` go in the registered claims.
 
 /// What a VP's JWT carries besides the registered claims, per data model version.
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -45,24 +43,16 @@ impl VpPayload {
             VpPayload::V2(_) => W3cDataModelVersion::V2,
         }
     }
-    pub fn vp_doc(&self) -> &VpDocument {
+}
+
+impl VpBody for VpPayload {
+    type Doc = VpDocument;
+
+    fn doc(&self) -> &VpDocument {
         match self {
             VpPayload::V1(v1) => &v1.vp,
             VpPayload::V2(doc) => doc,
         }
-    }
-}
-
-// JwtClaims is ymir-crypto's: its `vp_doc` comes from implementing `VpBody`.
-// impl JwtClaims<VpPayload> {
-//     pub fn vp_doc(&self) -> &VpDocument {
-//         self.body().vp_doc()
-//     }
-// }
-impl VpBody for VpPayload {
-    type Doc = VpDocument;
-    fn doc(&self) -> &VpDocument {
-        self.vp_doc()
     }
 }
 

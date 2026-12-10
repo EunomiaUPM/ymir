@@ -21,9 +21,10 @@ use chrono::{DateTime, Utc};
 
 use super::{VpPayload, VpPayloadV1};
 use ymir_crypto::jwt::JwtClaims;
-use crate::W3cDataModelVersion;
+use crate::types::W3cDataModelVersion;
 use crate::vps::{PresentedCredential, VpDocument};
-use ymir_core::utils::{Missing, OneOrMany, Present};
+use ymir_core::utils::{Missing, Present};
+use ymir_core::types::one_or_many::OneOrMany;
 
 /// Builds a VP's JWT claims; it does not compile without the presentation (`VP`), `aud` (`AUD`)
 /// and `nonce` (`NONCE`). `iss`, `sub` and `jti` come from the presentation.
@@ -57,7 +58,7 @@ impl<VP, AUD, NONCE> VpJwtClaimsBuilder<VP, AUD, NONCE> {
         let (id, holder) = (id.into(), holder.into());
         self.claims = self.claims.with_iss(&holder).with_sub(&holder).with_jti(&id);
         self.vp = Some(VpDocument {
-            context: vec![version.context().to_string()],
+            context: vec![version.context().into()],
             id,
             r#type: OneOrMany::Many(vec!["VerifiablePresentation".to_string()]),
             holder: Some(holder),

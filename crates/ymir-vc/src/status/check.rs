@@ -25,14 +25,16 @@ use tracing::{info, warn};
 use ymir_crypto::capabilities::Verifier;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::client::ClientTrait;
-use ymir_crypto::jwt::Jwt;
-use crate::doc::{
+use ymir_crypto::jwt::{Jwt, JwtCheck};
+use super::list::{
     BITSTRING_STATUS_LIST, BITSTRING_STATUS_LIST_CREDENTIAL, BitstringStatusList,
-    BitstringStatusListEntry, StatusPurpose, VcDocument,
+    BitstringStatusListEntry, StatusPurpose,
 };
-use crate::{Bitstring, VcPayload};
+use super::Bitstring;
+use crate::vcs::{VcDocument, VcPayload};
 use crate::Rejection;
-use ymir_core::utils::{ResponseExt, has_expired, http_client};
+use ymir_core::client::{ResponseExt, http_client};
+use ymir_core::utils::ensure_not_expired;
 use ymir_crypto::Verified;
 
 pub const DEFAULT_STATUS_LIST_TTL_MS: u64 = 300_000;
@@ -56,7 +58,7 @@ impl VcStatusCheck {
         let Some(statuses) = vc.claims().vc_doc().credential_status.as_ref() else {
             return Ok(());
         };
-        let issuer = vc.signer()?.id().to_string();
+        let issuer = vc.signer_did()?.id().to_string();
 
         for status in statuses.iter() {
             let Some(entry) = status.as_bitstring() else {
@@ -129,11 +131,11 @@ impl VcStatusCheck {
             .await?
             .parse_text()
             .await?;
-        let list = Verifier::verify_enveloped(Jwt::<VcPayload>::parse(raw.trim())?, None).await?;
+        let list = Verifier::verify_enveloped(Jwt::<VcPayload>::parse(raw.trim())?, JwtCheck::did(None)).await?;
 
         let claims = list.claims();
         let doc = claims.vc_doc();
-        let signer = list.signer()?.id();
+        let signer = list.signer_did()?.id();
         if signer != issuer
             || doc.issuer_did() != issuer
             || claims.iss().is_some_and(|iss| iss != issuer)
@@ -166,7 +168,7 @@ impl VcStatusCheck {
             .unwrap_or(DEFAULT_STATUS_LIST_TTL_MS)
             .min(MAX_STATUS_LIST_TTL_MS);
         if let Some(exp) = claims.exp() {
-            has_expired(exp)?;
+            ensure_not_expired(exp)?;
         }
         Self::check_fresh(claims.iat(), doc, ttl_ms)?;
 

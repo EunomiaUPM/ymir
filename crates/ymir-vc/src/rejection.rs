@@ -39,13 +39,14 @@ impl Rejection {
         Rejection::CredentialMissing,
     ];
 
+    /// Its reason code, inside a validation error (4500).
     pub fn code(self) -> u32 {
         match self {
-            Rejection::Revoked => 4410,
-            Rejection::Suspended => 4411,
-            Rejection::Expired => 4412,
-            Rejection::NotYetValid => 4413,
-            Rejection::CredentialMissing => 4414,
+            Rejection::Revoked => 4510,
+            Rejection::Suspended => 4511,
+            Rejection::Expired => 4512,
+            Rejection::NotYetValid => 4513,
+            Rejection::CredentialMissing => 4514,
         }
     }
 

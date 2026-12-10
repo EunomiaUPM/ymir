@@ -15,16 +15,19 @@
  * along with this program.  ISSf not, see <https://www.gnu.org/licenses/>.
  */
 
-use super::super::{GAIA_X_CONTEXT, VcIssuer, VcType, W3cDataModelVersion};
-use super::{VcEvidence, VcRefreshService, VcSchema, VcStatus, VcDocument};
-use ymir_core::utils::{Missing, OneOrMany, Present};
+use super::{VcDocument, VcEvidence, VcIssuer, VcRefreshService, VcSchema};
+use crate::status::VcStatus;
+use crate::types::{VcType, W3cDataModelVersion};
+use ymir_core::utils::{Missing, Present};
+use ymir_core::types::one_or_many::OneOrMany;
 use chrono::{DateTime, Utc};
 use serde_json::Value;
 use std::marker::PhantomData;
 
+/// Builds a [`VcDocument`]; it does not compile without `id`, `issuer` and `credentialSubject`.
 #[derive(Debug, Clone)]
 pub struct VcDocumentBuilder<ID, ISS, CS> {
-    pub context: Vec<String>,
+    pub context: Vec<Value>,
     pub id: Option<String>,
     pub r#type: Vec<String>,
     pub name: Option<String>,
@@ -38,17 +41,15 @@ pub struct VcDocumentBuilder<ID, ISS, CS> {
     pub refresh_service: Option<VcRefreshService>,
     pub terms_of_use: Option<Value>,
     pub evidence: Option<Vec<VcEvidence>>,
+    /// Write the credential's type into a subject without `type` or `@type`.
+    pub typed_subject: bool,
     _marker: PhantomData<(ID, ISS, CS)>,
 }
 
 impl VcDocumentBuilder<Missing, Missing, Missing> {
     pub fn new(vc_type: &VcType, model: W3cDataModelVersion) -> Self {
-        let mut context = vec![model.context().to_string()];
-        if vc_type.is_gaia_x() {
-            context.push(GAIA_X_CONTEXT.to_string());
-        }
         VcDocumentBuilder {
-            context,
+            context: vec![model.context().into()],
             id: None,
             r#type: vec!["VerifiableCredential".to_string(), vc_type.to_string()],
             name: None,
@@ -62,72 +63,38 @@ impl VcDocumentBuilder<Missing, Missing, Missing> {
             refresh_service: None,
             terms_of_use: None,
             evidence: None,
+            typed_subject: false,
             _marker: PhantomData,
         }
     }
 }
 
 impl<ID, ISS, CS> VcDocumentBuilder<ID, ISS, CS> {
-    pub fn id(self, id: impl Into<String>) -> VcDocumentBuilder<Present, ISS, CS> {
-        VcDocumentBuilder {
-            context: self.context,
-            id: Some(id.into()),
-            r#type: self.r#type,
-            name: self.name,
-            description: self.description,
-            issuer: self.issuer,
-            credential_subject: self.credential_subject,
-            valid_from: self.valid_from,
-            valid_until: self.valid_until,
-            credential_status: self.credential_status,
-            credential_schema: self.credential_schema,
-            refresh_service: self.refresh_service,
-            terms_of_use: self.terms_of_use,
-            evidence: self.evidence,
-            _marker: PhantomData,
-        }
-    }
-    pub fn issuer(self, issuer: VcIssuer) -> VcDocumentBuilder<ID, Present, CS> {
-        VcDocumentBuilder {
-            context: self.context,
-            id: self.id,
-            r#type: self.r#type,
-            name: self.name,
-            description: self.description,
-            issuer: Some(issuer),
-            credential_subject: self.credential_subject,
-            valid_from: self.valid_from,
-            valid_until: self.valid_until,
-            credential_status: self.credential_status,
-            credential_schema: self.credential_schema,
-            refresh_service: self.refresh_service,
-            terms_of_use: self.terms_of_use,
-            evidence: self.evidence,
-            _marker: PhantomData,
-        }
+    pub fn id(mut self, id: impl Into<String>) -> VcDocumentBuilder<Present, ISS, CS> {
+        self.id = Some(id.into());
+        self.state()
     }
 
-    pub fn credential_subject(
-        self,
-        credential_subject: Value,
-    ) -> VcDocumentBuilder<ID, ISS, Present> {
-        VcDocumentBuilder {
-            context: self.context,
-            id: self.id,
-            r#type: self.r#type,
-            name: self.name,
-            description: self.description,
-            issuer: self.issuer,
-            credential_subject: Some(credential_subject),
-            valid_from: self.valid_from,
-            valid_until: self.valid_until,
-            credential_status: self.credential_status,
-            credential_schema: self.credential_schema,
-            refresh_service: self.refresh_service,
-            terms_of_use: self.terms_of_use,
-            evidence: self.evidence,
-            _marker: PhantomData,
-        }
+    pub fn issuer(mut self, issuer: VcIssuer) -> VcDocumentBuilder<ID, Present, CS> {
+        self.issuer = Some(issuer);
+        self.state()
+    }
+
+    pub fn credential_subject(mut self, credential_subject: Value) -> VcDocumentBuilder<ID, ISS, Present> {
+        self.credential_subject = Some(credential_subject);
+        self.state()
+    }
+
+    /// Adds a `@context` after the data model's: a URL or an embedded context.
+    pub fn context(mut self, context: impl Into<Value>) -> Self {
+        self.context.push(context.into());
+        self
+    }
+
+    /// Writes the credential's type into a subject without `type` or `@type`.
+    pub fn typed_subject(mut self) -> Self {
+        self.typed_subject = true;
+        self
     }
 
     pub fn name(mut self, name: impl Into<String>) -> Self {
@@ -174,13 +141,34 @@ impl<ID, ISS, CS> VcDocumentBuilder<ID, ISS, CS> {
         self.evidence = Some(evidence);
         self
     }
+
+    /// The same builder in another typestate.
+    fn state<I, S, C>(self) -> VcDocumentBuilder<I, S, C> {
+        VcDocumentBuilder {
+            context: self.context,
+            id: self.id,
+            r#type: self.r#type,
+            name: self.name,
+            description: self.description,
+            issuer: self.issuer,
+            credential_subject: self.credential_subject,
+            valid_from: self.valid_from,
+            valid_until: self.valid_until,
+            credential_status: self.credential_status,
+            credential_schema: self.credential_schema,
+            refresh_service: self.refresh_service,
+            terms_of_use: self.terms_of_use,
+            evidence: self.evidence,
+            typed_subject: self.typed_subject,
+            _marker: PhantomData,
+        }
+    }
 }
 
 impl VcDocumentBuilder<Present, Present, Present> {
     pub fn build(self) -> VcDocument {
         let mut credential_subject = self.credential_subject.unwrap();
-        // A Gaia-X subject described by value carries its type (ICAM 25.11 §5.3.3).
-        if self.context.iter().any(|c| c == GAIA_X_CONTEXT)
+        if self.typed_subject
             && let (Some(subject), Some(vc_type)) =
                 (credential_subject.as_object_mut(), self.r#type.last())
             && !subject.contains_key("type")
@@ -189,9 +177,8 @@ impl VcDocumentBuilder<Present, Present, Present> {
             subject.insert("type".to_string(), Value::String(vc_type.clone()));
         }
         VcDocument {
-            context: self.context.into_iter().map(Value::String).collect(),
+            context: self.context,
             id: self.id.unwrap(),
-            // r#type: self.r#type,
             r#type: OneOrMany::Many(self.r#type),
             name: self.name,
             description: self.description,

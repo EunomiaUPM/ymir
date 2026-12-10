@@ -15,16 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod evidence;
-mod refresh_service;
-mod schema;
-mod status;
-mod vc_builder;
-mod vc_doc;
+use serde::{Deserialize, Serialize};
 
-pub use evidence::VcEvidence;
-pub use refresh_service::VcRefreshService;
-pub use schema::*;
-pub use status::*;
-pub use vc_builder::VcDocumentBuilder;
-pub use vc_doc::VcDocument;
+/// `refreshService`: where the holder gets a new copy of the credential.
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct VcRefreshService {
+    pub r#type: String,
+    pub url: String,
+    #[serde(rename = "refreshToken")]
+    pub refresh_token: String,
+}

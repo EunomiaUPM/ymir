@@ -15,9 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-pub mod dataspace;
-// Gaia-X specs, now in ymir-gaiax.
-// pub mod gx_issuer;
-// pub mod gx_label;
-// pub mod legal_person;
-// pub mod legal_reg_number;
+//! Verifiable credentials: the W3C document, its builder, and its JWT form.
+
+mod doc;
+mod jwt;
+
+pub use doc::{IssuerObject, VcDocument, VcDocumentBuilder, VcEvidence, VcIssuer, VcRefreshService, VcSchema};
+pub use jwt::{VcJwtClaimsBuilder, VcPayload, VcPayloadV1};

@@ -17,8 +17,9 @@
 
 use serde::{Deserialize, Serialize};
 
+/// An `evidence` entry: what the issuer checked before issuing.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct VcEvidence {
-    id: String,
-    r#type: String,
+    pub id: String,
+    pub r#type: String,
 }

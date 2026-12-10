@@ -21,18 +21,20 @@ use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
 
-use ymir_core::errors::Errors;
+use ymir_core::errors::{BadFormat, Errors};
 
-#[derive(Deserialize, Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+/// The version of the W3C VC Data Model a credential or presentation follows.
+#[derive(Deserialize, Serialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum W3cDataModelVersion {
     V1,
+    #[default]
     V2,
 }
 
 impl W3cDataModelVersion {
+    /// Its base `@context`.
     pub fn context(&self) -> &'static str {
         match self {
-            // W3cDataModelVersion::V1 => "https://www.w3.org/ns/credentials/v1",
             W3cDataModelVersion::V1 => "https://www.w3.org/2018/credentials/v1",
             W3cDataModelVersion::V2 => "https://www.w3.org/ns/credentials/v2",
         }
@@ -65,8 +67,9 @@ impl FromStr for W3cDataModelVersion {
         match s {
             "V1" => Ok(W3cDataModelVersion::V1),
             "V2" => Ok(W3cDataModelVersion::V2),
-            format => Err(Errors::parse(
-                format!("Invalid W3cDataModelVersion '{}'", format),
+            other => Err(Errors::format(
+                BadFormat::Received,
+                format!("Invalid W3cDataModelVersion '{other}'"),
             )),
         }
     }
@@ -80,11 +83,5 @@ impl Display for W3cDataModelVersion {
         };
 
         write!(f, "{s}")
-    }
-}
-
-impl Default for W3cDataModelVersion {
-    fn default() -> Self {
-        W3cDataModelVersion::V2
     }
 }

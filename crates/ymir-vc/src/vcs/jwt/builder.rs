@@ -21,8 +21,8 @@ use chrono::{DateTime, Utc};
 
 use super::{VcPayload, VcPayloadV1};
 use ymir_crypto::jwt::JwtClaims;
-use crate::W3cDataModelVersion;
-use crate::doc::VcDocument;
+use crate::types::W3cDataModelVersion;
+use crate::vcs::VcDocument;
 use ymir_core::utils::{Missing, Present};
 
 /// Builds a VC's JWT claims; it does not compile without the document (`VC`).
@@ -59,7 +59,7 @@ impl<VC> VcJwtClaimsBuilder<VC> {
         self
     }
 
-    pub fn sub(mut self, sub: impl Into<String>) -> Self {
+    pub fn subject(mut self, sub: impl Into<String>) -> Self {
         self.claims = self.claims.with_sub(sub);
         self
     }
