@@ -17,10 +17,7 @@
 
 #[cfg(feature = "sea-orm")]
 use ymir_core::impl_seaorm_via_str;
-use ymir_core::impl_serde_via_str;
-use std::convert::Infallible;
-use std::fmt::{self, Display, Formatter};
-use std::str::FromStr;
+use ymir_core::impl_str_enum;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Crv {
@@ -29,7 +26,7 @@ pub enum Crv {
     P384,
     P521,
     Secp256k1,
-    // OKP family — firma
+    // OKP family — signing
     Ed25519,
     Ed448,
     // OKP family — key agreement (ECDH-like)
@@ -39,41 +36,16 @@ pub enum Crv {
     Other(String),
 }
 
-impl Display for Crv {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let s = match self {
-            Crv::P256 => "P-256",
-            Crv::P384 => "P-384",
-            Crv::P521 => "P-521",
-            Crv::Secp256k1 => "secp256k1",
-            Crv::Ed25519 => "Ed25519",
-            Crv::Ed448 => "Ed448",
-            Crv::X25519 => "X25519",
-            Crv::X448 => "X448",
-            Crv::Other(s) => s.as_str(),
-        };
-        write!(f, "{}", s)
-    }
-}
+impl_str_enum!(Crv {
+    P256 => "P-256",
+    P384 => "P-384",
+    P521 => "P-521",
+    Secp256k1 => "secp256k1",
+    Ed25519 => "Ed25519",
+    Ed448 => "Ed448",
+    X25519 => "X25519",
+    X448 => "X448",
+});
 
-impl FromStr for Crv {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(match s {
-            "P-256" => Crv::P256,
-            "P-384" => Crv::P384,
-            "P-521" => Crv::P521,
-            "secp256k1" => Crv::Secp256k1,
-            "Ed25519" => Crv::Ed25519,
-            "Ed448" => Crv::Ed448,
-            "X25519" => Crv::X25519,
-            "X448" => Crv::X448,
-            _ => Crv::Other(s.to_string()),
-        })
-    }
-}
-
-impl_serde_via_str!(Crv);
 #[cfg(feature = "sea-orm")]
 impl_seaorm_via_str!(Crv, 32);

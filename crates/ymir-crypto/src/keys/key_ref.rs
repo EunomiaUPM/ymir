@@ -19,6 +19,7 @@
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
 
+/// Where a key is kept: its vault path (`internal`) and its DID URL fragment.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
 pub struct KeyRef {

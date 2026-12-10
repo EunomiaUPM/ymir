@@ -18,9 +18,9 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-use crate::crypto::{HasProofPurpose, ProofPurpose};
+use crate::integrity::{HasProofPurpose, ProofPurpose};
 use crate::jwt::{HasJwtType, JwtType};
-use ymir_core::utils::OneOrMany;
+use ymir_core::types::one_or_many::OneOrMany;
 
 /// A JWT payload: the registered claims (RFC 7519 §4.1, plus the IANA-registered `nonce`) and
 /// what is specific to each kind of JWT, `body`.

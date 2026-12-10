@@ -17,12 +17,12 @@
 
 use super::Did;
 use super::{DidService, VerificationMaterial, VerificationMethod};
-use crate::keys::Certificate;
+use crate::certs::Certificate;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::crypto::ProofPurpose;
-use crate::dids::kid::Kid;
+use crate::integrity::ProofPurpose;
+use crate::dids::Kid;
 use crate::keys::{PrivateKey, PublicKey};
-use ymir_core::utils::OneOrMany;
+use ymir_core::types::one_or_many::OneOrMany;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
@@ -34,29 +34,29 @@ pub struct DidDocument {
     pub context: OneOrMany<String>,
     pub id: Did,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub controller: Option<OneOrMany<String>>, // TODO
+    pub controller: Option<OneOrMany<String>>,
     #[serde(rename = "alsoKnownAs", skip_serializing_if = "Option::is_none")]
-    pub also_known_as: Option<OneOrMany<String>>, // TODO
+    pub also_known_as: Option<OneOrMany<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub service: Option<Vec<DidService>>,
     #[serde(rename = "verificationMethod")]
     pub verification_method: Vec<VerificationMethod>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub authentication: Option<OneOrMany<String>>, // TODO
+    pub authentication: Option<OneOrMany<String>>,
     #[serde(rename = "assertionMethod", skip_serializing_if = "Option::is_none")]
-    pub assertion_method: Option<OneOrMany<String>>, // TODO
+    pub assertion_method: Option<OneOrMany<String>>,
     #[serde(rename = "keyAgreement", skip_serializing_if = "Option::is_none")]
-    pub key_agreement: Option<OneOrMany<String>>, // TODO
+    pub key_agreement: Option<OneOrMany<String>>,
     #[serde(
         rename = "capabilityInvocation",
         skip_serializing_if = "Option::is_none"
     )]
-    pub capability_invocation: Option<OneOrMany<String>>, // TODO
+    pub capability_invocation: Option<OneOrMany<String>>,
     #[serde(
         rename = "capabilityDelegation",
         skip_serializing_if = "Option::is_none"
     )]
-    pub capability_delegation: Option<OneOrMany<String>>, // TODO
+    pub capability_delegation: Option<OneOrMany<String>>,
 }
 
 impl DidDocument {
@@ -101,13 +101,13 @@ impl DidDocument {
         }
     }
 
-    /// First certificate published as `x5c` in a verification method, if any.
-    pub fn first_cert(&self) -> Option<Certificate> {
-        self.verification_method.iter().find_map(|vm| match &vm.material {
+    /// The leaf certificate (`x5c`) of every verification method that publishes one, with its id.
+    pub fn certs(&self) -> impl Iterator<Item = (&str, Outcome<Certificate>)> + '_ {
+        self.verification_method.iter().filter_map(|vm| match &vm.material {
             VerificationMaterial::JsonWebKey { public_key_jwk }
             | VerificationMaterial::JsonWebKey2020 { public_key_jwk } => {
                 let x5c = public_key_jwk.get("x5c")?.as_array()?.first()?.as_str()?;
-                Certificate::try_from_x5c(x5c).ok()
+                Some((vm.id.as_str(), Certificate::try_from_x5c(x5c)))
             }
             _ => None,
         })
@@ -181,16 +181,14 @@ impl DidDocument {
         }
     }
 
-    /// Returns the key referenced by `kid`, but only if this document authorises
-    /// that verification method for `purpose`. Purely local.
+    /// The key referenced by `kid`, only if this document authorises it for `purpose`.
     pub fn resolve_key(&self, kid: &Kid, purpose: &ProofPurpose) -> Outcome<PublicKey> {
-        self.validate_key(kid, purpose)?;
-        self.extract_key(kid)
+        self.check_purpose(kid, purpose)?;
+        self.key(kid)
     }
 
-    /// Whether the vm is listed under the relationship for `purpose`.
-    /// CID v1.0: if it is not associated with the relationship, an error MUST be raised.
-    fn validate_key(&self, kid: &Kid, purpose: &ProofPurpose) -> Outcome<()> {
+    /// Fails unless `kid` is listed under the relationship for `purpose` (CID v1.0).
+    pub fn check_purpose(&self, kid: &Kid, purpose: &ProofPurpose) -> Outcome<()> {
         let target = kid.to_string();
         let authorised = self
             .relationship(purpose)
@@ -204,8 +202,8 @@ impl DidDocument {
         Ok(())
     }
 
-    /// Finds the verification method by (normalised) id and parses its key.
-    fn extract_key(&self, kid: &Kid) -> Outcome<PublicKey> {
+    /// The key of verification method `kid`, whatever it is authorised for.
+    pub fn key(&self, kid: &Kid) -> Outcome<PublicKey> {
         let target = kid.to_string();
         let vm = self
             .verification_method

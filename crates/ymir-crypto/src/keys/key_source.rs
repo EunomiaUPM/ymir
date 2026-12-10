@@ -14,13 +14,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-use super::{Alg, Certificate, PublicKey};
+use super::{Alg, PublicKey};
+use crate::certs::Certificate;
 use ymir_core::errors::Outcome;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+/// The key that signs an HTTP request: a certificate or a bare public key.
 pub enum KeySource {
     Cert(Certificate),
     PublicKey(PublicKey),
@@ -49,6 +51,7 @@ impl KeySource {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
+/// [`KeySource`] as stored: the certificate PEM or the JWK.
 pub enum DbKeySource {
     Cert(String),
     PublicKey(Value),

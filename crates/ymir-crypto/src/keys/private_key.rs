@@ -17,7 +17,7 @@
 
 use super::{Alg, Crv, Cryptosuite, Kty, PublicKey};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::PemHelper;
+use super::KeyPem;
 use ed25519_dalek::ed25519::signature::rand_core::OsRng;
 use ed25519_dalek::SigningKey as Ed25519SigningKey;
 use rsa::RsaPrivateKey;
@@ -30,6 +30,7 @@ use rsa::signature::{RandomizedSigner, SignatureEncoding};
 use serde_json::Value;
 use sha2::{Sha256, Sha384, Sha512};
 
+/// A private key that ymir can sign with.
 pub enum PrivateKey {
     Rsa { sk: RsaPrivateKey },
     Ed25519 { sk: Ed25519SigningKey },
@@ -43,11 +44,11 @@ impl PrivateKey {
     }
 
     pub fn try_from_pkcs8_pem(pem: &str) -> Outcome<Self> {
-        if let Ok(sk) = parse_rsa(pem) {
+        if let Ok(sk) = from_pem(pem, "RSA") {
             return Ok(Self::Rsa { sk });
         }
 
-        if let Ok(sk) = parse_ed25519(pem) {
+        if let Ok(sk) = from_pem(pem, "Ed25519") {
             return Ok(Self::Ed25519 { sk });
         }
 
@@ -60,10 +61,10 @@ impl PrivateKey {
     pub fn from_safe_pem(pem: &str, kty: &Kty, crv: Option<&Crv>) -> Outcome<Self> {
         match (kty, crv) {
             (Kty::Rsa, _) => Ok(PrivateKey::Rsa {
-                sk: parse_rsa(pem)?,
+                sk: from_pem(pem, "RSA")?,
             }),
             (Kty::Okp, Some(Crv::Ed25519)) => Ok(PrivateKey::Ed25519 {
-                sk: parse_ed25519(pem)?,
+                sk: from_pem(pem, "Ed25519")?,
             }),
             _ => Err(Errors::not_impl(
                 format!("Unsupported key/alg combination: kty={kty}, crv={crv:?}"),
@@ -123,9 +124,7 @@ impl PrivateKey {
                 Alg::Ps256 => sign_ps::<Sha256>(sk, data),
                 Alg::Ps384 => sign_ps::<Sha384>(sk, data),
                 Alg::Ps512 => sign_ps::<Sha512>(sk, data),
-                other => Err(Errors::not_impl(
-                    format!("Unsupported alg  {}", other),
-                )),
+                other => Err(Errors::not_impl(format!("Unsupported alg {other}"))),
             },
             PrivateKey::Ed25519 { sk } => {
                 let sig = sk.sign(data);
@@ -135,10 +134,10 @@ impl PrivateKey {
     }
 }
 
-impl TryFrom<PemHelper> for PrivateKey {
+impl TryFrom<KeyPem> for PrivateKey {
     type Error = Errors;
 
-    fn try_from(helper: PemHelper) -> Result<Self, Self::Error> {
+    fn try_from(helper: KeyPem) -> Result<Self, Self::Error> {
         Self::from_safe_pem(helper.pem(), helper.kty(), helper.crv())
     }
 }
@@ -163,12 +162,8 @@ where
     Ok(sig.to_bytes().to_vec())
 }
 
-fn parse_rsa(pem: &str) -> Outcome<RsaPrivateKey> {
-    RsaPrivateKey::from_pkcs8_pem(pem)
-        .map_err(|e| Errors::parse("Invalid RSA PKCS#8 PEM").with_source(e))
-}
-
-fn parse_ed25519(pem: &str) -> Outcome<Ed25519SigningKey> {
-    Ed25519SigningKey::from_pkcs8_pem(pem)
-        .map_err(|e| Errors::parse("Invalid Ed25519 PKCS#8 PEM").with_source(e))
+/// A private key of type `K` from a PKCS#8 PEM.
+fn from_pem<K: DecodePrivateKey>(pem: &str, kind: &str) -> Outcome<K> {
+    K::from_pkcs8_pem(pem)
+        .map_err(|e| Errors::parse(format!("Invalid {kind} PKCS#8 PEM")).with_source(e))
 }

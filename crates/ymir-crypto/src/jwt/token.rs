@@ -21,7 +21,7 @@ use serde::de::DeserializeOwned;
 
 use super::{HasJwtType, JwtClaims, JwtHeader, JwtHeaderTrait, JwtType};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::crypto::HasProofPurpose;
+use crate::integrity::HasProofPurpose;
 use crate::dids::Did;
 use crate::{Verifiable, Verified};
 use ymir_core::utils::decode_url_safe_no_pad;
@@ -55,7 +55,10 @@ impl<T: DeserializeOwned> Jwt<T> {
         let header: JwtHeader = serde_json::from_slice(&header_bytes)?;
         header.check_single_key()?;
         let claims: JwtClaims<T> = serde_json::from_slice(&payload_bytes)
-            .map_err(|e| Errors::parse("JWT claims do not have the expected shape").with_source(e))?;
+            .map_err(|e| {
+                Errors::format(BadFormat::Received, "JWT claims do not have the expected shape")
+                    .with_source(e)
+            })?;
         let signing_input_len = parts[0].len() + 1 + parts[1].len();
 
         Ok(Self {
@@ -92,7 +95,7 @@ impl<T> Jwt<T> {
         &self.signature
     }
     pub fn signing_input(&self) -> &[u8] {
-        self.raw[..self.signing_input_len].as_bytes()
+        &self.raw.as_bytes()[..self.signing_input_len]
     }
     pub fn as_str(&self) -> &str {
         &self.raw
@@ -105,10 +108,11 @@ impl<T> Verified<Jwt<T>> {
         &self.claims
     }
     pub fn body(&self) -> &T {
-        &self.claims.body()
+        self.claims.body()
     }
-    /// Who signed it, from its header (`kid`, or the `did:jwk` of a `jwk`).
-    pub fn signer(&self) -> Outcome<&Did> {
+    /// The DID that signed it, from its `kid`.
+    // `signer_jwk` and `signer_cert` will come when `Jwt::check` accepts `jwk` and `x5c` headers.
+    pub fn signer_did(&self) -> Outcome<&Did> {
         Ok(self.kid()?.did())
     }
 }
@@ -129,16 +133,14 @@ where
             ));
         }
 
-        let kid = header.key().kid()?;
-        let did_doc = kid.did().resolve().await?;
-        let key = did_doc.resolve_key(kid, &T::PURPOSE)?;
+        let key = header.key().kid()?.get_key(&T::PURPOSE).await?;
 
         key.verify_bytes(self.signing_input(), self.signature(), self.header().alg())?;
 
-        if let Some(expected) = expected_aud {
-            if !self.claims.has_audience(expected) {
-                return Err(Errors::unauthorized(format!("audience mismatch: expected '{expected}'")));
-            }
+        if let Some(expected) = expected_aud
+            && !self.claims.has_audience(expected)
+        {
+            return Err(Errors::unauthorized(format!("audience mismatch: expected '{expected}'")));
         }
         Ok(())
     }

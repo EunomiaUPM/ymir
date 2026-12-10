@@ -17,8 +17,8 @@
 
 use super::ProofPurpose;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::crypto::{Canon, HashAlg};
-use crate::dids::kid::Kid;
+use crate::integrity::{Canon, HashAlg};
+use crate::dids::Kid;
 use crate::keys::Cryptosuite;
 use serde::{Deserialize, Serialize};
 
@@ -35,7 +35,7 @@ pub struct Proof {
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct ProofOptions {
     #[serde(rename = "@context", skip_serializing_if = "Option::is_none")]
-    pub context: Option<serde_json::Value>,
+    pub ld_context: Option<serde_json::Value>,
     pub r#type: String,
     pub cryptosuite: Cryptosuite,
     #[serde(rename = "proofPurpose")]
@@ -65,6 +65,8 @@ impl Proof {
         })?;
         bs58::decode(b58)
             .into_vec()
-            .map_err(|e| Errors::parse("base58 decode of proofValue failed").with_source(e))
+            .map_err(|e| {
+                Errors::format(BadFormat::Received, "proofValue is not valid base58").with_source(e)
+            })
     }
 }

@@ -17,10 +17,7 @@
 
 #[cfg(feature = "sea-orm")]
 use ymir_core::impl_seaorm_via_str;
-use ymir_core::impl_serde_via_str;
-use std::convert::Infallible;
-use std::fmt::{self, Display, Formatter};
-use std::str::FromStr;
+use ymir_core::impl_str_enum;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Kty {
@@ -28,45 +25,23 @@ pub enum Kty {
     Ec,
     /// RSA — RFC 7518 §6.3
     Rsa,
-    /// Octet sequence (claves simétricas, HMAC) — RFC 7518 §6.4
+    /// Octet sequence (symmetric keys, HMAC) — RFC 7518 §6.4
     Oct,
     /// Octet Key Pair (Ed25519/Ed448/X25519/X448) — RFC 8037
     Okp,
     /// Algorithm Key Pair (PQ: ML-DSA, etc.) — draft-ietf-jose-pqc-*
     Akp,
-    /// Catch-all para valores desconocidos
+    /// Any other value, as received.
     Other(String),
 }
 
-impl Display for Kty {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let s = match self {
-            Kty::Ec => "EC",
-            Kty::Rsa => "RSA",
-            Kty::Oct => "oct",
-            Kty::Okp => "OKP",
-            Kty::Akp => "AKP",
-            Kty::Other(s) => s.as_str(),
-        };
-        write!(f, "{}", s)
-    }
-}
+impl_str_enum!(Kty {
+    Ec => "EC",
+    Rsa => "RSA",
+    Oct => "oct",
+    Okp => "OKP",
+    Akp => "AKP",
+});
 
-impl FromStr for Kty {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(match s {
-            "EC" => Kty::Ec,
-            "RSA" => Kty::Rsa,
-            "oct" => Kty::Oct,
-            "OKP" => Kty::Okp,
-            "AKP" => Kty::Akp,
-            _ => Kty::Other(s.to_string()),
-        })
-    }
-}
-
-impl_serde_via_str!(Kty);
 #[cfg(feature = "sea-orm")]
 impl_seaorm_via_str!(Kty, 32);

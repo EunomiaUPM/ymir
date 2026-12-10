@@ -15,22 +15,24 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod core;
-mod did_builder;
-mod did_doc;
-mod did_service;
+//! DIDs (`did:jwk`, `did:web`), their documents and key ids.
+
+mod builder;
+mod did;
 mod did_type;
+mod document;
 mod jwk;
-pub mod kid;
+mod kid;
+mod service;
 mod ver_method;
 mod web;
 
-pub use core::Did;
-pub use did_builder::*;
-pub use did_doc::DidDocument;
-pub use did_service::*;
-pub use did_type::*;
+pub use builder::DidBuilder;
+pub use did::Did;
+pub use did_type::DidType;
+pub use document::DidDocument;
 pub use jwk::{JwkDid, JwkDidConfig};
 pub use kid::Kid;
-pub use ver_method::*;
+pub use service::{DidService, DidServiceType};
+pub use ver_method::{VerificationMaterial, VerificationMethod};
 pub use web::{WebDid, WebDidConfig};

@@ -16,9 +16,9 @@
  */
 
 use std::str::FromStr;
-use std::time::{SystemTime, UNIX_EPOCH};
 
-use http::HeaderMap;
+use chrono::Utc;
+use http::{HeaderMap, HeaderValue};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 
 use rand::Rng;
@@ -30,94 +30,79 @@ use crate::keys::{Alg, KeySource, PrivateKey};
 
 const MAX_CLOCK_SKEW_SECS: u64 = 30;
 
-/// HTTP Message Signatures (RFC 9421) processor tailored for GNAP security interactions.
-///
-/// Handles detached cryptographic signature generation for egress request envelopes
-/// and verification routines for incoming edge execution paths.
+/// The request a signature covers: shared by signing and verifying.
+pub struct SignedRequest<'a> {
+    pub method: &'a str,
+    pub url: &'a str,
+    pub body: &'a [u8],
+}
+
+/// The key that signs, and the algorithm (by default, the key's own).
+pub struct HttpSigKey<'a> {
+    pub source: &'a KeySource,
+    pub key: &'a PrivateKey,
+    pub alg: Option<Alg>,
+}
+
+/// The parameters of `signature-input`.
+struct SigParams<'a> {
+    created: u64,
+    key_id: &'a str,
+    nonce: &'a str,
+    alg: &'a Alg,
+}
+
+/// HTTP Message Signatures (RFC 9421) as GNAP uses them: signs outgoing requests and checks
+/// incoming ones.
 pub struct HttpSig;
 
 impl HttpSig {
     // ===== SIGNING — CLIENT SIDE =================================================================
 
-    /// Orchestrates and constructs compliant RFC 9421 cryptographic headers for outbound HTTP requests.
+    /// The signature headers of an outgoing request (`content-digest`, `signature-input`…).
     pub fn build(
-        key_source: &KeySource,
-        priv_key: &PrivateKey,
-        alg: Option<Alg>,
-        method: &str,
-        url: &str,
-        body_bytes: &[u8],
+        key: &HttpSigKey,
+        req: &SignedRequest,
         content_type: &str,
         authorization: Option<&str>,
     ) -> Outcome<HeaderMap> {
-        let alg = alg.unwrap_or(priv_key.alg());
-        let key_id = key_source.thumbprint()?;
-        let created = unix_now();
+        let alg = key.alg.clone().unwrap_or(key.key.alg());
+        let key_id = key.source.thumbprint()?;
         let nonce = random_nonce_32();
-        let content_digest = digest(body_bytes);
-        let content_length = body_bytes.len();
+        let params = SigParams {
+            created: unix_now(),
+            key_id: &key_id,
+            nonce: &nonce,
+            alg: &alg,
+        };
 
-        let (signature_base, sig_params) = Self::build_signature_base(
-            method,
-            url,
-            &content_digest,
-            content_length,
-            content_type,
-            created,
-            &key_id,
-            &nonce,
-            &alg,
-            authorization,
-        );
+        let (signature_base, sig_params) =
+            Self::build_signature_base(req, content_type, authorization, &params);
 
-        let signature_bytes = priv_key.sign_bytes(signature_base.as_bytes(), alg)?;
+        let signature_bytes = key.key.sign_bytes(signature_base.as_bytes(), alg.clone())?;
         let signature_b64 = URL_SAFE_NO_PAD.encode(&signature_bytes);
 
+        let values = [
+            ("content-digest", digest(req.body)),
+            ("content-length", req.body.len().to_string()),
+            ("content-type", content_type.to_string()),
+            ("signature-input", format!("sig1={sig_params}")),
+            ("signature", format!("sig1=:{signature_b64}:")),
+        ];
         let mut headers = HeaderMap::new();
-        headers.insert(
-            "content-digest",
-            content_digest.parse().map_err(|e| {
-                Errors::parse("Failed to parse content-digest header").with_source(e)
-            })?,
-        );
-        headers.insert(
-            "content-length",
-            content_length.to_string().parse().map_err(|e| {
-                Errors::parse("Failed to parse content-length header").with_source(e)
-            })?,
-        );
-        headers.insert(
-            "content-type",
-            content_type.parse().map_err(|e| {
-                Errors::parse("Failed to parse content-type header").with_source(e)
-            })?,
-        );
-        headers.insert(
-            "signature-input",
-            format!("sig1={sig_params}").parse().map_err(|e| {
-                Errors::parse("Failed to parse signature-input header").with_source(e)
-            })?,
-        );
-        headers.insert(
-            "signature",
-            format!("sig1=:{signature_b64}:").parse().map_err(|e| {
-                Errors::parse("Failed to parse signature header").with_source(e)
-            })?,
-        );
+        for (name, value) in values {
+            let value = HeaderValue::from_str(&value)
+                .map_err(|e| Errors::parse(format!("Invalid {name} header")).with_source(e))?;
+            headers.insert(name, value);
+        }
 
         Ok(headers)
     }
 
     // ===== VERIFICATION — SERVER SIDE ============================================================
 
-    /// Validates an incoming HTTP perimeter boundary request against its accompanied cryptographic signatures.
-    pub fn verify(
-        headers: &HeaderMap,
-        key_source: &KeySource,
-        method: &str,
-        url: &str,
-        body_bytes: &[u8],
-    ) -> Outcome<()> {
+    /// Checks the signature of an incoming request against `key_source`.
+    pub fn verify(headers: &HeaderMap, key_source: &KeySource, req: &SignedRequest) -> Outcome<()> {
         let signature_input = Self::extract_header(headers, "signature-input")?;
         let signature_header = Self::extract_header(headers, "signature")?;
         let content_digest = Self::extract_header(headers, "content-digest")?;
@@ -131,8 +116,7 @@ impl HttpSig {
             ));
         }
 
-        let expected_digest = digest(body_bytes);
-        if content_digest != expected_digest {
+        if content_digest != digest(req.body) {
             return Err(Errors::security(
                 "Content-Digest mismatch — body may have been tampered",
             ));
@@ -166,42 +150,30 @@ impl HttpSig {
             None
         };
 
-        let content_length = body_bytes.len();
         let nonce = Self::extract_sig_param(&signature_input, "nonce").unwrap_or_default();
-
         let alg_str = Self::extract_sig_param(&signature_input, "alg")?;
         let Ok(alg) = Alg::from_str(&alg_str);
-
-        let (reconstructed_base, _) = Self::build_signature_base(
-            method,
-            url,
-            &content_digest,
-            content_length,
-            &content_type,
+        let params = SigParams {
             created,
-            &keyid_in_sig,
-            &nonce,
-            &alg,
-            authorization,
-        );
+            key_id: &keyid_in_sig,
+            nonce: &nonce,
+            alg: &alg,
+        };
+
+        let (reconstructed_base, _) =
+            Self::build_signature_base(req, &content_type, authorization, &params);
 
         key_source.verify_bytes(reconstructed_base.as_bytes(), &signature_bytes, &alg)
     }
 
     // ===== INTERNALS =============================================================================
 
-    /// Assembles the canonical verification block footprint used to compute or check signatures.
+    /// The signature base (RFC 9421 §2.5) and the `signature-input` parameters.
     fn build_signature_base(
-        method: &str,
-        url: &str,
-        content_digest: &str,
-        content_length: usize,
+        req: &SignedRequest,
         content_type: &str,
-        created: u64,
-        key_id: &str,
-        nonce: &str,
-        alg: &Alg,
         authorization: Option<&str>,
+        params: &SigParams,
     ) -> (String, String) {
         let mut components: Vec<&str> = vec![
             "@method",
@@ -221,6 +193,7 @@ impl HttpSig {
             .collect::<Vec<_>>()
             .join(" ");
 
+        let SigParams { created, key_id, nonce, alg } = params;
         let sig_params = format!(
             "({component_list})\
             ;created={created}\
@@ -231,10 +204,10 @@ impl HttpSig {
         );
 
         let mut lines = vec![
-            format!("\"@method\": {}", method.to_uppercase()),
-            format!("\"@target-uri\": {url}"),
-            format!("\"content-digest\": {content_digest}"),
-            format!("\"content-length\": {content_length}"),
+            format!("\"@method\": {}", req.method.to_uppercase()),
+            format!("\"@target-uri\": {}", req.url),
+            format!("\"content-digest\": {}", digest(req.body)),
+            format!("\"content-length\": {}", req.body.len()),
             format!("\"content-type\": {content_type}"),
         ];
 
@@ -247,7 +220,7 @@ impl HttpSig {
         (lines.join("\n"), sig_params)
     }
 
-    /// Pulls structural tracking strings out of targeted [`HeaderMap`] parameters.
+    /// A required header, as text.
     fn extract_header(headers: &HeaderMap, name: &str) -> Outcome<String> {
         headers
             .get(name)
@@ -261,7 +234,7 @@ impl HttpSig {
             })
     }
 
-    /// Extracts target parameter strings nested inside RFC 9421 signature-input envelopes.
+    /// A parameter of `signature-input`, quoted or not.
     fn extract_sig_param(signature_input: &str, param: &str) -> Outcome<String> {
         let quoted_pattern = format!("{param}=\"");
         if let Some(start) = signature_input.find(&quoted_pattern) {
@@ -275,7 +248,7 @@ impl HttpSig {
         if let Some(start) = signature_input.find(&plain_pattern) {
             let rest = &signature_input[start + plain_pattern.len()..];
             let end = rest
-                .find(|c: char| c == ';' || c == ',' || c == ')' || c == ' ')
+                .find([';', ',', ')', ' '])
                 .unwrap_or(rest.len());
             return Ok(rest[..end].to_string());
         }
@@ -285,7 +258,7 @@ impl HttpSig {
         ))
     }
 
-    /// Evaluates internal data slices to trim framing parameters out of standard cryptographic arrays.
+    /// The value of `sig1=:<value>:`.
     fn extract_sig_value(signature_header: &str) -> Outcome<&str> {
         let start = signature_header.find("=:").ok_or_else(|| {
             Errors::security("Malformed Signature header — expected sig1=:<value>:")
@@ -301,17 +274,14 @@ impl HttpSig {
     }
 }
 
-// ===== MODULE LOCAL HELPER PROCEDURES ============================================================
+// ===== HELPERS ===================================================================================
 
-/// Pulls the dynamic host epoch runtime clock matrix.
+/// Seconds since the Unix epoch.
 fn unix_now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_secs()
+    Utc::now().timestamp().try_into().unwrap_or_default()
 }
 
-/// Generates alphanumeric contextual block vectors mitigating replay vectors.
+/// A random 32-character nonce.
 fn random_nonce_32() -> String {
     rand::thread_rng()
         .sample_iter(&Alphanumeric)
@@ -320,13 +290,13 @@ fn random_nonce_32() -> String {
         .collect()
 }
 
-/// Hashes payload text bytes to prevent tampering on distributed nodes.
+/// `content-digest` of the body (RFC 9530), SHA-256.
 fn digest(body: &[u8]) -> String {
     let hash = Sha256::digest(body);
     format!("sha-256=:{}:", URL_SAFE_NO_PAD.encode(hash))
 }
 
-/// Rejects out-of-bounds network iterations drifting past the designated maximum configuration skew threshold.
+/// Fails if `created` is in the future or older than [`MAX_CLOCK_SKEW_SECS`].
 fn check_clock_skew(created: u64) -> Outcome<()> {
     let now = unix_now();
     if now < created || now - created > MAX_CLOCK_SKEW_SECS {

@@ -16,16 +16,14 @@
  */
 
 use super::{Did, DidType};
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_core::impl_serde_via_str;
+use crate::integrity::ProofPurpose;
 use crate::keys::PublicKey;
 use std::fmt::{Display, Formatter};
 use std::str::FromStr;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::impl_serde_via_str;
 
-/// Key Identifier (KID) structural parser and cryptographic key resolver.
-///
-/// Dissects standard compound identification URIs containing a foundational
-/// Decentralized Identifier (DID) and its corresponding cryptographic key verification fragment identifier.
+/// A key id: a DID URL with the fragment of a verification method (`did:…#frag`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Kid {
     did: Did,
@@ -40,13 +38,7 @@ impl Kid {
         }
     }
 
-    // ===== PARSING & CONSTRUCTION ================================================================
-
-    /// Parses a raw string slice identifier representation into a validated concrete [`Kid`] instance.
-    ///
-    /// # Errors
-    /// Returns an [`Errors::FormatError`] if the incoming payload string fails to present a trailing
-    /// URI fragment separator character (`#`) or if the fragment itself evaluation yields empty strings.
+    /// Parses `did:…#frag`; the fragment is required.
     pub fn parse(kid: &str) -> Outcome<Kid> {
         let (did, frag_id) = kid.split_once('#').ok_or_else(|| {
             Errors::format(
@@ -68,50 +60,18 @@ impl Kid {
         })
     }
 
-    // ===== PROPERTY ACCESSORS ====================================================================
-
-    /// Resolves the baseline taxonomy scheme classification type governing the underlying inner DID.
+    /// The method of its DID.
     pub fn r#type(&self) -> DidType {
         self.did.r#type()
     }
 
-    /// Yields a reference to the parsed polymorphic decentralized identifier instance.
     pub fn did(&self) -> &Did {
         &self.did
     }
 
-    // ===== RESOLUTION WORKFLOWS ==================================================================
-
-    /// Triggers the downstream DID Document resolution pipeline to extract the target matching [`PublicKey`],
-    /// without checking that it is authorised for any particular purpose. Prefer
-    /// [`super::DidDocument::resolve_key`] when a proof purpose applies.
-    ///
-    /// # Errors
-    /// Returns an [`Errors::FormatError`] if the designated fragment identifier fails to match
-    /// any verification methods listed inside the recovered canonical structural data document.
-    pub async fn get_key(&self) -> Outcome<PublicKey> {
-        let did_doc = self.did.resolve().await?;
-        let target = self.to_string();
-
-        let vm = did_doc
-            .verification_method
-            .iter()
-            .find(|vm| match vm.id.strip_prefix('#') {
-                Some(frag) => format!("{}#{}", did_doc.id, frag) == target,
-                None => vm.id == target,
-            })
-            .ok_or_else(|| {
-                Errors::format(
-                    BadFormat::Received,
-                    format!(
-                        "Verification method '{}' not found in DID Document for {}",
-                        self.frag_id,
-                        self.did.id()
-                    ),
-                )
-            })?;
-
-        PublicKey::parse_from_vm(vm)
+    /// Resolves its DID and returns the key, if the document authorises it for `purpose`.
+    pub async fn get_key(&self, purpose: &ProofPurpose) -> Outcome<PublicKey> {
+        self.did.resolve().await?.resolve_key(self, purpose)
     }
 }
 

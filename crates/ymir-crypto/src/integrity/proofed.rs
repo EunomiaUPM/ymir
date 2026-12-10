@@ -18,7 +18,7 @@
 use async_trait::async_trait;
 use super::{Canon, HasProofPurpose, Proof};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_core::utils::OneOrMany;
+use ymir_core::types::one_or_many::OneOrMany;
 use crate::{Verifiable, Verified};
 use serde::{Deserialize, Serialize};
 use crate::capabilities::Verifier;
@@ -39,16 +39,18 @@ impl<T> Proofed<T> {
     pub fn proof(&self) -> &OneOrMany<Proof> {
         &self.proof
     }
-}
 
-impl<T> Proofed<T> {
-    pub fn unverified_doc(&self) -> &T { &self.document }
+    /// The document before checking its proofs: not to be trusted.
+    pub fn unverified_doc(&self) -> &T {
+        &self.document
+    }
 }
 
 impl<T> Verified<Proofed<T>> {
     pub fn doc(&self) -> &T { &self.document }
-    pub fn signers(&self) -> Vec<&Did> {
-        self.proof.iter().map(|p| p.data.verification_method.did()).collect()
+    /// The DIDs that signed it, one per proof.
+    pub fn signer_dids(&self) -> impl Iterator<Item = &Did> + '_ {
+        self.proof.iter().map(|p| p.data.verification_method.did())
     }
 }
 

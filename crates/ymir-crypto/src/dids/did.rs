@@ -24,34 +24,22 @@ use ymir_core::impl_serde_via_str;
 use ymir_core::client::ClientTrait;
 use ymir_core::utils::decode_url_safe_no_pad;
 #[cfg(feature = "client")]
-use ymir_core::utils::{ResponseExt, http_client};
+use ymir_core::client::{ResponseExt, http_client};
 use serde_json::Value;
 use std::fmt::{Display, Formatter};
 use std::str::FromStr;
 
-/// Decentralized Identifier (DID) polymorphic enum wrapper.
-///
-/// Dispatches execution flows for structural parsing, lifecycle attribute extraction,
-/// and cross-protocol cryptographic identifier resolution according to W3C Core 1.1 specifications.
+/// A DID of a supported method (DID Core 1.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Did {
-    /// JSON Web Key derived self-contained identifier scheme (`did:jwk:`).
+    /// `did:jwk`: the DID carries its own key.
     Jwk(JwkDid),
-    /// Domain-name and internet infrastructure anchored identifier scheme (`did:web:`).
+    /// `did:web`: its document is fetched from a domain.
     Web(WebDid),
 }
 
 impl Did {
-    // ===== PARSING & CONSTRUCTION ================================================================
-
-    /// Parses a raw string slice input into a validated concrete [`Did`] variant.
-    ///
-    /// Automatically strips trailing verification method fragments (delimited by `#`)
-    /// before evaluating sub-scheme prefixes.
-    ///
-    /// # Errors
-    /// Returns an [`Errors::FormatError`] if the anatomy of a `did:web` path matrix is broken,
-    /// or [`Errors::FeatureNotImplError`] if the targeted sub-scheme is unsupported.
+    /// Parses a DID, dropping any `#fragment`; other methods than `jwk` and `web` are not implemented.
     pub fn parse(did: &str) -> Outcome<Did> {
         let did = did.split_once('#').map(|(did, _)| did).unwrap_or(did);
 
@@ -83,9 +71,7 @@ impl Did {
         }
     }
 
-    // ===== METADATA PROPERTIES ===================================================================
-
-    /// Returns a direct reference to the complete canonical identifier string.
+    /// The whole DID, as text.
     pub fn id(&self) -> &str {
         match self {
             Did::Jwk(j) => j.id(),
@@ -93,7 +79,7 @@ impl Did {
         }
     }
 
-    /// Evaluates and yields the concrete underlying taxonomy type metadata representation.
+    /// Its method.
     pub fn r#type(&self) -> DidType {
         match self {
             Did::Jwk(_) => DidType::Jwk,
@@ -101,9 +87,7 @@ impl Did {
         }
     }
 
-    // ===== RESOLUTION LIFECYCLE ==================================================================
-
-    /// Executes the complete state resolution workflow, mapping the instance into a valid W3C [`DidDocument`].
+    /// Its DID Document: built locally for `did:jwk`, fetched for `did:web`.
     pub async fn resolve(&self) -> Outcome<DidDocument> {
         match self {
             Did::Jwk(j) => self.resolve_jwk(j),
@@ -116,15 +100,12 @@ impl Did {
         }
     }
 
-    /// Parses internal data parameters to reconstruct a self-contained `did:jwk` Document locally.
+    /// The document of a `did:jwk`, built from the key it carries.
     fn resolve_jwk(&self, did: &JwkDid) -> Outcome<DidDocument> {
         let jwk_bytes = decode_url_safe_no_pad(did.jwk())?;
 
         let jwk: Value = serde_json::from_slice(&jwk_bytes).map_err(|e| {
-            Errors::format(
-                BadFormat::Received,
-                format!("Invalid JWK JSON in did:jwk: {e}"),
-            )
+            Errors::format(BadFormat::Received, "Invalid JWK JSON in did:jwk").with_source(e)
         })?;
 
         let vm_id = format!("{}#0", did.id());
@@ -142,7 +123,7 @@ impl Did {
         Ok(DidDocument::from_vms(self, vec![vm]))
     }
 
-    /// Dispatches an asynchronous network outbound call to recover a remote `did:web` document.
+    /// Fetches the document of a `did:web` and checks that its `id` is this DID.
     #[cfg(feature = "client")]
     async fn resolve_web(did: &WebDid) -> Outcome<DidDocument> {
         let url = did.get_web_url();

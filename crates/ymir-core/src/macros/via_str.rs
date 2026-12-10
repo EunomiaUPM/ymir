@@ -15,8 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Serde and SeaORM for a type through its `Display` and `FromStr`. The caller needs `serde`,
-//! and `sea_orm` for [`impl_seaorm_via_str!`].
+//! Serde and SeaORM for a type through its `Display` and `FromStr`, and both from one table for
+//! open enums. The caller needs `serde`, and `sea_orm` for [`impl_seaorm_via_str!`].
 
 /// Implements `Serialize` and `Deserialize` for a type through its `Display` and `FromStr`.
 ///
@@ -72,6 +72,56 @@ macro_rules! impl_serde_via_str {
                 }
             }
         )+
+    };
+}
+
+/// `Display`, `FromStr` and serde for an enum with an `Other(String)` variant, from one table.
+///
+/// The first text of each variant is the one written; the rest are aliases it also reads. Unknown
+/// text becomes `Other`, as received, so reading never fails. With `ignore_case`, the text is
+/// compared in lowercase: write the table in lowercase.
+///
+/// # Examples
+/// ```ignore
+/// pub enum HashMethod { Sha256, Sha512, Other(String) }
+///
+/// impl_str_enum!(HashMethod, ignore_case {
+///     Sha256 => "sha-256" | "sha256",
+///     Sha512 => "sha-512" | "sha512",
+/// });
+/// ```
+#[macro_export]
+macro_rules! impl_str_enum {
+    ($t:ident, ignore_case { $($table:tt)* }) => {
+        $crate::impl_str_enum!(@impl $t, |s| ::std::borrow::Cow::Owned(s.to_ascii_lowercase()), { $($table)* });
+    };
+    ($t:ident { $($table:tt)* }) => {
+        $crate::impl_str_enum!(@impl $t, |s| ::std::borrow::Cow::Borrowed(s), { $($table)* });
+    };
+    (@impl $t:ident, |$s:ident| $key:expr,
+        { $( $variant:ident => $text:literal $(| $alias:literal)* ),+ $(,)? }) => {
+        impl ::std::fmt::Display for $t {
+            fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                f.write_str(match self {
+                    $( $t::$variant => $text, )+
+                    $t::Other(s) => s.as_str(),
+                })
+            }
+        }
+
+        impl ::std::str::FromStr for $t {
+            type Err = ::std::convert::Infallible;
+
+            fn from_str($s: &str) -> Result<Self, Self::Err> {
+                let key: ::std::borrow::Cow<'_, str> = $key;
+                Ok(match &*key {
+                    $( $text $(| $alias)* => $t::$variant, )+
+                    _ => $t::Other($s.to_string()),
+                })
+            }
+        }
+
+        $crate::impl_serde_via_str!($t);
     };
 }
 

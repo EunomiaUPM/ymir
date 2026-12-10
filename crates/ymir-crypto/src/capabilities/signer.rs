@@ -16,19 +16,16 @@
  */
 
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::crypto::{Canon, HasProofPurpose, Proof, ProofOptions, ProofPurpose, Proofed};
-use crate::dids::kid::Kid;
+use crate::integrity::{Canon, HasProofPurpose, Proof, ProofOptions, ProofPurpose, Proofed};
+use crate::dids::Kid;
 use crate::jwt::{HasJwtType, Jwt, JwtClaims, JwtHeader, JwtKey, JwtType};
-use crate::keys::{Alg, Crv, SigningCtx};
-use ymir_core::utils::OneOrMany;
+use crate::keys::{PrivateKey, SigningCtx};
+use ymir_core::types::one_or_many::OneOrMany;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 
-/// Centralized Signing Engine managing payload cryptographic proof enrichment.
-///
-/// Dispatches orchestration routines for executing both embedded W3C Data Integrity Proof
-/// assertions and enveloped JSON Web Token (JWT) marshaling signatures over dynamic data contexts.
+/// Signs documents: with an embedded Data Integrity proof or as a JWT.
 pub struct Signer;
 
 impl Signer {
@@ -43,19 +40,15 @@ impl Signer {
     ) -> Outcome<Proof> {
         let key = sig_ctx.key();
 
-        if key.alg() != Alg::EdDsa {
-            return Err(Errors::not_impl("Only EdDSA signing is supported"));
-        }
-
-        if key.crv() != Some(Crv::Ed25519) {
-            return Err(Errors::not_impl("Only Ed25519 signing is supported"));
-        }
+        let PrivateKey::Ed25519 { .. } = key else {
+            return Err(Errors::not_impl("Data Integrity proofs are only signed with Ed25519"));
+        };
 
         let cryptosuite = key.cryptosuite()?;
         let verification_method = Kid::new(sig_ctx.did().clone(), sig_ctx.keys_frag());
 
         let options = ProofOptions {
-            context: canon_doc.context().cloned(),
+            ld_context: canon_doc.ld_context().cloned(),
             r#type: "DataIntegrityProof".to_string(),
             cryptosuite,
             proof_purpose,
@@ -108,10 +101,7 @@ impl Signer {
 
     // ===== ENVELOPED JSON WEB TOKENS =============================================================
 
-    /// Encapsulates dynamic structured JSON data inside an authoritative compact cryptographic [`Jwt`] envelope.
-    /// The `typ` and `cty` come from `T` ([`HasJwtType`]).
-    // pub fn sign_enveloped<T>(sig_ctx: &SigningCtx, typ: &str, cty: &str, value: &T) -> Outcome<Jwt>
-    // pub fn sign_enveloped<T>(sig_ctx: &SigningCtx, value: &T) -> Outcome<Jwt<T>>
+    /// Signs `value` as a compact [`Jwt`]; `typ` and `cty` come from `T` ([`HasJwtType`]).
     pub fn sign_enveloped<T>(sig_ctx: &SigningCtx, value: &JwtClaims<T>) -> Outcome<Jwt<T>>
     where
         T: Serialize + DeserializeOwned + HasJwtType,

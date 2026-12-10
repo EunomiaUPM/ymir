@@ -19,14 +19,15 @@ use ymir_core::errors::Outcome;
 use crate::keys::{Crv, Kty, PrivateKey, PublicKey};
 use serde::{Deserialize, Serialize};
 
+/// A key as the vault stores it: its PKCS#8 PEM, with its type and curve.
 #[derive(Deserialize, Serialize, Clone, Debug)]
-pub struct PemHelper {
+pub struct KeyPem {
     pem: String,
     crv: Option<Crv>,
     kty: Kty,
 }
 
-impl PemHelper {
+impl KeyPem {
     pub fn new(pem: String, crv: Option<Crv>, kty: Kty) -> Self {
         Self { pem, crv, kty }
     }

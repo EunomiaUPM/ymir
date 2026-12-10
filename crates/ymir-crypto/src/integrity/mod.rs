@@ -15,19 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Cryptographic data types for signed and canonicalised documents.
-//!
-//! - [`Proof`] / [`ProofOptions`] — a W3C Data Integrity Proof entry
-//!   (`type`, `cryptosuite`, `proofPurpose`, `verificationMethod`,
-//!   `proofValue`), split so the signed fields (`ProofOptions`) are
-//!   distinct from the signature itself.
-//! - [`Canon`] — newtype around the JCS-canonicalised string form of a
-//!   serializable value. The only constructor is [`Canon::new`], so having
-//!   a `Canon` is a compile-time guarantee that the bytes are canonical.
-//! - [`HashAlg`] — the hash algorithms usable for content digests.
-//! - [`ProofPurpose`] / [`HasProofPurpose`] — the purpose a proof declares,
-//!   and the purpose a given document type requires.
-//! - [`Proofed`] — a document paired with its proof(s).
+//! W3C Data Integrity: documents with embedded proofs, their purposes, and the JCS form and hashes
+//! the proofs are computed over.
 
 mod canon;
 mod hash_alg;

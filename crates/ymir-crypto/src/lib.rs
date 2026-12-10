@@ -15,15 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Keys, DIDs, JWTs, canonical proofs and the Signer/Verifier capabilities.
+//! Keys, certificates, DIDs, JWTs, Data Integrity proofs and the Signer/Verifier capabilities.
 
 pub mod capabilities;
-pub mod crypto;
+pub mod certs;
 pub mod dids;
+pub mod integrity;
 pub mod jwt;
 pub mod keys;
-mod pem_helper;
 mod verified;
 
-pub use pem_helper::*;
 pub use verified::{Verifiable, Verified};

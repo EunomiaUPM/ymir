@@ -21,7 +21,7 @@ other ymir crate.
 | `errors` | `Errors`, `Outcome`, `ErrorClass`, and `DomainError` for errors defined in other crates |
 | `types` | `access` (users, roles, visibility), `participants`, `jsonld`, `one_or_many`, `secret` |
 | `utils` | URNs and URLs, headers, files and env, base64/hex and serde helpers, tokens, required fields |
-| `macros` | `urn_id!`, `str_id!`, `impl_serde_via_str!`, `impl_seaorm_via_str!` (exported at the root) |
+| `macros` | `urn_id!`, `str_id!`, `impl_serde_via_str!`, `impl_str_enum!`, `impl_seaorm_via_str!` (exported at the root) |
 | `registry` | `Registry` and `MultiRegistry`: runtime extension points that record who registered what |
 | `client` | (`client`) `ClientService` with retries, circuit breaker and tracing; `http_client()` and the other pools |
 

@@ -16,23 +16,23 @@
  */
 
 mod alg;
-mod certificate;
 mod crv;
-mod key_ref;
 mod crypto_suite;
+mod key_ref;
 mod key_source;
 mod kty;
+mod pem;
 mod private_key;
 mod public_key;
 mod sig_ctx;
 
 pub use alg::Alg;
-pub use certificate::{CertProfile, Certificate, oid};
 pub use crv::Crv;
-pub use key_ref::KeyRef;
 pub use crypto_suite::Cryptosuite;
+pub use key_ref::KeyRef;
 pub use key_source::{DbKeySource, KeySource};
 pub use kty::Kty;
+pub use pem::KeyPem;
 pub use private_key::PrivateKey;
 pub use public_key::PublicKey;
 pub use sig_ctx::SigningCtx;

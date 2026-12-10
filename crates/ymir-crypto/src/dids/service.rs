@@ -15,14 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::impl_serde_via_str;
+use ymir_core::impl_str_enum;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
-use std::convert::Infallible;
-use std::fmt;
-use std::fmt::{Display, Formatter};
-use std::str::FromStr;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
@@ -53,32 +49,10 @@ pub enum DidServiceType {
     Other(String),
 }
 
-impl Display for DidServiceType {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let s = match self {
-            DidServiceType::AuthorizationServer => "AuthorizationServer",
-            DidServiceType::CredentialIssuer => "CredentialIssuer",
-            DidServiceType::FederatedCatalog => "FederatedCatalog",
-            DidServiceType::BitstringStatusList => "BitstringStatusList",
-            DidServiceType::Other(service) => service.as_str(),
-        };
+impl_str_enum!(DidServiceType {
+    AuthorizationServer => "AuthorizationServer",
+    CredentialIssuer => "CredentialIssuer",
+    FederatedCatalog => "FederatedCatalog",
+    BitstringStatusList => "BitstringStatusList",
+});
 
-        write!(f, "{s}")
-    }
-}
-
-impl FromStr for DidServiceType {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s {
-            "AuthorizationServer" => Ok(DidServiceType::AuthorizationServer),
-            "CredentialIssuer" => Ok(DidServiceType::CredentialIssuer),
-            "FederatedCatalog" => Ok(DidServiceType::FederatedCatalog),
-            "BitstringStatusList" => Ok(DidServiceType::BitstringStatusList),
-            other => Ok(DidServiceType::Other(other.to_owned())),
-        }
-    }
-}
-
-impl_serde_via_str!(DidServiceType);

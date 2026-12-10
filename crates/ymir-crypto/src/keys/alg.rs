@@ -16,14 +16,11 @@
  */
 
 use super::Cryptosuite;
-use ymir_core::impl_serde_via_str;
-use std::convert::Infallible;
-use std::fmt::{self, Display, Formatter};
-use std::str::FromStr;
+use ymir_core::impl_str_enum;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Alg {
-    // HMAC con SHA-2 (simétrico) — RFC 7518 §3.2
+    // HMAC with SHA-2 (symmetric) — RFC 7518 §3.2
     Hs256,
     Hs384,
     Hs512,
@@ -44,7 +41,7 @@ pub enum Alg {
     Es512,
     Es256k,
 
-    // EdDSA — RFC 8037 §3.1 (cubre Ed25519 y Ed448)
+    // EdDSA — RFC 8037 §3.1 (Ed25519 and Ed448)
     EdDsa,
 
     // Catch-all
@@ -65,6 +62,7 @@ impl Alg {
             Cryptosuite::Other(s) => Alg::Other(s.clone()),
         }
     }
+    /// The algorithms ymir verifies, as announced in metadata.
     pub fn supported() -> Vec<Alg> {
         vec![
             Alg::Rs256,
@@ -73,56 +71,26 @@ impl Alg {
             Alg::Ps256,
             Alg::Ps384,
             Alg::Ps512,
+            Alg::Es256,
             Alg::EdDsa,
         ]
     }
 }
 
-impl Display for Alg {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let s = match self {
-            Alg::Hs256 => "HS256",
-            Alg::Hs384 => "HS384",
-            Alg::Hs512 => "HS512",
-            Alg::Rs256 => "RS256",
-            Alg::Rs384 => "RS384",
-            Alg::Rs512 => "RS512",
-            Alg::Ps256 => "PS256",
-            Alg::Ps384 => "PS384",
-            Alg::Ps512 => "PS512",
-            Alg::Es256 => "ES256",
-            Alg::Es384 => "ES384",
-            Alg::Es512 => "ES512",
-            Alg::Es256k => "ES256K",
-            Alg::EdDsa => "EdDSA",
-            Alg::Other(s) => s.as_str(),
-        };
-        write!(f, "{}", s)
-    }
-}
+impl_str_enum!(Alg {
+    Hs256 => "HS256",
+    Hs384 => "HS384",
+    Hs512 => "HS512",
+    Rs256 => "RS256",
+    Rs384 => "RS384",
+    Rs512 => "RS512",
+    Ps256 => "PS256",
+    Ps384 => "PS384",
+    Ps512 => "PS512",
+    Es256 => "ES256",
+    Es384 => "ES384",
+    Es512 => "ES512",
+    Es256k => "ES256K",
+    EdDsa => "EdDSA",
+});
 
-impl FromStr for Alg {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(match s {
-            "HS256" => Alg::Hs256,
-            "HS384" => Alg::Hs384,
-            "HS512" => Alg::Hs512,
-            "RS256" => Alg::Rs256,
-            "RS384" => Alg::Rs384,
-            "RS512" => Alg::Rs512,
-            "PS256" => Alg::Ps256,
-            "PS384" => Alg::Ps384,
-            "PS512" => Alg::Ps512,
-            "ES256" => Alg::Es256,
-            "ES384" => Alg::Es384,
-            "ES512" => Alg::Es512,
-            "ES256K" => Alg::Es256k,
-            "EdDSA" => Alg::EdDsa,
-            _ => Alg::Other(s.to_string()),
-        })
-    }
-}
-
-impl_serde_via_str!(Alg);

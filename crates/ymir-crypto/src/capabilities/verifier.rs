@@ -16,27 +16,19 @@
  */
 
 use ymir_core::errors::{Errors, Outcome};
-use crate::crypto::{Canon, HasProofPurpose, Proof, ProofPurpose, Proofed};
+use crate::integrity::{Canon, HasProofPurpose, Proof, ProofPurpose, Proofed};
 use crate::jwt::{HasJwtType, Jwt};
 use crate::keys::{Alg, Cryptosuite};
 use serde::Serialize;
 use crate::Verified;
 
-/// Centralized Cryptographic Verification Engine validating asset authenticity.
-///
-/// Processes incoming data boundaries by resolving internal key material anchors
-/// and evaluating structural correctness of embedded proofs or enveloped network tokens.
+/// Verifies documents: their embedded Data Integrity proofs or their JWT.
 pub struct Verifier;
 
 impl Verifier {
     // ===== EMBEDDED PROOF VALIDATION =============================================================
 
-    /// Evaluates every proof attached to `value`, checking each against the
-    /// proof purpose that `T` requires.
-    ///
-    /// # Errors
-    /// Returns an [`Errors::FormatError`] if the document carries no proofs, or an
-    /// [`Errors::SecurityError`] if any proof fails to verify against `T::PURPOSE`.
+    /// Checks every proof of `value` against the proof purpose that `T` requires.
     pub async fn verify_embedded<T>(value: Proofed<T>) -> Outcome<Verified<Proofed<T>>>
     where
         T: Serialize + HasProofPurpose + Send + Sync,
@@ -44,9 +36,8 @@ impl Verifier {
         Verified::verify(value, &()).await
     }
 
-    /// Isolated logical runner verifying an individual extracted W3C structural [`Proof`] instance,
-    /// resolving its verification method and checking that the document's DID authorises it
-    /// for `proof_purpose` (CID v1.0's verification relationship requirement).
+    /// Checks one [`Proof`]: its suite, `@context` and purpose, and its signature with a key
+    /// authorised for `proof_purpose`.
     pub(crate) async fn verify_proof(
         canon_doc: &Canon,
         proof: &Proof,
@@ -56,12 +47,10 @@ impl Verifier {
             return Err(Errors::security("unexpected proof type or cryptosuite"));
         }
 
-        if let Some(ctx) = &proof.data.context {
-            if canon_doc.context() != Some(ctx) {
-                return Err(Errors::security(
-                    "proof @context does not match document",
-                ));
-            }
+        if let Some(ctx) = &proof.data.ld_context
+            && canon_doc.ld_context() != Some(ctx)
+        {
+            return Err(Errors::security("proof @context does not match document"));
         }
 
         if proof.data.proof_purpose != proof_purpose {
@@ -75,8 +64,7 @@ impl Verifier {
 
         let alg = Alg::from_cryptosuite(&proof.data.cryptosuite);
         let kid = &proof.data.verification_method;
-        let did_doc = kid.did().resolve().await?;
-        let key = did_doc.resolve_key(kid, &proof_purpose)?;
+        let key = kid.get_key(&proof_purpose).await?;
 
         let sig = proof.signature()?;
 
@@ -87,15 +75,8 @@ impl Verifier {
 
     // ===== ENVELOPED JWT VALIDATION ==============================================================
 
-    /// Unwraps and verifies an authoritative compact network [`Jwt`], validating cryptographic bounds and audiences.
-    ///
-    /// Automatically performs dynamic deserialization into the requested payload model structure target `T`.
-    /// Resolves the signing key through the issuer's DID Document, requiring it be authorised for `T::PURPOSE`.
-    /// Rejects a `typ` that `T` does not accept ([`HasJwtType`]).
-    ///
-    /// # Errors
-    /// Returns an [`Errors::FormatError`] if verification bounds break or if the token's structural
-    /// target `"aud"` vector claims fail to match the expected parameter constraint layout.
+    /// Checks a [`Jwt`]: its `typ` ([`HasJwtType`]), its signature with a key authorised for
+    /// `T::PURPOSE`, and its audience when `expected_aud` is given.
     pub async fn verify_enveloped<T>(jwt: Jwt<T>, expected_aud: Option<String>) -> Outcome<Verified<Jwt<T>>>
     where
         T: HasProofPurpose + HasJwtType + Send + Sync,

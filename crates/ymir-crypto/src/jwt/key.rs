@@ -18,8 +18,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::dids::Kid;
-use crate::keys::{Certificate, PublicKey};
-use ymir_core::utils::decode_std_b64;
+use crate::certs::Certificate;
+use crate::keys::PublicKey;
 
 /// The header member naming the signing key (RFC 7515 §4.1); serialized as that member.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -60,7 +60,7 @@ impl JwtKey {
         match self {
             JwtKey::X5c(chain) => {
                 let leaf = chain.first().ok_or_else(|| Errors::format(BadFormat::Received, "empty x5c"))?;
-                Certificate::try_from_der(&decode_std_b64(leaf)?)     // no existe aún: hoy solo hay PEM
+                Certificate::try_from_x5c(leaf)
             }
             other => Err(other.not("x5c")),
         }

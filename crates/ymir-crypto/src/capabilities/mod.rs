@@ -18,6 +18,6 @@
 mod http_sig;
 mod signer;
 mod verifier;
-pub use http_sig::*;
-pub use signer::*;
-pub use verifier::*;
+pub use http_sig::{HttpSig, HttpSigKey, SignedRequest};
+pub use signer::Signer;
+pub use verifier::Verifier;

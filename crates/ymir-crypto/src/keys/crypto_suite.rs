@@ -15,10 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::impl_serde_via_str;
-use std::convert::Infallible;
-use std::fmt::{self, Display, Formatter};
-use std::str::FromStr;
+use ymir_core::impl_str_enum;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Cryptosuite {
@@ -40,35 +37,12 @@ pub enum Cryptosuite {
     Other(String),
 }
 
-impl Display for Cryptosuite {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let s = match self {
-            Cryptosuite::EddsaRdfc2022 => "eddsa-rdfc-2022",
-            Cryptosuite::EddsaJcs2022 => "eddsa-jcs-2022",
-            Cryptosuite::EcdsaRdfc2019 => "ecdsa-rdfc-2019",
-            Cryptosuite::EcdsaJcs2019 => "ecdsa-jcs-2019",
-            Cryptosuite::BbsRdfc2023 => "bbs-rdfc-2023",
-            Cryptosuite::RsaSignature2018 => "RsaSignature2018",
-            Cryptosuite::Other(s) => s.as_str(),
-        };
-        write!(f, "{}", s)
-    }
-}
+impl_str_enum!(Cryptosuite {
+    EddsaRdfc2022 => "eddsa-rdfc-2022",
+    EddsaJcs2022 => "eddsa-jcs-2022",
+    EcdsaRdfc2019 => "ecdsa-rdfc-2019",
+    EcdsaJcs2019 => "ecdsa-jcs-2019",
+    BbsRdfc2023 => "bbs-rdfc-2023",
+    RsaSignature2018 => "RsaSignature2018",
+});
 
-impl FromStr for Cryptosuite {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(match s {
-            "eddsa-rdfc-2022" => Cryptosuite::EddsaRdfc2022,
-            "eddsa-jcs-2022" => Cryptosuite::EddsaJcs2022,
-            "ecdsa-rdfc-2019" => Cryptosuite::EcdsaRdfc2019,
-            "ecdsa-jcs-2019" => Cryptosuite::EcdsaJcs2019,
-            "bbs-rdfc-2023" => Cryptosuite::BbsRdfc2023,
-            "RsaSignature2018" => Cryptosuite::RsaSignature2018,
-            _ => Cryptosuite::Other(s.to_string()),
-        })
-    }
-}
-
-impl_serde_via_str!(Cryptosuite);
