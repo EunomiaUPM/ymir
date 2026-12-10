@@ -201,15 +201,18 @@ function Badge({
 }: BadgeProps) {
   const Comp = asChild ? Slot : "span";
 
-  // Infer role if not explicitly passed
-  let resolvedRole = dsrole;
-  if (!resolvedRole && variant === "role" && typeof children === "string") {
-    const roleStr = children.trim().toLowerCase();
-    if (roleStr === "provider") resolvedRole = "Provider";
-    else if (roleStr === "consumer") resolvedRole = "Consumer";
-    else if (roleStr === "business") resolvedRole = "Business";
-    else if (roleStr === "customer") resolvedRole = "Customer";
-  }
+  // Roles arrive in any case (PROVIDER, provider); the tone and the label use one form.
+  const roleOf = (value: unknown): BadgeRole | undefined => {
+    const key = typeof value === "string" ? value.trim().toLowerCase() : "";
+    return ROLES[key];
+  };
+  const resolvedRole =
+    roleOf(dsrole) ?? (variant === "role" ? roleOf(children) : undefined) ?? undefined;
+  // API states and roles are shouted (FINALIZED, dsp:REQUESTED); show them as words.
+  const label =
+    (variant === "role" || variant === "status") && typeof children === "string"
+      ? Badge.words(children)
+      : children;
 
   const showDot = variant === "status" || dot === true;
   const stateStyle = normalizeStatus(state);
@@ -226,9 +229,23 @@ function Badge({
       {showDot && (
         <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
       )}
-      {children}
+      {label}
     </Comp>
   );
 }
+
+/** "dspace:FINALIZED" or "IN_PROGRESS" as "Finalized" or "In progress". */
+Badge.words = (value: string): string => {
+  const bare = value.includes(":") ? value.slice(value.lastIndexOf(":") + 1) : value;
+  const text = bare.replace(/[_-]+/g, " ").trim().toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+const ROLES: Record<string, BadgeRole> = {
+  provider: "Provider",
+  consumer: "Consumer",
+  business: "Business",
+  customer: "Customer",
+};
 
 export { Badge, badgeVariants };
