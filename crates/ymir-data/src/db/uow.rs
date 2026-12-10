@@ -121,10 +121,9 @@ impl UnitOfWork {
                         None,
                     ));
                 }
-                cell.into_tx()
-                    .commit()
-                    .await
-                    .map_err(|e| Errors::db("failed to commit SQL transaction", Some(Box::new(e))))?;
+                cell.into_tx().commit().await.map_err(|e| {
+                    Errors::db("failed to commit SQL transaction", Some(Box::new(e)))
+                })?;
                 Self::drain_and_run_hooks(&self.hooks);
                 Ok(())
             }

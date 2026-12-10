@@ -25,11 +25,11 @@ use serde_json::json;
 use tonic::Code;
 use ymir_core::errors::{BadFormat, Errors};
 
-use ymir_core::errors::ResourceError;
 use crate::grpc::{
     IntoStatus, InvalidField, JsonStruct, JsonStructExt, JsonValueExt, ListParams, PageMeta,
     PageParams, ProtoEnum, ProtoField, ProtoFieldList,
 };
+use ymir_core::errors::ResourceError;
 use ymir_data::paginated_spec::{DEFAULT_PAGE_LIMIT, Paginated, Sort};
 
 #[derive(Debug, PartialEq)]
@@ -109,11 +109,12 @@ fn rfc3339_parses_to_utc() {
 #[test]
 fn json_parses_and_rejects() {
     assert_eq!("{\"a\":1}".json("properties").unwrap()["a"], 1);
-    assert!("{"
-        .json("properties")
-        .unwrap_err()
-        .message()
-        .starts_with("properties: invalid JSON"));
+    assert!(
+        "{".json("properties")
+            .unwrap_err()
+            .message()
+            .starts_with("properties: invalid JSON")
+    );
     assert!("".opt_json("properties").unwrap().is_none());
 }
 

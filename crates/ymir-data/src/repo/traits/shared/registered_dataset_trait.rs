@@ -16,8 +16,8 @@
  */
 
 use crate::entities::shared::registered_dataset::Model;
-use ymir_core::errors::Outcome;
 use async_trait::async_trait;
+use ymir_core::errors::Outcome;
 
 /// The datasets the catalog has registered with the AS.
 #[cfg_attr(feature = "mock", mockall::automock)]

@@ -16,7 +16,7 @@
  */
 
 use serde::Serialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 use super::JSON_SCHEMA_DIALECT;

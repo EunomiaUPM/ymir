@@ -21,7 +21,10 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "sea-orm", derive(DeriveActiveEnum, EnumIter))]
-#[cfg_attr(feature = "sea-orm", sea_orm(rs_type = "String", db_type = "String(StringLen::N(16))"))]
+#[cfg_attr(
+    feature = "sea-orm",
+    sea_orm(rs_type = "String", db_type = "String(StringLen::N(16))")
+)]
 pub enum VerificationStatus {
     #[cfg_attr(feature = "sea-orm", sea_orm(string_value = "Pending"))]
     Pending,

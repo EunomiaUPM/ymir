@@ -17,10 +17,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use ymir_crypto::crypto::{HasProofPurpose, ProofPurpose};
-use ymir_crypto::jwt::{HasJwtType, JwtType, VpBody};
 use crate::W3cDataModelVersion;
 use crate::vps::VpDocument;
+use ymir_crypto::crypto::{HasProofPurpose, ProofPurpose};
+use ymir_crypto::jwt::{HasJwtType, JwtType, VpBody};
 
 /// The claims of a VP secured as a JWT; `aud` and `nonce` go in the registered claims.
 

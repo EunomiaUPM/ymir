@@ -20,8 +20,8 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use ymir_core::utils::OneOrMany;
 use std::str::FromStr;
+use ymir_core::utils::OneOrMany;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct VcDocument {

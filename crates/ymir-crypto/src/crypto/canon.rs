@@ -15,10 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::{Errors, Outcome};
 use crate::crypto::HashAlg;
 use serde::Serialize;
 use sha2::{Digest, Sha256, Sha384, Sha512};
+use ymir_core::errors::{Errors, Outcome};
 
 pub struct Canon {
     value: String,

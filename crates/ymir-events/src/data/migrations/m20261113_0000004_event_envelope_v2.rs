@@ -105,7 +105,10 @@ impl Migration {
                 .not_null()
                 .default("2.0")
                 .take(),
-            ColumnDef::new(EventsV2::Sequence).big_integer().null().take(),
+            ColumnDef::new(EventsV2::Sequence)
+                .big_integer()
+                .null()
+                .take(),
             ColumnDef::new(EventsV2::EventType)
                 .string_len(32)
                 .not_null()
@@ -116,7 +119,10 @@ impl Migration {
                 .not_null()
                 .default("Info")
                 .take(),
-            ColumnDef::new(EventsV2::Outcome).string_len(16).null().take(),
+            ColumnDef::new(EventsV2::Outcome)
+                .string_len(16)
+                .null()
+                .take(),
             ColumnDef::new(EventsV2::DeliveryClass)
                 .string_len(32)
                 .not_null()
@@ -275,7 +281,11 @@ impl MigrationTrait for Migration {
                     .table(EventReadStates::Table)
                     .if_not_exists()
                     .col(ColumnDef::new(EventReadStates::EventId).string().not_null())
-                    .col(ColumnDef::new(EventReadStates::ReaderId).string().not_null())
+                    .col(
+                        ColumnDef::new(EventReadStates::ReaderId)
+                            .string()
+                            .not_null(),
+                    )
                     .col(
                         ColumnDef::new(EventReadStates::ReadAt)
                             .date_time()
@@ -324,21 +334,13 @@ impl MigrationTrait for Migration {
                             .not_null(),
                     )
                     .col(ColumnDef::new(EventOutbox::EventId).string().not_null())
-                    .col(
-                        ColumnDef::new(EventOutbox::Destination)
-                            .string()
-                            .not_null(),
-                    )
+                    .col(ColumnDef::new(EventOutbox::Destination).string().not_null())
                     .col(
                         ColumnDef::new(EventOutbox::PartitionKey)
                             .string()
                             .not_null(),
                     )
-                    .col(
-                        ColumnDef::new(EventOutbox::EnvelopeJson)
-                            .json()
-                            .not_null(),
-                    )
+                    .col(ColumnDef::new(EventOutbox::EnvelopeJson).json().not_null())
                     .col(
                         ColumnDef::new(EventOutbox::Attempts)
                             .integer()

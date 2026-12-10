@@ -16,8 +16,8 @@
  */
 
 use crate::types::VerifyReqConfig;
-use ymir_vc::VcRequirement;
 use ymir_oid4vc::verification::RequestPassing;
+use ymir_vc::VcRequirement;
 
 /// Shared behavior for evaluation contexts demanding data space verification checks.
 pub trait VerifyReqConfigTrait {

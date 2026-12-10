@@ -21,7 +21,7 @@ mod access_token_flag;
 mod access_type;
 mod resource_access;
 
-pub use access_need::{dsp_base, location_matches, AccessNeed};
+pub use access_need::{AccessNeed, dsp_base, location_matches};
 pub use access_request::AccessTokenRequest;
 pub use access_token_flag::AccessTokenFlag;
 pub use access_type::AccessType;

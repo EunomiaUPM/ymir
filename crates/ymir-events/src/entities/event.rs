@@ -19,10 +19,10 @@
 
 use serde::Serialize;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_oauth::Owner;
-use ymir_http::telemetry::TraceParent;
 use ymir_core::types::oauth::UserTrait;
 use ymir_core::types::participants::Visibility;
+use ymir_http::telemetry::TraceParent;
+use ymir_oauth::Owner;
 
 use crate::entities::envelope::{
     DeliveryClass, EntityRef, EventActor, EventAttestation, EventCategory, EventEnvelope,
@@ -80,8 +80,7 @@ pub trait EventPayload: Serialize + Send + Sync + 'static {
 
     /// Materializes this payload and emission context into a canonical [`EventEnvelope`].
     fn into_envelope(&self, ctx: &EventContext, source: EventSource) -> Outcome<EventEnvelope> {
-        let payload =
-            serde_json::to_value(self).map_err(|e| Errors::parse(e.to_string(), None))?;
+        let payload = serde_json::to_value(self).map_err(|e| Errors::parse(e.to_string(), None))?;
         let mut flow_refs = ctx.flow_refs.clone();
         flow_refs.merge_missing(&self.flow_refs());
         let correlation_id = ctx

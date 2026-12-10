@@ -23,10 +23,10 @@ mod wallet_trait;
 #[deprecated(note = "WaltId wallet adapter has been retired; use fafnir instead")]
 pub mod walt_id;
 
+pub use wallet_info::WalletInfo;
 #[cfg(feature = "mock")]
 pub use wallet_trait::MockWalletTrait;
 pub use wallet_trait::WalletTrait;
-pub use wallet_info::WalletInfo;
 
 pub mod identity;
 mod module;
@@ -57,4 +57,3 @@ pub trait HasIdentity {
     /// Returns a reference-counted pointer to the live Identity manager trait object.
     fn identity(&self) -> Arc<dyn IdentityTrait>;
 }
-

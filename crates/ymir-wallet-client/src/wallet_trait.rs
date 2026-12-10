@@ -15,16 +15,16 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_data::entities::wallet::{did, key, vc};
-use ymir_core::errors::Outcome;
-use ymir_crypto::dids::{Did, DidDocument};
-use ymir_oid4vc::verification::PresentationRequest;
-use ymir_gaiax::ComplianceRequest;
-use crate::types::{DidSearch, Identity, PresentationChoice, PresentationPreview};
 use crate::WalletInfo;
+use crate::types::{DidSearch, Identity, PresentationChoice, PresentationPreview};
 use async_trait::async_trait;
 use std::sync::Arc;
 use tokio::sync::RwLock;
+use ymir_core::errors::Outcome;
+use ymir_crypto::dids::{Did, DidDocument};
+use ymir_data::entities::wallet::{did, key, vc};
+use ymir_gaiax::ComplianceRequest;
+use ymir_oid4vc::verification::PresentationRequest;
 
 /// Wallet abstraction.
 ///

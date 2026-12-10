@@ -33,10 +33,10 @@ use tokio::sync::broadcast::error::RecvError;
 use urn::Urn;
 use uuid::Uuid;
 use ymir_core::errors::{AppResult, Errors};
-use ymir_oauth::{Owner, OwnerScope};
+use ymir_core::types::oauth::UserInfo;
 use ymir_data::paginated_spec::{Cursor, Paginated};
 use ymir_data::query::{QueryFilter, QuerySpec};
-use ymir_core::types::oauth::UserInfo;
+use ymir_oauth::{Owner, OwnerScope};
 
 use crate::entities::commands::PublishEventRequest;
 use crate::entities::delivery::EventDeliveryRecord;
@@ -47,7 +47,7 @@ use crate::entities::envelope::{
 use crate::entities::queries::EventFilter;
 use crate::entities::topic::Topic;
 use crate::entities::topic_pattern::TopicPattern;
-use crate::routes as routes;
+use crate::routes;
 use crate::services::event_bus::{EventBus, EventView};
 use crate::services::event_sink::EventSinkTrait;
 
@@ -103,11 +103,17 @@ impl EventsRouter {
                 get(Self::handle_list_events).post(Self::handle_publish),
             )
             .route(routes::entries::STREAM, get(Self::handle_stream))
-            .route(routes::entries::UNREAD_COUNT, get(Self::handle_unread_count))
+            .route(
+                routes::entries::UNREAD_COUNT,
+                get(Self::handle_unread_count),
+            )
             .route(routes::entries::READ_ALL, post(Self::handle_read_all))
             .route(routes::entries::BY_ID, get(Self::handle_get_event))
             .route(routes::entries::READ, post(Self::handle_read))
-            .route(routes::entries::DELIVERIES, get(Self::handle_get_deliveries))
+            .route(
+                routes::entries::DELIVERIES,
+                get(Self::handle_get_deliveries),
+            )
             .with_state(self.state)
     }
 
@@ -165,7 +171,10 @@ impl EventsRouter {
             envelope.apply_node_identity(&identity.snapshot());
         }
         state.sink.emit_envelope(envelope.clone()).await?;
-        Ok((StatusCode::CREATED, Json(EventView::from_envelope(envelope))))
+        Ok((
+            StatusCode::CREATED,
+            Json(EventView::from_envelope(envelope)),
+        ))
     }
 
     async fn handle_list_events(
@@ -241,7 +250,11 @@ impl EventsRouter {
         let stored = state
             .bus
             .event_repo()
-            .get_event_by_id(&OwnerScope::seeing(&user), &urn, Some(user.id().to_string()))
+            .get_event_by_id(
+                &OwnerScope::seeing(&user),
+                &urn,
+                Some(user.id().to_string()),
+            )
             .await?
             .ok_or_else(|| Errors::missing_resource(uuid.to_string(), "event not found", None))?;
         Ok(Json(EventView::assemble(stored)))
@@ -267,7 +280,11 @@ impl EventsRouter {
         let count = state
             .bus
             .event_repo()
-            .mark_read(&OwnerScope::seeing(&user), Some(user.id().to_string()), None)
+            .mark_read(
+                &OwnerScope::seeing(&user),
+                Some(user.id().to_string()),
+                None,
+            )
             .await?;
         Ok(Json(EventCount { count }))
     }
@@ -281,7 +298,11 @@ impl EventsRouter {
         let count = state
             .bus
             .event_repo()
-            .mark_read(&OwnerScope::seeing(&user), Some(user.id().to_string()), Some(urn))
+            .mark_read(
+                &OwnerScope::seeing(&user),
+                Some(user.id().to_string()),
+                Some(urn),
+            )
             .await?;
         Ok(Json(EventCount { count }))
     }

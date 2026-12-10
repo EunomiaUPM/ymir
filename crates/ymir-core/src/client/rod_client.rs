@@ -18,11 +18,11 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use crate::errors::{Errors, Outcome, PetitionFailure};
 use crate::client::ClientTrait;
 use crate::client::metrics::METRICS;
 use crate::client::resilience::{Backoff, BreakerConfig, BreakerState, HostGuards};
 use crate::client::trace_context::TraceContext;
+use crate::errors::{Errors, Outcome, PetitionFailure};
 use crate::types::http::{HttpBody, StreamBody};
 use async_trait::async_trait;
 use http::HeaderMap;

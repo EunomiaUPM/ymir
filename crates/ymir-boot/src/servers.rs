@@ -24,11 +24,6 @@ use std::pin::Pin;
 use std::task::{Context, Poll};
 use std::time::Duration;
 
-use ymir_core::errors::{Errors, Outcome};
-use ymir_vault::VaultTrait;
-use ymir_vault::global::VaultService;
-use ymir_core::types::secrets::StringHelper;
-use ymir_core::utils::expect_from_env;
 use axum::Router;
 use axum::serve::ListenerExt;
 use axum_server::tls_rustls::RustlsConfig;
@@ -42,10 +37,15 @@ use tonic::codegen::tokio_stream::Stream;
 use tonic::service::Routes;
 #[cfg(feature = "grpc")]
 use tonic::transport::Server;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_core::types::secrets::StringHelper;
+use ymir_core::utils::expect_from_env;
+use ymir_vault::VaultTrait;
+use ymir_vault::global::VaultService;
 
-use ymir_module_loader::workers::BackgroundWorker;
 #[cfg(feature = "grpc")]
 use ymir_http::http_tracing::HttpTracing;
+use ymir_module_loader::workers::BackgroundWorker;
 
 /// Time in-flight TLS connections get to finish once shutdown starts.
 const TLS_DRAIN: Duration = Duration::from_secs(10);

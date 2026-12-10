@@ -17,11 +17,11 @@
 
 use crate::entities::shared::issuance;
 use crate::entities::shared::issuance::Model;
-use ymir_core::errors::Outcome;
 use crate::repo::postgres::BasicPostgresRepo;
 use crate::repo::traits::shared::IssuanceRepoTrait;
 use async_trait::async_trait;
 use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
+use ymir_core::errors::Outcome;
 
 pub struct IssuancePostgresRepo {
     db: DatabaseConnection,

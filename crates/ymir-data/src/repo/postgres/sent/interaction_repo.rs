@@ -19,9 +19,9 @@ use async_trait::async_trait;
 use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder};
 
 use crate::entities::sent::interaction;
-use ymir_core::errors::Outcome;
 use crate::repo::postgres::BasicPostgresRepo;
 use crate::repo::traits::sent::SentInteractionRepoTrait;
+use ymir_core::errors::Outcome;
 
 pub struct SentInteractionPostgresRepo {
     db: DatabaseConnection,

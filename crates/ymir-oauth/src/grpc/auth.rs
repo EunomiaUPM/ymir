@@ -19,13 +19,13 @@
 
 use std::sync::Arc;
 
-use tonic::metadata::MetadataMap;
 use tonic::Status;
+use tonic::metadata::MetadataMap;
 
 use ymir_core::types::oauth::UserInfo;
 
-use crate::token_validator::OauthTokenValidatorTrait;
 use crate::AUTHORIZATION_HEADER;
+use crate::token_validator::OauthTokenValidatorTrait;
 
 /// Validates bearer tokens from metadata into the caller's `UserInfo`.
 #[derive(Clone)]

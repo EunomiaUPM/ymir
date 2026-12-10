@@ -20,9 +20,9 @@ use chrono::{DateTime, Utc};
 use sea_orm::{ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder};
 
 use crate::entities::sent::verification;
-use ymir_core::errors::{Errors, Outcome};
 use crate::repo::postgres::BasicPostgresRepo;
 use crate::repo::traits::sent::SentVerificationRepoTrait;
+use ymir_core::errors::{Errors, Outcome};
 use ymir_oid4vc::verification::VerificationStatus;
 
 pub struct SentVerificationPostgresRepo {
@@ -60,7 +60,12 @@ impl SentVerificationRepoTrait for SentVerificationPostgresRepo {
             .order_by_asc(verification::Column::CreatedAt)
             .all(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to get the verifications of a grant", Some(Box::new(e))))
+            .map_err(|e| {
+                Errors::db(
+                    "Unable to get the verifications of a grant",
+                    Some(Box::new(e)),
+                )
+            })
     }
 
     async fn expire_stale_pending(

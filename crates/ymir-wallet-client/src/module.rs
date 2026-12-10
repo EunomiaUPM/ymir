@@ -15,13 +15,13 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_data::entities::wallet::{did, key, vc};
-use ymir_core::errors::Outcome;
 use crate::HasWallet;
-use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
-use crate::types::{DidSearch, OidcUri};
 use crate::WalletInfo;
+use crate::types::{DidSearch, OidcUri};
 use async_trait::async_trait;
+use ymir_core::errors::Outcome;
+use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
+use ymir_data::entities::wallet::{did, key, vc};
 
 /// Business Orchestration Module for the SSI Decentralized Wallet.
 ///

@@ -15,14 +15,14 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use async_trait::async_trait;
 use super::{Canon, HasProofPurpose, Proof};
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_core::utils::OneOrMany;
-use crate::{Verifiable, Verified};
-use serde::{Deserialize, Serialize};
 use crate::capabilities::Verifier;
 use crate::dids::Did;
+use crate::{Verifiable, Verified};
+use async_trait::async_trait;
+use serde::{Deserialize, Serialize};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::utils::OneOrMany;
 
 /// A document paired with one or more Data Integrity proofs over it.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -42,16 +42,22 @@ impl<T> Proofed<T> {
 }
 
 impl<T> Proofed<T> {
-    pub fn unverified_doc(&self) -> &T { &self.document }
-}
-
-impl<T> Verified<Proofed<T>> {
-    pub fn doc(&self) -> &T { &self.document }
-    pub fn signers(&self) -> Vec<&Did> {
-        self.proof.iter().map(|p| p.data.verification_method.did()).collect()
+    pub fn unverified_doc(&self) -> &T {
+        &self.document
     }
 }
 
+impl<T> Verified<Proofed<T>> {
+    pub fn doc(&self) -> &T {
+        &self.document
+    }
+    pub fn signers(&self) -> Vec<&Did> {
+        self.proof
+            .iter()
+            .map(|p| p.data.verification_method.did())
+            .collect()
+    }
+}
 
 impl<T: Serialize> Proofed<T> {
     pub fn canon(&self) -> Outcome<Canon> {
@@ -83,4 +89,3 @@ where
         Ok(())
     }
 }
-

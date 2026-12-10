@@ -16,10 +16,10 @@
  */
 
 use crate::entities::wallet::key::Model;
-#[cfg(feature = "mock")]
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
+#[cfg(feature = "mock")]
+use ymir_core::errors::Outcome;
 
 /// Data Repository Contract for Cryptographic Key Management registries.
 ///

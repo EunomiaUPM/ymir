@@ -20,9 +20,9 @@ use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOr
 
 use crate::entities::received::interaction;
 use crate::entities::received::interaction::Model;
-use ymir_core::errors::Outcome;
 use crate::repo::postgres::BasicPostgresRepo;
 use crate::repo::traits::received::RecvInteractionRepoTrait;
+use ymir_core::errors::Outcome;
 
 pub struct RecvInteractionPostgresRepo {
     db: DatabaseConnection,
@@ -50,7 +50,8 @@ impl RecvInteractionRepoTrait for RecvInteractionPostgresRepo {
         let query = interaction::Entity::find()
             .filter(interaction::Column::ContinuationId.eq(continuation_id))
             .order_by_desc(interaction::Column::CreatedAt);
-        self.basic_filter(query, "continuation_id", continuation_id).await
+        self.basic_filter(query, "continuation_id", continuation_id)
+            .await
     }
 
     async fn get_latest_by_grant(&self, grant_id: &str) -> Outcome<interaction::Model> {

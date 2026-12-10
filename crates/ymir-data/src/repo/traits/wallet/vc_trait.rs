@@ -16,8 +16,8 @@
  */
 
 use crate::entities::wallet::vc::Model;
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
+use ymir_core::errors::Outcome;
 use ymir_oid4vc::verification::input_descriptor::InputDescriptor;
 use ymir_vc::VcType;
 

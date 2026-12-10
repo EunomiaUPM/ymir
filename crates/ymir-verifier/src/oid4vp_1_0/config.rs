@@ -26,7 +26,11 @@ pub struct VerifierConfig {
 }
 
 impl VerifierConfig {
-    pub fn new(hosts: CommonHostsConfig, api_path: String, request_passing: RequestPassing) -> Self {
+    pub fn new(
+        hosts: CommonHostsConfig,
+        api_path: String,
+        request_passing: RequestPassing,
+    ) -> Self {
         Self {
             hosts,
             api_path,

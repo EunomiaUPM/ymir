@@ -37,14 +37,14 @@ mod single;
 pub use multi::{MultiRegistry, MultiSnapshot};
 pub use single::{Registry, RegistrySnapshot};
 
+use crate::errors::{BadFormat, Errors};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::borrow::Cow;
 use std::fmt::{self, Debug, Display, Formatter};
 use std::hash::Hash;
 use std::str::FromStr;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
-use crate::errors::{BadFormat, Errors};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Anything usable as a registry key: closed enums, `()`, or an [`ExtensionKey`].
 pub trait RegistryKey: Eq + Hash + Clone + Debug + Send + Sync + 'static {}

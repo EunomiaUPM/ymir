@@ -17,15 +17,15 @@
 
 use super::Did;
 use super::{DidService, VerificationMaterial, VerificationMethod};
-use crate::keys::Certificate;
-use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::crypto::ProofPurpose;
 use crate::dids::kid::Kid;
+use crate::keys::Certificate;
 use crate::keys::{PrivateKey, PublicKey};
-use ymir_core::utils::OneOrMany;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::utils::OneOrMany;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
@@ -103,14 +103,16 @@ impl DidDocument {
 
     /// First certificate published as `x5c` in a verification method, if any.
     pub fn first_cert(&self) -> Option<Certificate> {
-        self.verification_method.iter().find_map(|vm| match &vm.material {
-            VerificationMaterial::JsonWebKey { public_key_jwk }
-            | VerificationMaterial::JsonWebKey2020 { public_key_jwk } => {
-                let x5c = public_key_jwk.get("x5c")?.as_array()?.first()?.as_str()?;
-                Certificate::try_from_x5c(x5c).ok()
-            }
-            _ => None,
-        })
+        self.verification_method
+            .iter()
+            .find_map(|vm| match &vm.material {
+                VerificationMaterial::JsonWebKey { public_key_jwk }
+                | VerificationMaterial::JsonWebKey2020 { public_key_jwk } => {
+                    let x5c = public_key_jwk.get("x5c")?.as_array()?.first()?.as_str()?;
+                    Certificate::try_from_x5c(x5c).ok()
+                }
+                _ => None,
+            })
     }
 
     pub fn add_services(&mut self, services: Vec<DidService>) {
@@ -122,7 +124,11 @@ impl DidDocument {
     // onboarding, so they always match.
     pub fn add_cert(&mut self, vm_frag: &str, cert: &Certificate) {
         let vm_id = format!("{}#{}", self.id, vm_frag);
-        let Some(vm) = self.verification_method.iter_mut().find(|vm| vm.id == vm_id) else {
+        let Some(vm) = self
+            .verification_method
+            .iter_mut()
+            .find(|vm| vm.id == vm_id)
+        else {
             return;
         };
         if let VerificationMaterial::JsonWebKey { public_key_jwk }

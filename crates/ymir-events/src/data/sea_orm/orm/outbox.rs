@@ -20,8 +20,8 @@
 use std::str::FromStr;
 
 use chrono::{DateTime, Utc};
-use sea_orm::entity::prelude::*;
 use sea_orm::ActiveValue;
+use sea_orm::entity::prelude::*;
 
 use crate::entities::outbox::{OutboxRecord, OutboxStatus};
 

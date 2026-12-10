@@ -25,6 +25,10 @@ use ymir_core::errors::Errors;
 /// Logs the unknown route and answers 404.
 pub async fn global_handler_404(uri: axum::http::Uri) -> impl IntoResponse {
     tracing::info!("404 Not Found: {}", uri);
-    Errors::missing_resource(uri.to_string(), "Route not found or Method not allowed", None)
-        .into_response()
+    Errors::missing_resource(
+        uri.to_string(),
+        "Route not found or Method not allowed",
+        None,
+    )
+    .into_response()
 }

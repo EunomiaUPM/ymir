@@ -25,8 +25,8 @@ use axum::Router;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::get;
-use ymir_core::errors::{Errors, PetitionFailure};
 use ymir_core::client::{ClientService, ClientTrait};
+use ymir_core::errors::{Errors, PetitionFailure};
 
 async fn serve(app: Router) -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

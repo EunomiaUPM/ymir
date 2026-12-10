@@ -18,12 +18,12 @@
 use std::path::Path;
 use std::{env, fs};
 
-use http::HeaderValue;
 use base64::Engine;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
-use url::Url;
+use http::HeaderValue;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use url::Url;
 
 use crate::errors::{BadFormat, Errors, Outcome};
 

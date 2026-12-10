@@ -16,11 +16,11 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
-use ymir_core::types::participants::Visibility;
-use ymir_core::types::oauth::RolePath;
 use sea_orm::ActiveValue;
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use ymir_core::types::oauth::RolePath;
+use ymir_core::types::participants::Visibility;
 
 /// `user_id` of the relations the gatekeeper creates for peers whose grant it approved: the
 /// peer was brought in by verification, not by a person.

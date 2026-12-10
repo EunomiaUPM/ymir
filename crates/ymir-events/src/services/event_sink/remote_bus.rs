@@ -24,8 +24,8 @@ use async_trait::async_trait;
 use axum::http::header::AUTHORIZATION;
 use axum::http::{HeaderMap, HeaderValue};
 use ymir_config::types::RemoteBusEventsConfig;
-use ymir_core::errors::{Errors, Outcome};
 use ymir_core::client::{ClientExt, ClientService};
+use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::http::HttpBody;
 
 use crate::entities::commands::PublishEventRequest;
@@ -66,8 +66,9 @@ impl RemoteBusSink {
             return Ok(None);
         };
         let mut headers = HeaderMap::new();
-        let value = HeaderValue::from_str(&format!("Bearer {token}"))
-            .map_err(|e| Errors::validation(format!("invalid remote bus bearer token: {e}"), None))?;
+        let value = HeaderValue::from_str(&format!("Bearer {token}")).map_err(|e| {
+            Errors::validation(format!("invalid remote bus bearer token: {e}"), None)
+        })?;
         headers.insert(AUTHORIZATION, value);
         Ok(Some(headers))
     }

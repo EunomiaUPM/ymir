@@ -21,7 +21,7 @@ use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
 use ymir_core::errors::Outcome;
 
-use crate::query::{validate_date_range, DateRange, Page, QueryFilter, QuerySpec, Sort};
+use crate::query::{DateRange, Page, QueryFilter, QuerySpec, Sort, validate_date_range};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 struct DummyFilter {

@@ -15,14 +15,14 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_data::entities::received::verification::{Model, Plan};
+use async_trait::async_trait;
 use ymir_core::errors::{Errors, Outcome};
+use ymir_crypto::Verified;
+use ymir_crypto::jwt::Jwt;
+use ymir_data::entities::received::verification::{Model, Plan};
 use ymir_oid4vc::verification::vp_def::VPDef;
 use ymir_vc::VcRequirement;
-use async_trait::async_trait;
-use ymir_crypto::jwt::Jwt;
 use ymir_vc::vps::VpPayload;
-use ymir_crypto::Verified;
 
 /// Verifiable Presentation verification service.
 ///
@@ -73,5 +73,9 @@ pub trait VerifierTrait: Send + Sync + 'static {
     /// This validates the outer VP envelope (nonce, holder signature, expiration)
     /// as well as each nested Verifiable Credential inside the token. Updates
     /// the mutable [`Model`] status to reflect success or failure.
-    async fn verify_all(&self, verification_model: &mut Model, vp_token: &str) -> Outcome<Verified<Jwt<VpPayload>>>;
+    async fn verify_all(
+        &self,
+        verification_model: &mut Model,
+        vp_token: &str,
+    ) -> Outcome<Verified<Jwt<VpPayload>>>;
 }

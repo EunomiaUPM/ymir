@@ -21,28 +21,28 @@ use std::marker::PhantomData;
 use std::sync::Arc;
 use std::time::Duration;
 
+use tokio_util::sync::CancellationToken;
 use ymir_config::traits::{ApiConfigTrait, ConnectionConfigTrait, HostsConfigTrait};
 use ymir_config::types::HostType;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_http::HealthRouter;
 use ymir_vault::VaultTrait;
 use ymir_vault::global::VaultService;
-use tokio_util::sync::CancellationToken;
 
 use crate::BootstrapServiceTrait;
 use crate::migrations::SetupMigrator;
-use ymir_module_loader::seeders::{BootPhase, BootSeeder};
 #[cfg(feature = "grpc")]
 use crate::servers::GrpcServer;
 use crate::servers::HttpServer;
 use crate::shutdown::ShutdownSignal;
-use ymir_module_loader::workers::{WorkerExit, WorkerSet};
 use ymir_config::traits::{CommonConfigTrait, ConfigLoader};
+use ymir_config::values::show_table;
 use ymir_http::http_global_404::global_handler_404;
 use ymir_http::http_tracing::HttpTracing;
 use ymir_module_loader::root_context::RootContext;
+use ymir_module_loader::seeders::{BootPhase, BootSeeder};
 use ymir_module_loader::service_composer::ServiceComposer;
-use ymir_config::values::show_table;
+use ymir_module_loader::workers::{WorkerExit, WorkerSet};
 use ymir_vault::vault_utils::VaultSelector;
 
 /// Time workers get to drain once shutdown starts.

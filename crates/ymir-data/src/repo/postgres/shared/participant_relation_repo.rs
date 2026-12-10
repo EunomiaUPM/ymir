@@ -22,10 +22,10 @@ use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
 use crate::entities::shared::{
     participant_relation, participant_relation::ANONYMOUS_USER_ID, participant_relation::Model,
 };
-use ymir_core::errors::{Errors, Outcome};
 use crate::repo::postgres::IntoOverwriteActive;
 use crate::repo::postgres::listing::KeysetPager;
 use crate::repo::traits::shared::ParticipantRelationRepoTrait;
+use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::oauth::{RoleTrait, UserInfo, UserTrait};
 use ymir_core::types::participants::Visibility;
 
@@ -75,9 +75,7 @@ impl ParticipantRelationRepoTrait for ParticipantRelationPostgresRepo {
                 Condition::any()
                     .add(participant_relation::Column::UserId.eq(user.id()))
                     .add(participant_relation::Column::Role.like(KeysetPager::below(user.role())))
-                    .add(
-                        participant_relation::Column::Visibility.ne(Visibility::Private),
-                    ),
+                    .add(participant_relation::Column::Visibility.ne(Visibility::Private)),
             );
         }
         let relations = select

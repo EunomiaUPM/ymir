@@ -15,8 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_data::entities::wallet::did;
 use serde::{Deserialize, Serialize};
+use ymir_data::entities::wallet::did;
 
 #[derive(Deserialize, Serialize, PartialEq, Clone, Debug)]
 pub struct WalletInfo {

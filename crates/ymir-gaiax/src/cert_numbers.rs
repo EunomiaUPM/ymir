@@ -61,9 +61,9 @@ pub fn registration_number(cert: &Certificate, vc_type: &VcType) -> Outcome<(Str
     let etsi_part = org_id_raw
         .split('+')
         .find(|part| {
-            allowed_prefixes.iter().any(|p| {
-                part.len() >= 6 && part.starts_with(p) && part.chars().nth(5) == Some('-')
-            })
+            allowed_prefixes
+                .iter()
+                .any(|p| part.len() >= 6 && part.starts_with(p) && part.chars().nth(5) == Some('-'))
         })
         .ok_or_else(|| {
             Errors::format(
@@ -103,7 +103,11 @@ pub fn registration_number(cert: &Certificate, vc_type: &VcType) -> Outcome<(Str
 pub fn registration_numbers(cert: &Certificate) -> Vec<(VcType, String)> {
     FROM_CERTIFICATE
         .into_iter()
-        .filter_map(|t| registration_number(cert, &t).ok().map(|(code, _)| (t, code)))
+        .filter_map(|t| {
+            registration_number(cert, &t)
+                .ok()
+                .map(|(code, _)| (t, code))
+        })
         .collect()
 }
 

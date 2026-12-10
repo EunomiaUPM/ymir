@@ -16,11 +16,11 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
-use ymir_gnap::grant_request::access::{AccessTokenFlag, ResourceAccess};
-use ymir_gnap::access_token::AccessToken;
 use sea_orm::ActiveValue;
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use ymir_gnap::access_token::AccessToken;
+use ymir_gnap::grant_request::access::{AccessTokenFlag, ResourceAccess};
 
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "resources_reqs")]

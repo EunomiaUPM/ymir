@@ -17,11 +17,11 @@
 
 //! Root of the composition that the boot reads every plane from.
 
-use crate::seeders::BootSeeder;
-use crate::workers::BackgroundWorker;
 use crate::module_group::ModuleGroup;
+use crate::seeders::BootSeeder;
 use crate::service_module::ServiceModuleTrait;
 use crate::utils::mount;
+use crate::workers::BackgroundWorker;
 use axum::Router;
 use sea_orm_migration::MigrationTrait;
 #[cfg(feature = "grpc")]

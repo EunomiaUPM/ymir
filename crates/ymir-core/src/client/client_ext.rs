@@ -21,8 +21,8 @@ use reqwest::Method;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
-use crate::errors::Outcome;
 use crate::client::ClientTrait;
+use crate::errors::Outcome;
 use crate::types::http::HttpBody;
 use crate::utils::ResponseExt;
 

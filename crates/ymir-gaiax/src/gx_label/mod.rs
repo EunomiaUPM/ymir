@@ -26,7 +26,11 @@ use ymir_crypto::jwt::Jwt;
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GxLabelCredSubject {
     pub id: String,
-    #[serde(rename = "gx:labelLevel", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "gx:labelLevel",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub label_level: Option<String>,
     #[serde(rename = "gx:engineVersion")]
     pub engine_version: String,

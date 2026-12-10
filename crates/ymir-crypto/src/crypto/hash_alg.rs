@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::Errors;
 use std::fmt::{self, Display, Formatter};
 use std::str::FromStr;
+use ymir_core::errors::Errors;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum HashAlg {

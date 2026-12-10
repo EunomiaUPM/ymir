@@ -21,9 +21,9 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::verification::DcqlQuery;
 use ymir_crypto::crypto::{HasProofPurpose, ProofPurpose};
 use ymir_crypto::jwt::{HasJwtType, JwtType};
-use crate::verification::DcqlQuery;
 
 /// Media type the Request Object is served with (RFC 9101 §5.2.3).
 pub const REQUEST_OBJECT_MEDIA_TYPE: &str = "application/oauth-authz-req+jwt";

@@ -16,11 +16,11 @@
  */
 
 use super::{Did, DidType};
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_core::impl_serde_via_str;
 use crate::keys::PublicKey;
 use std::fmt::{Display, Formatter};
 use std::str::FromStr;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::impl_serde_via_str;
 
 /// Key Identifier (KID) structural parser and cryptographic key resolver.
 ///

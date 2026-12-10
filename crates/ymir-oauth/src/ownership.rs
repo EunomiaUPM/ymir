@@ -33,13 +33,13 @@
 //! [`OwnerScope::condition`]; in-memory checks (a live event stream, a record already fetched)
 //! use [`OwnerScope::admits`] or [`OwnershipTrait`].
 
-use sea_orm::sea_query::Condition;
 use sea_orm::ColumnTrait;
+use sea_orm::sea_query::Condition;
 use serde::{Deserialize, Serialize};
 use serde_json::Map;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_data::repo::postgres::listing::KeysetPager;
 use ymir_core::types::participants::Visibility;
+use ymir_data::repo::postgres::listing::KeysetPager;
 
 use ymir_core::types::oauth::{RolePath, RoleTrait, SYSTEM_USER_ID, UserInfo, UserTrait};
 
@@ -58,7 +58,11 @@ pub struct Owner {
 
 impl Owner {
     pub fn new(user_id: impl Into<String>, role: RolePath, visibility: Visibility) -> Self {
-        Self { user_id: user_id.into(), role, visibility }
+        Self {
+            user_id: user_id.into(),
+            role,
+            visibility,
+        }
     }
 
     /// A record `user` creates: theirs, under their role, seen by nobody else.
@@ -224,7 +228,10 @@ impl OwnerScope {
         if user.is_root() {
             return Self::All;
         }
-        Self::Acting { user_id: user.id().to_string(), role: user.role().clone() }
+        Self::Acting {
+            user_id: user.id().to_string(),
+            role: user.role().clone(),
+        }
     }
 
     /// The records `user` may read; every record for the root.
@@ -232,7 +239,10 @@ impl OwnerScope {
         if user.is_root() {
             return Self::All;
         }
-        Self::Seeing { user_id: user.id().to_string(), role: user.role().clone() }
+        Self::Seeing {
+            user_id: user.id().to_string(),
+            role: user.role().clone(),
+        }
     }
 
     /// The records of `user_id` alone.
@@ -245,10 +255,14 @@ impl OwnerScope {
         match self {
             Self::All => true,
             Self::OwnedBy(owner) => owner == user_id,
-            Self::Acting { user_id: me, role: my_role } => acts(me, my_role, user_id, role),
-            Self::Seeing { user_id: me, role: my_role } => {
-                *visibility != Visibility::Private || acts(me, my_role, user_id, role)
-            }
+            Self::Acting {
+                user_id: me,
+                role: my_role,
+            } => acts(me, my_role, user_id, role),
+            Self::Seeing {
+                user_id: me,
+                role: my_role,
+            } => *visibility != Visibility::Private || acts(me, my_role, user_id, role),
         }
     }
 

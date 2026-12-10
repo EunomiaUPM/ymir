@@ -17,8 +17,8 @@
 
 use serde::de::DeserializeOwned;
 
-use ymir_core::errors::Outcome;
 use crate::values::parse_yaml;
+use ymir_core::errors::Outcome;
 use ymir_core::utils::read;
 
 /// Loading an agent config from a YAML file.

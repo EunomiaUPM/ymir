@@ -20,5 +20,4 @@ use crate::types::OauthConfig;
 /// Configuration that says how users are authenticated.
 pub trait OauthConfigTrait {
     fn oauth(&self) -> &OauthConfig;
-
 }

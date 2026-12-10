@@ -15,11 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 use super::{Alg, Certificate, PublicKey};
-use ymir_core::errors::Outcome;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ymir_core::errors::Outcome;
 
 pub enum KeySource {
     Cert(Certificate),

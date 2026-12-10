@@ -16,11 +16,11 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
-use ymir_crypto::dids::{DidBuilder, DidDocument, DidService, DidType};
-use ymir_crypto::keys::KeyRef;
 use sea_orm::entity::prelude::*;
 use sea_orm::{ActiveValue, DeriveEntityModel};
 use serde::{Deserialize, Serialize};
+use ymir_crypto::dids::{DidBuilder, DidDocument, DidService, DidType};
+use ymir_crypto::keys::KeyRef;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, DeriveEntityModel)]
 #[sea_orm(table_name = "dids")]

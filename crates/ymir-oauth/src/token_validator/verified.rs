@@ -21,11 +21,11 @@ use serde_json::Value;
 use tokio::sync::RwLock;
 
 use super::OauthTokenValidatorTrait;
-use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::client::ClientExt;
-use ymir_crypto::keys::{Alg, PublicKey};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::types::oauth::UserInfo;
 use ymir_core::utils::{decode_url_safe_no_pad, http_client};
+use ymir_crypto::keys::{Alg, PublicKey};
 
 /// Seconds of clock skew tolerated on `exp` and `nbf`.
 const LEEWAY_SECS: i64 = 30;
@@ -81,7 +81,11 @@ impl VerifiedTokenValidator {
             .get("jwks_uri")
             .and_then(Value::as_str)
             .ok_or_else(|| {
-                Errors::format(BadFormat::Received, "OpenID configuration without jwks_uri", None)
+                Errors::format(
+                    BadFormat::Received,
+                    "OpenID configuration without jwks_uri",
+                    None,
+                )
             })?;
         let jwks: Value = http_client().get_json(jwks_uri, None).await?;
         let keys = jwks
@@ -97,9 +101,11 @@ impl VerifiedTokenValidator {
     /// the keys again once if it is not among them.
     async fn public_key(&self, kid: Option<&str>) -> Outcome<PublicKey> {
         let pick = |keys: &[Value]| -> Option<Value> {
-            let mut signing = keys
-                .iter()
-                .filter(|k| k.get("use").and_then(Value::as_str).is_none_or(|u| u == "sig"));
+            let mut signing = keys.iter().filter(|k| {
+                k.get("use")
+                    .and_then(Value::as_str)
+                    .is_none_or(|u| u == "sig")
+            });
             match kid {
                 Some(kid) => signing
                     .find(|k| k.get("kid").and_then(Value::as_str) == Some(kid))
@@ -160,9 +166,18 @@ impl OauthTokenValidatorTrait for VerifiedTokenValidator {
         // Asymmetric algorithms only: a realm signs with its private key.
         if !matches!(
             header.alg,
-            Alg::Rs256 | Alg::Rs384 | Alg::Rs512 | Alg::Ps256 | Alg::Ps384 | Alg::Ps512 | Alg::EdDsa
+            Alg::Rs256
+                | Alg::Rs384
+                | Alg::Rs512
+                | Alg::Ps256
+                | Alg::Ps384
+                | Alg::Ps512
+                | Alg::EdDsa
         ) {
-            return Err(Errors::unauthorized("token signed with an unaccepted algorithm", None));
+            return Err(Errors::unauthorized(
+                "token signed with an unaccepted algorithm",
+                None,
+            ));
         }
 
         let key = self.public_key(header.kid.as_deref()).await?;

@@ -18,7 +18,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use chrono::{DateTime, NaiveDate};
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 use super::JSON_SCHEMA_DIALECT;
 

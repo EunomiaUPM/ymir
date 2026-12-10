@@ -16,14 +16,14 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
-use ymir_gnap::grant_request::interact::{FinishMethod, HashMethod, InteractStart};
-use ymir_gnap::grant_request::interact::{FinishCallback, InteractRequest};
 use chrono::{DateTime, Utc};
 use rand::Rng;
 use rand::distributions::Alphanumeric;
 use sea_orm::ActiveValue;
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use ymir_gnap::grant_request::interact::{FinishCallback, InteractRequest};
+use ymir_gnap::grant_request::interact::{FinishMethod, HashMethod, InteractStart};
 
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "sent_interactions")]
@@ -33,19 +33,19 @@ pub struct Model {
     pub grant_id: String, // REQUEST
     #[sea_orm(column_type = "JsonBinary")]
     pub start: Vec<InteractStart>, // REQUEST
-    pub method: FinishMethod,              // REQUEST
-    pub callback_uri: String,              // REQUEST
-    pub client_nonce: String,              // RANDOM
-    pub hash_method: HashMethod,           // REQUEST
-    pub hints: Option<String>,             // REQUEST
+    pub method: FinishMethod, // REQUEST
+    pub callback_uri: String, // REQUEST
+    pub client_nonce: String, // RANDOM
+    pub hash_method: HashMethod, // REQUEST
+    pub hints: Option<String>, // REQUEST
     pub continuation_endpoint: Option<String>, // RESPONSE
-    pub continuation_token: Option<String>,    // RESPONSE
-    pub continuation_wait: Option<i64>,        // RESPONSE
-    pub as_nonce: Option<String>,          // RESPONSE
-    pub oidc_vp_uri: Option<String>,       // RESPONSE
-    pub interact_ref: Option<String>,      // POST-RESPONSE
-    pub hash: Option<String>,              // POST-RESPONSE
-    pub created_at: DateTime<Utc>,         // DEFAULT
+    pub continuation_token: Option<String>, // RESPONSE
+    pub continuation_wait: Option<i64>, // RESPONSE
+    pub as_nonce: Option<String>, // RESPONSE
+    pub oidc_vp_uri: Option<String>, // RESPONSE
+    pub interact_ref: Option<String>, // POST-RESPONSE
+    pub hash: Option<String>, // POST-RESPONSE
+    pub created_at: DateTime<Utc>, // DEFAULT
 }
 
 #[derive(Clone, Debug)]

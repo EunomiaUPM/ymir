@@ -18,8 +18,8 @@
 //! Delivery attempts.
 
 use chrono::{DateTime, Utc};
-use ymir_oauth::Owner;
 use serde::{Deserialize, Serialize};
+use ymir_oauth::Owner;
 
 /// One delivery of an event to a subscription, with its attempts and retry schedule.
 #[derive(Debug, Clone, Serialize, Deserialize)]

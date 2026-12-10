@@ -16,11 +16,11 @@
  */
 
 use super::super::{GAIA_X_CONTEXT, VcIssuer, VcType, W3cDataModelVersion};
-use super::{VcEvidence, VcRefreshService, VcSchema, VcStatus, VcDocument};
-use ymir_core::utils::{Missing, OneOrMany, Present};
+use super::{VcDocument, VcEvidence, VcRefreshService, VcSchema, VcStatus};
 use chrono::{DateTime, Utc};
 use serde_json::Value;
 use std::marker::PhantomData;
+use ymir_core::utils::{Missing, OneOrMany, Present};
 
 #[derive(Debug, Clone)]
 pub struct VcDocumentBuilder<ID, ISS, CS> {

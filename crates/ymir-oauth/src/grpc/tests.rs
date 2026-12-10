@@ -20,8 +20,8 @@
 use std::sync::Arc;
 
 use serde_json::Map;
-use tonic::metadata::MetadataMap;
 use tonic::Code;
+use tonic::metadata::MetadataMap;
 use ymir_core::errors::{Errors, Outcome};
 
 use crate::grpc::GrpcAuth;
@@ -36,7 +36,12 @@ impl OauthTokenValidatorTrait for StubValidator {
     async fn validate_token<'a>(&self, token: Option<&'a str>) -> Outcome<UserInfo> {
         match token.unwrap_or_default() {
             "root" => Ok(UserInfo::new("root", None, RolePath::root(), Map::new())),
-            "user" => Ok(UserInfo::new("ana", None, "/admin/upm/dit".parse()?, Map::new())),
+            "user" => Ok(UserInfo::new(
+                "ana",
+                None,
+                "/admin/upm/dit".parse()?,
+                Map::new(),
+            )),
             _ => Err(Errors::unauthorized("invalid token", None)),
         }
     }

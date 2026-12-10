@@ -27,10 +27,10 @@
 //! }
 //! ```
 
+use crate::errors::{Errors, Outcome};
 use base64::Engine;
 use bytes::Bytes;
 use serde::{Deserialize, Deserializer, Serializer};
-use crate::errors::{Errors, Outcome};
 
 /// Serde custom deserializer for getting b64
 pub fn deserialize_b64(s: &str, field: &'static str) -> Outcome<Vec<u8>> {

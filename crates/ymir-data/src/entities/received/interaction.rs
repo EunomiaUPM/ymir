@@ -16,20 +16,20 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
-use ymir_gnap::grant_request::interact::{FinishMethod, HashMethod, InteractStart};
-use ymir_gnap::access_token::BoundToken;
-use ymir_gnap::grant_response::interact::InteractResponse;
-use ymir_gnap::grant_response::{Continuation, GrantResponse, PendingResponse, ProcessingResponse};
-use ymir_crypto::keys::DbKeySource;
 use base64::Engine;
-use chrono::{DateTime, Utc};
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use chrono::{DateTime, Utc};
 use rand::Rng;
 use rand::distributions::Alphanumeric;
 use sea_orm::ActiveValue;
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256, Sha384, Sha512};
+use ymir_crypto::keys::DbKeySource;
+use ymir_gnap::access_token::BoundToken;
+use ymir_gnap::grant_request::interact::{FinishMethod, HashMethod, InteractStart};
+use ymir_gnap::grant_response::interact::InteractResponse;
+use ymir_gnap::grant_response::{Continuation, GrantResponse, PendingResponse, ProcessingResponse};
 
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "recv_interactions")]
@@ -39,20 +39,20 @@ pub struct Model {
     pub grant_id: String, // REQUEST
     #[sea_orm(column_type = "JsonBinary")]
     pub start: Vec<InteractStart>, // RESPONSE
-    pub method: FinishMethod,       // RESPONSE
-    pub callback_uri: String,       // RESPONSE
-    pub key_source: DbKeySource,    // RESPONSE
-    pub client_nonce: String,       // RESPONSE
-    pub hash_method: HashMethod,    // RESPONSE
-    pub hints: Option<String>,      // RESPONSE
-    pub continuation_endpoint: String,  // RESPONSE
-    pub continuation_id: String,        // RESPONSE
-    pub continuation_token: String,     // RESPONSE
+    pub method: FinishMethod, // RESPONSE
+    pub callback_uri: String, // RESPONSE
+    pub key_source: DbKeySource, // RESPONSE
+    pub client_nonce: String, // RESPONSE
+    pub hash_method: HashMethod, // RESPONSE
+    pub hints: Option<String>, // RESPONSE
+    pub continuation_endpoint: String, // RESPONSE
+    pub continuation_id: String, // RESPONSE
+    pub continuation_token: String, // RESPONSE
     pub continuation_wait: Option<i64>, // RESPONSE
-    pub as_nonce: String,           // RANDOM
-    pub interact_ref: String,       // RANDOM
-    pub hash: String,               // RANDOM
-    pub created_at: DateTime<Utc>,  // DEFAULT
+    pub as_nonce: String, // RANDOM
+    pub interact_ref: String, // RANDOM
+    pub hash: String,     // RANDOM
+    pub created_at: DateTime<Utc>, // DEFAULT
 }
 
 #[derive(Clone, Debug)]
@@ -66,11 +66,11 @@ pub struct Plan {
     pub hash_method: Option<HashMethod>, // REQUEST
     pub hints: Option<String>,           // REQUEST
     pub grant_endpoint: String,          // REQUEST
-    pub continuation_endpoint: String,       // RESPONSE
+    pub continuation_endpoint: String,   // RESPONSE
     /// Kept when the grant already has one, so its continuation URI does not change.
-    pub continuation_id: Option<String>,     // RESPONSE
-    pub continuation_token: String,          // RESPONSE
-    pub continuation_wait: Option<i64>,      // RESPONSE
+    pub continuation_id: Option<String>, // RESPONSE
+    pub continuation_token: String,      // RESPONSE
+    pub continuation_wait: Option<i64>,  // RESPONSE
 }
 
 impl IntoOverwriteActive<ActiveModel> for Plan {

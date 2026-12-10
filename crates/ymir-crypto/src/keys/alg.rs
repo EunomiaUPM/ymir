@@ -16,10 +16,10 @@
  */
 
 use super::Cryptosuite;
-use ymir_core::impl_serde_via_str;
 use std::convert::Infallible;
 use std::fmt::{self, Display, Formatter};
 use std::str::FromStr;
+use ymir_core::impl_serde_via_str;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Alg {

@@ -16,9 +16,9 @@
  */
 
 use crate::entities::wallet::did::Model;
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
+use ymir_core::errors::Outcome;
 
 /// Data Repository Contract for Decentralized Identifier (DID) records lifecycle.
 ///

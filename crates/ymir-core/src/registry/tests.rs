@@ -35,10 +35,12 @@ fn key(k: &'static str) -> ExtensionKey {
 #[test]
 fn extension_key_accepts_core_and_plugin_forms() {
     assert!("BASIC_AUTH".parse::<ExtensionKey>().is_ok());
-    assert!("wasm:aws-sigv4@1.2.0"
-        .parse::<ExtensionKey>()
-        .unwrap()
-        .is_plugin());
+    assert!(
+        "wasm:aws-sigv4@1.2.0"
+            .parse::<ExtensionKey>()
+            .unwrap()
+            .is_plugin()
+    );
     for bad in [
         "",
         "basic_auth",
@@ -73,9 +75,10 @@ fn register_rejects_a_taken_key() {
     let reg: Registry<ExtensionKey, str> = Registry::new("test.point");
     reg.register(key("A"), Arc::from("first"), Origin::Core)
         .unwrap();
-    assert!(reg
-        .register(key("A"), Arc::from("second"), plugin("p"))
-        .is_err());
+    assert!(
+        reg.register(key("A"), Arc::from("second"), plugin("p"))
+            .is_err()
+    );
     assert_eq!(&*reg.get(&key("A")).unwrap(), "first");
 }
 
@@ -85,9 +88,10 @@ fn replace_respects_ownership() {
     let reg: Registry<ExtensionKey, str> = Registry::new("test.point");
     reg.register(key("A"), Arc::from("core"), Origin::Core)
         .unwrap();
-    assert!(reg
-        .replace(key("A"), Arc::from("plugin"), plugin("p"))
-        .is_err());
+    assert!(
+        reg.replace(key("A"), Arc::from("plugin"), plugin("p"))
+            .is_err()
+    );
     reg.replace(key("A"), Arc::from("profile"), Origin::profile("catena-x"))
         .unwrap();
     assert_eq!(&*reg.get(&key("A")).unwrap(), "profile");

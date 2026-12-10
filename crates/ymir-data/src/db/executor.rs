@@ -123,7 +123,11 @@ impl ConnectionTrait for Executor {
     async fn execute(&self, stmt: Statement) -> Result<ExecResult, DbErr> {
         match self {
             Self::Pool(db) => db.execute(stmt).await,
-            Self::Tx(cell) => cell.tx.execute(stmt).await.inspect_err(|_| cell.mark_failed()),
+            Self::Tx(cell) => cell
+                .tx
+                .execute(stmt)
+                .await
+                .inspect_err(|_| cell.mark_failed()),
         }
     }
 

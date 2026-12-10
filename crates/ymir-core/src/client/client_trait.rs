@@ -50,7 +50,8 @@ pub trait ClientTrait: Send + Sync {
     ) -> Outcome<Response>;
 
     async fn get(&self, url: &str, headers: Option<HeaderMap>) -> Outcome<Response> {
-        self.request(Method::GET, url, headers, HttpBody::None).await
+        self.request(Method::GET, url, headers, HttpBody::None)
+            .await
     }
 
     async fn post(

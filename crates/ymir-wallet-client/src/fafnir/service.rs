@@ -19,24 +19,24 @@ use std::sync::Arc;
 use tokio::sync::RwLock;
 
 use super::config::FafnirConfig;
-use ymir_config::traits::{DidConfigTrait, WalletConfigTrait};
-use ymir_config::types::{DidConfig, HostType};
-use ymir_data::entities::wallet::{did, key, vc};
-use ymir_core::errors::{BadFormat, ErrorInfo, Errors, Outcome};
-use ymir_core::client::ClientTrait;
-use ymir_vault::{VaultService, VaultTrait};
+use crate::WalletInfo;
 use crate::WalletTrait;
-use ymir_crypto::dids::{Did, DidBuilder, DidDocument, DidService};
-use ymir_core::types::http::HttpBody;
-use ymir_crypto::PemHelper;
-use ymir_core::types::secrets::StringHelper;
-use ymir_oid4vc::verification::{PresentationRequest, UNTRUSTED_REQUEST};
-use ymir_gaiax::ComplianceRequest;
 use crate::types::{
     DidSearch, Identity, KeyRef, OidcUri, PresentRequest, PresentationChoice, PresentationPreview,
 };
-use crate::WalletInfo;
+use ymir_config::traits::{DidConfigTrait, WalletConfigTrait};
+use ymir_config::types::{DidConfig, HostType};
+use ymir_core::client::ClientTrait;
+use ymir_core::errors::{BadFormat, ErrorInfo, Errors, Outcome};
+use ymir_core::types::http::HttpBody;
+use ymir_core::types::secrets::StringHelper;
 use ymir_core::utils::{ResponseExt, expect_from_env, http_client, json_headers, protocol_client};
+use ymir_crypto::PemHelper;
+use ymir_crypto::dids::{Did, DidBuilder, DidDocument, DidService};
+use ymir_data::entities::wallet::{did, key, vc};
+use ymir_gaiax::ComplianceRequest;
+use ymir_oid4vc::verification::{PresentationRequest, UNTRUSTED_REQUEST};
+use ymir_vault::{VaultService, VaultTrait};
 
 use async_trait::async_trait;
 use reqwest::Response;
@@ -435,9 +435,18 @@ impl WalletTrait for FafnirService {
         let status = res.status();
         let info: Option<ErrorInfo> = serde_json::from_str(&res.parse_text().await?).ok();
         if info.is_some_and(|i| i.reasons.iter().any(|r| r.code == UNTRUSTED_REQUEST)) {
-            return Err(Errors::security("The OID4VP request is not authentic", None));
+            return Err(Errors::security(
+                "The OID4VP request is not authentic",
+                None,
+            ));
         }
-        Err(Errors::wallet(&url, "POST", Some(status), "unexpected http status", None))
+        Err(Errors::wallet(
+            &url,
+            "POST",
+            Some(status),
+            "unexpected http status",
+            None,
+        ))
     }
 
     async fn preview_oid4vp(&self, uri: &str) -> Outcome<PresentationPreview> {
@@ -453,12 +462,17 @@ impl WalletTrait for FafnirService {
         uri: &str,
         choice: Option<PresentationChoice>,
     ) -> Outcome<Option<String>> {
-        let url = format!("{}/vp/present", self.config.get_wallet_api_url(HostType::Http));
+        let url = format!(
+            "{}/vp/present",
+            self.config.get_wallet_api_url(HostType::Http)
+        );
         let body = HttpBody::json(&PresentRequest {
             uri: uri.to_string(),
             choice,
         })?;
-        let res = protocol_client().post(&url, Some(json_headers()), body).await?;
+        let res = protocol_client()
+            .post(&url, Some(json_headers()), body)
+            .await?;
         Self::redirect_or_fail(res, &url, "POST").await
     }
 
@@ -469,7 +483,10 @@ impl WalletTrait for FafnirService {
 
     async fn request_compliance(&self, request: &ComplianceRequest) -> Outcome<vc::Model> {
         info!("FafnirService: request_compliance({})", request.url);
-        let url = format!("{}/compliance/request", self.config.get_wallet_api_url(HostType::Http));
+        let url = format!(
+            "{}/compliance/request",
+            self.config.get_wallet_api_url(HostType::Http)
+        );
         let res = protocol_client()
             .post(&url, Some(json_headers()), HttpBody::json(request)?)
             .await?;
@@ -483,9 +500,17 @@ impl WalletTrait for FafnirService {
 // ===== INTERNAL HELPERS ==========================================================================
 impl FafnirService {
     async fn post_uri(&self, path: &str, uri: &str) -> Outcome<(Response, String)> {
-        let url = format!("{}/{}", self.config.get_wallet_api_url(HostType::Http), path);
-        let body = HttpBody::json(&OidcUri { uri: uri.to_string() })?;
-        let res = protocol_client().post(&url, Some(json_headers()), body).await?;
+        let url = format!(
+            "{}/{}",
+            self.config.get_wallet_api_url(HostType::Http),
+            path
+        );
+        let body = HttpBody::json(&OidcUri {
+            uri: uri.to_string(),
+        })?;
+        let res = protocol_client()
+            .post(&url, Some(json_headers()), body)
+            .await?;
         Ok((res, url))
     }
 

@@ -22,8 +22,8 @@ use super::interact::InteractRequest;
 use super::subject::SubjectRequest;
 // `interact` comes from the stored interaction: `interaction::Model::interact_request`.
 use crate::grant_request::credential_request::AccessCredentialRequest;
-use ymir_vc::VcTypeConfig;
 use serde::{Deserialize, Serialize};
+use ymir_vc::VcTypeConfig;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct GrantRequest {

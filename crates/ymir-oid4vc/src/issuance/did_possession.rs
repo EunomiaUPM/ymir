@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+use serde::{Deserialize, Serialize};
 use ymir_crypto::crypto::{HasProofPurpose, ProofPurpose};
 use ymir_crypto::jwt::{HasJwtType, JwtType};
-use serde::{Deserialize, Serialize};
 
 // ════════════════════════════════════════════════════════════════════════════════
 //   DidPossession

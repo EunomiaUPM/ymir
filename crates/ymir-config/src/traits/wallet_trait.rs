@@ -16,8 +16,8 @@
  */
 
 use crate::traits::HostsConfigTrait;
-use crate::types::{HostType, WalletConfig};
 use crate::types::WalletInstance;
+use crate::types::{HostType, WalletConfig};
 
 /// Shared behavior for component managers overseeing user wallet instance states.
 pub trait WalletConfigTrait {

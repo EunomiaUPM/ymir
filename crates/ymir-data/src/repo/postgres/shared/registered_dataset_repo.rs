@@ -22,9 +22,9 @@ use sea_orm::{
 };
 
 use crate::entities::shared::registered_dataset;
-use ymir_core::errors::{Errors, Outcome};
 use crate::repo::postgres::IntoOverwriteActive;
 use crate::repo::traits::shared::RegisteredDatasetRepoTrait;
+use ymir_core::errors::{Errors, Outcome};
 
 const UPSERT_BATCH_SIZE: usize = 500;
 
@@ -59,19 +59,35 @@ impl RegisteredDatasetPostgresRepo {
             .exec_without_returning(conn)
             .await
             .map(|_| ())
-            .map_err(|e| Errors::db("Unable to upsert the registered datasets", Some(Box::new(e))))
+            .map_err(|e| {
+                Errors::db(
+                    "Unable to upsert the registered datasets",
+                    Some(Box::new(e)),
+                )
+            })
     }
 }
 
 #[async_trait]
 impl RegisteredDatasetRepoTrait for RegisteredDatasetPostgresRepo {
     async fn replace_all(&self, datasets: Vec<registered_dataset::Model>) -> Outcome<()> {
-        let fail = |e| Errors::db("Unable to replace the registered datasets", Some(Box::new(e)));
+        let fail = |e| {
+            Errors::db(
+                "Unable to replace the registered datasets",
+                Some(Box::new(e)),
+            )
+        };
         let txn = self.db.begin().await.map_err(fail)?;
-        registered_dataset::Entity::delete_many().exec(&txn).await.map_err(fail)?;
+        registered_dataset::Entity::delete_many()
+            .exec(&txn)
+            .await
+            .map_err(fail)?;
         if !datasets.is_empty() {
             let rows = datasets.into_iter().map(IntoOverwriteActive::into_active);
-            registered_dataset::Entity::insert_many(rows).exec(&txn).await.map_err(fail)?;
+            registered_dataset::Entity::insert_many(rows)
+                .exec(&txn)
+                .await
+                .map_err(fail)?;
         }
         txn.commit().await.map_err(fail)
     }
@@ -83,7 +99,12 @@ impl RegisteredDatasetRepoTrait for RegisteredDatasetPostgresRepo {
         if datasets.len() <= UPSERT_BATCH_SIZE {
             return Self::upsert_chunk(&self.db, datasets).await;
         }
-        let fail = |e| Errors::db("Unable to upsert the registered datasets", Some(Box::new(e)));
+        let fail = |e| {
+            Errors::db(
+                "Unable to upsert the registered datasets",
+                Some(Box::new(e)),
+            )
+        };
         let txn = self.db.begin().await.map_err(fail)?;
         let mut iter = datasets.into_iter();
         loop {
@@ -105,7 +126,12 @@ impl RegisteredDatasetRepoTrait for RegisteredDatasetPostgresRepo {
             .exec(&self.db)
             .await
             .map(|_| ())
-            .map_err(|e| Errors::db("Unable to delete the registered datasets", Some(Box::new(e))))
+            .map_err(|e| {
+                Errors::db(
+                    "Unable to delete the registered datasets",
+                    Some(Box::new(e)),
+                )
+            })
     }
 
     async fn get_by_ids(&self, ids: &[String]) -> Outcome<Vec<registered_dataset::Model>> {

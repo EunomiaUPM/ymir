@@ -67,7 +67,10 @@ pub trait RoleTrait {
     fn require_root(&self) -> Outcome<()> {
         match self.is_root() {
             true => Ok(()),
-            false => Err(Errors::forbidden("Only admins can perform this action", None)),
+            false => Err(Errors::forbidden(
+                "Only admins can perform this action",
+                None,
+            )),
         }
     }
 

@@ -142,22 +142,22 @@ impl UserInfo {
         self.extra.get("preferred_username").and_then(Value::as_str)
     }
 
-//     /// Whether the user may manage an identity holding `role`.
-//     pub fn manages(&self, role: &RolePath) -> bool {
-//         self.is_root() || role.is_below(&self.role)
-//     }
+    //     /// Whether the user may manage an identity holding `role`.
+    //     pub fn manages(&self, role: &RolePath) -> bool {
+    //         self.is_root() || role.is_below(&self.role)
+    //     }
 
-//     /// Fails with a forbidden error unless the user [manages](Self::manages) `role`.
-//     pub fn require_manages(&self, role: &RolePath) -> Outcome<()> {
-//         if self.manages(role) {
-//             Ok(())
-//         } else {
-//             Err(Errors::forbidden(
-//                 format!("forbidden: role '{role}' does not hang below the caller's"),
-//                 None,
-//             ))
-//         }
-//     }
+    //     /// Fails with a forbidden error unless the user [manages](Self::manages) `role`.
+    //     pub fn require_manages(&self, role: &RolePath) -> Outcome<()> {
+    //         if self.manages(role) {
+    //             Ok(())
+    //         } else {
+    //             Err(Errors::forbidden(
+    //                 format!("forbidden: role '{role}' does not hang below the caller's"),
+    //                 None,
+    //             ))
+    //         }
+    //     }
 }
 
 /// The base of the role-tree rules, through the public getters: the rules themselves come from

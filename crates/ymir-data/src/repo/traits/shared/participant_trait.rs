@@ -16,11 +16,11 @@
  */
 
 use crate::entities::shared::participant::{Model, Plan};
-use ymir_core::errors::Outcome;
-use crate::repo::traits::CrudRepoTrait;
 use crate::listing::{ListPage, Listed, ParticipantListFilter, ParticipantSort};
-use ymir_core::types::oauth::UserInfo;
+use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
+use ymir_core::errors::Outcome;
+use ymir_core::types::oauth::UserInfo;
 
 /// Peers known to the whole organisation, one row per `participant_id`.
 ///

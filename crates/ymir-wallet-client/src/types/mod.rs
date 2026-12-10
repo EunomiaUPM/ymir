@@ -23,11 +23,11 @@ mod presentation_choice;
 pub use did_search::DidSearch;
 pub use identity::Identity;
 // KeyRef is a reference to a key: it lives in ymir-crypto (ymir-data stores it).
-pub use ymir_crypto::keys::KeyRef;
 pub use oidc_uri::OidcUri;
 pub use presentation_choice::{
     HeldCredential, PresentRequest, PresentationChoice, PresentationPreview,
 };
+pub use ymir_crypto::keys::KeyRef;
 
 // WalletInstance is configuration: it lives in ymir-config (which sits below this crate).
 pub use ymir_config::types::WalletInstance;

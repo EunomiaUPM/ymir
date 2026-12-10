@@ -23,12 +23,12 @@ use std::time::Duration;
 
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
-use ymir_http::telemetry::TraceParent;
 use hmac::{Hmac, Mac};
 use sha2::Sha256;
 use tracing::Instrument;
 use ymir_core::client::{ClientService, ClientTrait};
 use ymir_core::types::http::{Method, StreamBody};
+use ymir_http::telemetry::TraceParent;
 
 use crate::entities::envelope::EventEnvelope;
 use crate::entities::subscription::WebhookDeliveryFormat;
@@ -84,7 +84,11 @@ impl EventDispatcher {
             "X-Event-Timestamp",
             &envelope.timestamp.to_rfc3339(),
         );
-        Self::insert(&mut headers, "X-Event-Category", envelope.event_type.as_str());
+        Self::insert(
+            &mut headers,
+            "X-Event-Category",
+            envelope.event_type.as_str(),
+        );
         Self::insert(&mut headers, "X-Event-Severity", envelope.severity.as_str());
         Self::insert(&mut headers, "X-Event-Payload-Type", &envelope.payload_type);
         Self::insert(

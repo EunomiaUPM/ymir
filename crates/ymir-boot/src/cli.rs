@@ -19,8 +19,8 @@
 
 use std::marker::PhantomData;
 
-use ymir_core::errors::Outcome;
 use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
+use ymir_core::errors::Outcome;
 
 use crate::BootstrapServiceTrait;
 use crate::bootstrapper::Bootstrapper;

@@ -24,8 +24,8 @@ use ymir_core::errors::Errors;
 use crate::token_validator::{FixedUserValidator, OauthTokenValidatorTrait, ProxiedTokenValidator};
 use ymir_core::types::oauth::{RolePath, RoleTrait, UserInfo, UserTrait};
 // use ymir_config::OauthConfig;
-use ymir_config::types::OauthConfig;
 use crate::OauthConfigValidator;
+use ymir_config::types::OauthConfig;
 
 /// Unsigned JWT as oauth2-proxy would forward it from Keycloak: `sub` 0b6f-uuid, email
 /// ana@upm.es, preferred_username ana, role [/admin/upm/dit, /admin/upm/dit/gsi].
@@ -69,11 +69,17 @@ fn root_reaches_everything() {
 #[test]
 fn ensure_reaches_hides_unreachable_records_as_not_found() {
     let ana = user("ana", "/admin/upm/dit");
-    assert!(ana.ensure_reaches("bea", &role("/admin/upm/dit/gsi"), "r1").is_ok());
+    assert!(
+        ana.ensure_reaches("bea", &role("/admin/upm/dit/gsi"), "r1")
+            .is_ok()
+    );
     let err = ana
         .ensure_reaches("dani", &role("/admin/upm"), "r2")
         .unwrap_err();
-    assert!(matches!(err, Errors::MissingResourceError { .. }), "{err:?}");
+    assert!(
+        matches!(err, Errors::MissingResourceError { .. }),
+        "{err:?}"
+    );
 }
 
 // /// Identities are managed only below the caller's role; the root manages any of them.
@@ -103,8 +109,18 @@ async fn proxied_validator_reads_the_forwarded_token() {
     assert_eq!(user.username(), Some("ana"));
     assert_eq!(user.role(), &role("/admin/upm/dit"));
 
-    assert!(ProxiedTokenValidator::default().validate_token(None).await.is_err());
-    assert!(ProxiedTokenValidator::default().validate_token(Some("not-a-jwt")).await.is_err());
+    assert!(
+        ProxiedTokenValidator::default()
+            .validate_token(None)
+            .await
+            .is_err()
+    );
+    assert!(
+        ProxiedTokenValidator::default()
+            .validate_token(Some("not-a-jwt"))
+            .await
+            .is_err()
+    );
 }
 
 /// The fixed validator is the configured user, token or not.
@@ -113,7 +129,11 @@ async fn fixed_validator_ignores_the_token() {
     let validator = FixedUserValidator::new(user("dev", "/admin"));
     assert_eq!(validator.validate_token(None).await.unwrap().id(), "dev");
     assert_eq!(
-        validator.validate_token(Some("anything")).await.unwrap().id(),
+        validator
+            .validate_token(Some("anything"))
+            .await
+            .unwrap()
+            .id(),
         "dev"
     );
 }
@@ -141,7 +161,10 @@ fn oauth_config_reads_each_provider() {
     let OauthConfig::Keycloak(defaults) = keycloak else {
         panic!("expected keycloak");
     };
-    assert_eq!(defaults.user_header, ymir_core::types::http::USER_TOKEN_HEADER);
+    assert_eq!(
+        defaults.user_header,
+        ymir_core::types::http::USER_TOKEN_HEADER
+    );
     assert!(!defaults.strict);
 
     let strict: OauthConfig = serde_json::from_value(serde_json::json!({
@@ -158,10 +181,9 @@ fn oauth_config_reads_each_provider() {
     assert!(options.strict);
     assert!(strict.validator(false).is_ok());
 
-    let no_issuer: OauthConfig = serde_json::from_value(
-        serde_json::json!({ "provider": "keycloak", "strict": true }),
-    )
-    .unwrap();
+    let no_issuer: OauthConfig =
+        serde_json::from_value(serde_json::json!({ "provider": "keycloak", "strict": true }))
+            .unwrap();
     assert!(no_issuer.validator(false).is_err());
     let built_in: OauthConfig =
         serde_json::from_value(serde_json::json!({ "provider": "built_in" })).unwrap();

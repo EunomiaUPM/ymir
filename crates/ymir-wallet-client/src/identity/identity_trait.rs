@@ -15,12 +15,12 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_data::entities::wallet::did;
-use ymir_core::errors::Outcome;
 use crate::types::Identity;
 use async_trait::async_trait;
 use std::sync::Arc;
 use tokio::sync::RwLock;
+use ymir_core::errors::Outcome;
+use ymir_data::entities::wallet::did;
 
 /// Core interface for orchestrating the active decentralized identity loaded in memory.
 ///

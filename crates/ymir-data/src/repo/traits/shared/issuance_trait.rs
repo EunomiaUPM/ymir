@@ -16,9 +16,9 @@
  */
 
 use crate::entities::shared::issuance::{Model, Plan};
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
+use ymir_core::errors::Outcome;
 
 /// Data Repository Contract for OpenID4VCI v1.0 Issuance Sessions.
 ///

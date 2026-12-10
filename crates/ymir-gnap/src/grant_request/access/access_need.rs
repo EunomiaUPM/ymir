@@ -28,12 +28,23 @@ const OFFERS: &str = "/negotiations/offers";
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum AccessNeed {
-    Catalog { base: String },
-    Dataset { base: String, id: String },
+    Catalog {
+        base: String,
+    },
+    Dataset {
+        base: String,
+        id: String,
+    },
     /// A message on a process already open: any token of the grant, then the counterparty rule.
-    Process { base: String },
-    Callback { base: String },
-    Offer { base: String },
+    Process {
+        base: String,
+    },
+    Callback {
+        base: String,
+    },
+    Offer {
+        base: String,
+    },
 }
 
 impl AccessNeed {
@@ -47,7 +58,10 @@ impl AccessNeed {
             return Self::Callback { base };
         }
         match dataset {
-            Some(id) => Self::Dataset { base, id: id.to_string() },
+            Some(id) => Self::Dataset {
+                base,
+                id: id.to_string(),
+            },
             None if url.contains("/catalog/") => Self::Catalog { base },
             None => Self::Process { base },
         }
@@ -56,7 +70,9 @@ impl AccessNeed {
     /// The `access` to ask for when no grant covers this need.
     pub fn to_request(&self) -> Vec<ResourceAccess> {
         match self {
-            Self::Catalog { base } => vec![ResourceAccess::datasets_of(format!("{base}{DATASETS}"))],
+            Self::Catalog { base } => {
+                vec![ResourceAccess::datasets_of(format!("{base}{DATASETS}"))]
+            }
             Self::Dataset { id, .. } => vec![ResourceAccess::dataset(id.clone())],
             Self::Process { base } | Self::Callback { base } => {
                 vec![ResourceAccess::callback(base.clone())]
