@@ -26,11 +26,10 @@ use ymir_crypto::capabilities::Verifier;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::client::ClientTrait;
 use ymir_crypto::jwt::{Jwt, JwtCheck};
-use super::list::{
-    BITSTRING_STATUS_LIST, BITSTRING_STATUS_LIST_CREDENTIAL, BitstringStatusList,
+use super::{
+    BITSTRING_STATUS_LIST, BITSTRING_STATUS_LIST_CREDENTIAL, Bitstring, BitstringStatusList,
     BitstringStatusListEntry, StatusPurpose,
 };
-use super::Bitstring;
 use crate::vcs::{VcDocument, VcPayload};
 use crate::Rejection;
 use ymir_core::client::{ResponseExt, http_client};

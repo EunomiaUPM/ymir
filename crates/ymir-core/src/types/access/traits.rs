@@ -28,7 +28,7 @@
 //! read. An unreachable record looks like a missing one.
 
 use crate::errors::{Errors, Outcome};
-use crate::types::access::{RolePath, Visibility};
+use super::{RolePath, Visibility};
 
 /// Something placed in the role tree: implement [`role`](Self::role) and get the comparisons
 /// over the tree and the checks over records assigned to a role.

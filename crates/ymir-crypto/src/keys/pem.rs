@@ -16,7 +16,7 @@
  */
 
 use ymir_core::errors::Outcome;
-use crate::keys::{Crv, Kty, PrivateKey, PublicKey};
+use super::{Crv, Kty, PrivateKey, PublicKey};
 use serde::{Deserialize, Serialize};
 
 /// A key as the vault stores it: its PKCS#8 PEM, with its type and curve.

@@ -16,7 +16,7 @@
  */
 
 use crate::errors::{Errors, Outcome};
-use crate::utils::encode_url_safe_no_pad;
+use super::encode_url_safe_no_pad;
 use chrono::Utc;
 use rand::Rng;
 use sha2::{Digest, Sha256};

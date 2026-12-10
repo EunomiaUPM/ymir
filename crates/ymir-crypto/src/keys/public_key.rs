@@ -19,7 +19,7 @@ use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::certs::Certificate;
 use crate::integrity::{Canon, HashAlg};
 use crate::dids::{VerificationMaterial, VerificationMethod};
-use crate::keys::{Alg, Crv, Kty};
+use super::{Alg, Crv, Kty};
 use super::KeyPem;
 use ymir_core::utils::{decode_url_safe_no_pad, encode_url_safe_no_pad};
 use ed25519_dalek::{Signature as Ed25519Signature, VerifyingKey as Ed25519VerifyingKey};

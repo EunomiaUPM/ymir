@@ -16,7 +16,7 @@
  */
 
 use crate::dids::Did;
-use crate::keys::PrivateKey;
+use super::PrivateKey;
 
 /// What signs: the DID, its private key and the fragment of its verification method.
 pub struct SigningCtx {

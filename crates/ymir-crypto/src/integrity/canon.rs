@@ -16,7 +16,7 @@
  */
 
 use ymir_core::errors::{Errors, Outcome};
-use crate::integrity::HashAlg;
+use super::HashAlg;
 use serde::Serialize;
 use sha2::{Digest, Sha256, Sha384, Sha512};
 

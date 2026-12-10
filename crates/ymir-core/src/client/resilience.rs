@@ -25,7 +25,7 @@ use std::time::{Duration, Instant};
 use rand::Rng;
 use tokio::sync::Semaphore;
 
-use crate::client::metrics::METRICS;
+use super::metrics::METRICS;
 
 /// When a host's breaker opens and how long it stays open before one probe is let through.
 #[derive(Clone, Copy, Debug)]

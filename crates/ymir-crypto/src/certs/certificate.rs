@@ -22,7 +22,8 @@ use sha2::{Digest, Sha256};
 use x509_parser::pem::{Pem, parse_x509_pem};
 use x509_parser::prelude::*;
 
-use super::profile::{CertProfile, oid, read_qc_statements};
+use super::profile::read_qc_statements;
+use super::{CertProfile, oid};
 use crate::keys::PublicKey;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 

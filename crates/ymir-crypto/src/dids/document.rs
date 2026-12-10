@@ -20,7 +20,7 @@ use super::{DidService, VerificationMaterial, VerificationMethod};
 use crate::certs::Certificate;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::integrity::ProofPurpose;
-use crate::dids::Kid;
+use super::Kid;
 use crate::keys::{PrivateKey, PublicKey};
 use ymir_core::types::OneOrMany;
 #[cfg(feature = "sea-orm")]

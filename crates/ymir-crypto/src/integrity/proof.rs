@@ -17,7 +17,7 @@
 
 use super::ProofPurpose;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::integrity::{Canon, HashAlg};
+use super::{Canon, HashAlg};
 use crate::dids::Kid;
 use crate::keys::Cryptosuite;
 use serde::{Deserialize, Serialize};
