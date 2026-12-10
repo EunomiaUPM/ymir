@@ -31,17 +31,15 @@ use base64::Engine;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use bytes::Bytes;
 use serde::{Deserialize, Deserializer, Serializer};
-use crate::errors::{Errors, Outcome};
+use crate::errors::{BadFormat, Errors, Outcome};
 
 // ===== Base64 ====================================================================================
 
 /// Decodes base64url without padding.
 pub fn decode_url_safe_no_pad(data: &str) -> Outcome<Vec<u8>> {
-    URL_SAFE_NO_PAD.decode(data).map_err(|e| {
-        Errors::parse(
-            format!("Unable to decode url safe no pad: {}", data),
-        ).with_source(e)
-    })
+    URL_SAFE_NO_PAD
+        .decode(data)
+        .map_err(|e| Errors::format(BadFormat::Unknown, "Invalid base64url").with_source(e))
 }
 
 /// Encodes as base64url without padding.
@@ -52,7 +50,7 @@ pub fn encode_url_safe_no_pad(data: impl AsRef<[u8]>) -> String {
 pub fn decode_std_b64(data: &str) -> Outcome<Vec<u8>> {
     STANDARD
         .decode(data)
-        .map_err(|e| Errors::parse("Invalid base64").with_source(e))
+        .map_err(|e| Errors::format(BadFormat::Unknown, "Invalid base64").with_source(e))
 }
 
 // ===== Serde helpers =============================================================================

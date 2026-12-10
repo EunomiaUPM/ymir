@@ -22,7 +22,7 @@ use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::integrity::ProofPurpose;
 use crate::dids::Kid;
 use crate::keys::{PrivateKey, PublicKey};
-use ymir_core::types::one_or_many::OneOrMany;
+use ymir_core::types::OneOrMany;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};

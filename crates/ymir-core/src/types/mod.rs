@@ -16,7 +16,12 @@
  */
 
 pub mod access;
-pub mod jsonld;
-pub mod one_or_many;
-pub mod participants;
-pub mod secret;
+mod jsonld;
+mod one_or_many;
+mod participants;
+mod secret;
+
+pub use jsonld::{JsonLd, JsonLdType};
+pub use one_or_many::OneOrMany;
+pub use participants::ParticipantType;
+pub use secret::Secret;

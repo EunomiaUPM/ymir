@@ -20,7 +20,7 @@ use crate::integrity::{Canon, HasProofPurpose, Proof, ProofOptions, ProofPurpose
 use crate::dids::Kid;
 use crate::jwt::{HasJwtType, Jwt, JwtClaims, JwtHeader, JwtKey, JwtType};
 use crate::keys::{PrivateKey, SigningCtx};
-use ymir_core::types::one_or_many::OneOrMany;
+use ymir_core::types::OneOrMany;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};

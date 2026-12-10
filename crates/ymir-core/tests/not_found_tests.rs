@@ -28,8 +28,8 @@ fn not_found_error_carries_resource_and_404() {
     match err {
         Errors::MissingResourceError { resource_id, base } => {
             assert_eq!(resource_id, "item-42");
-            assert_eq!(base.reason, "transfer process not found");
-            assert_eq!(base.info.status_code, 404);
+            assert_eq!(base.reason(), "transfer process not found");
+            assert_eq!(base.info().status_code, 404);
         }
         other => panic!("expected MissingResourceError, got {other:?}"),
     }
@@ -53,8 +53,8 @@ fn or_not_found_turns_none_into_404() {
     match err {
         Errors::MissingResourceError { resource_id, base } => {
             assert_eq!(resource_id, "item-1");
-            assert_eq!(base.reason, "entity not found");
-            assert_eq!(base.info.status_code, 404);
+            assert_eq!(base.reason(), "entity not found");
+            assert_eq!(base.info().status_code, 404);
         }
         other => panic!("expected MissingResourceError, got {other:?}"),
     }

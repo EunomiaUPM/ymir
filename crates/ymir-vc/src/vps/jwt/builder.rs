@@ -24,7 +24,7 @@ use ymir_crypto::jwt::JwtClaims;
 use crate::types::W3cDataModelVersion;
 use crate::vps::{PresentedCredential, VpDocument};
 use ymir_core::utils::{Missing, Present};
-use ymir_core::types::one_or_many::OneOrMany;
+use ymir_core::types::OneOrMany;
 
 /// Builds a VP's JWT claims; it does not compile without the presentation (`VP`), `aud` (`AUD`)
 /// and `nonce` (`NONCE`). `iss`, `sub` and `jti` come from the presentation.

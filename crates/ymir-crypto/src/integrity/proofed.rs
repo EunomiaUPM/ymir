@@ -18,7 +18,7 @@
 use async_trait::async_trait;
 use super::{Canon, HasProofPurpose, Proof};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_core::types::one_or_many::OneOrMany;
+use ymir_core::types::OneOrMany;
 use crate::{Verifiable, Verified};
 use serde::{Deserialize, Serialize};
 use crate::capabilities::Verifier;

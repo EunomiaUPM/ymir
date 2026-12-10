@@ -52,7 +52,9 @@ impl<T: DeserializeOwned> Jwt<T> {
         let payload_bytes = decode_url_safe_no_pad(parts[1])?;
         let signature = decode_url_safe_no_pad(parts[2])?;
 
-        let header: JwtHeader = serde_json::from_slice(&header_bytes)?;
+        let header: JwtHeader = serde_json::from_slice(&header_bytes).map_err(|e| {
+            Errors::format(BadFormat::Received, "JWT header is not valid").with_source(e)
+        })?;
         let claims: JwtClaims<T> = serde_json::from_slice(&payload_bytes)
             .map_err(|e| {
                 Errors::format(BadFormat::Received, "JWT claims do not have the expected shape")

@@ -29,7 +29,7 @@ pub use class::ErrorClass;
 pub use core::{ErrorBase, Errors};
 pub use domain::DomainError;
 pub use not_found::{NotFoundExt, ResourceError};
-pub use sub_errors::*;
+pub use sub_errors::{BadFormat, ErrorInfo, ErrorReason, HttpContext, MissingAction, PetitionFailure};
 
 #[cfg(feature = "axum")]
 use axum::response::Response;

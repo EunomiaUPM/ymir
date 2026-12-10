@@ -20,7 +20,7 @@ use std::backtrace::{Backtrace, BacktraceStatus};
 use http::StatusCode;
 use tracing::error;
 
-use super::{AnyError, ErrorInfo, Errors, HttpContext, MissingAction, PetitionFailure};
+use super::{AnyError, BadFormat, ErrorInfo, Errors, HttpContext, MissingAction, PetitionFailure};
 
 impl Errors {
     /// Sets the `details` of the [`ErrorInfo`].
@@ -162,14 +162,16 @@ impl Errors {
 
 // ===== Conversions ===============================================================================
 
+/// Text that does not read as JSON, received or not: `format` (4100). Internal data that fails to
+/// read is `parse`, written by hand where it happens.
 impl From<serde_json::Error> for Errors {
     fn from(e: serde_json::Error) -> Self {
-        Errors::parse(e.to_string()).with_source(e)
+        Errors::format(BadFormat::Unknown, e.to_string()).with_source(e)
     }
 }
 
 impl From<urn::Error> for Errors {
     fn from(e: urn::Error) -> Self {
-        Errors::parse(e.to_string()).with_source(e)
+        Errors::format(BadFormat::Unknown, e.to_string()).with_source(e)
     }
 }

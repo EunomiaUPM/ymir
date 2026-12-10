@@ -22,7 +22,7 @@ use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
 
 use super::VcType;
-use ymir_core::types::one_or_many::OneOrMany;
+use ymir_core::types::OneOrMany;
 
 /// One entry of the credentials asked for; every entry is required.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

@@ -20,7 +20,7 @@ use serde_json::{Map, Value};
 
 use super::{RolePath, RoleTrait, UserTrait};
 use crate::errors::{BadFormat, Errors, Outcome};
-use crate::types::one_or_many::OneOrMany;
+use crate::types::OneOrMany;
 use crate::utils::decode_url_safe_no_pad;
 
 /// User id of the agent itself when it acts in-process, with no request behind it.

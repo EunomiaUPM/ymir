@@ -21,7 +21,7 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use ymir_core::types::one_or_many::OneOrMany;
+use ymir_core::types::OneOrMany;
 use std::str::FromStr;
 
 /// A Verifiable Credential (W3C VC Data Model 1.1 or 2.0).

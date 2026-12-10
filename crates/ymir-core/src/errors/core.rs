@@ -25,15 +25,16 @@ use super::{AnyError, DomainError, ErrorInfo, HttpContext, MissingAction, Petiti
 /// What every error carries: the answer for the client, the reason, the cause and where it happened.
 #[derive(Debug)]
 pub struct ErrorBase {
-    pub info: Box<ErrorInfo>,
-    pub reason: String,
-    pub source: Option<AnyError>,
-    pub backtrace: Box<Backtrace>,
+    pub(crate) info: Box<ErrorInfo>,
+    pub(crate) reason: String,
+    pub(crate) source: Option<AnyError>,
+    pub(crate) backtrace: Box<Backtrace>,
 }
 
 impl ErrorBase {
-    /// A base with its message, code and status, capturing the backtrace here.
-    pub fn new(
+    /// A base with its message, code and status, capturing the backtrace here. Only the
+    /// constructors of [`Errors`] build one, so every code comes from the table.
+    pub(crate) fn new(
         message: impl Into<String>,
         error_code: u16,
         status_code: StatusCode,
@@ -51,6 +52,21 @@ impl ErrorBase {
             source: None,
             backtrace: Box::new(Backtrace::capture()),
         }
+    }
+
+    /// Message, code, status and details.
+    pub fn info(&self) -> &ErrorInfo {
+        &self.info
+    }
+
+    /// Why it happened, for the logs.
+    pub fn reason(&self) -> &str {
+        &self.reason
+    }
+
+    /// The error that caused it, if any.
+    pub fn source(&self) -> Option<&AnyError> {
+        self.source.as_ref()
     }
 }
 

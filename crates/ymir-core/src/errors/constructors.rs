@@ -141,7 +141,7 @@ impl Errors {
     /// A value could not be parsed.
     pub fn parse(reason: impl Into<String>) -> Self {
         Errors::ParseError {
-            base: ErrorBase::new("Parse Error", 5530, StatusCode::BAD_REQUEST, reason),
+            base: ErrorBase::new("Parse Error", 5530, StatusCode::INTERNAL_SERVER_ERROR, reason),
         }
     }
 

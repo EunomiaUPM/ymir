@@ -44,7 +44,7 @@ pub fn parse_urn(s: &str) -> Outcome<Urn> {
 
 /// Parses a string slice into a `Url`.
 pub fn parse_url(s: &str) -> Outcome<Url> {
-    Url::parse(s).map_err(|e| Errors::parse("Error parsing url").with_source(e))
+    Url::parse(s).map_err(|e| Errors::format(BadFormat::Unknown, "Invalid URL").with_source(e))
 }
 
 /// Extension trait for parsing string slices into URNs.

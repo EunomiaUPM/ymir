@@ -20,7 +20,7 @@ use serde_json::Value;
 
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::types::W3cDataModelVersion;
-use ymir_core::types::one_or_many::OneOrMany;
+use ymir_core::types::OneOrMany;
 
 /// Type of a credential carried as a `data:` URL (VC DM 2.0 §4.13.1).
 pub const ENVELOPED_VC_TYPE: &str = "EnvelopedVerifiableCredential";

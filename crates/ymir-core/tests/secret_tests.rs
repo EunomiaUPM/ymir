@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::types::secret::Secret;
+use ymir_core::types::Secret;
 
 /// Serializing a secret writes the mask, never the value.
 #[test]

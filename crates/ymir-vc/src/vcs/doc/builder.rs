@@ -7,7 +7,7 @@
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
- * but WISSTHOUT ANY WARRANTY; without even the implied warranty of
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABISSLISSTY or FISSTNESS FOR A PARTISSCULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
@@ -19,7 +19,7 @@ use super::{VcDocument, VcEvidence, VcIssuer, VcRefreshService, VcSchema};
 use crate::status::VcStatus;
 use crate::types::{VcType, W3cDataModelVersion};
 use ymir_core::utils::{Missing, Present};
-use ymir_core::types::one_or_many::OneOrMany;
+use ymir_core::types::OneOrMany;
 use chrono::{DateTime, Utc};
 use serde_json::Value;
 use std::marker::PhantomData;

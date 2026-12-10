@@ -29,7 +29,8 @@ pub struct Present;
 
 // ===== Runtime check =============================================================================
 
-/// The value, or a 412 error naming the missing field.
+/// The value, or a 412 naming the field: for fields of stored records that a previous step fills
+/// (a missing field in a request is a 400, not this).
 pub fn require_field<T>(opt: Option<T>, field: &str) -> Outcome<T> {
     opt.ok_or_else(|| {
         Errors::missing_action(
