@@ -115,7 +115,7 @@ impl Signer {
             typ: Some(typ),
             cty: value.content_type().map(str::to_string),
             iss,
-            key: JwtKey::Kid(kid),
+            key: JwtKey::DidKid(kid),
             extra: serde_json::Map::new(),
         };
 

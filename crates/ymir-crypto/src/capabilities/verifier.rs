@@ -17,7 +17,7 @@
 
 use ymir_core::errors::{Errors, Outcome};
 use crate::integrity::{Canon, HasProofPurpose, Proof, ProofPurpose, Proofed};
-use crate::jwt::{HasJwtType, Jwt};
+use crate::jwt::{HasJwtType, Jwt, JwtCheck};
 use crate::keys::{Alg, Cryptosuite};
 use serde::Serialize;
 use crate::Verified;
@@ -75,12 +75,12 @@ impl Verifier {
 
     // ===== ENVELOPED JWT VALIDATION ==============================================================
 
-    /// Checks a [`Jwt`]: its `typ` ([`HasJwtType`]), its signature with a key authorised for
-    /// `T::PURPOSE`, and its audience when `expected_aud` is given.
-    pub async fn verify_enveloped<T>(jwt: Jwt<T>, expected_aud: Option<String>) -> Outcome<Verified<Jwt<T>>>
+    /// Checks a [`Jwt`]: its `typ` ([`HasJwtType`]), its signature with a key from where `check`
+    /// allows (for a DID, authorised for `T::PURPOSE`), and its audience when `check` gives one.
+    pub async fn verify_enveloped<T>(jwt: Jwt<T>, check: JwtCheck) -> Outcome<Verified<Jwt<T>>>
     where
         T: HasProofPurpose + HasJwtType + Send + Sync,
     {
-        Verified::verify(jwt, &expected_aud).await
+        Verified::verify(jwt, &check).await
     }
 }

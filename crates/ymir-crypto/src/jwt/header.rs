@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::JwtType;
-use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::errors::Outcome;
 use crate::dids::Kid;
 use crate::keys::Alg;
 use super::JwtKey;
@@ -62,14 +62,5 @@ pub trait JwtHeaderTrait {
     }
     fn kid(&self) -> Outcome<&Kid> {
         self.key().kid()
-    }
-    fn check_single_key(&self) -> Outcome<()> {
-        match ["kid", "jwk", "x5c"].iter().find(|k| self.header().extra.contains_key(**k)) {
-            Some(k) => Err(Errors::format(
-                BadFormat::Received,
-                format!("JWT header names its key twice (also '{k}')"),
-            )),
-            None => Ok(()),
-        }
     }
 }

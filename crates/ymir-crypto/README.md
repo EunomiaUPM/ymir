@@ -20,13 +20,13 @@ that put them together. Everything that signs or checks a signature in ymir goes
 | `keys` | `PrivateKey` (signs: RSA, Ed25519), `PublicKey` (verifies: RSA, Ed25519, P-256), `Alg`, `Kty`, `Crv`, `KeyPem` (a key as the vault stores it), `KeyRef`, `KeySource`, `SigningCtx` |
 | `certs` | `Certificate` (X.509: parsing, chain links, validity, thumbprint) and `CertProfile` (what it declares under eIDAS) |
 | `dids` | `Did` (`did:jwk`, `did:web`), `DidDocument` and its verification methods, `Kid` (a DID URL to a key), `DidBuilder` |
-| `jwt` | `Jwt<T>` (compact JWS), `JwtClaims<T>` (registered claims + body `T`), `JwtHeader`, `JwtKey`, `JwtType` |
+| `jwt` | `Jwt<T>` (compact JWS), `JwtClaims<T>` (registered claims + body `T`), `JwtHeader`, `JwtKey`, `JwtType`, `JwtCheck` (where the key may come from: a DID, or an issuer's JWKS through `JwksSource`) |
 | `integrity` | `Proofed<T>` (a document with its proofs), `Proof`, `ProofPurpose`, `Canon` (JCS form), `HashAlg` |
 | `capabilities` | `Signer`, `Verifier` and `HttpSig` (RFC 9421 signatures for GNAP) |
 
 **Entry points:** `Signer::sign_embedded` / `sign_enveloped` to sign; `Verifier::verify_embedded`
-/ `verify_enveloped` to check, which return a `Verified<T>`. Only a `Verified` gives the
-document or the claims (`doc()`, `claims()`); before, they are `unverified_*`.
+/ `verify_enveloped(jwt, JwtCheck::did(aud))` to check, which return a `Verified<T>`. Only a
+`Verified` gives the document or the claims (`doc()`, `claims()`); before, they are `unverified_*`.
 
 ## Adding a signed body type
 

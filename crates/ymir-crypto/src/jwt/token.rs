@@ -19,7 +19,7 @@ use std::fmt;
 use async_trait::async_trait;
 use serde::de::DeserializeOwned;
 
-use super::{HasJwtType, JwtClaims, JwtHeader, JwtHeaderTrait, JwtType};
+use super::{HasJwtType, JwtCheck, JwtClaims, JwtHeader, JwtHeaderTrait, JwtKey, JwtType, KeyTrust};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::integrity::HasProofPurpose;
 use crate::dids::Did;
@@ -53,7 +53,6 @@ impl<T: DeserializeOwned> Jwt<T> {
         let signature = decode_url_safe_no_pad(parts[2])?;
 
         let header: JwtHeader = serde_json::from_slice(&header_bytes)?;
-        header.check_single_key()?;
         let claims: JwtClaims<T> = serde_json::from_slice(&payload_bytes)
             .map_err(|e| {
                 Errors::format(BadFormat::Received, "JWT claims do not have the expected shape")
@@ -117,14 +116,15 @@ impl<T> Verified<Jwt<T>> {
     }
 }
 
+/// Checks a JWT: its `typ`, its signature with a key from where `ctx` allows, and its audience.
 #[async_trait]
 impl<T> Verifiable for Jwt<T>
 where
     T: HasProofPurpose + HasJwtType + Send + Sync,
 {
-    type Context = Option<String>;
+    type Context = JwtCheck;
 
-    async fn check(&self, expected_aud: &Self::Context) -> Outcome<()> {
+    async fn check(&self, ctx: &JwtCheck) -> Outcome<()> {
         let header = self.header();
         if !T::accepts_typ(header.typ.as_ref()) {
             let got = header.typ.as_ref().map(ToString::to_string).unwrap_or_default();
@@ -133,11 +133,22 @@ where
             ));
         }
 
-        let key = header.key().kid()?.get_key(&T::PURPOSE).await?;
+        let key = match (&ctx.trust, header.key()) {
+            (KeyTrust::Did, JwtKey::DidKid(kid)) => kid.get_key(&T::PURPOSE).await?,
+            // In a JWKS the `kid` is just a name, even if it looks like a DID URL.
+            (KeyTrust::Jwks(source), JwtKey::DidKid(kid)) => source.key(&kid.to_string()).await?,
+            (KeyTrust::Jwks(source), JwtKey::NamedKid(name)) => source.key(name).await?,
+            (_, key) => {
+                return Err(Errors::security(format!(
+                    "JWT names its key with '{}', which this check does not accept",
+                    key.member()
+                )));
+            }
+        };
 
         key.verify_bytes(self.signing_input(), self.signature(), self.header().alg())?;
 
-        if let Some(expected) = expected_aud
+        if let Some(expected) = &ctx.audience
             && !self.claims.has_audience(expected)
         {
             return Err(Errors::unauthorized(format!("audience mismatch: expected '{expected}'")));

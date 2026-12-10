@@ -17,12 +17,14 @@
 
 //! Compact JWS: header, claims, `typ` and the key it names.
 
+mod check;
 mod claims;
 mod header;
 mod jwt_type;
 mod key;
 mod token;
 
+pub use check::{JwksSource, JwtCheck, KeyTrust};
 pub use claims::{JwtClaims, VcBody, VpBody};
 pub use header::{JwtHeader, JwtHeaderTrait};
 pub use jwt_type::{HasJwtType, JwtType};
