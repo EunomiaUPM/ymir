@@ -58,7 +58,7 @@ export function AppShellSidebar({
   logoOnDark = defaultLogoOnDark,
   logoOnLight = defaultLogoOnLight,
   footerSlot,
-  footerClassName = "p-3 border-t border-sidebar-border/40",
+  footerClassName = "p-3 border-t border-line",
 }: AppShellSidebarProps) {
   const Link = useLink();
   const ctxPath = useActivePath();
@@ -80,10 +80,10 @@ export function AppShellSidebar({
 
   return (
     <Sidebar className="bg-base-sidebar z-40">
-      <SidebarHeader className="px-3 pt-3 pb-2.5 border-b border-sidebar-border/40">
+      <SidebarHeader className="px-3 pt-3 pb-2.5 border-b border-line">
         <Link
           to={homeTo}
-          className="block group p-1 rounded-xl hover:bg-ink/[0.03] transition-colors"
+          className="block group p-1 rounded-xl hover:bg-surface-2 transition-colors"
         >
           <img
             src={isDark ? logoOnDark : logoOnLight}
@@ -91,10 +91,10 @@ export function AppShellSidebar({
             alt="Eunomia Logo"
           />
           <div className="flex items-center gap-2 mt-2 px-1 group-data-[collapsible=icon]:hidden">
-            <span className="text-xs font-black tracking-widest uppercase font-mono text-slate-900 dark:text-white">
+            <span className="text-2xs font-semibold uppercase tracking-[0.08em] text-text">
               {productName}
             </span>
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-success-500" />
           </div>
         </Link>
       </SidebarHeader>
@@ -110,7 +110,11 @@ export function AppShellSidebar({
                     <SidebarMenuButton asChild>
                       <Link
                         to={item.url}
-                        className={item === activeItem ? "bg-ink/10 text-ink" : ""}
+                        className={
+                          item === activeItem
+                            ? "bg-surface-2 font-semibold text-text shadow-[inset_2px_0_0_rgb(var(--c-brand-sky))]"
+                            : ""
+                        }
                       >
                         <item.icon />
                         <span>{item.title}</span>

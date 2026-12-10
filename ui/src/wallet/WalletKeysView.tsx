@@ -120,7 +120,7 @@ export function WalletKeysView() {
             cell: (k) => {
               const users = usedBy(k);
               return users.length === 0 ? (
-                <span className="text-ink/40 text-xs">No DID</span>
+                <span className="text-muted-foreground text-xs">No DID</span>
               ) : (
                 <div className="flex flex-wrap gap-1">
                   {users.map((d) => (

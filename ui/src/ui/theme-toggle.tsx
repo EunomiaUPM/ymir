@@ -25,7 +25,7 @@ export const ThemeToggle = ({ className }: { className?: string }) => {
       role="radiogroup"
       aria-label="Colour theme"
       className={cn(
-        "flex items-center gap-0.5 rounded-full border border-ink/10 bg-ink/5 p-0.5",
+        "flex items-center gap-0.5 rounded-sm border border-line bg-surface-1 p-0.5",
         className,
       )}
     >
@@ -41,10 +41,10 @@ export const ThemeToggle = ({ className }: { className?: string }) => {
             title={label}
             onClick={() => setTheme(value)}
             className={cn(
-              "flex h-6 w-6 items-center justify-center rounded-full transition-colors",
+              "flex h-6 w-6 items-center justify-center rounded-sm transition-colors",
               active
                 ? "bg-ink/15 text-foreground-50 shadow-sm"
-                : "text-muted-foreground hover:text-foreground-50 hover:bg-ink/10",
+                : "text-muted-foreground hover:text-foreground-50 hover:bg-surface-2",
             )}
           >
             <Icon className="h-3.5 w-3.5" />
@@ -67,8 +67,8 @@ export const ThemeToggleCompact = ({ className }: { className?: string }) => {
       aria-label={goingDark ? "Switch to dark theme" : "Switch to light theme"}
       title={goingDark ? "Switch to dark theme" : "Switch to light theme"}
       className={cn(
-        "flex h-7 w-7 items-center justify-center rounded-full border border-ink/10",
-        "bg-ink/5 text-muted-foreground transition-colors hover:bg-ink/10 hover:text-foreground-50",
+        "flex h-7 w-7 items-center justify-center rounded-sm border border-line",
+        "bg-surface-2 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground-50",
         className,
       )}
     >

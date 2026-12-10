@@ -101,10 +101,10 @@ export function WalletLayout({
           <Loader2 className="h-6 w-6 animate-spin text-brand-sky" />
         </div>
       ) : !ownWalletOnboarded ? (
-        <div className="flex flex-col items-center justify-center min-h-[400px] border border-dashed border-ink/10 rounded-xl bg-ink/5 p-12">
-          <Wallet className="h-12 w-12 text-muted-foreground/40 mb-4" />
+        <div className="flex flex-col items-center justify-center min-h-[400px] border border-dashed border-line rounded-xl bg-surface-2 p-12">
+          <Wallet className="h-12 w-12 text-muted-foreground mb-4" />
           <p className="text-muted-foreground font-medium text-lg">Wallet not linked</p>
-          <p className="text-muted-foreground/60 text-sm mt-1 mb-6">
+          <p className="text-muted-foreground text-sm mt-1 mb-6">
             Link your wallet to start managing your identity.
           </p>
           <Button onClick={handleLink} isLoading={isLinking}>

@@ -14,7 +14,7 @@ export function CountBadge({
   if (n === undefined || (n === 0 && !showZero)) return null;
   return (
     <span
-      className={cn("rounded-full bg-ink/10 px-1.5 text-xs font-medium tabular-nums", className)}
+      className={cn("rounded-full bg-surface-2 px-1.5 text-xs font-medium tabular-nums", className)}
     >
       {n}
     </span>

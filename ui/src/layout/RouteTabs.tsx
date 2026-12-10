@@ -4,14 +4,14 @@ import { cn } from "../lib/utils";
 import { CountBadge } from "../ui/count-badge";
 
 /** Classes shared by route tabs and the Radix tabs in `ui/tabs.tsx`, so both look the same. */
-export const tabListClass = "flex w-full items-end gap-1 border-b border-ink/10 overflow-x-auto";
+export const tabListClass = "flex w-full items-end gap-6 border-b border-line overflow-x-auto";
 export const tabTriggerClass = cn(
-  "relative -mb-px inline-flex items-center gap-2 whitespace-nowrap rounded-t-md px-4 py-2.5",
-  "text-sm font-medium text-ink/55 border-b-2 border-transparent transition-colors",
-  "hover:text-ink/90 hover:bg-ink/[0.03]",
+  "relative -mb-px inline-flex h-10 items-center gap-2 whitespace-nowrap px-0",
+  "text-xs font-medium text-muted-foreground border-b-2 border-transparent transition-colors",
+  "hover:text-text",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/50",
 );
-export const tabActiveClass = "text-ink font-semibold border-brand-sky bg-brand-sky/[0.08]";
+export const tabActiveClass = "text-text font-semibold border-brand-sky";
 
 export interface RouteTab {
   label: string;

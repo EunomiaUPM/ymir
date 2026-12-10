@@ -23,7 +23,7 @@ export function StateStepper({ steps, current, visited, detours = {} }: StateSte
   const anchorIndex = steps.indexOf(anchor);
 
   return (
-    <ol className="flex w-full items-start overflow-x-auto rounded-lg border border-ink/10 bg-ink/[0.015] px-4 py-3">
+    <ol className="flex w-full items-start overflow-x-auto rounded-lg border border-line bg-surface-2 px-4 py-3">
       {steps.map((step, i) => {
         const isAnchor = i === anchorIndex;
         const done = i < anchorIndex || (isAnchor && !detour && step === steps[steps.length - 1]);
@@ -36,13 +36,13 @@ export function StateStepper({ steps, current, visited, detours = {} }: StateSte
             <div className="flex flex-col items-center gap-1.5 text-center">
               <span
                 className={cn(
-                  "flex h-6 w-6 items-center justify-center rounded-full border text-[0.6875rem] font-semibold",
+                  "flex h-6 w-6 items-center justify-center rounded-full border text-2xs font-semibold",
                   done && !skipped && "border-brand-sky bg-brand-sky text-background",
-                  skipped && "border-dashed border-ink/25 text-ink/30",
+                  skipped && "border-dashed border-line-strong text-muted-foreground",
                   active && !tone && "border-brand-sky text-brand-sky ring-4 ring-brand-sky/15",
                   tone === "danger" && "border-danger-500 bg-danger-500 text-white",
                   tone === "warn" && "border-warn-500 bg-warn-500 text-white",
-                  !done && !active && !tone && "border-ink/20 text-ink/35",
+                  !done && !active && !tone && "border-line-strong text-muted-foreground",
                 )}
               >
                 {tone === "danger" ? (
@@ -57,8 +57,8 @@ export function StateStepper({ steps, current, visited, detours = {} }: StateSte
               </span>
               <span
                 className={cn(
-                  "text-[0.6875rem] font-medium uppercase tracking-wide",
-                  active || tone ? "text-ink" : done && !skipped ? "text-ink/70" : "text-ink/35",
+                  "text-2xs font-medium uppercase tracking-wide",
+                  active || tone ? "text-text" : done && !skipped ? "text-foreground-300" : "text-muted-foreground",
                 )}
               >
                 {step}
@@ -66,7 +66,7 @@ export function StateStepper({ steps, current, visited, detours = {} }: StateSte
               {tone && (
                 <span
                   className={cn(
-                    "text-[0.6875rem] font-semibold uppercase",
+                    "text-2xs font-semibold uppercase",
                     tone === "danger" ? "text-danger-500" : "text-warn-500",
                   )}
                 >

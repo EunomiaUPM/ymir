@@ -45,12 +45,12 @@ export const NotificationBell = ({ topics, feedTo }: NotificationBellProps) => {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="relative rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-ink/5 hover:text-foreground"
+          className="relative rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
           aria-label={count ? `${count} unread notifications` : "Notifications"}
         >
           <Bell className="h-4 w-4" />
           {count > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-600 px-1 text-[0.625rem] font-semibold leading-none text-white tabular-nums">
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-sm bg-danger-600 px-1 text-2xs font-semibold leading-none text-white tabular-nums">
               {count > 99 ? "99+" : count}
             </span>
           )}
@@ -59,9 +59,9 @@ export const NotificationBell = ({ topics, feedTo }: NotificationBellProps) => {
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="z-[100] w-96 overflow-hidden rounded-xl border border-ink/15 bg-background-800/95 p-0 shadow-2xl backdrop-blur-xl"
+        className="z-[100] w-96 overflow-hidden border border-line bg-surface-1 p-0 shadow-xl"
       >
-        <div className="flex items-center justify-between border-b border-ink/10 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold">Notifications</span>
             <span
@@ -82,23 +82,23 @@ export const NotificationBell = ({ topics, feedTo }: NotificationBellProps) => {
 
         <ul className="max-h-96 overflow-y-auto">
           {items.length === 0 && (
-            <li className="px-4 py-10 text-center text-sm text-ink/50">
+            <li className="px-4 py-10 text-center text-sm text-muted-foreground">
               {isLoading ? "Loading…" : "You are all caught up."}
             </li>
           )}
           {items.map((event) => (
-            <li key={event.id} className="border-b border-ink/[0.06] last:border-0">
+            <li key={event.id} className="border-b border-line last:border-0">
               <button
                 type="button"
                 onClick={() => openEvent(event)}
-                className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-ink/[0.04]"
+                className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-surface-2"
               >
                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-sky" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">
                     {topics.describe(event.topic)}
                   </span>
-                  <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink/50">
+                  <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                     <span className="truncate font-mono">{event.topic}</span>
                     <span>·</span>
                     <RelativeTime date={event.timestamp} className="shrink-0" />
@@ -112,7 +112,7 @@ export const NotificationBell = ({ topics, feedTo }: NotificationBellProps) => {
         <Link
           to={feedTo as any}
           onClick={() => setOpen(false)}
-          className="block border-t border-ink/10 px-4 py-2.5 text-center text-xs font-medium text-ink/70 hover:bg-ink/[0.04] hover:text-ink"
+          className="block border-t border-line px-4 py-2.5 text-center text-xs font-medium text-foreground-300 hover:bg-surface-2 hover:text-text"
         >
           View all events
         </Link>

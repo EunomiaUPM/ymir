@@ -26,7 +26,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className={cn("inline-flex rounded-lg border border-ink/10 bg-ink/[0.03] p-0.5", className)}
+      className={cn("inline-flex h-8 rounded-sm border border-line-strong bg-surface-0", className)}
     >
       {options.map((o) => (
         <button
@@ -37,10 +37,10 @@ export function SegmentedControl<T extends string>({
           title={o.hint}
           onClick={() => onChange(o.value)}
           className={cn(
-            "rounded-md px-3 py-1 text-sm transition-colors",
+            "px-3 text-xs transition-colors [&:not(:first-child)]:border-l [&:not(:first-child)]:border-line",
             value === o.value
-              ? "bg-background font-medium text-ink shadow-sm ring-1 ring-ink/10"
-              : "text-ink/55 hover:text-ink",
+              ? "bg-surface-2 font-semibold text-text"
+              : "text-muted-foreground hover:text-text",
           )}
         >
           {o.label}

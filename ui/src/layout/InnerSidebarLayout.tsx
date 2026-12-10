@@ -58,7 +58,7 @@ export function InnerSidebar({
   return (
     <aside
       className={cn(
-        "flex-shrink-0 flex flex-col gap-4 lg:sticky lg:top-4 h-fit min-w-0",
+        "flex-shrink-0 flex flex-col gap-4 lg:sticky lg:top-4 h-fit min-w-0 bg-surface-0",
         widthClass,
         className,
       )}
@@ -104,13 +104,13 @@ export function InnerSidebarSection({
   return (
     <div
       className={cn(
-        "rounded-xl border border-ink/10 bg-card/60 backdrop-blur-sm p-4 flex flex-col gap-3 shadow-sm",
+        "rounded-xl border border-line bg-surface-1 backdrop-blur-sm p-4 flex flex-col gap-3 shadow-sm",
         className,
       )}
       {...props}
     >
       {(title || action) && (
-        <div className="flex items-center justify-between gap-2 pb-2 border-b border-ink/5">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-line">
           {title && (
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {title}
@@ -164,7 +164,7 @@ export function InnerSidebarNavItem({
         "flex items-center justify-between w-full px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 border",
         active
           ? "bg-primary/20 text-brand-sky border-primary/40 shadow-sm"
-          : "text-muted-foreground hover:text-foreground hover:bg-ink/5 border-transparent",
+          : "text-muted-foreground hover:text-foreground hover:bg-surface-2 border-transparent",
         className,
       )}
       {...props}
@@ -186,7 +186,7 @@ export function InnerSidebarNavItem({
             "text-xs font-mono px-2 py-0.5 rounded-full border",
             active
               ? "bg-primary/30 text-brand-sky border-primary/50"
-              : "bg-ink/5 text-muted-foreground border-ink/5",
+              : "bg-surface-2 text-muted-foreground border-line",
           )}
         >
           {count}

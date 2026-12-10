@@ -48,18 +48,18 @@ export function TagInput({ value, onChange, options = [], placeholder, className
 
   return (
     <div className={cn("relative", className)}>
-      <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-ink/20 bg-transparent px-2 py-1.5 focus-within:ring-2 focus-within:ring-brand-sky/40">
+      <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-line-strong bg-transparent px-2 py-1.5 focus-within:ring-2 focus-within:ring-brand-sky/40">
         {value.map((v) => (
           <span
             key={v}
             title={v}
-            className="inline-flex max-w-full items-center gap-1 rounded bg-ink/[0.08] px-1.5 py-0.5 text-xs text-ink/85"
+            className="inline-flex max-w-full items-center gap-1 rounded bg-surface-2 px-1.5 py-0.5 text-xs text-text"
           >
             <span className="truncate">{labelOf(v)}</span>
             <button
               type="button"
               onClick={() => onChange(value.filter((x) => x !== v))}
-              className="text-ink/50 hover:text-ink"
+              className="text-muted-foreground hover:text-text"
               aria-label={`Remove ${labelOf(v)}`}
             >
               <X className="h-3 w-3" />
@@ -74,21 +74,21 @@ export function TagInput({ value, onChange, options = [], placeholder, className
           // Leave time for a click on a suggestion to land.
           onBlur={() => setTimeout(() => setFocused(false), 120)}
           placeholder={value.length === 0 ? placeholder : undefined}
-          className="min-w-[8rem] flex-1 bg-transparent text-sm outline-none placeholder:text-ink/40"
+          className="min-w-[8rem] flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
       </div>
       {focused && suggestions.length > 0 && (
-        <ul className="absolute z-50 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-ink/15 bg-background py-1 shadow-lg">
+        <ul className="absolute z-50 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-line bg-background py-1 shadow-lg">
           {suggestions.map((o) => (
             <li key={o.value}>
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => add(o.value)}
-                className="flex w-full flex-col items-start px-3 py-1.5 text-left hover:bg-ink/[0.06]"
+                className="flex w-full flex-col items-start px-3 py-1.5 text-left hover:bg-surface-2"
               >
-                <span className="text-sm text-ink/90">{o.label}</span>
-                <span className="font-mono text-[11px] text-ink/45">{o.value}</span>
+                <span className="text-sm text-text">{o.label}</span>
+                <span className="font-mono text-2xs text-muted-foreground">{o.value}</span>
               </button>
             </li>
           ))}

@@ -24,7 +24,7 @@ export function GlobalLoadingIndicator() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-full border border-border bg-background/80 px-4 py-2 text-sm shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-full border border-border bg-surface-0 px-4 py-2 text-sm shadow-lg backdrop-blur supports-[backdrop-filter]:bg-surface-0">
       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
       <span className="text-muted-foreground">Loading...</span>
     </div>

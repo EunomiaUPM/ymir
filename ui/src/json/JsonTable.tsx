@@ -30,14 +30,14 @@ export function JsonTable({
   const data = JsonTable.normalize(value);
 
   if (JsonTable.isEmpty(data)) {
-    return <p className={cn("text-sm text-ink/50 italic", className)}>{emptyText}</p>;
+    return <p className={cn("text-sm text-muted-foreground italic", className)}>{emptyText}</p>;
   }
 
   return (
     <div className={cn("space-y-2", className)}>
       {rawToggle && (
         <div className="flex justify-end">
-          <div className="inline-flex rounded-md border border-ink/10 p-0.5 text-xs">
+          <div className="inline-flex rounded-md border border-line p-0.5 text-xs">
             {[
               { on: false, label: "Table", Icon: Table2 },
               { on: true, label: "JSON", Icon: Braces },
@@ -48,7 +48,7 @@ export function JsonTable({
                 onClick={() => setRaw(on)}
                 className={cn(
                   "inline-flex items-center gap-1 rounded px-2 py-1 transition-colors",
-                  raw === on ? "bg-ink/10 text-ink font-medium" : "text-ink/55 hover:text-ink",
+                  raw === on ? "bg-surface-2 text-text font-medium" : "text-muted-foreground hover:text-text",
                 )}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -61,7 +61,7 @@ export function JsonTable({
       {raw ? (
         <JsonViewer value={data} />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-ink/10">
+        <div className="overflow-hidden rounded-lg border border-line">
           <JsonTable.Node value={data} depth={0} expandDepth={expandDepth} />
         </div>
       )}
@@ -115,7 +115,7 @@ JsonTable.Node = function Node({
     return (
       <div className="flex flex-wrap gap-1.5 p-2.5">
         {value.map((v, i) => (
-          <span key={i} className="rounded-md bg-ink/[0.06] px-2 py-0.5 text-[0.8125rem]">
+          <span key={i} className="rounded-md bg-surface-2 px-2 py-0.5 text-[0.8125rem]">
             <JsonTable.Primitive value={v} />
           </span>
         ))}
@@ -154,10 +154,10 @@ JsonTable.Row = function Row({
 
   if (!composite) {
     return (
-      <tr className="border-b border-ink/[0.06] last:border-0 align-top">
+      <tr className="border-b border-line last:border-0 align-top">
         <th
           scope="row"
-          className="w-[34%] px-3 py-2 text-left font-mono text-xs font-normal text-ink/55 break-all"
+          className="w-[34%] px-3 py-2 text-left font-mono text-xs font-normal text-muted-foreground break-all"
         >
           {name}
         </th>
@@ -169,22 +169,22 @@ JsonTable.Row = function Row({
   }
 
   return (
-    <tr className="border-b border-ink/[0.06] last:border-0">
+    <tr className="border-b border-line last:border-0">
       <td colSpan={2} className="p-0">
         <button
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          className="flex w-full items-center gap-1.5 px-3 py-2 text-left hover:bg-ink/[0.03]"
+          className="flex w-full items-center gap-1.5 px-3 py-2 text-left hover:bg-surface-2"
         >
           <ChevronRight
-            className={cn("h-3.5 w-3.5 text-ink/40 transition-transform", open && "rotate-90")}
+            className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-90")}
           />
-          <span className="font-mono text-xs text-ink/75">{name}</span>
-          <span className="text-xs text-ink/40">{JsonTable.summary(value)}</span>
+          <span className="font-mono text-xs text-foreground-300">{name}</span>
+          <span className="text-xs text-muted-foreground">{JsonTable.summary(value)}</span>
         </button>
         {open && (
-          <div className="mb-2 ml-4 mr-2 overflow-hidden rounded-md border border-ink/[0.08] bg-ink/[0.015]">
+          <div className="mb-2 ml-4 mr-2 overflow-hidden rounded-md border border-line bg-surface-2">
             <JsonTable.Node value={value} depth={depth + 1} expandDepth={expandDepth} />
           </div>
         )}
@@ -197,15 +197,15 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const IDENTIFIER = /^(urn:|did:|https?:\/\/)/;
 
 JsonTable.Primitive = function Primitive({ value }: { value: Json }) {
-  if (value === null || value === "") return <span className="text-ink/35 italic">empty</span>;
+  if (value === null || value === "") return <span className="text-muted-foreground italic">empty</span>;
   if (typeof value === "boolean")
     return (
-      <span className={cn("font-medium", value ? "text-emerald-500" : "text-ink/50")}>
+      <span className={cn("font-medium", value ? "text-emerald-500" : "text-muted-foreground")}>
         {String(value)}
       </span>
     );
   if (typeof value === "number") return <span className="font-mono tabular-nums">{value}</span>;
-  if (typeof value === "object") return <span className="text-ink/35 italic">empty</span>;
+  if (typeof value === "object") return <span className="text-muted-foreground italic">empty</span>;
   if (ISO_DATE.test(value) && dayjs(value).isValid())
     return <span title={value}>{dayjs(value).format("YYYY-MM-DD HH:mm:ss")}</span>;
   if (IDENTIFIER.test(value))

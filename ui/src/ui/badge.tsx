@@ -95,53 +95,58 @@ const normalizeStatus = (status?: string): BadgeState => {
  * Badge style variants using class-variance-authority.
  * Consolidated palette supporting states, roles, and enterprise semantics.
  */
+// Every badge is the same 20px chip: a 2px corner, a hairline and one tone; nothing glows.
 const badgeVariants = cva(
-  "px-2 py-0.5 w-fit inline-flex justify-start items-center font-medium rounded-md border whitespace-nowrap shrink-0 gap-1.5 transition-all text-xs tracking-tight",
+  "inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border font-medium leading-none",
   {
     variants: {
       variant: {
-        default: "bg-ink/10 text-brand-snow border-ink/15 hover:bg-ink/15",
-        secondary: "bg-secondary-100 dark:bg-secondary-800/40 text-secondary-700 dark:text-secondary-200 border-secondary-600/40",
-        outline: "bg-transparent text-foreground-200 border-ink/20 hover:border-ink/30",
-        destructive: "bg-danger-500/15 text-danger-700 dark:text-danger-300 border-danger-500/30",
-        danger: "bg-danger-500/15 text-danger-700 dark:text-danger-300 border-danger-500/30",
-        success: "bg-success-500/15 text-success-700 dark:text-success-300 border-success-500/30",
-        warning: "bg-warn-500/15 text-warn-700 dark:text-warn-300 border-warn-500/30",
-        warn: "bg-warn-500/15 text-warn-700 dark:text-warn-300 border-warn-500/30",
-        info: "font-mono bg-primary-100 dark:bg-primary-900/40 text-brand-sky border-primary-600/30",
-        infoLighter: "font-mono bg-ink/10 text-secondary-700 dark:text-secondary-300 border-ink/15",
-        role: "text-ink uppercase border-ink/15",
-        status: "border-ink/15 text-foreground-300 uppercase tracking-wide",
-        detail:
-          "text-xs bg-brand-sky/15 text-brand-sky border-brand-sky/30 !px-1.5 !py-0.5 max-w-[140px] !whitespace-normal",
-        code: "bg-sunken/60 border border-danger-200 dark:border-danger-900/40 rounded font-mono text-danger-700 dark:text-danger-400 !py-0 px-1.5",
+        default: "bg-surface-2 text-foreground-300 border-line",
+        secondary:
+          "bg-secondary-500/10 text-secondary-700 dark:text-secondary-300 border-secondary-500/30",
+        outline: "bg-transparent text-foreground-300 border-line-strong",
+        destructive: "bg-danger-500/10 text-danger-700 dark:text-danger-300 border-danger-500/30",
+        danger: "bg-danger-500/10 text-danger-700 dark:text-danger-300 border-danger-500/30",
+        success: "bg-success-500/10 text-success-700 dark:text-success-300 border-success-500/30",
+        warning: "bg-warn-500/10 text-warn-700 dark:text-warn-300 border-warn-500/30",
+        warn: "bg-warn-500/10 text-warn-700 dark:text-warn-300 border-warn-500/30",
+        info: "font-mono bg-brand-sky/10 text-brand-sky border-brand-sky/30",
+        infoLighter: "font-mono bg-surface-2 text-foreground-300 border-line",
+        role: "bg-surface-2 text-foreground-300 border-line",
+        status: "bg-transparent text-foreground-300 border-line",
+        detail: "max-w-[140px] bg-brand-sky/10 text-brand-sky border-brand-sky/30",
+        code: "font-mono bg-surface-2 text-foreground-300 border-line",
         wizard:
-          "bg-violet-100 dark:bg-violet-900/50 border border-violet-600/60 text-violet-700 dark:text-violet-200 uppercase tracking-wide px-3 py-0.5",
+          "bg-secondary-500/10 text-secondary-700 dark:text-secondary-300 border-secondary-500/30",
         wizardSuccess:
-          "bg-success-100 dark:bg-success-900/50 border border-success-600/60 text-success-800 dark:text-success-200 uppercase tracking-wide px-3 py-0.5",
+          "bg-success-500/10 text-success-700 dark:text-success-300 border-success-500/30",
       },
 
       state: {
         default: "",
-        process: "bg-process-400/15 text-process-800 dark:text-process-300 border-process-400/30 [&>span]:bg-process-400",
-        warn: "bg-warn-500/15 text-warn-700 dark:text-warn-300 border-warn-500/30 [&>span]:bg-warn-400",
-        success: "bg-success-500/15 text-success-700 dark:text-success-300 border-success-500/30 [&>span]:bg-success-400",
-        pause: "bg-pause-500/15 text-pause-700 dark:text-pause-300 border-pause-500/30 [&>span]:bg-pause-400",
-        danger: "bg-danger-500/15 text-danger-700 dark:text-danger-300 border-danger-500/30 [&>span]:bg-danger-400",
+        process:
+          "bg-process-500/10 text-process-800 dark:text-process-300 border-process-500/30 [&>span]:bg-process-500",
+        warn: "bg-warn-500/10 text-warn-700 dark:text-warn-300 border-warn-500/30 [&>span]:bg-warn-500",
+        success:
+          "bg-success-500/10 text-success-700 dark:text-success-300 border-success-500/30 [&>span]:bg-success-500",
+        pause:
+          "bg-pause-500/10 text-pause-700 dark:text-pause-300 border-pause-500/30 [&>span]:bg-pause-500",
+        danger:
+          "bg-danger-500/10 text-danger-700 dark:text-danger-300 border-danger-500/30 [&>span]:bg-danger-500",
       },
 
       dsrole: {
-        Provider: "bg-roles-provider/15 text-roles-provider border-roles-provider/30",
-        Consumer: "bg-roles-consumer/15 text-roles-consumer border-roles-consumer/30",
-        Business: "bg-roles-bussiness/15 text-roles-bussiness border-roles-bussiness/30",
-        Customer: "bg-roles-customer/15 text-roles-customer border-roles-customer/30",
+        Provider: "bg-roles-provider/10 text-roles-provider border-roles-provider/30",
+        Consumer: "bg-roles-consumer/10 text-roles-consumer border-roles-consumer/30",
+        Business: "bg-roles-bussiness/10 text-roles-bussiness border-roles-bussiness/30",
+        Customer: "bg-roles-customer/10 text-roles-customer border-roles-customer/30",
       },
 
       size: {
-        xs: "text-xs px-1.5 py-0 leading-tight font-medium rounded",
-        sm: "text-xs px-2 py-0.5 leading-tight font-medium rounded",
-        default: "text-xs px-2.5 py-0.5 font-medium rounded-md",
-        lg: "text-sm px-3 py-1 font-semibold rounded-md",
+        xs: "h-4 px-1 text-2xs",
+        sm: "h-5 px-1.5 text-2xs",
+        default: "h-5 px-1.5 text-2xs",
+        lg: "h-6 px-2 text-xs",
       },
     },
     defaultVariants: {
@@ -219,7 +224,7 @@ function Badge({
       {...props}
     >
       {showDot && (
-        <span className="w-1.5 h-1.5 rounded-full mr-1 shrink-0 inline-block bg-current shadow-[0_0_6px_currentColor]" />
+        <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
       )}
       {children}
     </Comp>

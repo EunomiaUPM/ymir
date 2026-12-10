@@ -701,7 +701,7 @@ export function DataTable<T extends Record<string, any> = any>({
           <div className="flex flex-wrap items-center gap-3">
             {title && (
               <div className="flex flex-col">
-                <h3 className="text-sm font-semibold text-brand-snow">{title}</h3>
+                <h3 className="text-sm font-semibold text-text">{title}</h3>
                 {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
               </div>
             )}
@@ -736,7 +736,7 @@ export function DataTable<T extends Record<string, any> = any>({
                               "border-brand-sky/60 bg-brand-sky/10 text-brand-sky font-medium",
                           )}
                         >
-                          <span className="text-ink/50">{f.label}:</span>
+                          <span className="text-muted-foreground">{f.label}:</span>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -762,7 +762,7 @@ export function DataTable<T extends Record<string, any> = any>({
                     {rawItems.length} of {totalItems}
                   </Badge>
                 ) : (
-                  <span className="text-xs text-ink/50">
+                  <span className="text-xs text-muted-foreground">
                     {totalItems} {totalItems === 1 ? "record" : "records"}
                   </span>
                 )}
@@ -771,7 +771,7 @@ export function DataTable<T extends Record<string, any> = any>({
                     variant="ghost"
                     size="xs"
                     onClick={handleResetAll}
-                    className="text-muted-foreground hover:text-ink gap-1"
+                    className="text-muted-foreground hover:text-text gap-1"
                   >
                     <X className="h-3 w-3" />
                     Clear
@@ -789,7 +789,7 @@ export function DataTable<T extends Record<string, any> = any>({
 
       {/* Main Table */}
       <Table className={className} containerClassName={containerClassName}>
-        <TableHeader className="sticky top-0 z-10 bg-background-800/90 backdrop-blur border-b border-ink/10">
+        <TableHeader className="sticky top-0 z-10 bg-surface-2 border-b border-line">
           <TableRow>
             {columns.map((col, index) => {
               const sortable = isColumnSortable(col);
@@ -812,7 +812,7 @@ export function DataTable<T extends Record<string, any> = any>({
                   key={index}
                   className={cn(
                     sortable &&
-                      "cursor-pointer select-none hover:text-ink transition-colors group",
+                      "cursor-pointer select-none hover:text-text transition-colors group",
                     col.className,
                     col.headerClassName,
                   )}
@@ -846,7 +846,7 @@ export function DataTable<T extends Record<string, any> = any>({
               <TableCell colSpan={columns.length} className="text-center py-12">
                 {isFiltered ? (
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <div className="p-2.5 rounded-full bg-ink/5 border border-ink/10 text-muted-foreground">
+                    <div className="text-muted-foreground">
                       <SearchX className="h-5 w-5" />
                     </div>
                     <span className="text-xs font-medium text-foreground">
@@ -866,14 +866,14 @@ export function DataTable<T extends Record<string, any> = any>({
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <div className="p-2.5 rounded-full bg-ink/5 border border-ink/10 text-muted-foreground/50">
+                    <div className="text-muted-foreground">
                       <Inbox className="h-5 w-5" />
                     </div>
-                    <span className="text-xs text-muted-foreground italic">
+                    <span className="text-xs text-muted-foreground">
                       {emptyMessage ?? "Nothing here yet"}
                     </span>
                     {emptyDescription && (
-                      <span className="text-xs text-muted-foreground/70 max-w-md">
+                      <span className="text-xs text-muted-foreground max-w-md">
                         {emptyDescription}
                       </span>
                     )}
@@ -888,13 +888,13 @@ export function DataTable<T extends Record<string, any> = any>({
                 onClick={() => onRowClick && onRowClick(item)}
                 className={cn(
                   onRowClick &&
-                    "cursor-pointer hover:bg-ink/[0.04] active:bg-ink/[0.06] transition-colors",
+                    "cursor-pointer hover:bg-surface-2 transition-colors",
                 )}
               >
                 {columns.map((col, index) => (
                   <TableCell
                     key={index}
-                    className={cn("text-ink [&>p]:text-ink", col.className)}
+                    className={cn("text-text [&>p]:text-text", col.className)}
                   >
                     {col.cell ? col.cell(item) : (item[col.accessorKey!] as React.ReactNode)}
                   </TableCell>
@@ -906,23 +906,23 @@ export function DataTable<T extends Record<string, any> = any>({
       </Table>
 
       {/* Pagination Footer */}
-      {paginated && (totalItems > 0 || safeCurrentPage > 1) && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3 py-2 text-xs text-muted-foreground border-t border-ink/10 bg-background-800/30 rounded-b-lg">
+      {paginated && (totalPages > 1 || safeCurrentPage > 1) && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-1 text-2xs text-muted-foreground">
           {/* Record range summary */}
           <div className="flex items-center gap-1.5">
             <span>
-              Showing <span className="font-medium text-brand-snow">{startItem}</span> to{" "}
-              <span className="font-medium text-brand-snow">{endItem}</span>
+              Showing <span className="font-medium text-text">{startItem}</span> to{" "}
+              <span className="font-medium text-text">{endItem}</span>
               {totalCountValue !== undefined ? (
                 <>
                   {" of "}
-                  <span className="font-medium text-brand-snow">{totalItems}</span>{" "}
+                  <span className="font-medium text-text">{totalItems}</span>{" "}
                   {totalItems === 1 ? "record" : "records"}
                 </>
               ) : hasMore ? (
                 <>
                   {" of "}
-                  <span className="font-medium text-brand-snow">{endItem}+</span> records
+                  <span className="font-medium text-text">{endItem}+</span> records
                 </>
               ) : (
                 " records"
@@ -956,16 +956,16 @@ export function DataTable<T extends Record<string, any> = any>({
             {/* Page navigation */}
             <div className="flex items-center gap-1">
               <span className="text-xs mr-1">
-                Page <span className="font-medium text-brand-snow">{safeCurrentPage}</span>
+                Page <span className="font-medium text-text">{safeCurrentPage}</span>
                 {totalCountValue !== undefined ? (
                   <>
                     {" of "}
-                    <span className="font-medium text-brand-snow">{totalPages}</span>
+                    <span className="font-medium text-text">{totalPages}</span>
                   </>
                 ) : hasMore ? null : (
                   <>
                     {" of "}
-                    <span className="font-medium text-brand-snow">{safeCurrentPage}</span>
+                    <span className="font-medium text-text">{safeCurrentPage}</span>
                   </>
                 )}
               </span>

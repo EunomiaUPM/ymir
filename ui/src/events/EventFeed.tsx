@@ -119,7 +119,7 @@ export const EventFeed = ({ topics }: EventFeedProps) => {
                 <span className={cn("text-sm", !e.read_at && "font-semibold")}>
                   {topics.describe(e.topic)}
                 </span>
-                <span className="font-mono text-xs text-ink/50">{e.topic}</span>
+                <span className="font-mono text-xs text-muted-foreground">{e.topic}</span>
               </span>
             ),
           },
@@ -139,7 +139,7 @@ export const EventFeed = ({ topics }: EventFeedProps) => {
             header: "When",
             accessorKey: "timestamp",
             sortKey: "created_at",
-            cell: (e) => <RelativeTime date={e.timestamp} className="text-sm text-ink/70" />,
+            cell: (e) => <RelativeTime date={e.timestamp} className="text-sm text-foreground-300" />,
           },
         ]}
       />
@@ -195,7 +195,7 @@ export const EventFeed = ({ topics }: EventFeedProps) => {
                   },
                 ]}
               />
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/60">
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground-300">
                 Payload
               </h3>
               <JsonTable value={selected.payload as any} />
@@ -210,7 +210,7 @@ export const EventFeed = ({ topics }: EventFeedProps) => {
 /** Link to the page of the record an event is about, if the app has one. */
 EventFeed.RecordLink = ({ event, topics }: { event: EventEnvelope; topics: EventTopicCatalog }) => {
   const link = topics.link(event);
-  if (!link) return <span className="text-ink/35">—</span>;
+  if (!link) return <span className="text-muted-foreground">—</span>;
   return (
     <Link
       to={link.to as any}

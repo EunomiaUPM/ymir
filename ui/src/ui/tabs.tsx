@@ -32,7 +32,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
       className={cn(
         tabTriggerClass,
         "disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "data-[state=active]:text-ink data-[state=active]:font-semibold data-[state=active]:border-brand-sky data-[state=active]:bg-brand-sky/[0.08]",
+        "data-[state=active]:text-text data-[state=active]:font-semibold data-[state=active]:border-brand-sky",
         className,
       )}
       {...props}

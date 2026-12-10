@@ -40,7 +40,7 @@ export function GeneralErrorComponent({ error, reset, onRetry }: GeneralErrorCom
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md bg-white/50 p-3 text-sm font-medium text-red-800 dark:bg-sunken/20 dark:text-red-200">
+          <div className="rounded-md bg-white/50 p-3 text-sm font-medium text-red-800 dark:bg-surface-2 dark:text-red-200">
             {message}
           </div>
         </CardContent>

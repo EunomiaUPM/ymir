@@ -6,7 +6,7 @@ import React from "react";
 const NoFurtherActions = () => {
   return (
     <div>
-      <p className="text-xs text-ink/40">No further actions</p>
+      <p className="text-xs text-muted-foreground">No further actions</p>
     </div>
   );
 };

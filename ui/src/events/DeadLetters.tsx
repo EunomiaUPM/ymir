@@ -268,7 +268,7 @@ export const DeadLetters = () => {
             </div>
             <div>
               <span className="text-muted-foreground font-semibold">Event Payload:</span>
-              <pre className="whitespace-pre-wrap break-all mt-1 bg-background/60 p-2.5 rounded border border-ink/5">
+              <pre className="whitespace-pre-wrap break-all mt-1 bg-surface-0 p-2.5 rounded border border-line">
                 {JSON.stringify(selectedDlq?.payload, null, 2)}
               </pre>
             </div>

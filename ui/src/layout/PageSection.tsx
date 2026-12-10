@@ -56,18 +56,18 @@ export interface PageSectionProps extends React.HTMLAttributes<HTMLDivElement> {
  */
 export function PageSection({ title, action, className, children, ...props }: PageSectionProps) {
   return (
-    <div className={cn("mb-6", className)} {...props}>
+    <div className={cn("mb-6 rounded-xl bg-surface-well p-4", className)} {...props}>
       {/* Section header with title and optional action */}
-      <div className="flex items-center justify-between gap-4 mb-2">
+      <div className="mb-3 flex min-h-6 items-center justify-between gap-4">
         {title && (
           <Heading
             level="h6"
-            className="mt-2 text-ink/80 uppercase tracking-wide text-xs font-semibold"
+            className="m-0 text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
           >
             {title}
           </Heading>
         )}
-        {action && <div className="mt-1 ml-auto">{action}</div>}
+        {action && <div className="ml-auto">{action}</div>}
       </div>
       {/* Section content */}
       {children}
