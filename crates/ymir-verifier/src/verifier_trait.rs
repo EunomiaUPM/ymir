@@ -17,8 +17,7 @@
 
 use ymir_data::entities::received::verification::{Model, Plan};
 use ymir_core::errors::{Errors, Outcome};
-use ymir_oid4vc::verification::vp_def::VPDef;
-use ymir_vc::VcRequirement;
+use ymir_vc::types::VcRequirement;
 use async_trait::async_trait;
 use ymir_crypto::jwt::Jwt;
 use ymir_vc::vps::VpPayload;
@@ -26,9 +25,7 @@ use ymir_crypto::Verified;
 
 /// Verifiable Presentation verification service.
 ///
-/// Responsible for generating presentation definitions,
-/// creating verification requests and validating received
-/// VP tokens against the requested requirements.
+/// Creates OpenID4VP 1.0 requests and validates the VP tokens received against them.
 #[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait VerifierTrait: Send + Sync + 'static {
@@ -42,8 +39,8 @@ pub trait VerifierTrait: Send + Sync + 'static {
     /// Generates the wallet-facing verification URI used to
     /// initiate the presentation flow.
     ///
-    /// Compiles an `openid4vp://` scheme deployment utilizing `direct_post` mode
-    /// and points the wallet to the ephemeral presentation definition endpoint.
+    /// An `openid4vp://` URI in `direct_post` mode, with the DCQL query by value or a
+    /// `request_uri` to the signed Request Object.
     /// Async and fallible: a request by reference names the Verifier by its DID.
     async fn generate_verification_uri(&self, verification_model: &Model) -> Outcome<String>;
 
@@ -58,13 +55,6 @@ pub trait VerifierTrait: Send + Sync + 'static {
             "This verifier passes its requests by value",
         ))
     }
-
-    /// Builds the Presentation Definition describing the
-    /// credentials that must be presented.
-    ///
-    /// Follows the DIF Presentation Exchange specification to restrict
-    /// the submission to the requested types within the [`Model`].
-    fn generate_vpd(&self, verification_model: &Model) -> Outcome<VPDef>;
 
     /// Verifies all received presentations and updates the
     /// verification model with the validation results.

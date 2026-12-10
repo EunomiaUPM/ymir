@@ -17,7 +17,6 @@
 
 mod gaiax;
 pub mod oid4vp_1_0;
-pub mod oid4vp_draft20;
 mod verifier_trait;
 pub mod validators;
 

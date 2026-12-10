@@ -22,7 +22,7 @@ use ymir_crypto::jwt::Jwt;
 use crate::verification::{DcqlQuery, RequestObjectPayload};
 use ymir_crypto::Verified;
 
-use super::{PresentationRequest, Requested, VerifierProof};
+use super::{PresentationRequest, VerifierProof};
 use ymir_core::utils::get_query_param;
 
 /// What the wallet keeps of an OpenID4VP 1.0 Authorization Request.
@@ -98,22 +98,13 @@ impl From<AuthorizationRequest> for PresentationRequest {
             response_uri: request.response_uri,
             nonce: request.nonce,
             state: request.state,
-            requested: Requested::Dcql(request.dcql_query),
+            dcql_query: request.dcql_query,
             verifier: VerifierProof::Unsigned,
         }
     }
 }
 
 impl AuthorizationRequest {
-    /// Whether `uri` is an OpenID4VP 1.0 request (a DCQL query by value, or a `request_uri`)
-    /// rather than a draft 20 one (Presentation Definition).
-    pub fn is_1_0(uri: &str) -> bool {
-        Url::parse(uri).is_ok_and(|url| {
-            url.query_pairs()
-                .any(|(k, _)| k == "dcql_query" || k == "request_uri")
-        })
-    }
-
     /// The request a verified Request Object carries, fetched through `reference`. Only what
     /// this wallet can answer is accepted: `vp_token` over `direct_post`.
     pub fn from_request_object(
@@ -234,7 +225,6 @@ mod tests {
     fn reads_a_redirect_uri_request() {
         let target = "http://verifier/api/v1/verifier/verify/s-1";
         let uri = uri(&format!("redirect_uri:{target}"), target);
-        assert!(AuthorizationRequest::is_1_0(&uri));
 
         let request = AuthorizationRequest::parse(&uri).unwrap();
         assert_eq!(request.response_uri, target);
@@ -255,7 +245,6 @@ mod tests {
         )
         .unwrap()
         .to_string();
-        assert!(AuthorizationRequest::is_1_0(&uri));
 
         let reference = RequestReference::parse(&uri).unwrap().unwrap();
         assert_eq!(reference.did(), "did:web:verifier");

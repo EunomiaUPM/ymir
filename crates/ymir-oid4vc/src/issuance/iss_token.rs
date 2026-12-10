@@ -39,15 +39,6 @@ pub struct IssuingToken {
     /// Lifetime of `access_token` in seconds. RECOMMENDED.
     pub expires_in: u32,
 
-    /// Nonce for the JWT proof, as the drafts gave it; OIDC4VCI 1.0 gets it from the Nonce
-    /// Endpoint ([`NonceResponse`]). Still sent for draft wallets.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub c_nonce: Option<String>,
-
-    /// Lifetime of `c_nonce` in seconds. OPTIONAL.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub c_nonce_expires_in: Option<u32>,
-
     /// Refresh token if the issuer supports refresh flows. OPTIONAL.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub refresh_token: Option<String>,
@@ -62,22 +53,12 @@ pub struct IssuingToken {
 }
 
 impl IssuingToken {
-    /// Build a token response with an opaque access token and the given
-    /// lifetime. If `nonce` is `Some`, it's written to `c_nonce` and
-    /// `c_nonce_expires_in` is set to `DEFAULT_NONCE_EXPIRES_IN`. If `None`,
-    /// both nonce fields stay `None`.
-    ///
-    /// `refresh_token`, `scope`, and `authorization_details` are left as
-    /// `None`; set them via field access if needed.
-    pub fn new(token: impl Into<String>, nonce: Option<String>, expires_in: u32) -> Self {
-        let c_nonce_expires_in = nonce.as_ref().map(|_| 3600);
-
+    /// A Bearer token response; `refresh_token`, `scope` and `authorization_details` stay `None`.
+    pub fn new(token: impl Into<String>, expires_in: u32) -> Self {
         Self {
             access_token: token.into(),
             token_type: "Bearer".to_string(),
             expires_in,
-            c_nonce: nonce,
-            c_nonce_expires_in,
             refresh_token: None,
             scope: None,
             authorization_details: None,
@@ -91,8 +72,6 @@ impl Default for IssuingToken {
             access_token: create_opaque_token(),
             token_type: "Bearer".to_string(),
             expires_in: 600,
-            c_nonce: None,
-            c_nonce_expires_in: None,
             refresh_token: None,
             scope: None,
             authorization_details: None,

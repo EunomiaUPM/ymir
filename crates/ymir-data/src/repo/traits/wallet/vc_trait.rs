@@ -18,8 +18,7 @@
 use crate::entities::wallet::vc::Model;
 use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
-use ymir_oid4vc::verification::input_descriptor::InputDescriptor;
-use ymir_vc::VcType;
+use ymir_vc::types::VcType;
 
 use async_trait::async_trait;
 
@@ -35,13 +34,6 @@ pub trait VcRepoTrait: CrudRepoTrait<Model, Model> + Send + Sync + 'static {
     ///
     /// Useful for grouping credentials prior to rendering UI elements or compiling stats.
     async fn filter_by_type(&self, r#type: VcType) -> Outcome<Vec<Model>>;
-
-    /// Evaluates stored credentials against constraints declared inside a DIF Presentation Exchange structure.
-    ///
-    /// This method is crucial during OpenID4VP challenge resolutions, enabling the Wallet to scan
-    /// fields (such as JSONPaths, issuers, or claim patterns) to determine which VCs are eligible
-    /// to satisfy the verifier's requested evaluation criteria.
-    async fn filter_by_desc(&self, input_descriptor: &InputDescriptor) -> Outcome<Vec<Model>>;
 }
 
 #[cfg(feature = "mock")]
@@ -60,6 +52,5 @@ mockall::mock! {
     #[async_trait]
     impl VcRepoTrait for VcRepoTrait {
         async fn filter_by_type(&self, r#type: VcType) -> Outcome<Vec<Model>>;
-        async fn filter_by_desc(&self, input_descriptor: &InputDescriptor) -> Outcome<Vec<Model>>;
     }
 }

@@ -18,8 +18,7 @@
 use crate::repo::postgres::IntoOverwriteActive;
 use ymir_core::errors::Outcome;
 use ymir_oid4vc::verification::{
-    AuthorizationRequest, DIRECT_POST, DefinitionSource, Draft20Request, RequestReference,
-    VerificationStatus,
+    AuthorizationRequest, DIRECT_POST, RequestReference, VerificationStatus,
 };
 use chrono::{DateTime, Utc};
 use sea_orm::ActiveValue;
@@ -63,9 +62,9 @@ pub struct Plan {
 }
 
 impl Plan {
-    /// The request at `uri`, whatever its version: draft 20, 1.0 by value, or 1.0 by reference,
-    /// which carries only `client_id` and `request_uri` (the rest is in the Request Object, kept
-    /// empty here; `pd_uri` holds the `request_uri`).
+    /// The OpenID4VP 1.0 request at `uri`, by value or by reference; by reference it carries only
+    /// `client_id` and `request_uri` (the rest is in the Request Object, kept empty here;
+    /// `pd_uri` holds the `request_uri`).
     pub fn from_uri(grant_id: &str, uri: &str) -> Outcome<Plan> {
         let base = |client_id: String| Plan {
             grant_id: grant_id.to_string(),
@@ -86,30 +85,10 @@ impl Plan {
                 ..base(reference.client_id)
             });
         }
-        if AuthorizationRequest::is_1_0(uri) {
-            let request = AuthorizationRequest::parse(uri)?;
-            return Ok(Plan {
-                response_type: "vp_token".to_string(),
-                response_mode: DIRECT_POST.to_string(),
-                nonce: request.nonce,
-                response_uri: request.response_uri,
-                ..base(request.client_id)
-            });
-        }
-
-        let request = Draft20Request::parse(uri)?;
-        let pd_uri = match request.definition {
-            DefinitionSource::ByReference(pd_uri) => pd_uri,
-            DefinitionSource::ByValue(_) => String::new(),
-        };
-        let client_id_scheme = request
-            .client_id_scheme
-            .unwrap_or_else(|| client_id_prefix(&request.client_id));
+        let request = AuthorizationRequest::parse(uri)?;
         Ok(Plan {
-            response_type: request.response_type,
-            response_mode: request.response_mode,
-            pd_uri,
-            client_id_scheme,
+            response_type: "vp_token".to_string(),
+            response_mode: DIRECT_POST.to_string(),
             nonce: request.nonce,
             response_uri: request.response_uri,
             ..base(request.client_id)

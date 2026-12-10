@@ -39,19 +39,20 @@ use ymir_oid4vc::errors::CredentialErrors;
 use ymir_vault::{VaultService, VaultTrait};
 use ymir_crypto::dids::Did;
 use ymir_gnap::grant_request::GrantRequestKind;
-use ymir_gnap::grant_request::client::{Client, KeyMaterial};
+use ymir_gnap::grant_request::client::Client;
 use ymir_oid4vc::issuance::{
-    AuthServerMetadata, CredReqProof, CredentialRequest, DidPossession, IssuerMetadata,
+    AuthServerMetadata, CredentialRequest, DidPossession, IssuerMetadata,
     IssuingToken, VcCredOffer, VcTransmissionOffer,
 };
-use ymir_crypto::jwt::{Jwt, JwtClaims, JwtHeaderTrait};
+use ymir_crypto::jwt::{Jwt, JwtCheck, JwtClaims, JwtHeaderTrait};
 use ymir_crypto::keys::{PrivateKey, SigningCtx};
-use ymir_crypto::PemHelper;
-use ymir_core::types::oauth::RolePath;
+use ymir_crypto::keys::KeyPem;
+use ymir_core::types::access::RolePath;
 use ymir_oid4vc::issuance::build_ctx::BuildCtx;
-use ymir_vc::{VcPayload, VcType, VcTypeConfig};
+use ymir_vc::vcs::VcPayload;
+use ymir_vc::types::{VcType, VcTypeConfig};
 use ymir_wallet_client::types::Identity;
-use ymir_core::utils::{create_opaque_token, is_active};
+use ymir_core::utils::{create_opaque_token, ensure_active};
 use ymir_crypto::Verified;
 
 /// How long a nonce of the Nonce Endpoint is good for.
@@ -126,10 +127,7 @@ impl IssuerTrait for IssuerService {
             .filter(|vc| available_vcs.contains(vc.vc_type()))
             .collect();
 
-        let cert = match client.key.material {
-            KeyMaterial::Jwk { .. } => None,
-            KeyMaterial::Cert { cert } => Some(cert),
-        };
+        let cert = client.key.material.cert_pem().map(str::to_string);
         let aud = self.config.get_host(HostType::Http);
 
         let build_ctx = BuildCtx::base(participant_nick, cert);
@@ -205,13 +203,11 @@ impl IssuerTrait for IssuerService {
         AuthServerMetadata::new(&host, &api_path)
     }
 
+    // TODO: the pre-authorized code is not single use (OpenID4VCI 1.0 §4.1.1); acceptable only
+    // once the proof of possession is bound to the GNAP client key (see validate_cred_req).
     fn get_token(&self, model: &issuance::Model) -> IssuingToken {
         info!("Giving token");
-        IssuingToken::new(
-            &model.token,
-            Some(model.nonce.clone()),
-            model.token_expiration as u32,
-        )
+        IssuingToken::new(&model.token, model.token_expiration as u32)
     }
 
     fn new_nonce(&self) -> String {
@@ -236,10 +232,10 @@ impl IssuerTrait for IssuerService {
         let vc_config = requested_config(issuance, &cred_req)?;
 
         let proof = proof_jwt(cred_req)?;
-        let proof = Verifier::verify_enveloped(proof, Some(issuance.aud.clone()))
+        let proof = Verifier::verify_enveloped(proof, JwtCheck::did(Some(issuance.aud.clone())))
             .await
             .map_err(|e| invalid_proof(e.reason()))?;
-        validate_did_possession(&proof, issuance, |nonce| self.take_nonce(nonce))?;
+        validate_did_possession(&proof, |nonce| self.take_nonce(nonce))?;
 
         Ok((proof.kid()?.did().clone(), vc_config))
     }
@@ -251,7 +247,7 @@ impl IssuerTrait for IssuerService {
             let identity = self.identity.read().await;
             (identity.did().clone(), identity.key_ref().clone())
         };
-        let pem_helper: PemHelper = self.vault.read(None, key_ref.internal()).await?;
+        let pem_helper: KeyPem = self.vault.read(None, key_ref.internal()).await?;
         let key = PrivateKey::try_from(pem_helper)?;
         let sig_ctx = SigningCtx::new(did, key, key_ref.fragment().to_string());
 
@@ -285,25 +281,15 @@ fn requested_config(issuance: &issuance::Model, cred_req: &CredentialRequest) ->
     Ok(vc_config)
 }
 
-/// The proof of possession, only as a JWT: one in `proofs` (1.0) or in `proof` (drafts), never
-/// both. No batch issuance, so a single proof.
+/// The proof of possession, only as a JWT in `proofs`. No batch issuance, so a single proof.
 fn proof_jwt(cred_req: CredentialRequest) -> Outcome<Jwt<DidPossession>> {
-    let wrong_method = || invalid_proof("Proof method does not match with requested one");
-    let jwt = match (cred_req.proof, cred_req.proofs) {
-        (Some(_), Some(_)) => {
-            return Err(Errors::credential_request(
-                InvalidCredentialRequest,
-                "proof and proofs are mutually exclusive",
-            ));
-        }
-        (Some(CredReqProof::Jwt { jwt }), None) => jwt,
-        (Some(_), None) => return Err(wrong_method()),
-        (None, Some(proofs)) => match proofs.jwt.as_deref() {
-            Some([jwt]) => jwt.clone(),
-            Some(_) => return Err(invalid_proof("One JWT proof expected")),
-            None => return Err(wrong_method()),
-        },
-        (None, None) => return Err(invalid_proof("Proof missing in request")),
+    let Some(proofs) = cred_req.proofs else {
+        return Err(invalid_proof("Proof missing in request"));
+    };
+    let jwt = match proofs.jwt.as_deref() {
+        Some([jwt]) => jwt.clone(),
+        Some(_) => return Err(invalid_proof("One JWT proof expected")),
+        None => return Err(invalid_proof("Proof method does not match with requested one")),
     };
     Jwt::<DidPossession>::parse(&jwt).map_err(|e| invalid_proof(e.reason()))
 }
@@ -312,18 +298,16 @@ fn invalid_proof(reason: impl Into<String>) -> Errors {
     Errors::credential_request(InvalidProof, reason)
 }
 
-/// OpenID4VCI 1.0 F.1: the `c_nonce` echoed (the issuance's, given with the token, or a fresh one
-/// of the Nonce Endpoint), `iat` present and not in the future, and `iss`, if any, the wallet
-/// that signed.
+/// OpenID4VCI 1.0 F.1: a `c_nonce` of the Nonce Endpoint echoed, `iat` present and not in the
+/// future, and `iss`, if any, the wallet that signed.
 fn validate_did_possession(
     proof: &Verified<Jwt<DidPossession>>,
-    issuance: &issuance::Model,
     fresh_nonce: impl FnOnce(&str) -> bool,
 ) -> Outcome<()> {
     info!("Validating proof of possession");
 
     match proof.claims().nonce() {
-        Some(nonce) if nonce == issuance.nonce || fresh_nonce(nonce) => {}
+        Some(nonce) if fresh_nonce(nonce) => {}
         Some(_) => {
             let reason = "Proof nonce is unknown, used or expired";
             return Err(Errors::credential_request(InvalidNonce, reason));
@@ -332,7 +316,7 @@ fn validate_did_possession(
     }
 
     let iat = proof.claims().iat().ok_or_else(|| invalid_proof("Proof lacks iat"))?;
-    is_active(iat).map_err(|e| invalid_proof(e.reason()))?;
+    ensure_active(iat).map_err(|e| invalid_proof(e.reason()))?;
 
     if let Some(iss) = proof.claims().iss() {
         if iss != proof.kid()?.did().id() {

@@ -16,18 +16,8 @@
  */
 
 use serde::{Deserialize, Serialize};
-use crate::verification::vp_def::VPDef;
 use crate::verification::DcqlQuery;
 
-/// What a verifier asks for: a Presentation Definition (draft 20) or a DCQL query (1.0).
-#[derive(Debug, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Requested {
-    Definition(VPDef),
-    Dcql(DcqlQuery),
-}
-
-/// An OpenID4VP Authorization Request, whatever its version.
 /// Code of the error a wallet answers when the Request Object is not authentic.
 pub const UNTRUSTED_REQUEST: u32 = 4401;
 
@@ -40,6 +30,7 @@ pub enum VerifierProof {
     Unsigned,
 }
 
+/// An OpenID4VP 1.0 Authorization Request, as the wallet read and checked it.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct PresentationRequest {
     /// Full Client Identifier: the `aud` of every presentation.
@@ -49,7 +40,7 @@ pub struct PresentationRequest {
     pub nonce: String,
     /// Echoed back with the answer when present.
     pub state: Option<String>,
-    pub requested: Requested,
+    pub dcql_query: DcqlQuery,
     #[serde(default)]
     pub verifier: VerifierProof,
 }

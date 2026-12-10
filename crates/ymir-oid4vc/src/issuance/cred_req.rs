@@ -17,7 +17,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use ymir_vc::VcTypeConfig;
+use ymir_vc::types::VcTypeConfig;
 
 // ════════════════════════════════════════════════════════════════════════════════
 //   CredentialRequest
@@ -26,7 +26,7 @@ use ymir_vc::VcTypeConfig;
 /// Credential Request received at the Credential Endpoint (OIDC4VCI 1.0 §8.1).
 ///
 /// Either `credential_configuration_id` OR `credential_identifier` MUST be
-/// present (mutually exclusive). `proof` is required when the issuer mandates
+/// present (mutually exclusive). `proofs` is required when the issuer mandates
 /// proof of possession (our case for `jwt_vc_json`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CredentialRequest {
@@ -41,38 +41,14 @@ pub struct CredentialRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credential_identifier: Option<String>,
 
-    /// Single proof of possession of the holder's key. REQUIRED when the
-    /// issuer's configuration requires proofs.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub proof: Option<CredReqProof>,
-
-    /// Multiple proofs (for batch issuance). Alternative to `proof`.
+    /// Proofs of possession of the holder's key. REQUIRED when the issuer's
+    /// configuration requires proofs.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub proofs: Option<CredReqProofs>,
 
     /// JWE parameters for encrypting the credential response. OPTIONAL.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credential_response_encryption: Option<serde_json::Value>,
-}
-
-// ════════════════════════════════════════════════════════════════════════════════
-//   CredReqProof
-// ════════════════════════════════════════════════════════════════════════════════
-
-/// Proof of possession of the holder's key, discriminated by `proof_type`.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "proof_type", rename_all = "snake_case")]
-pub enum CredReqProof {
-    /// JWT proof (OIDC4VCI 1.0 §8.2.1.1). Header `typ` MUST be
-    /// `openid4vci-proof+jwt`. Payload MUST contain `aud`, `iat`, and `nonce`
-    /// (the `c_nonce` of the Nonce Endpoint, or of the token response in the drafts).
-    Jwt { jwt: String },
-
-    /// W3C Linked-Data Proof carried inside a Verifiable Presentation.
-    LdpVp { ldp_vp: serde_json::Value },
-
-    /// Attestation-based proof.
-    Attestation { attestation: String },
 }
 
 // ════════════════════════════════════════════════════════════════════════════════

@@ -30,9 +30,6 @@ use ymir_core::errors::Errors;
 pub enum VerifyPayload {
     Presentation {
         vp_token: String,
-        /// DIF Presentation Exchange submission: OpenID4VP draft 20 only (1.0 has none).
-        #[serde(default)]
-        presentation_submission: Option<String>,
     },
     Refusal {
         error: String,
@@ -45,7 +42,7 @@ impl VerifyPayload {
     /// The presentation's `vp_token`; `None` when the wallet refused.
     pub fn vp_token(&self) -> Option<&str> {
         match self {
-            VerifyPayload::Presentation { vp_token, .. } => Some(vp_token),
+            VerifyPayload::Presentation { vp_token } => Some(vp_token),
             VerifyPayload::Refusal { .. } => None,
         }
     }
@@ -78,8 +75,7 @@ mod tests {
     #[test]
     fn reads_a_presentation_or_a_refusal_from_the_form() {
         let presented: VerifyPayload =
-            serde_urlencoded::from_str("vp_token=jwt&presentation_submission=%7B%7D&state=s-1")
-                .unwrap();
+            serde_urlencoded::from_str("vp_token=jwt&state=s-1").unwrap();
         assert_eq!(presented.vp_token(), Some("jwt"));
         assert!(presented.refusal().is_none());
 

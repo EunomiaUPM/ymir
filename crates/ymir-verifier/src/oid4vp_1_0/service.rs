@@ -37,11 +37,10 @@ use ymir_vault::{VaultService, VaultTrait};
 use crate::gaiax::with_legal_person;
 use crate::validators::{PresentedVc, check_bindings, validate_nonce, validate_vp_holder};
 use ymir_crypto::dids::Did;
-use ymir_crypto::jwt::{Jwt, JwtClaims, JwtHeaderTrait};
+use ymir_crypto::jwt::{Jwt, JwtCheck, JwtClaims, JwtHeaderTrait};
 use ymir_crypto::keys::{Alg, PrivateKey, SigningCtx};
-use ymir_crypto::PemHelper;
-use ymir_oid4vc::verification::vp_def::VPDef;
-use ymir_vc::{VcFormat, VcRequirement};
+use ymir_crypto::keys::KeyPem;
+use ymir_vc::types::{VcFormat, VcRequirement};
 use ymir_oid4vc::verification::request_object::SELF_ISSUED_AUDIENCE;
 use ymir_oid4vc::verification::{
     CredentialQuery, DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, DcqlQuery, REDIRECT_URI_PREFIX,
@@ -186,19 +185,12 @@ impl VerifierTrait for VerifierService {
         .with_iat(now)
         .with_exp(now + Duration::seconds(REQUEST_OBJECT_TTL_SECS));
 
-        let pem_helper: PemHelper = self.vault.read(None, key_ref.internal()).await?;
+        let pem_helper: KeyPem = self.vault.read(None, key_ref.internal()).await?;
         let key = PrivateKey::try_from(pem_helper)?;
         let sig_ctx = SigningCtx::new(did, key, key_ref.fragment().to_string());
 
         let jwt = Signer::sign_enveloped(&sig_ctx, &claims)?;
         Ok(jwt.as_str().to_string())
-    }
-
-    /// OpenID4VP 1.0 has no Presentation Definition: the request carries a DCQL query.
-    fn generate_vpd(&self, _verification: &Model) -> Outcome<VPDef> {
-        Err(Errors::not_impl(
-            "OpenID4VP 1.0 requests credentials with DCQL, not Presentation Definitions",
-        ))
     }
 
     /// Every presentation of the `vp_token` is verified; the first one is returned (they all
@@ -319,7 +311,7 @@ impl VerifierService {
     ) -> Outcome<Verified<Jwt<VpPayload>>> {
         info!("Verifying vp");
 
-        let jwt_v = Verifier::verify_enveloped(vp, Some(client_id.to_string())).await?;
+        let jwt_v = Verifier::verify_enveloped(vp, JwtCheck::did(Some(client_id.to_string()))).await?;
 
         validate_vp_holder(&jwt_v)?;
         validate_nonce(&jwt_v, model)?;
@@ -439,7 +431,7 @@ fn check_same_holder(
 mod tests {
     use super::{client_metadata, parse_vp_token};
 
-    /// The token maps query ids to arrays of presentations; a bare JWT (draft 20) is refused.
+    /// The token maps query ids to arrays of presentations; a bare JWT is refused.
     #[test]
     fn parses_the_vp_token_object() {
         let parsed = parse_vp_token(r#"{"DataSpaceParticipant":["a.b.c"]}"#).unwrap();

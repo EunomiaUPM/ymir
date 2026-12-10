@@ -3,16 +3,17 @@ use std::str::FromStr;
 use chrono::Utc;
 use serde_json::Value;
 use tracing::info;
-use ymir_vc::VcStatusCheck;
+use ymir_vc::status::VcStatusCheck;
 use ymir_crypto::capabilities::Verifier;
 use ymir_data::entities::received::verification::Model;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_crypto::dids::Did;
-use ymir_crypto::jwt::{Jwt, JwtHeaderTrait};
-use ymir_vc::{VcPayload, VcType};
+use ymir_crypto::jwt::{Jwt, JwtCheck, JwtHeaderTrait};
+use ymir_vc::vcs::VcPayload;
+use ymir_vc::types::VcType;
 use ymir_vc::Rejection;
 use ymir_vc::vps::VpPayload;
-use ymir_core::utils::{has_expired, is_active};
+use ymir_core::utils::{ensure_not_expired, ensure_active};
 use ymir_crypto::Verified;
 use super::gaiax::{LINKED_TYPES, SELF_ISSUED_TYPES};
 pub use super::gaiax::check_bindings;
@@ -42,15 +43,6 @@ pub fn validate_vp_holder(jwt: &Verified<Jwt<VpPayload>>) -> Outcome<()> {
         holder,
         "VP holder & kid",
     )?;
-    Ok(())
-}
-
-pub(in crate) fn validate_vp_id(jwt: &Verified<Jwt<VpPayload>>, model: &Model) -> Outcome<()> {
-    info!("Validating vp id");
-    if model.id != jwt.claims().vp_doc().id {
-        return Err(Errors::security("Invalid id, it does not match"));
-    }
-    info!("Exchange is valid");
     Ok(())
 }
 
@@ -137,7 +129,7 @@ impl PresentedVc {
 pub async fn verify_vc(vc_token: &str, holder_did: &Did) -> Outcome<PresentedVc> {
     info!("Verifying vc");
     let vc = Jwt::<VcPayload>::parse(vc_token)?;
-    let vc = Verifier::verify_enveloped(vc, None).await?;
+    let vc = Verifier::verify_enveloped(vc, JwtCheck::did(None)).await?;
     validate_vc_issuer(&vc)?;
     validate_vc_id(&vc)?;
     // TODO: trusted-issuer list once available (DCQL trusted_authorities)
@@ -188,10 +180,10 @@ pub(in crate) fn validate_valid_from(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<
     info!("Validating issuance date");
     let claims = jwt.claims();
     if let Some(nbf) = claims.nbf() {
-        is_active(nbf).map_err(|_| Rejection::NotYetValid.error("nbf"))?;
+        ensure_active(nbf).map_err(|_| Rejection::NotYetValid.error("nbf"))?;
     }
     if let Some(iat) = claims.iat() {
-        is_active(iat).map_err(|_| Rejection::NotYetValid.error("iat"))?;
+        ensure_active(iat).map_err(|_| Rejection::NotYetValid.error("iat"))?;
     }
     if let Some(valid_from) = claims.vc_doc().valid_from {
         if valid_from > Utc::now() {
@@ -206,7 +198,7 @@ pub(in crate) fn validate_valid_until(jwt: &Verified<Jwt<VcPayload>>) -> Outcome
     info!("Validating expiration date");
     let claims = jwt.claims();
     if let Some(exp) = claims.exp() {
-        has_expired(exp).map_err(|_| Rejection::Expired.error("exp"))?;
+        ensure_not_expired(exp).map_err(|_| Rejection::Expired.error("exp"))?;
     }
     if let Some(valid_until) = claims.vc_doc().valid_until {
         if Utc::now() > valid_until {
