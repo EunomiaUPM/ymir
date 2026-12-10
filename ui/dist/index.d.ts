@@ -228,10 +228,10 @@ declare function Avatar({ src, alt, sizeClass, wrapperClass, }: AvatarProps): re
  * Consolidated palette supporting states, roles, and enterprise semantics.
  */
 declare const badgeVariants: (props?: ({
-    variant?: "role" | "code" | "default" | "destructive" | "outline" | "secondary" | "success" | "danger" | "warning" | "warn" | "info" | "infoLighter" | "status" | "detail" | "wizard" | "wizardSuccess" | null | undefined;
-    state?: "default" | "success" | "danger" | "warn" | "process" | "pause" | null | undefined;
+    variant?: "role" | "code" | "default" | "secondary" | "outline" | "destructive" | "danger" | "success" | "warning" | "warn" | "info" | "infoLighter" | "status" | "detail" | "wizard" | "wizardSuccess" | null | undefined;
+    state?: "default" | "danger" | "success" | "warn" | "process" | "pause" | null | undefined;
     dsrole?: "Provider" | "Consumer" | "Business" | "Customer" | null | undefined;
-    size?: "default" | "sm" | "xs" | "lg" | null | undefined;
+    size?: "default" | "xs" | "sm" | "lg" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 /** Available badge states for status variant */
 type BadgeState = VariantProps<typeof badgeVariants>["state"];
@@ -252,6 +252,9 @@ interface BadgeProps extends React.ComponentProps<"span">, Omit<VariantProps<typ
  * Consolidated Badge component for statuses, roles, tags, and micro-labels.
  */
 declare function Badge({ className, variant, state, size, dsrole, dot, asChild, children, ...props }: BadgeProps): react_jsx_runtime.JSX.Element;
+declare namespace Badge {
+    var words: (value: string) => string;
+}
 
 interface BooleanBadgeProps {
     value: boolean | string | null | undefined;
@@ -299,8 +302,8 @@ declare const HEIMDALL_BUBBLE_COLORS: BubbleColors;
 declare const BubbleBackground: React.ForwardRefExoticComponent<Omit<BubbleBackgroundProps, "ref"> & React.RefAttributes<HTMLDivElement>>;
 
 declare const buttonVariants: (props?: ({
-    variant?: "link" | "default" | "destructive" | "outline" | "outline_destructive" | "secondary" | "ghost" | "success" | "icon_destructive" | null | undefined;
-    size?: "default" | "sm" | "xs" | "lg" | "icon" | "icon_sm" | null | undefined;
+    variant?: "link" | "default" | "secondary" | "outline" | "destructive" | "success" | "outline_destructive" | "ghost" | "icon_destructive" | null | undefined;
+    size?: "default" | "xs" | "sm" | "lg" | "icon" | "icon_sm" | null | undefined;
     policy?: "default" | "permission" | "obligation" | "prohibition" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 type ButtonSizes = VariantProps<typeof buttonVariants>["size"];
@@ -317,7 +320,7 @@ declare const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAtt
  * Visual variants for Card container component.
  */
 declare const cardVariants: (props?: ({
-    variant?: "default" | "interactive" | "outline" | "ghost" | "glass" | "metric" | "subtle" | null | undefined;
+    variant?: "default" | "outline" | "ghost" | "interactive" | "glass" | "metric" | "subtle" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface CardProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {
 }
@@ -425,7 +428,7 @@ declare const CommandInput: React.ForwardRefExoticComponent<Omit<Omit<Pick<Pick<
     ref?: React.Ref<HTMLInputElement>;
 } & {
     asChild?: boolean;
-}, "key" | "asChild" | keyof React.InputHTMLAttributes<HTMLInputElement>>, "value" | "onChange" | "type"> & {
+}, "key" | "asChild" | keyof React.InputHTMLAttributes<HTMLInputElement>>, "onChange" | "value" | "type"> & {
     value?: string;
     onValueChange?: (search: string) => void;
 } & React.RefAttributes<HTMLInputElement>, "ref"> & React.RefAttributes<HTMLInputElement>>;
@@ -469,7 +472,7 @@ declare const CommandItem: React.ForwardRefExoticComponent<Omit<{
     ref?: React.Ref<HTMLDivElement>;
 } & {
     asChild?: boolean;
-}, "key" | keyof React.HTMLAttributes<HTMLDivElement> | "asChild">, "value" | "onSelect" | "disabled"> & {
+}, "key" | keyof React.HTMLAttributes<HTMLDivElement> | "asChild">, "onSelect" | "disabled" | "value"> & {
     disabled?: boolean;
     onSelect?: (value: string) => void;
     value?: string;
@@ -1160,9 +1163,9 @@ interface PageSectionProps extends React__default.HTMLAttributes<HTMLDivElement>
 declare function PageSection({ title, action, className, children, ...props }: PageSectionProps): react_jsx_runtime.JSX.Element;
 
 /** Classes shared by route tabs and the Radix tabs in `ui/tabs.tsx`, so both look the same. */
-declare const tabListClass = "flex w-full items-end gap-1 border-b border-ink/10 overflow-x-auto";
+declare const tabListClass = "flex w-full items-end gap-6 border-b border-line overflow-x-auto";
 declare const tabTriggerClass: string;
-declare const tabActiveClass = "text-ink font-semibold border-brand-sky bg-brand-sky/[0.08]";
+declare const tabActiveClass = "text-text font-semibold border-brand-sky";
 interface RouteTab {
     label: string;
     to: string;

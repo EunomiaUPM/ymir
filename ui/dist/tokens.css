@@ -3,7 +3,8 @@
   --sidebar-width: 14rem;
 
   /* Brand + surface tokens consumed by tailwind-preset.cjs as rgb channels */
-  --c-text: 27 26 39;
+  --c-text: 17 16 30;
+  --c-text-muted: 74 72 94;
   --c-ink: 13 13 28;
   --c-paper: 255 255 255;
   --c-sunken: 222 229 241;
@@ -18,6 +19,16 @@
   --c-brand-black: 239 247 251;
   --c-ring: 157 213 242;
 
+  /* Elevation: page, box, raised strip inside a box, navigation; two line weights */
+  --c-surface-well: 226 230 239;
+  --c-surface-0: 239 242 248;
+  --c-surface-1: 255 255 255;
+  --c-surface-2: 244 246 251;
+  --c-surface-nav: 255 255 255;
+  --c-line: 205 211 224;
+  --c-line-strong: 168 177 197;
+  --c-shadow: 16 16 48;
+
   /* Primary accent ramp (default: Eunomia DS-Agent blue) */
   --c-primary: 45 59 152;
   --c-primary-950: 30 36 77;
@@ -31,16 +42,16 @@
   --c-primary-200: 198 215 247;
   --c-primary-100: 223 232 250;
   --c-primary-50: 241 245 253;
-  --c-base-main: 245 247 252;
+  --c-base-main: 239 242 248;
   --c-base-sidebar: 255 255 255;
-  --c-base-header: 233 238 247;
-  --c-background: 245 247 252;
+  --c-base-header: 239 242 248;
+  --c-background: 239 242 248;
   --c-background-800: 255 255 255;
   --c-background-600: 245 247 252;
   --c-background-400: 221 228 240;
   --c-background-300: 221 228 240;
   --c-background-200: 221 228 240;
-  --c-border: 221 227 236;
+  --c-border: 205 211 224;
 
   /* Text ramp: mirrored against the dark ramp so 50 stays the faintest ink */
   --c-foreground: 58 55 71;
@@ -51,12 +62,12 @@
   --c-foreground-600: 158 154 184;
   --c-foreground-500: 134 126 163;
   --c-foreground-400: 120 111 146;
-  --c-foreground-300: 82 77 101;
-  --c-foreground-200: 74 68 89;
+  --c-foreground-300: 62 58 82;
+  --c-foreground-200: 48 45 66;
   --c-foreground-100: 53 50 67;
   --c-foreground-50: 38 35 47;
 
-  --sb-track-color: #dfe5f0;
+  --sb-track-color: #eef1f7;
   --sb-thumb-color: #b3bcd0;
   --sb-thumb-hover-color: #8d98b1;
   --sb-thumb-border-color: #e7ecf5;
@@ -64,7 +75,7 @@
   --c-autofill-text: #1b1a27;
 
   /* shadcn/ui tokens */
-  --background: 220 33% 97%;
+  --background: 222 33% 95%;
   --foreground: 240 20% 13%;
   --card: 0 0% 100%;
   --card-foreground: 240 20% 13%;
@@ -75,21 +86,21 @@
   --secondary: 220 20% 92%;
   --secondary-foreground: 240 20% 13%;
   --muted: 220 20% 92%;
-  --muted-foreground: 240 8% 40%;
+  --muted-foreground: 240 9% 31%;
   --accent: 220 20% 92%;
   --accent-foreground: 240 20% 13%;
   --destructive: 0 72% 45%;
   --destructive-foreground: 0 0% 100%;
-  --border: 220 20% 86%;
-  --input: 220 20% 86%;
+  --border: 222 22% 84%;
+  --input: 222 18% 72%;
   --ring: 199 70% 45%;
   --chart-1: 220 70% 50%;
   --chart-2: 160 60% 45%;
   --chart-3: 30 80% 55%;
   --chart-4: 280 65% 60%;
   --chart-5: 340 75% 55%;
-  --radius: 0.5rem;
-  --sidebar-background: 0 0% 100%;
+  --radius: 0;
+  --sidebar-background: 220 33% 99%;
   --sidebar-foreground: 240 20% 20%;
   --sidebar-primary: 224.3 76.3% 48%;
   --sidebar-primary-foreground: 0 0% 100%;
@@ -103,6 +114,7 @@
   color-scheme: dark;
 
   --c-text: 241 241 246;
+  --c-text-muted: 160 158 188;
   --c-ink: 255 255 255;
   --c-paper: 0 0 0;
   --c-sunken: 0 0 0;
@@ -114,16 +126,24 @@
   --c-brand-snow: 239 247 251;
   --c-brand-sky: 157 213 242;
   --c-brand-black: 13 13 28;
-  --c-base-main: 9 9 27;
-  --c-base-sidebar: 25 25 48;
-  --c-base-header: 36 35 76;
-  --c-background: 9 9 27;
+  --c-surface-well: 13 13 30;
+  --c-surface-0: 8 8 20;
+  --c-surface-1: 20 20 42;
+  --c-surface-2: 28 28 56;
+  --c-surface-nav: 13 13 30;
+  --c-line: 44 44 74;
+  --c-line-strong: 66 66 104;
+  --c-shadow: 0 0 0;
+  --c-base-main: 8 8 20;
+  --c-base-sidebar: 13 13 30;
+  --c-base-header: 8 8 20;
+  --c-background: 8 8 20;
   --c-background-800: 7 7 13;
   --c-background-600: 9 9 27;
   --c-background-400: 46 51 86;
   --c-background-300: 46 51 86;
   --c-background-200: 46 51 86;
-  --c-border: 18 18 18;
+  --c-border: 44 44 74;
 
   --c-foreground: 211 210 224;
   --c-foreground-950: 53 50 67;
@@ -138,44 +158,44 @@
   --c-foreground-100: 241 241 246;
   --c-foreground-50: 248 248 250;
 
-  --sb-track-color: #292a3c;
+  --sb-track-color: #080814;
   --sb-thumb-color: #404b71;
   --sb-thumb-hover-color: hsl(226, 17%, 50%);
   --sb-thumb-border-color: #232e33;
   --c-autofill: #0d0d1e;
   --c-autofill-text: #f8fafc;
 
-  --background: 240 25% 7%;
+  --background: 240 43% 5%;
   --foreground: 0 0% 98%;
-  --card: 240 25% 9%;
+  --card: 240 35% 12%;
   --card-foreground: 0 0% 98%;
-  --popover: 240 25% 9%;
+  --popover: 240 33% 13%;
   --popover-foreground: 0 0% 98%;
   --primary: 224.3 76.3% 48%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 0 0% 14.9%;
+  --secondary: 240 33% 15%;
   --secondary-foreground: 0 0% 98%;
-  --muted: 0 0% 14.9%;
-  --muted-foreground: 0 0% 63.9%;
-  --accent: 0 0% 14.9%;
+  --muted: 240 33% 15%;
+  --muted-foreground: 240 12% 66%;
+  --accent: 240 33% 15%;
   --accent-foreground: 0 0% 98%;
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 0 0% 98%;
-  --border: 240 15% 15%;
-  --input: 240 15% 15%;
+  --border: 240 26% 21%;
+  --input: 240 23% 28%;
   --ring: 199 80% 78%;
   --chart-1: 220 70% 50%;
   --chart-2: 160 60% 45%;
   --chart-3: 30 80% 55%;
   --chart-4: 280 65% 60%;
   --chart-5: 340 75% 55%;
-  --sidebar-background: 240 25% 8%;
+  --sidebar-background: 240 40% 8%;
   --sidebar-foreground: 240 4.8% 95.9%;
   --sidebar-primary: 224.3 76.3% 48%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 240 3.7% 15.9%;
+  --sidebar-accent: 240 33% 15%;
   --sidebar-accent-foreground: 240 4.8% 95.9%;
-  --sidebar-border: 240 3.7% 15.9%;
+  --sidebar-border: 240 26% 21%;
   --sidebar-ring: 217.2 91.2% 59.8%;
 }
 

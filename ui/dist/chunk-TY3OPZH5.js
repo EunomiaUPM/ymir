@@ -1,6 +1,6 @@
 import {
   cn
-} from "./chunk-LDYPVTBN.js";
+} from "./chunk-C6ULAQ5R.js";
 
 // src/ui/popover.tsx
 import * as React from "react";
@@ -38,7 +38,7 @@ function SegmentedControl({
     {
       role: "radiogroup",
       "aria-label": ariaLabel,
-      className: cn("inline-flex rounded-lg border border-ink/10 bg-ink/[0.03] p-0.5", className),
+      className: cn("inline-flex h-8 rounded-sm border border-line-strong bg-surface-1 dark:bg-surface-0", className),
       children: options.map((o) => /* @__PURE__ */ jsx2(
         "button",
         {
@@ -48,8 +48,8 @@ function SegmentedControl({
           title: o.hint,
           onClick: () => onChange(o.value),
           className: cn(
-            "rounded-md px-3 py-1 text-sm transition-colors",
-            value === o.value ? "bg-background font-medium text-ink shadow-sm ring-1 ring-ink/10" : "text-ink/55 hover:text-ink"
+            "px-3 text-xs transition-colors [&:not(:first-child)]:border-l [&:not(:first-child)]:border-line",
+            value === o.value ? "bg-surface-2 font-semibold text-text" : "text-muted-foreground hover:text-text"
           ),
           children: o.label
         },
@@ -154,4 +154,4 @@ export {
   SheetTitle,
   SheetDescription
 };
-//# sourceMappingURL=chunk-UKGHEUUY.js.map
+//# sourceMappingURL=chunk-TY3OPZH5.js.map

@@ -12,7 +12,7 @@ import {
   WalletLayout,
   WalletOidc4vciView,
   WalletOidc4vpView
-} from "./chunk-X4X3RSGO.js";
+} from "./chunk-ZCQXJ5MN.js";
 import {
   Popover,
   PopoverAnchor,
@@ -29,7 +29,7 @@ import {
   SheetPortal,
   SheetTitle,
   SheetTrigger
-} from "./chunk-UKGHEUUY.js";
+} from "./chunk-TY3OPZH5.js";
 import {
   JsonTable,
   JsonViewer,
@@ -37,7 +37,7 @@ import {
   ThemeContext,
   ThemeContextProvider,
   useTheme
-} from "./chunk-VTWMQZBI.js";
+} from "./chunk-TVCAA7OF.js";
 import {
   ActivePathProvider,
   Badge,
@@ -100,7 +100,7 @@ import {
   useActivePath,
   useLink,
   useTableQueryParams
-} from "./chunk-CZL7FYB6.js";
+} from "./chunk-VYPBO6ED.js";
 import {
   Identifier,
   cn,
@@ -113,7 +113,7 @@ import {
   grantBadgeState,
   mergeStateAndAttribute,
   pathIdParams
-} from "./chunk-LDYPVTBN.js";
+} from "./chunk-C6ULAQ5R.js";
 
 // src/assets/eunomia_logo_lg_light.svg
 var eunomia_logo_lg_light_default = 'data:image/svg+xml,<?xml version="1.0" encoding="UTF-8"?>%0A<svg id="Capa_2" data-name="Capa 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 519.73 125.84">%0A  <defs>%0A    <style>%0A      .cls-1 {%0A        fill: %23eef4f8;%0A      }%0A%0A      .cls-2 {%0A        fill: %239dd5f2;%0A      }%0A    </style>%0A  </defs>%0A  <g id="Capa_1-2" data-name="Capa 1">%0A    <g>%0A      <g>%0A        <g>%0A          <path class="cls-1" d="m133.52,40.77c0-4.72.67-8.84,2-12.36,1.34-3.52,3.1-6.45,5.31-8.77,2.2-2.32,4.74-4.07,7.61-5.23,2.87-1.16,5.81-1.74,8.81-1.74,7.01,0,12.38,2.24,16.12,6.72,3.74,4.48,5.61,11.3,5.61,20.47v1.59c0,.65-.03,1.25-.1,1.8h-35.64c.4,5.54,1.97,9.74,4.7,12.62,2.74,2.87,7.01,4.31,12.81,4.31,3.27,0,6.02-.29,8.26-.87,2.24-.58,3.92-1.14,5.06-1.69l1.3,8c-1.14.61-3.12,1.27-5.96,1.95-2.84.68-6.06,1.03-9.66,1.03-4.54,0-8.46-.7-11.76-2.1-3.3-1.4-6.02-3.33-8.16-5.8-2.14-2.46-3.72-5.38-4.75-8.77-1.04-3.39-1.55-7.09-1.55-11.13Zm35.74-5.23c.07-4.31-.99-7.85-3.15-10.62-2.17-2.77-5.16-4.15-8.96-4.15-2.14,0-4.02.43-5.66,1.28-1.64.86-3.02,1.97-4.16,3.33-1.14,1.37-2.02,2.94-2.65,4.72-.64,1.78-1.05,3.59-1.25,5.44h25.83Z"/>%0A          <path class="cls-1" d="m233.83,65.8c-2.14.55-4.95,1.13-8.46,1.74-3.5.62-7.56.92-12.16.92-4,0-7.38-.6-10.11-1.8-2.74-1.19-4.94-2.89-6.61-5.08-1.67-2.19-2.87-4.77-3.61-7.74-.73-2.98-1.1-6.28-1.1-9.9V14h9.31v27.9c0,6.5,1,11.15,3,13.95,2,2.81,5.37,4.21,10.11,4.21,1,0,2.03-.03,3.1-.1,1.06-.07,2.07-.15,3-.26.93-.1,1.78-.21,2.55-.31.77-.1,1.32-.22,1.65-.36V14h9.31v51.81Z"/>%0A          <path class="cls-1" d="m249.85,15.54c2.13-.55,4.97-1.13,8.51-1.74,3.54-.62,7.61-.92,12.21-.92,4.14,0,7.57.6,10.31,1.79,2.74,1.2,4.92,2.87,6.56,5.03,1.63,2.15,2.78,4.74,3.45,7.74.67,3.01,1,6.33,1,9.95v29.95h-9.31v-27.9c0-3.28-.22-6.08-.65-8.41-.44-2.32-1.15-4.2-2.15-5.64-1-1.44-2.34-2.48-4.01-3.13-1.67-.65-3.74-.97-6.21-.97-1,0-2.04.03-3.1.1-1.07.07-2.09.15-3.05.26-.97.1-1.84.22-2.6.36s-1.32.24-1.65.31v45.03h-9.31V15.54Z"/>%0A          <path class="cls-1" d="m321.23,64.16l-13.05-13.48c-6.63-6.91-6.53-13.59,0-20.39l13.05-13.48c6.63-6.91,13.37-6.8,20,0l13.16,13.48c6.53,6.69,6.63,13.59,0,20.39l-13.16,13.48c-6.63,6.8-13.37,6.91-20,0Zm14.01-40.67c-2.67-2.74-5.35-2.74-8.02,0l-12.52,12.94c-2.67,2.74-2.67,5.37,0,8.11l12.52,12.94c2.67,2.74,5.35,2.74,8.02,0l12.62-12.94c2.57-2.63,2.57-5.48,0-8.11l-12.62-12.94Z"/>%0A          <path class="cls-1" d="m435.67,13.79c-3.54-.62-7.61-.92-12.21-.92-4.14,0-7.57.6-10.31,1.79-2.64,1.16-4.76,2.77-6.38,4.82-1.62-2.05-3.73-3.66-6.38-4.82-2.74-1.19-6.17-1.79-10.31-1.79-4.6,0-8.68.31-12.21.92-3.54.61-6.37,1.2-8.51,1.74v51.81h9.31V22.31c.33-.07.88-.17,1.65-.31s1.63-.26,2.6-.36c.97-.1,1.98-.19,3.05-.26,1.07-.07,2.1-.1,3.1-.1,2.47,0,4.54.33,6.21.97,1.67.65,3,1.69,4.01,3.13,1,1.44,1.72,3.32,2.15,5.64.43,2.33.65,5.13.65,8.41v27.9h9.35v-27.9c0-3.28.22-6.08.65-8.41.44-2.32,1.15-4.2,2.15-5.64,1-1.44,2.34-2.48,4.01-3.13,1.67-.65,3.74-.97,6.21-.97,1,0,2.04.03,3.1.1,1.07.07,2.09.15,3.05.26.97.1,1.84.22,2.6.36s1.32.24,1.65.31v45.03h9.31V15.54c-2.13-.55-4.97-1.13-8.51-1.74Z"/>%0A          <path class="cls-1" d="m466.88,67.34h-9.31V23.54c0-5.27,4.17-9.54,9.31-9.54h0v53.34Z"/>%0A          <path class="cls-1" d="m499.71,12.66c3.74,0,6.89.5,9.46,1.49,2.57.99,4.64,2.39,6.21,4.21,1.57,1.81,2.69,3.97,3.35,6.46.67,2.5,1,5.25,1,8.26v33.34c-.8.14-1.92.33-3.35.57-1.44.24-3.05.46-4.85.67-1.8.2-3.75.39-5.86.57-2.1.17-4.19.26-6.26.26-2.94,0-5.64-.31-8.11-.92-2.47-.61-4.6-1.59-6.41-2.92-1.8-1.33-3.2-3.09-4.21-5.28-1-2.19-1.5-4.82-1.5-7.9s.58-5.47,1.75-7.59c1.17-2.12,2.75-3.83,4.75-5.13,2-1.3,4.34-2.26,7.01-2.87,2.67-.61,5.47-.92,8.41-.92.93,0,1.9.05,2.9.15,1,.1,1.95.24,2.85.41.9.17,1.68.33,2.35.46.67.14,1.13.24,1.4.31v-2.67c0-1.57-.17-3.13-.5-4.67-.34-1.54-.94-2.9-1.8-4.1-.87-1.2-2.05-2.15-3.55-2.87-1.5-.72-3.45-1.08-5.86-1.08-3.07,0-5.76.22-8.06.67-2.3.45-4.02.91-5.16,1.38l-1.1-7.9c1.2-.55,3.2-1.08,6.01-1.59,2.8-.51,5.84-.77,9.11-.77Zm.8,47.8c2.2,0,4.16-.05,5.86-.15,1.7-.1,3.12-.29,4.26-.56v-15.9c-.67-.34-1.75-.63-3.25-.87-1.5-.24-3.32-.36-5.46-.36-1.4,0-2.89.1-4.45.31-1.57.21-3,.63-4.31,1.28-1.3.65-2.39,1.54-3.25,2.67-.87,1.13-1.3,2.62-1.3,4.46,0,3.42,1.07,5.8,3.2,7.13,2.13,1.34,5.04,2,8.71,2Z"/>%0A        </g>%0A        <g>%0A          <path class="cls-1" d="m142.26,112.96c-1.47,0-2.84-.28-4.1-.84-1.26-.56-2.38-1.34-3.36-2.34l1.76-2.13c.75.77,1.63,1.37,2.64,1.8,1.01.44,2.05.66,3.12.66,1.28,0,2.27-.29,2.96-.87.69-.58,1.04-1.34,1.04-2.28,0-.66-.14-1.19-.43-1.59-.29-.4-.69-.74-1.2-1.02-.51-.27-1.09-.55-1.73-.84l-2.94-1.31c-.68-.31-1.35-.7-2-1.18-.65-.48-1.19-1.08-1.62-1.8-.43-.72-.64-1.61-.64-2.66,0-1.11.29-2.11.88-3,.59-.89,1.39-1.58,2.42-2.1s2.21-.77,3.55-.77c1.26,0,2.43.24,3.52.72,1.09.48,2.02,1.11,2.78,1.9l-1.7,2.13c-.66-.59-1.38-1.05-2.16-1.39-.78-.34-1.6-.51-2.45-.51-1.09,0-1.96.25-2.62.75s-.99,1.19-.99,2.07c0,.63.17,1.15.5,1.54s.76.72,1.3.98c.53.26,1.08.52,1.63.79l2.91,1.28c.83.35,1.57.77,2.21,1.26s1.14,1.1,1.5,1.82c.36.72.54,1.61.54,2.66,0,1.16-.29,2.21-.86,3.17-.58.95-1.41,1.71-2.51,2.26-1.1.56-2.42.84-3.95.84Z"/>%0A          <path class="cls-1" d="m159.79,112.96c-1.45,0-2.75-.33-3.9-1-1.15-.67-2.06-1.62-2.74-2.87-.67-1.25-1.01-2.75-1.01-4.53s.34-3.25,1.02-4.51c.68-1.26,1.57-2.22,2.66-2.9,1.09-.68,2.24-1.02,3.46-1.02,1.39,0,2.55.32,3.49.97.94.64,1.65,1.53,2.13,2.66.48,1.13.72,2.44.72,3.95,0,.31-.01.61-.03.92-.02.31-.06.6-.13.89h-11.01v-2.53h8.35c0-1.36-.29-2.4-.86-3.13s-1.44-1.1-2.59-1.1c-.66,0-1.3.18-1.92.54-.62.36-1.13.96-1.54,1.8-.41.84-.61,1.98-.61,3.43,0,1.31.22,2.39.67,3.25.45.85,1.04,1.49,1.79,1.92.75.43,1.55.64,2.4.64.73,0,1.4-.1,2.03-.31.63-.21,1.21-.49,1.74-.84l1.12,2.1c-.7.5-1.5.91-2.38,1.21-.89.31-1.84.46-2.86.46Z"/>%0A          <path class="cls-1" d="m175.7,112.96c-1.43,0-2.71-.33-3.84-1-1.13-.67-2.03-1.62-2.69-2.87-.66-1.25-.99-2.75-.99-4.53s.36-3.28,1.07-4.54c.71-1.26,1.66-2.22,2.83-2.89,1.17-.67,2.43-1,3.78-1,1.02,0,1.91.17,2.66.52.75.35,1.4.79,1.95,1.31l-1.54,2.03c-.36-.35-.78-.63-1.26-.85-.48-.22-1.03-.33-1.65-.33-.88,0-1.65.24-2.34.72-.68.48-1.23,1.15-1.63,2-.41.85-.61,1.86-.61,3.02s.19,2.16.58,3.02c.38.85.92,1.52,1.6,2,.68.48,1.47.72,2.37.72.66,0,1.28-.13,1.86-.39s1.09-.6,1.54-1.02l1.34,2c-.66.63-1.42,1.14-2.27,1.51-.85.37-1.77.56-2.75.56Z"/>%0A          <path class="cls-1" d="m188.56,112.96c-1.64,0-2.85-.55-3.62-1.64-.77-1.09-1.15-2.66-1.15-4.69v-10.1h3.17v9.71c0,1.4.21,2.4.62,3s1.09.9,2.03.9c.75,0,1.4-.19,1.97-.57.56-.38,1.19-1,1.87-1.85v-11.18h3.17v16.04h-2.62l-.26-2.43h-.06c-.7.85-1.47,1.54-2.29,2.05s-1.77.77-2.83.77Z"/>%0A          <path class="cls-1" d="m201.58,112.56v-16.04h2.59l.26,2.89h.1c.53-1.03,1.19-1.83,1.97-2.41.78-.58,1.6-.87,2.48-.87.36,0,.68.03.94.08.27.05.52.14.75.25l-.64,2.79c-.23-.07-.46-.12-.67-.15-.21-.03-.48-.05-.8-.05-.64,0-1.31.26-2.02.77s-1.3,1.42-1.79,2.71v10.03h-3.17Z"/>%0A          <path class="cls-1" d="m219.31,112.96c-1.45,0-2.75-.33-3.9-1-1.15-.67-2.06-1.62-2.74-2.87-.67-1.25-1.01-2.75-1.01-4.53s.34-3.25,1.02-4.51c.68-1.26,1.57-2.22,2.66-2.9,1.09-.68,2.24-1.02,3.46-1.02,1.39,0,2.55.32,3.49.97.94.64,1.65,1.53,2.13,2.66.48,1.13.72,2.44.72,3.95,0,.31-.01.61-.03.92-.02.31-.06.6-.13.89h-11.01v-2.53h8.35c0-1.36-.29-2.4-.86-3.13s-1.44-1.1-2.59-1.1c-.66,0-1.3.18-1.92.54-.62.36-1.13.96-1.54,1.8-.41.84-.61,1.98-.61,3.43,0,1.31.22,2.39.67,3.25.45.85,1.04,1.49,1.79,1.92.75.43,1.55.64,2.4.64.73,0,1.4-.1,2.03-.31.63-.21,1.21-.49,1.74-.84l1.12,2.1c-.7.5-1.5.91-2.38,1.21-.89.31-1.84.46-2.86.46Z"/>%0A          <path class="cls-1" d="m235.47,112.56v-21.48h5.44c2.13,0,3.95.4,5.44,1.21,1.49.81,2.63,2.01,3.42,3.59.79,1.58,1.18,3.54,1.18,5.85s-.39,4.28-1.17,5.89c-.78,1.61-1.9,2.83-3.38,3.67-1.47.84-3.25,1.26-5.34,1.26h-5.6Zm3.2-2.66h2.02c1.51,0,2.79-.31,3.84-.93,1.04-.62,1.83-1.54,2.35-2.74.52-1.2.78-2.7.78-4.49s-.26-3.28-.78-4.46c-.52-1.18-1.31-2.07-2.35-2.66-1.05-.59-2.33-.88-3.84-.88h-2.02v16.17Z"/>%0A          <path class="cls-1" d="m258.74,112.96c-.9,0-1.69-.19-2.38-.56-.69-.37-1.24-.91-1.63-1.61-.4-.7-.59-1.52-.59-2.46,0-1.81.75-3.18,2.26-4.1,1.5-.92,3.89-1.56,7.15-1.93,0-.59-.09-1.15-.27-1.69-.18-.54-.5-.96-.94-1.28-.45-.32-1.06-.48-1.82-.48-.83,0-1.63.15-2.38.46-.76.31-1.48.68-2.16,1.12l-1.18-2.23c.53-.35,1.13-.68,1.79-1,.66-.32,1.37-.57,2.13-.77.76-.2,1.55-.29,2.38-.29,1.28,0,2.34.27,3.17.82.83.55,1.45,1.32,1.86,2.33.4,1,.61,2.22.61,3.64v9.64h-2.62l-.22-1.84h-.13c-.73.61-1.5,1.14-2.32,1.57-.82.44-1.71.66-2.67.66Zm.96-2.66c.68,0,1.33-.16,1.94-.48.61-.32,1.24-.78,1.9-1.39v-3.84c-1.58.2-2.83.45-3.76.77-.93.32-1.59.7-1.98,1.15-.4.45-.59.98-.59,1.59,0,.79.24,1.35.72,1.69s1.07.51,1.78.51Z"/>%0A          <path class="cls-1" d="m276.11,112.89c-1.75,0-2.98-.52-3.68-1.56-.7-1.04-1.06-2.39-1.06-4.05v-8.13h-2.27v-2.46l2.43-.16.38-5.08h2.66v5.08h4.1v2.62h-4.1v8.17c0,.96.18,1.69.53,2.2s.94.75,1.78.75c.28,0,.56-.03.85-.08s.57-.15.85-.28l.61,2.26c-.41.22-.88.39-1.41.52-.53.13-1.09.2-1.66.2Z"/>%0A          <path class="cls-1" d="m285.1,112.96c-.9,0-1.69-.19-2.38-.56-.69-.37-1.24-.91-1.63-1.61-.4-.7-.59-1.52-.59-2.46,0-1.81.75-3.18,2.26-4.1,1.5-.92,3.89-1.56,7.15-1.93,0-.59-.09-1.15-.27-1.69-.18-.54-.5-.96-.94-1.28-.45-.32-1.06-.48-1.82-.48-.83,0-1.63.15-2.38.46-.76.31-1.48.68-2.16,1.12l-1.18-2.23c.53-.35,1.13-.68,1.79-1,.66-.32,1.37-.57,2.13-.77.76-.2,1.55-.29,2.38-.29,1.28,0,2.34.27,3.17.82.83.55,1.45,1.32,1.86,2.33.4,1,.61,2.22.61,3.64v9.64h-2.62l-.22-1.84h-.13c-.73.61-1.5,1.14-2.32,1.57-.82.44-1.71.66-2.67.66Zm.96-2.66c.68,0,1.33-.16,1.94-.48.61-.32,1.24-.78,1.9-1.39v-3.84c-1.58.2-2.83.45-3.76.77-.93.32-1.59.7-1.98,1.15-.4.45-.59.98-.59,1.59,0,.79.24,1.35.72,1.69s1.07.51,1.78.51Z"/>%0A          <path class="cls-1" d="m310.38,112.96c-1.47,0-2.84-.28-4.1-.84-1.26-.56-2.38-1.34-3.36-2.34l1.76-2.13c.75.77,1.63,1.37,2.64,1.8,1.01.44,2.05.66,3.12.66,1.28,0,2.27-.29,2.96-.87.69-.58,1.04-1.34,1.04-2.28,0-.66-.14-1.19-.43-1.59-.29-.4-.69-.74-1.2-1.02-.51-.27-1.09-.55-1.73-.84l-2.94-1.31c-.68-.31-1.35-.7-2-1.18-.65-.48-1.19-1.08-1.62-1.8-.43-.72-.64-1.61-.64-2.66,0-1.11.29-2.11.88-3,.59-.89,1.39-1.58,2.42-2.1s2.21-.77,3.55-.77c1.26,0,2.43.24,3.52.72,1.09.48,2.02,1.11,2.78,1.9l-1.7,2.13c-.66-.59-1.38-1.05-2.16-1.39-.78-.34-1.6-.51-2.45-.51-1.09,0-1.96.25-2.62.75s-.99,1.19-.99,2.07c0,.63.17,1.15.5,1.54s.76.72,1.3.98c.53.26,1.08.52,1.63.79l2.91,1.28c.83.35,1.57.77,2.21,1.26s1.14,1.1,1.5,1.82c.36.72.54,1.61.54,2.66,0,1.16-.29,2.21-.86,3.17-.58.95-1.41,1.71-2.51,2.26-1.1.56-2.42.84-3.95.84Z"/>%0A          <path class="cls-1" d="m321.39,119.12v-22.59h2.59l.26,1.8h.1c.68-.61,1.44-1.13,2.27-1.56.83-.43,1.69-.64,2.56-.64,1.32,0,2.44.34,3.36,1.02.92.68,1.62,1.63,2.1,2.85.48,1.22.72,2.66.72,4.3,0,1.84-.32,3.4-.94,4.69-.63,1.29-1.46,2.27-2.48,2.95s-2.12,1.02-3.3,1.02c-.68,0-1.38-.16-2.1-.48s-1.4-.76-2.06-1.33l.1,2.72v5.25h-3.17Zm6.62-8.85c.77,0,1.46-.23,2.08-.69.62-.46,1.1-1.13,1.46-2.02.35-.88.53-1.96.53-3.23,0-1.12-.13-2.08-.38-2.9-.26-.82-.66-1.45-1.22-1.9-.56-.45-1.27-.67-2.14-.67-.6,0-1.21.16-1.82.49-.62.33-1.27.82-1.95,1.48v7.94c.62.55,1.23.93,1.84,1.16s1.15.34,1.62.34Z"/>%0A          <path class="cls-1" d="m342.54,112.96c-.9,0-1.69-.19-2.38-.56-.69-.37-1.24-.91-1.63-1.61-.4-.7-.59-1.52-.59-2.46,0-1.81.75-3.18,2.26-4.1,1.5-.92,3.89-1.56,7.15-1.93,0-.59-.09-1.15-.27-1.69-.18-.54-.5-.96-.94-1.28-.45-.32-1.06-.48-1.82-.48-.83,0-1.63.15-2.38.46-.76.31-1.48.68-2.16,1.12l-1.18-2.23c.53-.35,1.13-.68,1.79-1,.66-.32,1.37-.57,2.13-.77.76-.2,1.55-.29,2.38-.29,1.28,0,2.34.27,3.17.82.83.55,1.45,1.32,1.86,2.33.4,1,.61,2.22.61,3.64v9.64h-2.62l-.22-1.84h-.13c-.73.61-1.5,1.14-2.32,1.57-.82.44-1.71.66-2.67.66Zm.96-2.66c.68,0,1.33-.16,1.94-.48.61-.32,1.24-.78,1.9-1.39v-3.84c-1.58.2-2.83.45-3.76.77-.93.32-1.59.7-1.98,1.15-.4.45-.59.98-.59,1.59,0,.79.24,1.35.72,1.69s1.07.51,1.78.51Z"/>%0A          <path class="cls-1" d="m361.58,112.96c-1.43,0-2.71-.33-3.84-1-1.13-.67-2.03-1.62-2.69-2.87-.66-1.25-.99-2.75-.99-4.53s.36-3.28,1.07-4.54c.71-1.26,1.66-2.22,2.83-2.89,1.17-.67,2.43-1,3.78-1,1.02,0,1.91.17,2.66.52.75.35,1.4.79,1.95,1.31l-1.54,2.03c-.36-.35-.78-.63-1.26-.85-.48-.22-1.03-.33-1.65-.33-.88,0-1.65.24-2.34.72-.68.48-1.23,1.15-1.63,2-.41.85-.61,1.86-.61,3.02s.19,2.16.58,3.02c.38.85.92,1.52,1.6,2,.68.48,1.47.72,2.37.72.66,0,1.28-.13,1.86-.39s1.09-.6,1.54-1.02l1.34,2c-.66.63-1.42,1.14-2.27,1.51-.85.37-1.77.56-2.75.56Z"/>%0A          <path class="cls-1" d="m375.66,112.96c-1.45,0-2.75-.33-3.9-1-1.15-.67-2.06-1.62-2.74-2.87-.67-1.25-1.01-2.75-1.01-4.53s.34-3.25,1.02-4.51c.68-1.26,1.57-2.22,2.66-2.9,1.09-.68,2.24-1.02,3.46-1.02,1.39,0,2.55.32,3.49.97.94.64,1.65,1.53,2.13,2.66.48,1.13.72,2.44.72,3.95,0,.31-.01.61-.03.92-.02.31-.06.6-.13.89h-11.01v-2.53h8.35c0-1.36-.29-2.4-.86-3.13s-1.44-1.1-2.59-1.1c-.66,0-1.3.18-1.92.54-.62.36-1.13.96-1.54,1.8-.41.84-.61,1.98-.61,3.43,0,1.31.22,2.39.67,3.25.45.85,1.04,1.49,1.79,1.92.75.43,1.55.64,2.4.64.73,0,1.4-.1,2.03-.31.63-.21,1.21-.49,1.74-.84l1.12,2.1c-.7.5-1.5.91-2.38,1.21-.89.31-1.84.46-2.86.46Z"/>%0A          <path class="cls-1" d="m389.39,112.96c-1.13,0-2.21-.2-3.23-.61-1.02-.4-1.91-.98-2.66-1.72l1.41-1.87c.7.57,1.42,1,2.14,1.28.73.29,1.54.43,2.43.43s1.64-.21,2.1-.64c.46-.43.69-.95.69-1.56,0-.48-.17-.89-.5-1.23-.33-.34-.75-.62-1.26-.85-.51-.23-1.06-.45-1.63-.67-.77-.28-1.5-.63-2.19-1.03-.69-.4-1.25-.9-1.68-1.49s-.64-1.31-.64-2.16c0-1.36.5-2.48,1.49-3.36.99-.89,2.35-1.33,4.08-1.33,1,0,1.94.17,2.8.52.86.35,1.6.8,2.22,1.34l-1.41,1.87c-.55-.39-1.12-.7-1.7-.92s-1.21-.33-1.89-.33c-.88,0-1.53.2-1.95.61-.43.41-.64.88-.64,1.43,0,.44.13.8.4,1.1.27.29.64.55,1.12.77s1.05.45,1.71.69c.81.28,1.57.62,2.29,1.02.71.39,1.29.9,1.73,1.51.44.61.66,1.39.66,2.33s-.22,1.72-.67,2.46-1.11,1.33-1.98,1.77c-.88.44-1.95.66-3.23.66Z"/>%0A        </g>%0A      </g>%0A      <g>%0A        <path class="cls-1" d="m80.5,23.24v19.37l-7.29-7.47c-.59-.6-1.22-1.15-1.8-1.71v-9.41c0-9.27-5.35-14.8-14.36-14.8h-15.89c-9.23,0-14.49,5.44-14.49,14.94v8.99c-.68.65-1.35,1.34-2.02,2.08l-6.98,7.19-.05-19c-.09-7.93,1.75-13.88,5.45-17.66C26.76,1.94,32.61,0,40.44,0h17.33c15.53,0,22.73,7.38,22.73,23.24Z"/>%0A        <path class="cls-1" d="m89.93,58.97l-25.02-25.69c-5.49-5.49-10.85-8.3-16.02-8.3s-10.35,2.72-15.62,8.07l-.32.32-.18.14-16.16,16.74-8.42,8.67c-10.94,11.39-10.94,21.54-.05,32.93l24.66,25.5c5.4,5.63,10.8,8.49,16.02,8.49s10.71-2.86,16.25-8.53l24.84-25.46c5.45-5.58,8.19-11.11,8.19-16.51-.04-5.35-2.79-10.84-8.19-16.37Zm-6.89,26.84l-23.85,24.4c-3.24,3.32-6.66,5.03-10.26,5.03s-7.02-1.71-10.26-5.03l-23.63-24.4c-3.24-3.32-4.91-6.83-4.91-10.38s1.67-7.1,4.91-10.42l23.63-24.44c3.24-3.32,6.71-5.03,10.26-5.03s7.02,1.71,10.31,5.03l23.76,24.4c3.15,3.23,4.77,6.73,4.77,10.38.05,3.74-1.57,7.24-4.72,10.47Z"/>%0A        <path class="cls-2" d="m58.14,77.58l13.03-7.49v-.04s-5.31-8.61-5.31-8.61l-6.28,4.6-4.98,3.61c.41-1.23.53-2.59.24-3.96l-2.92-15.04-.05-.03-9.6,2.53,2.31,7.56,2.24,7.36c-1.14-1.18-2.64-1.99-4.35-2.16l-14.84-1.81-.61,10.2,7.68.07,7.36.1c-1.4.75-2.58,1.94-3.26,3.53l-6.22,13.93,9.22,3.77,2.46-7.48,2.4-7.25c.25,1.62,1,3.18,2.28,4.36l11,10.4,6.34-7.86-6.2-4.71-6.02-4.62c1.38.1,2.81-.21,4.1-.99Z"/>%0A      </g>%0A    </g>%0A  </g>%0A</svg>';
@@ -202,7 +202,7 @@ var AccordionItem = React2.forwardRef(({ className, ...props }, ref) => /* @__PU
   AccordionPrimitive.Item,
   {
     ref,
-    className: cn("  text-ink/80 rounded-md", className),
+    className: cn("  text-foreground-300 rounded-md", className),
     ...props
   }
 ));
@@ -212,7 +212,7 @@ var AccordionTrigger = React2.forwardRef(({ className, children, ...props }, ref
   {
     ref,
     className: cn(
-      "h-9 px-4 rounded-t-md font-bold flex flex-1 items-center justify-between py-1 text-sm font-medium transition-all text-left text-ink/70 [&[data-state=open]>svg]:rotate-180",
+      "h-9 px-4 rounded-t-md font-bold flex flex-1 items-center justify-between py-1 text-sm font-medium transition-all text-left text-foreground-300 [&[data-state=open]>svg]:rotate-180",
       className
     ),
     ...props,
@@ -566,15 +566,15 @@ var BubbleBackground = React4.forwardRef(function BubbleBackground2({
 import * as React5 from "react";
 import { cva } from "class-variance-authority";
 import { jsx as jsx6 } from "react/jsx-runtime";
-var cardVariants = cva("rounded-xl text-card-foreground transition-all duration-200", {
+var cardVariants = cva("rounded-lg text-card-foreground", {
   variants: {
     variant: {
-      default: "border border-ink/10 bg-card/60 backdrop-blur-sm shadow-sm",
-      interactive: "border border-ink/10 bg-card/60 backdrop-blur-sm shadow-sm hover:border-ink/20 hover:bg-card/90 hover:shadow-md cursor-pointer",
-      glass: "border border-ink/15 bg-background-600/40 backdrop-blur-md shadow-lg",
-      metric: "border border-ink/10 bg-gradient-to-br from-card/80 to-background-800/80 shadow-sm relative overflow-hidden",
-      outline: "border border-ink/15 bg-transparent",
-      subtle: "border border-ink/5 bg-background-200/10",
+      default: "border border-line bg-surface-1 shadow-sm",
+      interactive: "border border-line bg-surface-1 shadow-sm transition-colors hover:border-line-strong cursor-pointer",
+      glass: "border border-line bg-surface-1 shadow-sm",
+      metric: "border border-line bg-surface-1 shadow-sm",
+      outline: "border border-line bg-transparent",
+      subtle: "border border-line bg-surface-2",
       ghost: "border-transparent bg-transparent"
     }
   },
@@ -600,7 +600,7 @@ var CardHeader = React5.forwardRef(
     {
       ref,
       "data-slot": "card-header",
-      className: cn("flex flex-col space-y-1.5 p-5", className),
+      className: cn("flex flex-col gap-1 p-4", className),
       ...props
     }
   )
@@ -613,7 +613,7 @@ var CardTitle = React5.forwardRef(
       ref,
       "data-slot": "card-title",
       className: cn(
-        "font-semibold text-foreground leading-tight tracking-tight text-base sm:text-lg",
+        "text-sm font-semibold text-text",
         className
       ),
       ...props
@@ -626,13 +626,13 @@ var CardDescription = React5.forwardRef(({ className, ...props }, ref) => /* @__
   {
     ref,
     "data-slot": "card-description",
-    className: cn("text-xs sm:text-sm text-muted-foreground leading-relaxed", className),
+    className: cn("text-xs text-muted-foreground", className),
     ...props
   }
 ));
 CardDescription.displayName = "CardDescription";
 var CardContent = React5.forwardRef(
-  ({ className, ...props }, ref) => /* @__PURE__ */ jsx6("div", { ref, "data-slot": "card-content", className: cn("p-5 pt-0", className), ...props })
+  ({ className, ...props }, ref) => /* @__PURE__ */ jsx6("div", { ref, "data-slot": "card-content", className: cn("p-4 pt-0", className), ...props })
 );
 CardContent.displayName = "CardContent";
 var CardFooter = React5.forwardRef(
@@ -641,7 +641,7 @@ var CardFooter = React5.forwardRef(
     {
       ref,
       "data-slot": "card-footer",
-      className: cn("flex items-center p-5 pt-0 border-t border-ink/5 mt-auto", className),
+      className: cn("mt-auto flex items-center border-t border-line px-4 py-3", className),
       ...props
     }
   )
@@ -982,7 +982,7 @@ function DrawerOverlay({
     {
       "data-slot": "drawer-overlay",
       className: cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-sunken/50",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/60",
         className
       ),
       ...props
@@ -1024,7 +1024,7 @@ function DrawerHeader({ className, ...props }) {
       "data-slot": "drawer-header",
       className: cn(
         "flex flex-col gap-0.5 p-4 bg-brand-black/70 backdrop-blur-sm group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:gap-1.5 md:text-left",
-        "group-data-[vaul-drawer-direction=right]/drawer-content:sticky top-0 left-0",
+        "bg-background group-data-[vaul-drawer-direction=right]/drawer-content:sticky top-0 left-0",
         className
       ),
       ...props
@@ -1051,7 +1051,7 @@ function DrawerFooter({ className, ...props }) {
       "data-slot": "drawer-footer",
       className: cn(
         "mt-auto flex flex-col gap-2 p-6 pt-4 bg-brand-black/70 backdrop-blur-sm [&>*>*]:flex [&>*>*]:items-start border-t border-t-stroke",
-        "group-data-[vaul-drawer-direction=right]/drawer-content:sticky bottom-0 left-0 ",
+        "bg-background group-data-[vaul-drawer-direction=right]/drawer-content:sticky bottom-0 left-0",
         className
       ),
       ...props
@@ -1098,7 +1098,7 @@ var DropdownMenuSubTrigger = React8.forwardRef(({ className, inset, children, ..
   {
     ref,
     className: cn(
-      "flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-ink/10 data-[state=open]:bg-ink/10 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+      "flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-surface-2 data-[state=open]:bg-surface-2 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
       inset && "pl-8",
       className
     ),
@@ -1115,7 +1115,7 @@ var DropdownMenuSubContent = React8.forwardRef(({ className, ...props }, ref) =>
   {
     ref,
     className: cn(
-      "z-50 min-w-[8rem] overflow-hidden rounded-md border border-ink/15 bg-popover p-1 text-popover-foreground shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+      "z-50 min-w-[8rem] overflow-hidden rounded-md border border-line bg-popover p-1 text-popover-foreground shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
       className
     ),
     ...props
@@ -1128,7 +1128,7 @@ var DropdownMenuContent = React8.forwardRef(({ className, sideOffset = 4, ...pro
     ref,
     sideOffset,
     className: cn(
-      "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-md border border-ink/15 bg-popover p-1 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+      "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-md border border-line bg-popover p-1 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
       className
     ),
     ...props
@@ -1140,7 +1140,7 @@ var DropdownMenuItem = React8.forwardRef(({ className, inset, ...props }, ref) =
   {
     ref,
     className: cn(
-      "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-ink/10 focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0",
+      "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-surface-2 focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0",
       inset && "pl-8",
       className
     ),
@@ -1153,7 +1153,7 @@ var DropdownMenuCheckboxItem = React8.forwardRef(({ className, children, checked
   {
     ref,
     className: cn(
-      "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-ink/10 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-surface-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     ),
     checked,
@@ -1170,7 +1170,7 @@ var DropdownMenuRadioItem = React8.forwardRef(({ className, children, ...props }
   {
     ref,
     className: cn(
-      "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-ink/10 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-surface-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     ),
     ...props,
@@ -1194,7 +1194,7 @@ var DropdownMenuSeparator = React8.forwardRef(({ className, ...props }, ref) => 
   DropdownMenuPrimitive.Separator,
   {
     ref,
-    className: cn("-mx-1 my-1 h-px bg-ink/10", className),
+    className: cn("-mx-1 my-1 h-px bg-surface-2", className),
     ...props
   }
 ));
@@ -1367,25 +1367,25 @@ var InfoListItem = ({ label, value, className, keyClassName }) => {
         case "urn":
           return /* @__PURE__ */ jsx12(Badge, { variant: "info", children: formatUrn(value.value) });
         case "text":
-          return /* @__PURE__ */ jsx12("p", { className: "text-sm font-medium text-ink/90 capitalize", children: value.value });
+          return /* @__PURE__ */ jsx12("p", { className: "text-sm font-medium text-text capitalize", children: value.value });
         default:
           return null;
       }
     }
     return null;
   };
-  return /* @__PURE__ */ jsxs8("div", { className: cn("flex flex-col py-2 border-b border-ink/5 last:border-0", className), children: [
+  return /* @__PURE__ */ jsxs8("div", { className: cn("flex flex-col py-2 border-b border-line last:border-0", className), children: [
     /* @__PURE__ */ jsx12(
       "span",
       {
         className: cn(
-          "text-xs uppercase tracking-wide text-ink/50 font-medium mb-1",
+          "text-xs uppercase tracking-wide text-muted-foreground font-medium mb-1",
           keyClassName
         ),
         children: label
       }
     ),
-    /* @__PURE__ */ jsx12("div", { className: "text-sm font-medium text-ink/90", children: renderValue() })
+    /* @__PURE__ */ jsx12("div", { className: "text-sm font-medium text-text", children: renderValue() })
   ] });
 };
 
@@ -1400,7 +1400,7 @@ var List = ({
     "ul",
     {
       className: cn(
-        "mt-0 px-2 min-w-fit w-full text-sm flex flex-col justify-center relative bg-brand-sky/5 overflow-auto border border-ink/10 rounded-md",
+        "mt-0 px-2 min-w-fit w-full text-sm flex flex-col justify-center relative bg-brand-sky/5 overflow-auto border border-line rounded-md",
         className
       ),
       ...props,
@@ -1417,7 +1417,7 @@ var ListItem = ({
     "li",
     {
       className: cn(
-        "h-fit min-h-9 w-full py-1.5 flex flex-row tracking-wide flex-wrap justify-start items-center gap-2 border-b border-ink/20 last:border-0",
+        "h-fit min-h-9 w-full py-1.5 flex flex-row tracking-wide flex-wrap justify-start items-center gap-2 border-b border-line-strong last:border-0",
         className
       ),
       ...props,
@@ -1558,8 +1558,8 @@ import { jsx as jsx16, jsxs as jsxs9 } from "react/jsx-runtime";
 var MessageContent = React12.forwardRef(({ className, ...props }, ref) => {
   const content = props.content;
   return /* @__PURE__ */ jsxs9("div", { ref, className: cn("flex flex-col gap-3", className), ...props, children: [
-    /* @__PURE__ */ jsx16("p", { className: "font-bold min-w-40 text-ink/60", children: "Content:" }),
-    /* @__PURE__ */ jsx16("div", { className: "w-full break-all", children: /* @__PURE__ */ jsx16("pre", { className: "p-4 rounded-lg break-all text-[13px] !font-mono overflow-hidden bg-sunken/70 text-secondary-700 dark:text-secondary-300", children: /* @__PURE__ */ jsx16("code", { className: "whitespace-pre break-all", children: /* @__PURE__ */ jsx16(
+    /* @__PURE__ */ jsx16("p", { className: "font-bold min-w-40 text-foreground-300", children: "Content:" }),
+    /* @__PURE__ */ jsx16("div", { className: "w-full break-all", children: /* @__PURE__ */ jsx16("pre", { className: "p-4 rounded-lg break-all text-[13px] !font-mono overflow-hidden bg-surface-2 text-secondary-700 dark:text-secondary-300", children: /* @__PURE__ */ jsx16("code", { className: "whitespace-pre break-all", children: /* @__PURE__ */ jsx16(
       SyntaxHighlighter,
       {
         style: vs2015,
@@ -1584,7 +1584,7 @@ var MessageMeta = React13.forwardRef(
     {
       ref,
       className: cn(
-        "min-h-8 flex flex-row flex-wrap gap-1 mb-1 text-ink/70 border-none p-0 m-0",
+        "min-h-8 flex flex-row flex-wrap gap-1 mb-1 text-foreground-300 border-none p-0 m-0",
         className
       ),
       ...props,
@@ -1600,7 +1600,7 @@ MessageMeta.displayName = "MessageMeta";
 // src/ui/noFurtherActions.tsx
 import { jsx as jsx18 } from "react/jsx-runtime";
 var NoFurtherActions = () => {
-  return /* @__PURE__ */ jsx18("div", { children: /* @__PURE__ */ jsx18("p", { className: "text-xs text-ink/40", children: "No further actions" }) });
+  return /* @__PURE__ */ jsx18("div", { children: /* @__PURE__ */ jsx18("p", { className: "text-xs text-muted-foreground", children: "No further actions" }) });
 };
 var noFurtherActions_default = NoFurtherActions;
 
@@ -1993,7 +1993,7 @@ var SidebarGroupLabel = React16.forwardRef(({ className, asChild = false, ...pro
       ref,
       "data-sidebar": "group-label",
       className: cn(
-        "flex h-6 shrink-0 items-center rounded-md px-2 text-xs uppercase tracking-wider font-semibold text-ink/50 outline-none ring-sidebar-ring transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+        "flex h-6 shrink-0 items-center px-3 text-2xs uppercase tracking-[0.08em] font-semibold text-muted-foreground outline-none ring-sidebar-ring transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
         "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
         className
       ),
@@ -2051,7 +2051,7 @@ var SidebarMenuItem = React16.forwardRef(
       {
         ref,
         "data-sidebar": "menu-item",
-        className: cn("group/menu-item relative hover:bg-ink/5 rounded-md", className),
+        className: cn("group/menu-item relative hover:bg-surface-2 rounded-md", className),
         ...props
       }
     );
@@ -2059,7 +2059,7 @@ var SidebarMenuItem = React16.forwardRef(
 );
 SidebarMenuItem.displayName = "SidebarMenuItem";
 var sidebarMenuButtonVariants = cva4(
-  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-2 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 ",
+  "peer/menu-button flex w-full items-center gap-2.5 overflow-hidden rounded-none px-3 py-2 text-left text-sm text-foreground-300 outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-2 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 ",
   {
     variants: {
       variant: {
@@ -2067,7 +2067,7 @@ var sidebarMenuButtonVariants = cva4(
         outline: "bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]"
       },
       size: {
-        default: "h-7 text-xs font-medium",
+        default: "h-8 text-xs",
         sm: "h-6 text-xs",
         lg: "h-10 text-sm group-data-[collapsible=icon]:!p-0"
       }
@@ -2250,7 +2250,7 @@ var Toaster = ({ ...props }) => {
       toastOptions: {
         classNames: {
           toast: "group toast group-[.toaster]:bg-background-600 group-[.toaster]:text-foreground group-[.toaster]:border-background-300 group-[.toaster]:shadow-lg",
-          description: "group-[.toast]:text-muted-foreground/90",
+          description: "group-[.toast]:text-foreground-300",
           actionButton: "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton: "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground"
         }
@@ -2284,7 +2284,7 @@ function TabsTrigger({ className, ...props }) {
       className: cn(
         tabTriggerClass,
         "disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "data-[state=active]:text-ink data-[state=active]:font-semibold data-[state=active]:border-brand-sky data-[state=active]:bg-brand-sky/[0.08]",
+        "data-[state=active]:text-text data-[state=active]:font-semibold data-[state=active]:border-brand-sky",
         className
       ),
       ...props
@@ -2329,12 +2329,12 @@ function TagInput({ value, onChange, options = [], placeholder, className }) {
     }
   };
   return /* @__PURE__ */ jsxs12("div", { className: cn("relative", className), children: [
-    /* @__PURE__ */ jsxs12("div", { className: "flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-ink/20 bg-transparent px-2 py-1.5 focus-within:ring-2 focus-within:ring-brand-sky/40", children: [
+    /* @__PURE__ */ jsxs12("div", { className: "flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-line-strong bg-transparent px-2 py-1.5 focus-within:ring-2 focus-within:ring-brand-sky/40", children: [
       value.map((v) => /* @__PURE__ */ jsxs12(
         "span",
         {
           title: v,
-          className: "inline-flex max-w-full items-center gap-1 rounded bg-ink/[0.08] px-1.5 py-0.5 text-xs text-ink/85",
+          className: "inline-flex max-w-full items-center gap-1 rounded bg-surface-2 px-1.5 py-0.5 text-xs text-text",
           children: [
             /* @__PURE__ */ jsx24("span", { className: "truncate", children: labelOf(v) }),
             /* @__PURE__ */ jsx24(
@@ -2342,7 +2342,7 @@ function TagInput({ value, onChange, options = [], placeholder, className }) {
               {
                 type: "button",
                 onClick: () => onChange(value.filter((x) => x !== v)),
-                className: "text-ink/50 hover:text-ink",
+                className: "text-muted-foreground hover:text-text",
                 "aria-label": `Remove ${labelOf(v)}`,
                 children: /* @__PURE__ */ jsx24(X, { className: "h-3 w-3" })
               }
@@ -2360,20 +2360,20 @@ function TagInput({ value, onChange, options = [], placeholder, className }) {
           onFocus: () => setFocused(true),
           onBlur: () => setTimeout(() => setFocused(false), 120),
           placeholder: value.length === 0 ? placeholder : void 0,
-          className: "min-w-[8rem] flex-1 bg-transparent text-sm outline-none placeholder:text-ink/40"
+          className: "min-w-[8rem] flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         }
       )
     ] }),
-    focused && suggestions.length > 0 && /* @__PURE__ */ jsx24("ul", { className: "absolute z-50 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-ink/15 bg-background py-1 shadow-lg", children: suggestions.map((o) => /* @__PURE__ */ jsx24("li", { children: /* @__PURE__ */ jsxs12(
+    focused && suggestions.length > 0 && /* @__PURE__ */ jsx24("ul", { className: "absolute z-50 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-line bg-background py-1 shadow-lg", children: suggestions.map((o) => /* @__PURE__ */ jsx24("li", { children: /* @__PURE__ */ jsxs12(
       "button",
       {
         type: "button",
         onMouseDown: (e) => e.preventDefault(),
         onClick: () => add(o.value),
-        className: "flex w-full flex-col items-start px-3 py-1.5 text-left hover:bg-ink/[0.06]",
+        className: "flex w-full flex-col items-start px-3 py-1.5 text-left hover:bg-surface-2",
         children: [
-          /* @__PURE__ */ jsx24("span", { className: "text-sm text-ink/90", children: o.label }),
-          /* @__PURE__ */ jsx24("span", { className: "font-mono text-[11px] text-ink/45", children: o.value })
+          /* @__PURE__ */ jsx24("span", { className: "text-sm text-text", children: o.label }),
+          /* @__PURE__ */ jsx24("span", { className: "font-mono text-2xs text-muted-foreground", children: o.value })
         ]
       }
     ) }, o.value)) })
@@ -2396,7 +2396,7 @@ var ThemeToggle = ({ className }) => {
       role: "radiogroup",
       "aria-label": "Colour theme",
       className: cn(
-        "flex items-center gap-0.5 rounded-full border border-ink/10 bg-ink/5 p-0.5",
+        "flex items-center gap-0.5 rounded-sm border border-line bg-surface-1 p-0.5",
         className
       ),
       children: OPTIONS.map(({ value, label, icon: Icon }) => {
@@ -2411,8 +2411,8 @@ var ThemeToggle = ({ className }) => {
             title: label,
             onClick: () => setTheme(value),
             className: cn(
-              "flex h-6 w-6 items-center justify-center rounded-full transition-colors",
-              active ? "bg-ink/15 text-foreground-50 shadow-sm" : "text-muted-foreground hover:text-foreground-50 hover:bg-ink/10"
+              "flex h-6 w-6 items-center justify-center rounded-sm transition-colors",
+              active ? "bg-ink/15 text-foreground-50 shadow-sm" : "text-muted-foreground hover:text-foreground-50 hover:bg-surface-2"
             ),
             children: /* @__PURE__ */ jsx25(Icon, { className: "h-3.5 w-3.5" })
           },
@@ -2433,8 +2433,8 @@ var ThemeToggleCompact = ({ className }) => {
       "aria-label": goingDark ? "Switch to dark theme" : "Switch to light theme",
       title: goingDark ? "Switch to dark theme" : "Switch to light theme",
       className: cn(
-        "flex h-7 w-7 items-center justify-center rounded-full border border-ink/10",
-        "bg-ink/5 text-muted-foreground transition-colors hover:bg-ink/10 hover:text-foreground-50",
+        "flex h-7 w-7 items-center justify-center rounded-sm border border-line",
+        "bg-surface-2 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground-50",
         className
       ),
       children: goingDark ? /* @__PURE__ */ jsx25(Moon, { className: "h-4 w-4" }) : /* @__PURE__ */ jsx25(Sun, { className: "h-4 w-4" })
@@ -2473,7 +2473,7 @@ function InnerSidebar({
     "aside",
     {
       className: cn(
-        "flex-shrink-0 flex flex-col gap-4 lg:sticky lg:top-4 h-fit min-w-0",
+        "flex-shrink-0 flex flex-col gap-4 lg:sticky lg:top-4 h-fit min-w-0 bg-surface-0",
         widthClass,
         className
       ),
@@ -2496,12 +2496,12 @@ function InnerSidebarSection({
     "div",
     {
       className: cn(
-        "rounded-xl border border-ink/10 bg-card/60 backdrop-blur-sm p-4 flex flex-col gap-3 shadow-sm",
+        "rounded-xl border border-line bg-surface-1 backdrop-blur-sm p-4 flex flex-col gap-3 shadow-sm",
         className
       ),
       ...props,
       children: [
-        (title || action) && /* @__PURE__ */ jsxs13("div", { className: "flex items-center justify-between gap-2 pb-2 border-b border-ink/5", children: [
+        (title || action) && /* @__PURE__ */ jsxs13("div", { className: "flex items-center justify-between gap-2 pb-2 border-b border-line", children: [
           title && /* @__PURE__ */ jsx27("h4", { className: "text-xs font-semibold uppercase tracking-wider text-muted-foreground", children: title }),
           action && /* @__PURE__ */ jsx27("div", { children: action })
         ] }),
@@ -2527,7 +2527,7 @@ function InnerSidebarNavItem({
       type: "button",
       className: cn(
         "flex items-center justify-between w-full px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 border",
-        active ? "bg-primary/20 text-brand-sky border-primary/40 shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-ink/5 border-transparent",
+        active ? "bg-primary/20 text-brand-sky border-primary/40 shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-surface-2 border-transparent",
         className
       ),
       ...props,
@@ -2549,7 +2549,7 @@ function InnerSidebarNavItem({
           {
             className: cn(
               "text-xs font-mono px-2 py-0.5 rounded-full border",
-              active ? "bg-primary/30 text-brand-sky border-primary/50" : "bg-ink/5 text-muted-foreground border-ink/5"
+              active ? "bg-primary/30 text-brand-sky border-primary/50" : "bg-surface-2 text-muted-foreground border-line"
             ),
             children: count
           }
@@ -2571,12 +2571,12 @@ function FeatureCard({
   action
 }) {
   const Link = useLink();
-  const className = "group flex h-full flex-col rounded-xl border border-ink/10 bg-ink/[0.02] p-5 transition-colors hover:border-brand-sky/40 hover:bg-ink/[0.04]";
+  const className = "group flex h-full flex-col rounded-xl border border-line bg-surface-2 p-5 transition-colors hover:border-brand-sky/40 hover:bg-surface-2";
   const content = /* @__PURE__ */ jsxs14(Fragment2, { children: [
     /* @__PURE__ */ jsx28("span", { className: "mb-4 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-sky/10 text-brand-sky", children: /* @__PURE__ */ jsx28(Icon, { className: "h-[18px] w-[18px]" }) }),
     /* @__PURE__ */ jsx28("h3", { className: "text-base font-semibold tracking-tight", children: title }),
-    /* @__PURE__ */ jsx28("p", { className: "mt-1.5 flex-1 text-sm leading-relaxed text-ink/60", children: description }),
-    tags && /* @__PURE__ */ jsx28("div", { className: "mt-4 flex flex-wrap gap-1.5", children: tags.map((t) => /* @__PURE__ */ jsx28("span", { className: "rounded-md bg-ink/[0.06] px-2 py-0.5 text-xs text-ink/70", children: t }, t)) }),
+    /* @__PURE__ */ jsx28("p", { className: "mt-1.5 flex-1 text-sm leading-relaxed text-foreground-300", children: description }),
+    tags && /* @__PURE__ */ jsx28("div", { className: "mt-4 flex flex-wrap gap-1.5", children: tags.map((t) => /* @__PURE__ */ jsx28("span", { className: "rounded-md bg-surface-2 px-2 py-0.5 text-xs text-foreground-300", children: t }, t)) }),
     action && /* @__PURE__ */ jsxs14("span", { className: "mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-sky", children: [
       action,
       /* @__PURE__ */ jsx28(ArrowRight, { className: "h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" })
@@ -2591,15 +2591,15 @@ function StatTile({ label, value, hint, icon: Icon, to }) {
   const Link = useLink();
   const body = /* @__PURE__ */ jsxs15(Fragment3, { children: [
     /* @__PURE__ */ jsxs15("div", { className: "flex items-center justify-between", children: [
-      /* @__PURE__ */ jsx29("span", { className: "text-sm text-ink/60", children: label }),
-      /* @__PURE__ */ jsx29(Icon, { className: "h-4 w-4 text-ink/40" })
+      /* @__PURE__ */ jsx29("span", { className: "text-sm text-foreground-300", children: label }),
+      /* @__PURE__ */ jsx29(Icon, { className: "h-4 w-4 text-muted-foreground" })
     ] }),
     /* @__PURE__ */ jsx29("div", { className: "mt-2 text-3xl font-semibold tabular-nums tracking-tight", children: value === void 0 ? /* @__PURE__ */ jsx29("span", { className: "text-ink/25", children: "\u2014" }) : value.toLocaleString() }),
-    hint && /* @__PURE__ */ jsx29("div", { className: "mt-1 text-xs text-ink/50", children: hint })
+    hint && /* @__PURE__ */ jsx29("div", { className: "mt-1 text-xs text-muted-foreground", children: hint })
   ] });
   const className = cn(
-    "block rounded-xl border border-ink/10 bg-ink/[0.02] p-4 transition-colors",
-    to && "hover:border-ink/20 hover:bg-ink/[0.04]"
+    "block rounded-xl border border-line bg-surface-2 p-4 transition-colors",
+    to && "hover:border-line-strong hover:bg-surface-2"
   );
   return to ? /* @__PURE__ */ jsx29(Link, { to, className, children: body }) : /* @__PURE__ */ jsx29("div", { className, children: body });
 }
@@ -2622,7 +2622,7 @@ function SortableHeader({
       onClick: () => onSort(sortKey),
       className: cn(
         "inline-flex items-center cursor-pointer select-none transition-colors font-semibold",
-        active ? "text-brand-sky hover:text-brand-sky/90" : "text-foreground/70 hover:text-ink",
+        active ? "text-brand-sky hover:text-brand-sky/90" : "text-foreground/70 hover:text-text",
         className
       ),
       children: [
@@ -2655,14 +2655,14 @@ function ParticipantLabel({
   compact = false
 }) {
   const resolveParticipant = useParticipantResolver();
-  if (!id) return /* @__PURE__ */ jsx31("span", { className: "text-ink/35", children: "\u2014" });
+  if (!id) return /* @__PURE__ */ jsx31("span", { className: "text-muted-foreground", children: "\u2014" });
   const resolved = resolveParticipant(id);
   const nick = explicitNick ?? resolved?.nick;
   const self = explicitIsSelf ?? resolved?.isSelf ?? false;
   return /* @__PURE__ */ jsxs17("span", { className: cn("inline-flex min-w-0 flex-col", className), children: [
     /* @__PURE__ */ jsxs17("span", { className: "inline-flex items-center gap-1.5", children: [
-      /* @__PURE__ */ jsx31("span", { className: cn("truncate font-medium", !nick && "text-ink/60"), children: nick ?? "Unknown participant" }),
-      self && /* @__PURE__ */ jsx31("span", { className: "rounded bg-brand-sky/15 px-1.5 py-px text-[0.6875rem] font-semibold text-brand-sky", children: "You" })
+      /* @__PURE__ */ jsx31("span", { className: cn("truncate font-medium", !nick && "text-foreground-300"), children: nick ?? "Unknown participant" }),
+      self && /* @__PURE__ */ jsx31("span", { className: "rounded bg-brand-sky/15 px-1.5 py-px text-2xs font-semibold text-brand-sky", children: "You" })
     ] }),
     !compact && /* @__PURE__ */ jsx31(Identifier, { value: id })
   ] });
@@ -2675,7 +2675,7 @@ function StateStepper({ steps, current, visited, detours = {} }) {
   const detour = detours[current];
   const anchor = detour ? detour.at ?? [...steps].reverse().find((s) => visited?.has(s)) ?? steps[0] : current;
   const anchorIndex = steps.indexOf(anchor);
-  return /* @__PURE__ */ jsx32("ol", { className: "flex w-full items-start overflow-x-auto rounded-lg border border-ink/10 bg-ink/[0.015] px-4 py-3", children: steps.map((step, i) => {
+  return /* @__PURE__ */ jsx32("ol", { className: "flex w-full items-start overflow-x-auto rounded-lg border border-line bg-surface-2 px-4 py-3", children: steps.map((step, i) => {
     const isAnchor = i === anchorIndex;
     const done = i < anchorIndex || isAnchor && !detour && step === steps[steps.length - 1];
     const skipped = !!visited && i < anchorIndex && !visited.has(step);
@@ -2687,13 +2687,13 @@ function StateStepper({ steps, current, visited, detours = {} }) {
           "span",
           {
             className: cn(
-              "flex h-6 w-6 items-center justify-center rounded-full border text-[0.6875rem] font-semibold",
+              "flex h-6 w-6 items-center justify-center rounded-full border text-2xs font-semibold",
               done && !skipped && "border-brand-sky bg-brand-sky text-background",
-              skipped && "border-dashed border-ink/25 text-ink/30",
+              skipped && "border-dashed border-line-strong text-muted-foreground",
               active && !tone && "border-brand-sky text-brand-sky ring-4 ring-brand-sky/15",
               tone === "danger" && "border-danger-500 bg-danger-500 text-white",
               tone === "warn" && "border-warn-500 bg-warn-500 text-white",
-              !done && !active && !tone && "border-ink/20 text-ink/35"
+              !done && !active && !tone && "border-line-strong text-muted-foreground"
             ),
             children: tone === "danger" ? /* @__PURE__ */ jsx32(X2, { className: "h-3.5 w-3.5" }) : tone === "warn" ? /* @__PURE__ */ jsx32(Pause, { className: "h-3 w-3" }) : done && !skipped ? /* @__PURE__ */ jsx32(Check2, { className: "h-3.5 w-3.5" }) : i + 1
           }
@@ -2702,8 +2702,8 @@ function StateStepper({ steps, current, visited, detours = {} }) {
           "span",
           {
             className: cn(
-              "text-[0.6875rem] font-medium uppercase tracking-wide",
-              active || tone ? "text-ink" : done && !skipped ? "text-ink/70" : "text-ink/35"
+              "text-2xs font-medium uppercase tracking-wide",
+              active || tone ? "text-text" : done && !skipped ? "text-foreground-300" : "text-muted-foreground"
             ),
             children: step
           }
@@ -2712,7 +2712,7 @@ function StateStepper({ steps, current, visited, detours = {} }) {
           "span",
           {
             className: cn(
-              "text-[0.6875rem] font-semibold uppercase",
+              "text-2xs font-semibold uppercase",
               tone === "danger" ? "text-danger-500" : "text-warn-500"
             ),
             children: current
@@ -2801,7 +2801,7 @@ function WizardDialog({
       children: /* @__PURE__ */ jsxs19(
         "div",
         {
-          className: `relative mx-4 bg-background-300 border border-secondary-800 text-ink p-3 pt-1.5 rounded-md shadow-lg pointer-events-auto transition-opacity transition-transform duration-200 ${measured ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"}`,
+          className: `relative mx-4 bg-background-300 border border-secondary-800 text-text p-3 pt-1.5 rounded-md shadow-lg pointer-events-auto transition-opacity transition-transform duration-200 ${measured ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"}`,
           children: [
             /* @__PURE__ */ jsx33("div", { className: "flex items-start gap-3", children: /* @__PURE__ */ jsxs19("div", { className: "flex-1 text-sm leading-snug", children: [
               /* @__PURE__ */ jsxs19("div", { className: "flex justify-between mb-0 items-center", children: [
@@ -2863,7 +2863,7 @@ function WizardEndDialog({
   const Link = useLink();
   if (!open) return null;
   const portalRoot = typeof window !== "undefined" ? document.body : null;
-  const portalContent = /* @__PURE__ */ jsx34("div", { className: "fixed left-1/2 top-16 z-[9999] w-full max-w-lg -translate-x-1/2 transform", children: /* @__PURE__ */ jsxs20("div", { className: "relative bg-background-300 border border-secondary-800 text-ink p-3 rounded-md shadow-lg pointer-events-auto", children: [
+  const portalContent = /* @__PURE__ */ jsx34("div", { className: "fixed left-1/2 top-16 z-[9999] w-full max-w-lg -translate-x-1/2 transform", children: /* @__PURE__ */ jsxs20("div", { className: "relative bg-background-300 border border-secondary-800 text-text p-3 rounded-md shadow-lg pointer-events-auto", children: [
     /* @__PURE__ */ jsx34(Badge, { variant: "wizardSuccess", className: "mb-2", children: sectionTitle }),
     /* @__PURE__ */ jsx34(heading_default, { level: "h5", className: "mb-2 text-xl font-semibold", children: title }),
     /* @__PURE__ */ jsx34("p", { className: "mb-4 text-sm text-muted-foreground", children: content }),
@@ -2984,7 +2984,7 @@ function AppShellSidebar({
   logoOnDark = eunomia_logo_lg_light_default,
   logoOnLight = eunomia_logo_lg_dark_default,
   footerSlot,
-  footerClassName = "p-3 border-t border-sidebar-border/40"
+  footerClassName = "p-3 border-t border-line"
 }) {
   const Link = useLink();
   const ctxPath = useActivePath();
@@ -2998,11 +2998,11 @@ function AppShellSidebar({
     (a, b) => (b.section ?? b.url).replace(/\/$/, "").length - (a.section ?? a.url).replace(/\/$/, "").length
   )[0];
   return /* @__PURE__ */ jsxs22(Sidebar, { className: "bg-base-sidebar z-40", children: [
-    /* @__PURE__ */ jsx36(SidebarHeader, { className: "px-3 pt-3 pb-2.5 border-b border-sidebar-border/40", children: /* @__PURE__ */ jsxs22(
+    /* @__PURE__ */ jsx36(SidebarHeader, { className: "px-3 pt-3 pb-2.5 border-b border-line", children: /* @__PURE__ */ jsxs22(
       Link,
       {
         to: homeTo,
-        className: "block group p-1 rounded-xl hover:bg-ink/[0.03] transition-colors",
+        className: "block group p-1 rounded-xl hover:bg-surface-2 transition-colors",
         children: [
           /* @__PURE__ */ jsx36(
             "img",
@@ -3013,8 +3013,8 @@ function AppShellSidebar({
             }
           ),
           /* @__PURE__ */ jsxs22("div", { className: "flex items-center gap-2 mt-2 px-1 group-data-[collapsible=icon]:hidden", children: [
-            /* @__PURE__ */ jsx36("span", { className: "text-xs font-black tracking-widest uppercase font-mono text-slate-900 dark:text-white", children: productName }),
-            /* @__PURE__ */ jsx36("span", { className: "h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" })
+            /* @__PURE__ */ jsx36("span", { className: "text-2xs font-semibold uppercase tracking-[0.08em] text-text", children: productName }),
+            /* @__PURE__ */ jsx36("span", { className: "h-1.5 w-1.5 rounded-full bg-success-500" })
           ] })
         ]
       }
@@ -3025,7 +3025,7 @@ function AppShellSidebar({
         Link,
         {
           to: item.url,
-          className: item === activeItem ? "bg-ink/10 text-ink" : "",
+          className: item === activeItem ? "bg-surface-2 font-semibold text-text shadow-[inset_2px_0_0_rgb(var(--c-brand-sky))]" : "",
           children: [
             /* @__PURE__ */ jsx36(item.icon, {}),
             /* @__PURE__ */ jsx36("span", { children: item.title })
@@ -3220,10 +3220,10 @@ function AppShellHeader({
       /* @__PURE__ */ jsx37(BreadcrumbItem, { className: "truncate max-w-[200px]", children: /* @__PURE__ */ jsx37(BreadcrumbPage, { className: "truncate font-medium", children: lastItem.label }) })
     ] });
   };
-  return /* @__PURE__ */ jsxs23("div", { className: "bg-background/80 backdrop-blur-md w-full border-b border-ink/10 z-40 h-12 px-4 flex justify-between items-center gap-4 sticky top-0 transition-colors", children: [
+  return /* @__PURE__ */ jsxs23("div", { className: "bg-surface-0 w-full border-b border-line z-40 h-12 px-4 flex justify-between items-center gap-4 sticky top-0", children: [
     /* @__PURE__ */ jsxs23("div", { className: "flex items-center gap-2.5 overflow-hidden min-w-0", children: [
       /* @__PURE__ */ jsx37(SidebarTrigger, { className: "h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground" }),
-      /* @__PURE__ */ jsx37(Separator2, { orientation: "vertical", className: "h-4 shrink-0 bg-ink/10" }),
+      /* @__PURE__ */ jsx37(Separator2, { orientation: "vertical", className: "h-4 shrink-0 bg-line" }),
       /* @__PURE__ */ jsx37(Breadcrumb, { className: "overflow-hidden", children: /* @__PURE__ */ jsx37(BreadcrumbList, { className: "flex-nowrap text-xs", children: renderBreadcrumbs() }) })
     ] }),
     /* @__PURE__ */ jsxs23("div", { className: "flex flex-row gap-3 shrink-0 items-center", children: [
@@ -3234,11 +3234,11 @@ function AppShellHeader({
           "button",
           {
             type: "button",
-            className: "flex items-center gap-2 pl-2 pr-2.5 py-1 rounded-full bg-ink/5 border border-ink/10 hover:border-ink/20 hover:bg-ink/10 text-foreground transition-all group",
+            className: "flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-md bg-surface-1 border border-line hover:border-line-strong text-foreground transition-colors group",
             children: [
-              /* @__PURE__ */ jsxs23("div", { className: "relative flex items-center justify-center h-6 w-6 rounded-full bg-primary-700 text-white font-bold text-xs shadow-sm", children: [
+              /* @__PURE__ */ jsxs23("div", { className: "relative flex items-center justify-center h-6 w-6 rounded-sm bg-primary-700 text-white font-semibold text-2xs", children: [
                 displayName.slice(0, 2).toUpperCase(),
-                /* @__PURE__ */ jsx37("span", { className: "absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-400 border border-background" })
+                /* @__PURE__ */ jsx37("span", { className: "absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-success-500 border border-surface-1" })
               ] }),
               /* @__PURE__ */ jsxs23("div", { className: "hidden sm:flex flex-col text-left", children: [
                 /* @__PURE__ */ jsx37("span", { className: "text-xs font-medium text-foreground leading-none", children: displayName }),
@@ -3252,9 +3252,9 @@ function AppShellHeader({
           {
             align: "end",
             sideOffset: 8,
-            className: "w-80 p-0 z-[100] bg-background-800/95 backdrop-blur-xl border border-ink/15 shadow-2xl rounded-xl overflow-hidden",
+            className: "w-80 p-0 z-[100] bg-surface-1 border border-line shadow-xl overflow-hidden",
             children: [
-              /* @__PURE__ */ jsxs23("div", { className: "p-3.5 bg-gradient-to-r from-primary-950/60 to-background-800 border-b border-ink/10 flex items-start gap-3", children: [
+              /* @__PURE__ */ jsxs23("div", { className: "p-3.5 bg-surface-1 border-b border-line flex items-start gap-3", children: [
                 /* @__PURE__ */ jsxs23("div", { className: "relative flex items-center justify-center h-10 w-10 rounded-xl bg-primary-700 text-white font-bold text-sm shadow-md shrink-0", children: [
                   displayName.slice(0, 2).toUpperCase(),
                   /* @__PURE__ */ jsx37("span", { className: "absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 border-2 border-background-800" })
@@ -3268,17 +3268,17 @@ function AppShellHeader({
                   /* @__PURE__ */ jsx37("div", { className: "mt-1 flex items-center gap-1.5", children: /* @__PURE__ */ jsx37(Badge, { variant: "success", size: "xs", dot: true, className: "text-xs", children: "Session active" }) })
                 ] })
               ] }),
-              user && /* @__PURE__ */ jsxs23("div", { className: "p-3.5 flex flex-col gap-2.5 text-xs border-b border-ink/10", children: [
+              user && /* @__PURE__ */ jsxs23("div", { className: "p-3.5 flex flex-col gap-2.5 text-xs border-b border-line", children: [
                 /* @__PURE__ */ jsxs23("div", { className: "flex flex-col gap-1", children: [
                   /* @__PURE__ */ jsx37("span", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider", children: "User id" }),
-                  /* @__PURE__ */ jsxs23("div", { className: "flex items-center justify-between gap-2 p-1.5 rounded bg-sunken/40 border border-ink/5 font-mono text-xs text-brand-sky", children: [
+                  /* @__PURE__ */ jsxs23("div", { className: "flex items-center justify-between gap-2 p-1.5 rounded bg-surface-2 border border-line font-mono text-xs text-brand-sky", children: [
                     /* @__PURE__ */ jsx37("span", { className: "truncate", children: user.userId }),
                     /* @__PURE__ */ jsx37(
                       "button",
                       {
                         type: "button",
                         onClick: handleCopySub,
-                        className: "text-muted-foreground hover:text-ink transition-colors shrink-0 p-0.5",
+                        className: "text-muted-foreground hover:text-text transition-colors shrink-0 p-0.5",
                         title: "Copy user id",
                         children: copied ? /* @__PURE__ */ jsx37(Check3, { className: "h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" }) : /* @__PURE__ */ jsx37(Copy, { className: "h-3.5 w-3.5" })
                       }
@@ -3287,11 +3287,11 @@ function AppShellHeader({
                 ] }),
                 /* @__PURE__ */ jsxs23("div", { className: "flex flex-col gap-1 pt-1", children: [
                   /* @__PURE__ */ jsx37("span", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider", children: "Role" }),
-                  /* @__PURE__ */ jsx37("span", { className: "px-1.5 py-0.5 rounded bg-ink/5 border border-ink/10 text-xs font-mono text-muted-foreground w-fit", children: user.role })
+                  /* @__PURE__ */ jsx37("span", { className: "px-1.5 py-0.5 rounded bg-surface-2 border border-line text-xs font-mono text-muted-foreground w-fit", children: user.role })
                 ] })
               ] }),
-              quickLinksSlot && /* @__PURE__ */ jsx37("div", { className: "p-2 bg-ink/[0.02] border-b border-ink/10 flex flex-col gap-0.5", children: quickLinksSlot }),
-              onSignOut && /* @__PURE__ */ jsx37("div", { className: "p-2 bg-sunken/20", children: /* @__PURE__ */ jsxs23(
+              quickLinksSlot && /* @__PURE__ */ jsx37("div", { className: "p-2 bg-surface-2 border-b border-line flex flex-col gap-0.5", children: quickLinksSlot }),
+              onSignOut && /* @__PURE__ */ jsx37("div", { className: "p-2 bg-surface-2", children: /* @__PURE__ */ jsxs23(
                 "button",
                 {
                   type: "button",
@@ -3324,7 +3324,7 @@ function SignInScreen({
   onSignIn = signIn
 }) {
   return /* @__PURE__ */ jsxs24("div", { className: "min-h-screen flex", children: [
-    /* @__PURE__ */ jsx38("div", { className: "dark hidden lg:flex w-1/2 relative border-r border-ink/10 overflow-hidden bg-background", children: /* @__PURE__ */ jsx38(
+    /* @__PURE__ */ jsx38("div", { className: "dark hidden lg:flex w-1/2 relative border-r border-line overflow-hidden bg-background", children: /* @__PURE__ */ jsx38(
       BubbleBackground,
       {
         className: cn(
@@ -3333,10 +3333,10 @@ function SignInScreen({
         ),
         colors: bubbleColors,
         interactive: true,
-        children: /* @__PURE__ */ jsxs24("div", { className: "relative z-10 flex flex-col items-center gap-6 p-8 rounded-2xl bg-sunken/40 backdrop-blur-xl border border-ink/15 shadow-2xl max-w-md", children: [
+        children: /* @__PURE__ */ jsxs24("div", { className: "relative z-10 flex flex-col items-center gap-6 p-8 rounded-2xl bg-surface-2 backdrop-blur-xl border border-line shadow-2xl max-w-md", children: [
           /* @__PURE__ */ jsx38("img", { src: logoSrc, alt: "Eunomia", className: "w-64 drop-shadow-md" }),
           /* @__PURE__ */ jsxs24("div", { className: "space-y-2", children: [
-            /* @__PURE__ */ jsx38("p", { className: "text-sm font-medium text-foreground/90 leading-relaxed", children: tagline }),
+            /* @__PURE__ */ jsx38("p", { className: "text-sm font-medium text-text leading-relaxed", children: tagline }),
             /* @__PURE__ */ jsx38("p", { className: "text-xs text-brand-sky/80 font-mono", children: pillars })
           ] })
         ] })
@@ -3365,7 +3365,7 @@ function GeneralErrorComponent({ error, reset, onRetry }) {
       ] }),
       /* @__PURE__ */ jsx39(CardDescription, { className: "text-red-600/90 dark:text-red-400/90", children: "An error occurred while loading this page." })
     ] }),
-    /* @__PURE__ */ jsx39(CardContent, { children: /* @__PURE__ */ jsx39("div", { className: "rounded-md bg-white/50 p-3 text-sm font-medium text-red-800 dark:bg-sunken/20 dark:text-red-200", children: message }) }),
+    /* @__PURE__ */ jsx39(CardContent, { children: /* @__PURE__ */ jsx39("div", { className: "rounded-md bg-white/50 p-3 text-sm font-medium text-red-800 dark:bg-surface-2 dark:text-red-200", children: message }) }),
     /* @__PURE__ */ jsxs25(CardFooter, { className: "flex justify-end gap-2", children: [
       /* @__PURE__ */ jsx39(
         Button,
@@ -3414,7 +3414,7 @@ function GlobalLoadingIndicator() {
     }
   }, [inFlight]);
   if (!visible) return null;
-  return /* @__PURE__ */ jsxs26("div", { className: "fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-full border border-border bg-background/80 px-4 py-2 text-sm shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/60", children: [
+  return /* @__PURE__ */ jsxs26("div", { className: "fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-full border border-border bg-surface-0 px-4 py-2 text-sm shadow-lg backdrop-blur supports-[backdrop-filter]:bg-surface-0", children: [
     /* @__PURE__ */ jsx40(Loader2, { className: "h-4 w-4 animate-spin text-muted-foreground" }),
     /* @__PURE__ */ jsx40("span", { className: "text-muted-foreground", children: "Loading..." })
   ] });

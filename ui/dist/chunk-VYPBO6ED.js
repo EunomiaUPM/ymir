@@ -1,6 +1,6 @@
 import {
   cn
-} from "./chunk-LDYPVTBN.js";
+} from "./chunk-C6ULAQ5R.js";
 
 // src/link.tsx
 import React, { createContext, useContext } from "react";
@@ -330,46 +330,46 @@ var normalizeStatus = (status) => {
   }
 };
 var badgeVariants = cva(
-  "px-2 py-0.5 w-fit inline-flex justify-start items-center font-medium rounded-md border whitespace-nowrap shrink-0 gap-1.5 transition-all text-xs tracking-tight",
+  "inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap rounded-sm border font-medium leading-none",
   {
     variants: {
       variant: {
-        default: "bg-ink/10 text-brand-snow border-ink/15 hover:bg-ink/15",
-        secondary: "bg-secondary-100 dark:bg-secondary-800/40 text-secondary-700 dark:text-secondary-200 border-secondary-600/40",
-        outline: "bg-transparent text-foreground-200 border-ink/20 hover:border-ink/30",
-        destructive: "bg-danger-500/15 text-danger-700 dark:text-danger-300 border-danger-500/30",
-        danger: "bg-danger-500/15 text-danger-700 dark:text-danger-300 border-danger-500/30",
-        success: "bg-success-500/15 text-success-700 dark:text-success-300 border-success-500/30",
-        warning: "bg-warn-500/15 text-warn-700 dark:text-warn-300 border-warn-500/30",
-        warn: "bg-warn-500/15 text-warn-700 dark:text-warn-300 border-warn-500/30",
-        info: "font-mono bg-primary-100 dark:bg-primary-900/40 text-brand-sky border-primary-600/30",
-        infoLighter: "font-mono bg-ink/10 text-secondary-700 dark:text-secondary-300 border-ink/15",
-        role: "text-ink uppercase border-ink/15",
-        status: "border-ink/15 text-foreground-300 uppercase tracking-wide",
-        detail: "text-xs bg-brand-sky/15 text-brand-sky border-brand-sky/30 !px-1.5 !py-0.5 max-w-[140px] !whitespace-normal",
-        code: "bg-sunken/60 border border-danger-200 dark:border-danger-900/40 rounded font-mono text-danger-700 dark:text-danger-400 !py-0 px-1.5",
-        wizard: "bg-violet-100 dark:bg-violet-900/50 border border-violet-600/60 text-violet-700 dark:text-violet-200 uppercase tracking-wide px-3 py-0.5",
-        wizardSuccess: "bg-success-100 dark:bg-success-900/50 border border-success-600/60 text-success-800 dark:text-success-200 uppercase tracking-wide px-3 py-0.5"
+        default: "bg-surface-2 text-foreground-300 border-line",
+        secondary: "bg-secondary-500/10 text-secondary-700 dark:text-secondary-300 border-secondary-500/30",
+        outline: "bg-transparent text-foreground-300 border-line-strong",
+        destructive: "bg-danger-500/10 text-danger-700 dark:text-danger-300 border-danger-500/30",
+        danger: "bg-danger-500/10 text-danger-700 dark:text-danger-300 border-danger-500/30",
+        success: "bg-success-500/10 text-success-700 dark:text-success-300 border-success-500/30",
+        warning: "bg-warn-500/10 text-warn-700 dark:text-warn-300 border-warn-500/30",
+        warn: "bg-warn-500/10 text-warn-700 dark:text-warn-300 border-warn-500/30",
+        info: "font-mono bg-brand-sky/10 text-brand-sky border-brand-sky/30",
+        infoLighter: "font-mono bg-surface-2 text-foreground-300 border-line",
+        role: "bg-surface-2 text-foreground-300 border-line",
+        status: "bg-transparent text-foreground-300 border-line",
+        detail: "max-w-[140px] bg-brand-sky/10 text-brand-sky border-brand-sky/30",
+        code: "font-mono bg-surface-2 text-foreground-300 border-line",
+        wizard: "bg-secondary-500/10 text-secondary-700 dark:text-secondary-300 border-secondary-500/30",
+        wizardSuccess: "bg-success-500/10 text-success-700 dark:text-success-300 border-success-500/30"
       },
       state: {
         default: "",
-        process: "bg-process-400/15 text-process-800 dark:text-process-300 border-process-400/30 [&>span]:bg-process-400",
-        warn: "bg-warn-500/15 text-warn-700 dark:text-warn-300 border-warn-500/30 [&>span]:bg-warn-400",
-        success: "bg-success-500/15 text-success-700 dark:text-success-300 border-success-500/30 [&>span]:bg-success-400",
-        pause: "bg-pause-500/15 text-pause-700 dark:text-pause-300 border-pause-500/30 [&>span]:bg-pause-400",
-        danger: "bg-danger-500/15 text-danger-700 dark:text-danger-300 border-danger-500/30 [&>span]:bg-danger-400"
+        process: "bg-process-500/10 text-process-800 dark:text-process-300 border-process-500/30 [&>span]:bg-process-500",
+        warn: "bg-warn-500/10 text-warn-700 dark:text-warn-300 border-warn-500/30 [&>span]:bg-warn-500",
+        success: "bg-success-500/10 text-success-700 dark:text-success-300 border-success-500/30 [&>span]:bg-success-500",
+        pause: "bg-pause-500/10 text-pause-700 dark:text-pause-300 border-pause-500/30 [&>span]:bg-pause-500",
+        danger: "bg-danger-500/10 text-danger-700 dark:text-danger-300 border-danger-500/30 [&>span]:bg-danger-500"
       },
       dsrole: {
-        Provider: "bg-roles-provider/15 text-roles-provider border-roles-provider/30",
-        Consumer: "bg-roles-consumer/15 text-roles-consumer border-roles-consumer/30",
-        Business: "bg-roles-bussiness/15 text-roles-bussiness border-roles-bussiness/30",
-        Customer: "bg-roles-customer/15 text-roles-customer border-roles-customer/30"
+        Provider: "bg-roles-provider/10 text-roles-provider border-roles-provider/30",
+        Consumer: "bg-roles-consumer/10 text-roles-consumer border-roles-consumer/30",
+        Business: "bg-roles-bussiness/10 text-roles-bussiness border-roles-bussiness/30",
+        Customer: "bg-roles-customer/10 text-roles-customer border-roles-customer/30"
       },
       size: {
-        xs: "text-xs px-1.5 py-0 leading-tight font-medium rounded",
-        sm: "text-xs px-2 py-0.5 leading-tight font-medium rounded",
-        default: "text-xs px-2.5 py-0.5 font-medium rounded-md",
-        lg: "text-sm px-3 py-1 font-semibold rounded-md"
+        xs: "h-4 px-1 text-2xs",
+        sm: "h-5 px-1.5 text-2xs",
+        default: "h-5 px-1.5 text-2xs",
+        lg: "h-6 px-2 text-xs"
       }
     },
     defaultVariants: {
@@ -391,14 +391,12 @@ function Badge({
   ...props
 }) {
   const Comp = asChild ? Slot : "span";
-  let resolvedRole = dsrole;
-  if (!resolvedRole && variant === "role" && typeof children === "string") {
-    const roleStr = children.trim().toLowerCase();
-    if (roleStr === "provider") resolvedRole = "Provider";
-    else if (roleStr === "consumer") resolvedRole = "Consumer";
-    else if (roleStr === "business") resolvedRole = "Business";
-    else if (roleStr === "customer") resolvedRole = "Customer";
-  }
+  const roleOf = (value) => {
+    const key = typeof value === "string" ? value.trim().toLowerCase() : "";
+    return ROLES[key];
+  };
+  const resolvedRole = roleOf(dsrole) ?? (variant === "role" ? roleOf(children) : void 0) ?? void 0;
+  const label = (variant === "role" || variant === "status") && typeof children === "string" ? Badge.words(children) : children;
   const showDot = variant === "status" || dot === true;
   const stateStyle = normalizeStatus(state);
   return /* @__PURE__ */ jsxs(
@@ -411,12 +409,23 @@ function Badge({
       ),
       ...props,
       children: [
-        showDot && /* @__PURE__ */ jsx2("span", { className: "w-1.5 h-1.5 rounded-full mr-1 shrink-0 inline-block bg-current shadow-[0_0_6px_currentColor]" }),
-        children
+        showDot && /* @__PURE__ */ jsx2("span", { className: "inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-current" }),
+        label
       ]
     }
   );
 }
+Badge.words = (value) => {
+  const bare = value.includes(":") ? value.slice(value.lastIndexOf(":") + 1) : value;
+  const text = bare.replace(/[_-]+/g, " ").trim().toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+var ROLES = {
+  provider: "Provider",
+  consumer: "Consumer",
+  business: "Business",
+  customer: "Customer"
+};
 
 // src/ui/button.tsx
 import * as React2 from "react";
@@ -425,33 +434,33 @@ import { Slot as Slot2 } from "@radix-ui/react-slot";
 import { cva as cva2 } from "class-variance-authority";
 import { Fragment, jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
 var buttonVariants = cva2(
-  "inline-flex items-center flex-nowrap min-w-fit !leading-none justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center flex-nowrap min-w-fit !leading-none justify-center gap-1.5 whitespace-nowrap rounded-sm text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/40 focus-visible:ring-offset-1 focus-visible:ring-offset-surface-0 disabled:pointer-events-none disabled:opacity-40 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary-700 text-white hover:bg-primary-600 border border-primary-500/30 hover:border-primary-400/50 shadow-sm active:scale-[0.98]",
-        destructive: "border border-danger-700/50 bg-danger-50 dark:bg-danger-950/40 text-danger-700 dark:text-danger-300 hover:bg-danger-100 dark:hover:bg-danger-900/60 hover:text-danger-800 dark:hover:text-danger-100 hover:border-danger-600/70 shadow-sm active:scale-[0.98]",
-        outline: "border border-ink/20 text-ink/90 bg-transparent hover:bg-ink/10 hover:text-ink hover:border-ink/30 shadow-sm active:scale-[0.98]",
-        outline_destructive: "border border-danger-700/60 text-danger-700 dark:text-danger-300 bg-transparent hover:bg-danger-50 dark:bg-danger-950/40 hover:text-danger-800 dark:hover:text-danger-200 hover:border-danger-600 active:scale-[0.98]",
-        secondary: "bg-ink/10 text-ink hover:bg-ink/15 border border-ink/15 hover:border-ink/25 shadow-sm active:scale-[0.98]",
-        ghost: "text-ink/80 hover:text-ink hover:bg-ink/10 active:scale-[0.98]",
-        success: "border border-success-700/50 bg-success-50 dark:bg-success-950/40 text-success-700 dark:text-success-300 hover:bg-success-100 dark:hover:bg-success-900/60 hover:text-success-800 dark:hover:text-success-100 hover:border-success-600/70 shadow-sm active:scale-[0.98]",
-        icon_destructive: "flex text-danger-700 dark:text-danger-400 border border-danger-700/40 bg-danger-50 dark:bg-danger-950/20 hover:bg-danger-100 dark:hover:bg-danger-900/50 hover:text-danger-800 dark:hover:text-danger-200 active:scale-[0.98] p-1.5",
-        link: "!px-0 flex-nowrap normal-case text-brand-sky underline-offset-4 hover:underline hover:text-ink active:scale-100 transition-colors"
+        default: "bg-primary-700 text-white border border-primary-700 hover:bg-primary-600 hover:border-primary-600",
+        destructive: "border border-danger-500/40 bg-danger-500/10 text-danger-700 dark:text-danger-300 hover:bg-danger-500/20",
+        outline: "border border-line-strong bg-surface-1 text-text hover:bg-surface-2",
+        outline_destructive: "border border-danger-500/40 bg-transparent text-danger-700 dark:text-danger-300 hover:bg-danger-500/10",
+        secondary: "border border-line bg-surface-2 text-text hover:border-line-strong",
+        ghost: "text-foreground-300 hover:text-text hover:bg-surface-2",
+        success: "border border-success-500/40 bg-success-500/10 text-success-700 dark:text-success-300 hover:bg-success-500/20",
+        icon_destructive: "flex border border-danger-500/30 bg-transparent text-danger-700 dark:text-danger-400 hover:bg-danger-500/10 p-1.5",
+        link: "!px-0 flex-nowrap normal-case text-brand-sky underline-offset-4 hover:underline transition-colors"
       },
       size: {
-        default: "h-9 px-4",
-        sm: "h-8 px-3 text-[0.8125rem]",
-        xs: "h-7 px-2.5 text-xs [&_svg]:size-3.5",
-        lg: "h-10 px-6",
-        icon: "h-9 w-9 p-0",
-        icon_sm: "h-8 w-8 p-0 [&_svg]:size-3.5"
+        default: "h-8 px-3",
+        sm: "h-7 px-2.5",
+        xs: "h-6 px-2 text-2xs [&_svg]:size-3.5",
+        lg: "h-9 px-4 text-sm",
+        icon: "h-8 w-8 p-0",
+        icon_sm: "h-7 w-7 p-0 [&_svg]:size-3.5"
       },
       policy: {
         default: "",
-        permission: "bg-success-600/20 border-success-700 text-success-800 dark:text-success-100 hover:bg-success-600/30",
-        obligation: "bg-warn-700/20 border-warn-700 text-warn-800 dark:text-warn-100 hover:bg-warn-700/30",
-        prohibition: "bg-danger-600/20 border-danger-700 text-danger-800 dark:text-danger-100 hover:bg-danger-600/30"
+        permission: "bg-success-500/10 border-success-500/40 text-success-700 dark:text-success-300 hover:bg-success-500/20",
+        obligation: "bg-warn-500/10 border-warn-500/40 text-warn-700 dark:text-warn-300 hover:bg-warn-500/20",
+        prohibition: "bg-danger-500/10 border-danger-500/40 text-danger-700 dark:text-danger-300 hover:bg-danger-500/20"
       }
     },
     defaultVariants: {
@@ -569,7 +578,7 @@ function CountBadge({
   return /* @__PURE__ */ jsx5(
     "span",
     {
-      className: cn("rounded-full bg-ink/10 px-1.5 text-xs font-medium tabular-nums", className),
+      className: cn("rounded-full bg-surface-2 px-1.5 text-xs font-medium tabular-nums", className),
       children: n
     }
   );
@@ -583,7 +592,7 @@ dayjs.extend(relativeTime);
 var DATE_TIME_FORMAT = "YYYY-MM-DD HH:mm";
 var DATE_FORMAT = "YYYY-MM-DD";
 var FormatDate = ({ date, format = DATE_TIME_FORMAT }) => {
-  if (!date) return /* @__PURE__ */ jsx6("span", { className: "text-ink/35", children: "\u2014" });
+  if (!date) return /* @__PURE__ */ jsx6("span", { className: "text-muted-foreground", children: "\u2014" });
   return /* @__PURE__ */ jsx6("time", { dateTime: dayjs(date).toISOString(), title: dayjs(date).format("YYYY-MM-DD HH:mm:ss"), children: dayjs(date).format(format) });
 };
 var RelativeTime = ({ date, className }) => /* @__PURE__ */ jsx6(
@@ -610,19 +619,19 @@ var levelToElement = {
   subtitle: "h5"
 };
 var sizeClasses = {
-  h1: "text-2xl mb-4 font-semibold font-title tracking-tight",
-  h2: "text-xl mb-3 font-semibold tracking-tight",
-  h3: "text-lg mb-3 font-medium tracking-tight",
-  h4: "text-base mb-2 font-medium font-display tracking-normal text-ink/90",
-  h5: "text-sm text-ink/80 mb-2 font-medium tracking-wide",
-  h6: "text-xs font-semibold mb-1 uppercase tracking-wider text-muted-foreground",
+  h1: "text-xl mb-4 font-semibold",
+  h2: "text-lg mb-3 font-semibold",
+  h3: "text-sm mb-2 font-semibold",
+  h4: "text-sm mb-2 font-semibold",
+  h5: "text-xs mb-2 font-semibold",
+  h6: "text-2xs font-semibold mb-1 uppercase tracking-[0.08em] text-muted-foreground",
   table: "text-xs font-semibold uppercase tracking-wider",
   "title-sm": "text-sm font-medium mb-1 leading-snug",
   subtitle: "text-base mb-2 font-normal text-muted-foreground max-w-[65ch]"
 };
 var Heading = ({ level = "h1", children, ref, className = "" }) => {
   const Component = levelToElement[level] || "h1";
-  const baseClasses = "text-foreground-100 text-balance";
+  const baseClasses = "text-text text-balance";
   return /* @__PURE__ */ jsx7(Component, { className: cn(baseClasses, sizeClasses[level], className), children });
 };
 var heading_default = Heading;
@@ -645,7 +654,7 @@ var Input = React4.forwardRef(
   }, ref) => {
     const isSearch = type === "search";
     const hasDecorator = Boolean(startIcon || endIcon || onClear || isSearch);
-    const baseInputStyles = "w-full rounded-md border border-ink/15 bg-background-800/90 px-3 py-1.5 text-xs text-brand-snow placeholder:text-muted-foreground/60 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-sky/60 focus-visible:border-brand-sky/60 disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:dark]";
+    const baseInputStyles = "w-full px-2.5 py-1 text-xs rounded-sm border border-line-strong bg-surface-1 dark:bg-surface-0 text-text placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-sky/60 focus-visible:border-brand-sky/60 disabled:cursor-not-allowed disabled:opacity-50";
     if (!hasDecorator) {
       return /* @__PURE__ */ jsx8(
         "input",
@@ -655,7 +664,7 @@ var Input = React4.forwardRef(
           type,
           value,
           placeholder,
-          className: cn("flex h-9", baseInputStyles, className)
+          className: cn("flex h-8", baseInputStyles, className)
         }
       );
     }
@@ -665,11 +674,11 @@ var Input = React4.forwardRef(
       "div",
       {
         className: cn(
-          "flex h-9 w-full items-center rounded-md border border-ink/15 bg-background-800/90 px-2.5 text-xs text-brand-snow transition-all focus-within:border-brand-sky/60 focus-within:ring-1 focus-within:ring-brand-sky/60 hover:border-ink/25",
+          "flex h-8 w-full items-center rounded-sm border border-line-strong bg-surface-1 dark:bg-surface-0 px-2.5 text-xs text-text transition-colors focus-within:border-brand-sky/60 focus-within:ring-1 focus-within:ring-brand-sky/60",
           containerClassName
         ),
         children: [
-          startIcon ? /* @__PURE__ */ jsx8("span", { className: "mr-2 flex items-center text-muted-foreground/70 shrink-0", children: startIcon }) : isSearch ? /* @__PURE__ */ jsx8(Search, { className: "mr-2 h-3.5 w-3.5 text-muted-foreground/70 shrink-0" }) : null,
+          startIcon ? /* @__PURE__ */ jsx8("span", { className: "mr-2 flex items-center text-muted-foreground shrink-0", children: startIcon }) : isSearch ? /* @__PURE__ */ jsx8(Search, { className: "mr-2 h-3.5 w-3.5 text-muted-foreground shrink-0" }) : null,
           /* @__PURE__ */ jsx8(
             "input",
             {
@@ -679,7 +688,7 @@ var Input = React4.forwardRef(
               value,
               placeholder: resolvedPlaceholder,
               className: cn(
-                "w-full bg-transparent text-xs text-brand-snow placeholder:text-muted-foreground/60 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:dark]",
+                "w-full bg-transparent text-xs text-brand-snow placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:dark]",
                 className
               )
             }
@@ -689,10 +698,10 @@ var Input = React4.forwardRef(
             {
               type: "button",
               onClick: onClear,
-              className: "ml-1 text-muted-foreground/60 hover:text-ink transition-colors shrink-0",
+              className: "ml-1 text-muted-foreground hover:text-text transition-colors shrink-0",
               children: /* @__PURE__ */ jsx8(X, { className: "h-3.5 w-3.5" })
             }
-          ) : endIcon ? /* @__PURE__ */ jsx8("span", { className: "ml-2 flex items-center text-muted-foreground/70 shrink-0", children: endIcon }) : null
+          ) : endIcon ? /* @__PURE__ */ jsx8("span", { className: "ml-2 flex items-center text-muted-foreground shrink-0", children: endIcon }) : null
         ]
       }
     );
@@ -713,7 +722,7 @@ var SelectTrigger = React5.forwardRef(({ className, children, ...props }, ref) =
   {
     ref,
     className: cn(
-      "flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-ink/15 bg-background-800/90 px-3 py-1.5 text-xs text-brand-snow shadow-sm ring-offset-background data-[placeholder]:text-muted-foreground/60 transition-colors focus:outline-none focus:ring-1 focus:ring-brand-sky/60 focus:border-brand-sky/60 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+      "flex h-8 w-full items-center justify-between whitespace-nowrap rounded-sm border border-line-strong bg-surface-1 dark:bg-surface-0 px-2.5 py-1 text-xs text-text data-[placeholder]:text-muted-foreground transition-colors focus:outline-none focus:ring-1 focus:ring-brand-sky/60 focus:border-brand-sky/60 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
       className
     ),
     ...props,
@@ -749,7 +758,7 @@ var SelectContent = React5.forwardRef(({ className, children, position = "popper
   {
     ref,
     className: cn(
-      "relative z-50 max-h-[--radix-select-content-available-height] min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-md border border-ink/15 bg-background-800 text-brand-snow shadow-xl backdrop-blur-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-select-content-transform-origin]",
+      "relative z-50 max-h-[--radix-select-content-available-height] min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-md border border-line bg-popover text-popover-foreground shadow-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-select-content-transform-origin]",
       position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
       className
     ),
@@ -820,7 +829,7 @@ var Table = React6.forwardRef(({ className, containerClassName, ...props }, ref)
   "div",
   {
     className: cn(
-      "relative w-full overflow-auto rounded-xl border border-ink/10 bg-background-800/50 backdrop-blur-sm shadow-sm",
+      "relative w-full overflow-auto rounded-lg border border-line bg-surface-1 shadow-sm",
       containerClassName
     ),
     children: /* @__PURE__ */ jsx11(
@@ -838,7 +847,7 @@ var TableHeader = React6.forwardRef(({ className, ...props }, ref) => /* @__PURE
   "thead",
   {
     ref,
-    className: cn("bg-ink/[0.03] border-b border-ink/10", className),
+    className: cn("bg-surface-2 border-b border-line", className),
     ...props
   }
 ));
@@ -847,7 +856,7 @@ var TableBody = React6.forwardRef(({ className, ...props }, ref) => /* @__PURE__
   "tbody",
   {
     ref,
-    className: cn("[&_tr:last-child]:border-0 divide-y divide-ink/[0.05]", className),
+    className: cn("[&_tr:last-child]:border-0", className),
     ...props
   }
 ));
@@ -856,7 +865,7 @@ var TableFooter = React6.forwardRef(({ className, ...props }, ref) => /* @__PURE
   "tfoot",
   {
     ref,
-    className: cn("border-t border-ink/10 bg-ink/[0.02] font-medium text-xs", className),
+    className: cn("border-t border-line bg-surface-2 font-medium text-xs", className),
     ...props
   }
 ));
@@ -867,7 +876,7 @@ var TableRow = React6.forwardRef(
     {
       ref,
       className: cn(
-        "border-b border-ink/[0.06] transition-colors hover:bg-ink/[0.03] data-[state=selected]:bg-ink/[0.06]",
+        "border-b border-line transition-colors hover:bg-surface-2 data-[state=selected]:bg-surface-2",
         className
       ),
       ...props
@@ -880,7 +889,7 @@ var TableHead = React6.forwardRef(({ className, ...props }, ref) => /* @__PURE__
   {
     ref,
     className: cn(
-      "h-9 px-3.5 text-left align-middle font-semibold text-muted-foreground uppercase tracking-wider text-xs select-none",
+      "h-9 px-4 text-left align-middle font-semibold text-muted-foreground uppercase tracking-[0.06em] text-2xs select-none",
       className
     ),
     ...props
@@ -891,7 +900,7 @@ var TableCell = React6.forwardRef(({ className, ...props }, ref) => /* @__PURE__
   "td",
   {
     ref,
-    className: cn("px-3.5 py-3 align-middle text-xs text-foreground-200", className),
+    className: cn("px-4 py-2.5 align-middle text-xs text-foreground-200", className),
     ...props
   }
 ));
@@ -901,14 +910,14 @@ TableCaption.displayName = "TableCaption";
 
 // src/layout/RouteTabs.tsx
 import { jsx as jsx12, jsxs as jsxs6 } from "react/jsx-runtime";
-var tabListClass = "flex w-full items-end gap-1 border-b border-ink/10 overflow-x-auto";
+var tabListClass = "flex w-full items-end gap-6 border-b border-line overflow-x-auto";
 var tabTriggerClass = cn(
-  "relative -mb-px inline-flex items-center gap-2 whitespace-nowrap rounded-t-md px-4 py-2.5",
-  "text-sm font-medium text-ink/55 border-b-2 border-transparent transition-colors",
-  "hover:text-ink/90 hover:bg-ink/[0.03]",
+  "relative -mb-px inline-flex h-10 items-center gap-2 whitespace-nowrap px-0",
+  "text-xs font-medium text-muted-foreground border-b-2 border-transparent transition-colors",
+  "hover:text-text",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky/50"
 );
-var tabActiveClass = "text-ink font-semibold border-brand-sky bg-brand-sky/[0.08]";
+var tabActiveClass = "text-text font-semibold border-brand-sky";
 function RouteTabs({
   tabs,
   activePath,
@@ -955,13 +964,13 @@ function FieldGrid({
   const visible = fields.filter((f) => !f.hidden);
   return (
     // Each cell draws its right and bottom border; the frame clips the outer ones.
-    /* @__PURE__ */ jsx13("div", { className: cn("overflow-hidden rounded-lg border border-ink/10", className), children: /* @__PURE__ */ jsx13("dl", { className: cn("-mb-px -mr-px grid grid-cols-1", COLS[Math.min(columns, visible.length)]), children: visible.map((f) => /* @__PURE__ */ jsxs7(
+    /* @__PURE__ */ jsx13("div", { className: cn("overflow-hidden rounded-lg border border-line bg-surface-1 shadow-sm", className), children: /* @__PURE__ */ jsx13("dl", { className: cn("-mb-px -mr-px grid grid-cols-1", COLS[Math.min(columns, visible.length)]), children: visible.map((f) => /* @__PURE__ */ jsxs7(
       "div",
       {
-        className: cn("min-w-0 border-b border-r border-ink/10 px-4 py-3", SPAN[f.span ?? 1]),
+        className: cn("min-w-0 border-b border-r border-line px-4 py-3", SPAN[f.span ?? 1]),
         children: [
-          /* @__PURE__ */ jsx13("dt", { className: "mb-1 text-xs font-medium text-ink/50", children: f.label }),
-          /* @__PURE__ */ jsx13("dd", { className: "min-w-0 text-sm text-ink/90", children: f.value ?? /* @__PURE__ */ jsx13("span", { className: "text-ink/35", children: "\u2014" }) })
+          /* @__PURE__ */ jsx13("dt", { className: "mb-1 text-2xs text-muted-foreground", children: f.label }),
+          /* @__PURE__ */ jsx13("dd", { className: "min-w-0 text-xs text-text", children: f.value ?? /* @__PURE__ */ jsx13("span", { className: "text-muted-foreground", children: "\u2014" }) })
         ]
       },
       f.label
@@ -985,26 +994,26 @@ function PageHeader({
     "header",
     {
       className: cn(
-        "pt-4 mb-5 pb-4 border-b border-ink/10 sticky top-12 z-30 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 transition-colors",
+        "sticky top-12 z-30 mb-6 border-b border-line bg-surface-0 pb-4 pt-5",
         className
       ),
       ...props,
       children: [
         /* @__PURE__ */ jsxs8("div", { className: "flex flex-wrap items-start justify-between gap-x-6 gap-y-3", children: [
           /* @__PURE__ */ jsxs8("div", { className: "min-w-0 flex-1", children: [
-            eyebrow && /* @__PURE__ */ jsx14("div", { className: "mb-1 text-xs font-medium uppercase tracking-wide text-ink/50", children: eyebrow }),
+            eyebrow && /* @__PURE__ */ jsx14("div", { className: "mb-1 text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground [&_a]:text-muted-foreground [&_a:hover]:text-text", children: eyebrow }),
             /* @__PURE__ */ jsxs8(
               heading_default,
               {
                 level: "h1",
-                className: "flex flex-wrap gap-2 items-center font-display text-2xl mb-0 text-ink/90",
+                className: "mb-0 flex flex-wrap items-center gap-2 text-xl font-semibold text-text",
                 children: [
                   /* @__PURE__ */ jsx14("span", { className: "min-w-0 break-words", children: title }),
                   badge
                 ]
               }
             ),
-            description && /* @__PURE__ */ jsx14("p", { className: "mt-1 text-sm text-ink/60", children: description })
+            description && /* @__PURE__ */ jsx14("p", { className: "mt-1 max-w-3xl text-xs text-muted-foreground", children: description })
           ] }),
           actions && /* @__PURE__ */ jsx14("div", { className: "flex shrink-0 flex-wrap items-center gap-2", children: actions })
         ] }),
@@ -1023,17 +1032,17 @@ function PageLayout({ className, children, ...props }) {
 // src/layout/PageSection.tsx
 import { jsx as jsx16, jsxs as jsxs9 } from "react/jsx-runtime";
 function PageSection({ title, action, className, children, ...props }) {
-  return /* @__PURE__ */ jsxs9("div", { className: cn("mb-6", className), ...props, children: [
-    /* @__PURE__ */ jsxs9("div", { className: "flex items-center justify-between gap-4 mb-2", children: [
+  return /* @__PURE__ */ jsxs9("div", { className: cn("mb-6 rounded-xl bg-surface-well p-4", className), ...props, children: [
+    /* @__PURE__ */ jsxs9("div", { className: "mb-3 flex min-h-6 items-center justify-between gap-4", children: [
       title && /* @__PURE__ */ jsx16(
         heading_default,
         {
           level: "h6",
-          className: "mt-2 text-ink/80 uppercase tracking-wide text-xs font-semibold",
+          className: "m-0 text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground",
           children: title
         }
       ),
-      action && /* @__PURE__ */ jsx16("div", { className: "mt-1 ml-auto", children: action })
+      action && /* @__PURE__ */ jsx16("div", { className: "ml-auto", children: action })
     ] }),
     children
   ] });
@@ -1382,7 +1391,7 @@ function DataTable({
     showToolbar && /* @__PURE__ */ jsxs10("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 py-1", children: [
       /* @__PURE__ */ jsxs10("div", { className: "flex flex-wrap items-center gap-3", children: [
         title && /* @__PURE__ */ jsxs10("div", { className: "flex flex-col", children: [
-          /* @__PURE__ */ jsx17("h3", { className: "text-sm font-semibold text-brand-snow", children: title }),
+          /* @__PURE__ */ jsx17("h3", { className: "text-sm font-semibold text-text", children: title }),
           subtitle && /* @__PURE__ */ jsx17("p", { className: "text-xs text-muted-foreground", children: subtitle })
         ] }),
         searchable && /* @__PURE__ */ jsx17("div", { className: "w-full sm:w-64 max-w-sm", children: /* @__PURE__ */ jsx17(
@@ -1408,7 +1417,7 @@ function DataTable({
                   currentVal !== "all" && "border-brand-sky/60 bg-brand-sky/10 text-brand-sky font-medium"
                 ),
                 children: [
-                  /* @__PURE__ */ jsxs10("span", { className: "text-ink/50", children: [
+                  /* @__PURE__ */ jsxs10("span", { className: "text-muted-foreground", children: [
                     f.label,
                     ":"
                   ] }),
@@ -1427,7 +1436,7 @@ function DataTable({
             rawItems.length,
             " of ",
             totalItems
-          ] }) : /* @__PURE__ */ jsxs10("span", { className: "text-xs text-ink/50", children: [
+          ] }) : /* @__PURE__ */ jsxs10("span", { className: "text-xs text-muted-foreground", children: [
             totalItems,
             " ",
             totalItems === 1 ? "record" : "records"
@@ -1438,7 +1447,7 @@ function DataTable({
               variant: "ghost",
               size: "xs",
               onClick: handleResetAll,
-              className: "text-muted-foreground hover:text-ink gap-1",
+              className: "text-muted-foreground hover:text-text gap-1",
               children: [
                 /* @__PURE__ */ jsx17(X2, { className: "h-3 w-3" }),
                 "Clear"
@@ -1450,7 +1459,7 @@ function DataTable({
       toolbarActions && /* @__PURE__ */ jsx17("div", { className: "flex items-center gap-2 shrink-0", children: toolbarActions })
     ] }),
     /* @__PURE__ */ jsxs10(Table, { className, containerClassName, children: [
-      /* @__PURE__ */ jsx17(TableHeader, { className: "sticky top-0 z-10 bg-background-800/90 backdrop-blur border-b border-ink/10", children: /* @__PURE__ */ jsx17(TableRow, { children: columns.map((col, index) => {
+      /* @__PURE__ */ jsx17(TableHeader, { className: "sticky top-0 z-10 bg-surface-2 border-b border-line", children: /* @__PURE__ */ jsx17(TableRow, { children: columns.map((col, index) => {
         const sortable = isColumnSortable(col);
         const colKey = col.sortKey ?? col.accessorKey ?? (typeof col.header === "string" ? col.header : `col_${index}`);
         const colKeyStr = String(colKey);
@@ -1460,7 +1469,7 @@ function DataTable({
           TableHead,
           {
             className: cn(
-              sortable && "cursor-pointer select-none hover:text-ink transition-colors group",
+              sortable && "cursor-pointer select-none hover:text-text transition-colors group",
               col.className,
               col.headerClassName
             ),
@@ -1478,7 +1487,7 @@ function DataTable({
         {
           className: cn("transition-opacity duration-200", loading && "opacity-50 pointer-events-none"),
           children: paginatedData.length === 0 ? /* @__PURE__ */ jsx17(TableRow, { className: "hover:bg-transparent", children: /* @__PURE__ */ jsx17(TableCell, { colSpan: columns.length, className: "text-center py-12", children: isFiltered ? /* @__PURE__ */ jsxs10("div", { className: "flex flex-col items-center justify-center gap-2", children: [
-            /* @__PURE__ */ jsx17("div", { className: "p-2.5 rounded-full bg-ink/5 border border-ink/10 text-muted-foreground", children: /* @__PURE__ */ jsx17(SearchX, { className: "h-5 w-5" }) }),
+            /* @__PURE__ */ jsx17("div", { className: "text-muted-foreground", children: /* @__PURE__ */ jsx17(SearchX, { className: "h-5 w-5" }) }),
             /* @__PURE__ */ jsx17("span", { className: "text-xs font-medium text-foreground", children: "No matching records found" }),
             /* @__PURE__ */ jsx17("span", { className: "text-xs text-muted-foreground", children: "No items matched current search or filter criteria" }),
             /* @__PURE__ */ jsx17(
@@ -1492,20 +1501,20 @@ function DataTable({
               }
             )
           ] }) : /* @__PURE__ */ jsxs10("div", { className: "flex flex-col items-center justify-center gap-2", children: [
-            /* @__PURE__ */ jsx17("div", { className: "p-2.5 rounded-full bg-ink/5 border border-ink/10 text-muted-foreground/50", children: /* @__PURE__ */ jsx17(Inbox, { className: "h-5 w-5" }) }),
-            /* @__PURE__ */ jsx17("span", { className: "text-xs text-muted-foreground italic", children: emptyMessage ?? "Nothing here yet" }),
-            emptyDescription && /* @__PURE__ */ jsx17("span", { className: "text-xs text-muted-foreground/70 max-w-md", children: emptyDescription })
+            /* @__PURE__ */ jsx17("div", { className: "text-muted-foreground", children: /* @__PURE__ */ jsx17(Inbox, { className: "h-5 w-5" }) }),
+            /* @__PURE__ */ jsx17("span", { className: "text-xs text-muted-foreground", children: emptyMessage ?? "Nothing here yet" }),
+            emptyDescription && /* @__PURE__ */ jsx17("span", { className: "text-xs text-muted-foreground max-w-md", children: emptyDescription })
           ] }) }) }) : paginatedData.map((item, itemIndex) => /* @__PURE__ */ jsx17(
             TableRow,
             {
               onClick: () => onRowClick && onRowClick(item),
               className: cn(
-                onRowClick && "cursor-pointer hover:bg-ink/[0.04] active:bg-ink/[0.06] transition-colors"
+                onRowClick && "cursor-pointer hover:bg-surface-2 transition-colors"
               ),
               children: columns.map((col, index) => /* @__PURE__ */ jsx17(
                 TableCell,
                 {
-                  className: cn("text-ink [&>p]:text-ink", col.className),
+                  className: cn("text-text [&>p]:text-text", col.className),
                   children: col.cell ? col.cell(item) : item[col.accessorKey]
                 },
                 index
@@ -1516,21 +1525,21 @@ function DataTable({
         }
       )
     ] }),
-    paginated && (totalItems > 0 || safeCurrentPage > 1) && /* @__PURE__ */ jsxs10("div", { className: "flex flex-col sm:flex-row items-center justify-between gap-3 px-3 py-2 text-xs text-muted-foreground border-t border-ink/10 bg-background-800/30 rounded-b-lg", children: [
+    paginated && (totalPages > 1 || safeCurrentPage > 1) && /* @__PURE__ */ jsxs10("div", { className: "flex flex-col sm:flex-row items-center justify-between gap-3 px-1 text-2xs text-muted-foreground", children: [
       /* @__PURE__ */ jsx17("div", { className: "flex items-center gap-1.5", children: /* @__PURE__ */ jsxs10("span", { children: [
         "Showing ",
-        /* @__PURE__ */ jsx17("span", { className: "font-medium text-brand-snow", children: startItem }),
+        /* @__PURE__ */ jsx17("span", { className: "font-medium text-text", children: startItem }),
         " to",
         " ",
-        /* @__PURE__ */ jsx17("span", { className: "font-medium text-brand-snow", children: endItem }),
+        /* @__PURE__ */ jsx17("span", { className: "font-medium text-text", children: endItem }),
         totalCountValue !== void 0 ? /* @__PURE__ */ jsxs10(Fragment2, { children: [
           " of ",
-          /* @__PURE__ */ jsx17("span", { className: "font-medium text-brand-snow", children: totalItems }),
+          /* @__PURE__ */ jsx17("span", { className: "font-medium text-text", children: totalItems }),
           " ",
           totalItems === 1 ? "record" : "records"
         ] }) : hasMore ? /* @__PURE__ */ jsxs10(Fragment2, { children: [
           " of ",
-          /* @__PURE__ */ jsxs10("span", { className: "font-medium text-brand-snow", children: [
+          /* @__PURE__ */ jsxs10("span", { className: "font-medium text-text", children: [
             endItem,
             "+"
           ] }),
@@ -1558,13 +1567,13 @@ function DataTable({
         /* @__PURE__ */ jsxs10("div", { className: "flex items-center gap-1", children: [
           /* @__PURE__ */ jsxs10("span", { className: "text-xs mr-1", children: [
             "Page ",
-            /* @__PURE__ */ jsx17("span", { className: "font-medium text-brand-snow", children: safeCurrentPage }),
+            /* @__PURE__ */ jsx17("span", { className: "font-medium text-text", children: safeCurrentPage }),
             totalCountValue !== void 0 ? /* @__PURE__ */ jsxs10(Fragment2, { children: [
               " of ",
-              /* @__PURE__ */ jsx17("span", { className: "font-medium text-brand-snow", children: totalPages })
+              /* @__PURE__ */ jsx17("span", { className: "font-medium text-text", children: totalPages })
             ] }) : hasMore ? null : /* @__PURE__ */ jsxs10(Fragment2, { children: [
               " of ",
-              /* @__PURE__ */ jsx17("span", { className: "font-medium text-brand-snow", children: safeCurrentPage })
+              /* @__PURE__ */ jsx17("span", { className: "font-medium text-text", children: safeCurrentPage })
             ] })
           ] }),
           /* @__PURE__ */ jsx17(
@@ -1684,4 +1693,4 @@ export {
   PageSection,
   DataTable
 };
-//# sourceMappingURL=chunk-CZL7FYB6.js.map
+//# sourceMappingURL=chunk-VYPBO6ED.js.map

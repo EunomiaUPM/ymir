@@ -1,7 +1,7 @@
 import {
   Identifier,
   cn
-} from "./chunk-LDYPVTBN.js";
+} from "./chunk-C6ULAQ5R.js";
 
 // src/theme/ThemeContext.tsx
 import { createContext, useCallback, useEffect, useMemo, useState } from "react";
@@ -111,7 +111,7 @@ function JsonViewer({ value, className, maxHeightClass = "max-h-[60vh]" }) {
                   "span",
                   {
                     className: cn(
-                      "font-mono text-[11px] font-semibold",
+                      "font-mono text-2xs font-semibold",
                       dark ? "text-[#cbcb41]" : "text-[#a16207]"
                     ),
                     children: "{}"
@@ -200,10 +200,10 @@ function JsonTable({
   const [raw, setRaw] = useState3(false);
   const data = JsonTable.normalize(value);
   if (JsonTable.isEmpty(data)) {
-    return /* @__PURE__ */ jsx3("p", { className: cn("text-sm text-ink/50 italic", className), children: emptyText });
+    return /* @__PURE__ */ jsx3("p", { className: cn("text-sm text-muted-foreground italic", className), children: emptyText });
   }
   return /* @__PURE__ */ jsxs2("div", { className: cn("space-y-2", className), children: [
-    rawToggle && /* @__PURE__ */ jsx3("div", { className: "flex justify-end", children: /* @__PURE__ */ jsx3("div", { className: "inline-flex rounded-md border border-ink/10 p-0.5 text-xs", children: [
+    rawToggle && /* @__PURE__ */ jsx3("div", { className: "flex justify-end", children: /* @__PURE__ */ jsx3("div", { className: "inline-flex rounded-md border border-line p-0.5 text-xs", children: [
       { on: false, label: "Table", Icon: Table2 },
       { on: true, label: "JSON", Icon: Braces }
     ].map(({ on, label, Icon }) => /* @__PURE__ */ jsxs2(
@@ -213,7 +213,7 @@ function JsonTable({
         onClick: () => setRaw(on),
         className: cn(
           "inline-flex items-center gap-1 rounded px-2 py-1 transition-colors",
-          raw === on ? "bg-ink/10 text-ink font-medium" : "text-ink/55 hover:text-ink"
+          raw === on ? "bg-surface-2 text-text font-medium" : "text-muted-foreground hover:text-text"
         ),
         children: [
           /* @__PURE__ */ jsx3(Icon, { className: "h-3.5 w-3.5" }),
@@ -222,7 +222,7 @@ function JsonTable({
       },
       label
     )) }) }),
-    raw ? /* @__PURE__ */ jsx3(JsonViewer, { value: data }) : /* @__PURE__ */ jsx3("div", { className: "overflow-hidden rounded-lg border border-ink/10", children: /* @__PURE__ */ jsx3(JsonTable.Node, { value: data, depth: 0, expandDepth }) })
+    raw ? /* @__PURE__ */ jsx3(JsonViewer, { value: data }) : /* @__PURE__ */ jsx3("div", { className: "overflow-hidden rounded-lg border border-line", children: /* @__PURE__ */ jsx3(JsonTable.Node, { value: data, depth: 0, expandDepth }) })
   ] });
 }
 JsonTable.normalize = (value) => {
@@ -248,7 +248,7 @@ JsonTable.Node = function Node({
 }) {
   if (!JsonTable.isComposite(value)) return /* @__PURE__ */ jsx3(JsonTable.Primitive, { value });
   if (Array.isArray(value) && value.every((v) => !JsonTable.isComposite(v))) {
-    return /* @__PURE__ */ jsx3("div", { className: "flex flex-wrap gap-1.5 p-2.5", children: value.map((v, i) => /* @__PURE__ */ jsx3("span", { className: "rounded-md bg-ink/[0.06] px-2 py-0.5 text-[0.8125rem]", children: /* @__PURE__ */ jsx3(JsonTable.Primitive, { value: v }) }, i)) });
+    return /* @__PURE__ */ jsx3("div", { className: "flex flex-wrap gap-1.5 p-2.5", children: value.map((v, i) => /* @__PURE__ */ jsx3("span", { className: "rounded-md bg-surface-2 px-2 py-0.5 text-[0.8125rem]", children: /* @__PURE__ */ jsx3(JsonTable.Primitive, { value: v }) }, i)) });
   }
   const entries = Array.isArray(value) ? value.map((v, i) => [`#${i + 1}`, v]) : Object.entries(value);
   return /* @__PURE__ */ jsx3("table", { className: "w-full table-fixed border-collapse text-[0.8125rem]", children: /* @__PURE__ */ jsx3("tbody", { children: entries.map(([k, v]) => /* @__PURE__ */ jsx3(JsonTable.Row, { name: k, value: v, depth, expandDepth }, k)) }) });
@@ -262,49 +262,49 @@ JsonTable.Row = function Row({
   const composite = JsonTable.isComposite(value);
   const [open, setOpen] = useState3(depth < expandDepth);
   if (!composite) {
-    return /* @__PURE__ */ jsxs2("tr", { className: "border-b border-ink/[0.06] last:border-0 align-top", children: [
+    return /* @__PURE__ */ jsxs2("tr", { className: "border-b border-line last:border-0 align-top", children: [
       /* @__PURE__ */ jsx3(
         "th",
         {
           scope: "row",
-          className: "w-[34%] px-3 py-2 text-left font-mono text-xs font-normal text-ink/55 break-all",
+          className: "w-[34%] px-3 py-2 text-left font-mono text-xs font-normal text-muted-foreground break-all",
           children: name
         }
       ),
       /* @__PURE__ */ jsx3("td", { className: "px-3 py-2 break-words", children: /* @__PURE__ */ jsx3(JsonTable.Primitive, { value }) })
     ] });
   }
-  return /* @__PURE__ */ jsx3("tr", { className: "border-b border-ink/[0.06] last:border-0", children: /* @__PURE__ */ jsxs2("td", { colSpan: 2, className: "p-0", children: [
+  return /* @__PURE__ */ jsx3("tr", { className: "border-b border-line last:border-0", children: /* @__PURE__ */ jsxs2("td", { colSpan: 2, className: "p-0", children: [
     /* @__PURE__ */ jsxs2(
       "button",
       {
         type: "button",
         onClick: () => setOpen(!open),
         "aria-expanded": open,
-        className: "flex w-full items-center gap-1.5 px-3 py-2 text-left hover:bg-ink/[0.03]",
+        className: "flex w-full items-center gap-1.5 px-3 py-2 text-left hover:bg-surface-2",
         children: [
           /* @__PURE__ */ jsx3(
             ChevronRight,
             {
-              className: cn("h-3.5 w-3.5 text-ink/40 transition-transform", open && "rotate-90")
+              className: cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-90")
             }
           ),
-          /* @__PURE__ */ jsx3("span", { className: "font-mono text-xs text-ink/75", children: name }),
-          /* @__PURE__ */ jsx3("span", { className: "text-xs text-ink/40", children: JsonTable.summary(value) })
+          /* @__PURE__ */ jsx3("span", { className: "font-mono text-xs text-foreground-300", children: name }),
+          /* @__PURE__ */ jsx3("span", { className: "text-xs text-muted-foreground", children: JsonTable.summary(value) })
         ]
       }
     ),
-    open && /* @__PURE__ */ jsx3("div", { className: "mb-2 ml-4 mr-2 overflow-hidden rounded-md border border-ink/[0.08] bg-ink/[0.015]", children: /* @__PURE__ */ jsx3(JsonTable.Node, { value, depth: depth + 1, expandDepth }) })
+    open && /* @__PURE__ */ jsx3("div", { className: "mb-2 ml-4 mr-2 overflow-hidden rounded-md border border-line bg-surface-2", children: /* @__PURE__ */ jsx3(JsonTable.Node, { value, depth: depth + 1, expandDepth }) })
   ] }) });
 };
 var ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 var IDENTIFIER = /^(urn:|did:|https?:\/\/)/;
 JsonTable.Primitive = function Primitive({ value }) {
-  if (value === null || value === "") return /* @__PURE__ */ jsx3("span", { className: "text-ink/35 italic", children: "empty" });
+  if (value === null || value === "") return /* @__PURE__ */ jsx3("span", { className: "text-muted-foreground italic", children: "empty" });
   if (typeof value === "boolean")
-    return /* @__PURE__ */ jsx3("span", { className: cn("font-medium", value ? "text-emerald-500" : "text-ink/50"), children: String(value) });
+    return /* @__PURE__ */ jsx3("span", { className: cn("font-medium", value ? "text-emerald-500" : "text-muted-foreground"), children: String(value) });
   if (typeof value === "number") return /* @__PURE__ */ jsx3("span", { className: "font-mono tabular-nums", children: value });
-  if (typeof value === "object") return /* @__PURE__ */ jsx3("span", { className: "text-ink/35 italic", children: "empty" });
+  if (typeof value === "object") return /* @__PURE__ */ jsx3("span", { className: "text-muted-foreground italic", children: "empty" });
   if (ISO_DATE.test(value) && dayjs(value).isValid())
     return /* @__PURE__ */ jsx3("span", { title: value, children: dayjs(value).format("YYYY-MM-DD HH:mm:ss") });
   if (IDENTIFIER.test(value))
@@ -320,4 +320,4 @@ export {
   JsonViewer,
   JsonTable
 };
-//# sourceMappingURL=chunk-VTWMQZBI.js.map
+//# sourceMappingURL=chunk-TVCAA7OF.js.map

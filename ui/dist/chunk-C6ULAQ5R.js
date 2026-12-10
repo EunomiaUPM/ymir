@@ -110,7 +110,7 @@ import { Check, Copy } from "lucide-react";
 import { jsx, jsxs } from "react/jsx-runtime";
 function Identifier({ value, className, tail = 8, copyable = true }) {
   const [copied, setCopied] = useState(false);
-  if (!value) return /* @__PURE__ */ jsx("span", { className: "text-ink/35", children: "\u2014" });
+  if (!value) return /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: "\u2014" });
   const copy = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -124,14 +124,14 @@ function Identifier({ value, className, tail = 8, copyable = true }) {
       className: cn("group/id inline-flex min-w-0 items-center gap-1", className),
       title: value,
       children: [
-        /* @__PURE__ */ jsx("span", { className: "truncate font-mono text-xs text-ink/75", children: Identifier.short(value, tail) }),
+        /* @__PURE__ */ jsx("span", { className: "truncate font-mono text-xs text-foreground-300", children: Identifier.short(value, tail) }),
         copyable && /* @__PURE__ */ jsx(
           "button",
           {
             type: "button",
             onClick: copy,
             "aria-label": "Copy identifier",
-            className: "shrink-0 rounded p-0.5 text-ink/35 opacity-0 transition-opacity hover:text-ink group-hover/id:opacity-100 focus-visible:opacity-100",
+            className: "shrink-0 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-text group-hover/id:opacity-100 focus-visible:opacity-100",
             children: copied ? /* @__PURE__ */ jsx(Check, { className: "h-3 w-3" }) : /* @__PURE__ */ jsx(Copy, { className: "h-3 w-3" })
           }
         )
@@ -165,4 +165,4 @@ export {
   grantBadgeState,
   Identifier
 };
-//# sourceMappingURL=chunk-LDYPVTBN.js.map
+//# sourceMappingURL=chunk-C6ULAQ5R.js.map

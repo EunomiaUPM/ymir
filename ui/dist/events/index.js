@@ -8,10 +8,10 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle
-} from "../chunk-UKGHEUUY.js";
+} from "../chunk-TY3OPZH5.js";
 import {
   JsonTable
-} from "../chunk-VTWMQZBI.js";
+} from "../chunk-TVCAA7OF.js";
 import {
   Badge,
   Button,
@@ -33,11 +33,11 @@ import {
   Skeleton,
   customInstance,
   useTableQueryParams
-} from "../chunk-CZL7FYB6.js";
+} from "../chunk-VYPBO6ED.js";
 import {
   Identifier,
   cn
-} from "../chunk-LDYPVTBN.js";
+} from "../chunk-C6ULAQ5R.js";
 
 // src/events/api.ts
 var ROOT = "/events";
@@ -263,11 +263,11 @@ var NotificationBell = ({ topics, feedTo }) => {
       "button",
       {
         type: "button",
-        className: "relative rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-ink/5 hover:text-foreground",
+        className: "relative rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground",
         "aria-label": count ? `${count} unread notifications` : "Notifications",
         children: [
           /* @__PURE__ */ jsx2(Bell, { className: "h-4 w-4" }),
-          count > 0 && /* @__PURE__ */ jsx2("span", { className: "absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-600 px-1 text-[0.625rem] font-semibold leading-none text-white tabular-nums", children: count > 99 ? "99+" : count })
+          count > 0 && /* @__PURE__ */ jsx2("span", { className: "absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-sm bg-danger-600 px-1 text-2xs font-semibold leading-none text-white tabular-nums", children: count > 99 ? "99+" : count })
         ]
       }
     ) }),
@@ -276,9 +276,9 @@ var NotificationBell = ({ topics, feedTo }) => {
       {
         align: "end",
         sideOffset: 8,
-        className: "z-[100] w-96 overflow-hidden rounded-xl border border-ink/15 bg-background-800/95 p-0 shadow-2xl backdrop-blur-xl",
+        className: "z-[100] w-96 overflow-hidden border border-line bg-surface-1 p-0 shadow-xl",
         children: [
-          /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between border-b border-ink/10 px-4 py-3", children: [
+          /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between border-b border-line px-4 py-3", children: [
             /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
               /* @__PURE__ */ jsx2("span", { className: "text-sm font-semibold", children: "Notifications" }),
               /* @__PURE__ */ jsx2(
@@ -304,18 +304,18 @@ var NotificationBell = ({ topics, feedTo }) => {
             )
           ] }),
           /* @__PURE__ */ jsxs("ul", { className: "max-h-96 overflow-y-auto", children: [
-            items.length === 0 && /* @__PURE__ */ jsx2("li", { className: "px-4 py-10 text-center text-sm text-ink/50", children: isLoading ? "Loading\u2026" : "You are all caught up." }),
-            items.map((event) => /* @__PURE__ */ jsx2("li", { className: "border-b border-ink/[0.06] last:border-0", children: /* @__PURE__ */ jsxs(
+            items.length === 0 && /* @__PURE__ */ jsx2("li", { className: "px-4 py-10 text-center text-sm text-muted-foreground", children: isLoading ? "Loading\u2026" : "You are all caught up." }),
+            items.map((event) => /* @__PURE__ */ jsx2("li", { className: "border-b border-line last:border-0", children: /* @__PURE__ */ jsxs(
               "button",
               {
                 type: "button",
                 onClick: () => openEvent(event),
-                className: "flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-ink/[0.04]",
+                className: "flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-surface-2",
                 children: [
                   /* @__PURE__ */ jsx2("span", { className: "mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-sky" }),
                   /* @__PURE__ */ jsxs("span", { className: "min-w-0 flex-1", children: [
                     /* @__PURE__ */ jsx2("span", { className: "block truncate text-sm font-medium", children: topics.describe(event.topic) }),
-                    /* @__PURE__ */ jsxs("span", { className: "mt-0.5 flex items-center gap-1.5 text-xs text-ink/50", children: [
+                    /* @__PURE__ */ jsxs("span", { className: "mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground", children: [
                       /* @__PURE__ */ jsx2("span", { className: "truncate font-mono", children: event.topic }),
                       /* @__PURE__ */ jsx2("span", { children: "\xB7" }),
                       /* @__PURE__ */ jsx2(RelativeTime, { date: event.timestamp, className: "shrink-0" })
@@ -330,7 +330,7 @@ var NotificationBell = ({ topics, feedTo }) => {
             {
               to: feedTo,
               onClick: () => setOpen(false),
-              className: "block border-t border-ink/10 px-4 py-2.5 text-center text-xs font-medium text-ink/70 hover:bg-ink/[0.04] hover:text-ink",
+              className: "block border-t border-line px-4 py-2.5 text-center text-xs font-medium text-foreground-300 hover:bg-surface-2 hover:text-text",
               children: "View all events"
             }
           )
@@ -434,7 +434,7 @@ var EventFeed = ({ topics }) => {
             header: "Event",
             cell: (e) => /* @__PURE__ */ jsxs2("span", { className: "flex flex-col", children: [
               /* @__PURE__ */ jsx3("span", { className: cn("text-sm", !e.read_at && "font-semibold"), children: topics.describe(e.topic) }),
-              /* @__PURE__ */ jsx3("span", { className: "font-mono text-xs text-ink/50", children: e.topic })
+              /* @__PURE__ */ jsx3("span", { className: "font-mono text-xs text-muted-foreground", children: e.topic })
             ] })
           },
           {
@@ -449,7 +449,7 @@ var EventFeed = ({ topics }) => {
             header: "When",
             accessorKey: "timestamp",
             sortKey: "created_at",
-            cell: (e) => /* @__PURE__ */ jsx3(RelativeTime, { date: e.timestamp, className: "text-sm text-ink/70" })
+            cell: (e) => /* @__PURE__ */ jsx3(RelativeTime, { date: e.timestamp, className: "text-sm text-foreground-300" })
           }
         ]
       }
@@ -501,14 +501,14 @@ var EventFeed = ({ topics }) => {
           ]
         }
       ),
-      /* @__PURE__ */ jsx3("h3", { className: "mb-2 text-xs font-semibold uppercase tracking-wide text-ink/60", children: "Payload" }),
+      /* @__PURE__ */ jsx3("h3", { className: "mb-2 text-xs font-semibold uppercase tracking-wide text-foreground-300", children: "Payload" }),
       /* @__PURE__ */ jsx3(JsonTable, { value: selected.payload })
     ] }) }) })
   ] });
 };
 EventFeed.RecordLink = ({ event, topics }) => {
   const link = topics.link(event);
-  if (!link) return /* @__PURE__ */ jsx3("span", { className: "text-ink/35", children: "\u2014" });
+  if (!link) return /* @__PURE__ */ jsx3("span", { className: "text-muted-foreground", children: "\u2014" });
   return /* @__PURE__ */ jsxs2(
     Link2,
     {
@@ -588,21 +588,21 @@ var CreateSubscriptionDialog = ({
           }
         ),
         /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center gap-1.5 mt-1", children: [
-          /* @__PURE__ */ jsx4("span", { className: "text-[11px] text-muted-foreground", children: "Presets:" }),
+          /* @__PURE__ */ jsx4("span", { className: "text-2xs text-muted-foreground", children: "Presets:" }),
           topicPresets.map((p) => /* @__PURE__ */ jsx4(
             Button,
             {
               type: "button",
               variant: topicPattern === p.pattern ? "default" : "outline",
               size: "xs",
-              className: "text-[11px] h-5 px-2 font-mono",
+              className: "text-2xs h-5 px-2 font-mono",
               onClick: () => setTopicPattern(p.pattern),
               children: p.label
             },
             p.pattern
           ))
         ] }),
-        /* @__PURE__ */ jsxs3("p", { className: "text-[11px] text-muted-foreground mt-0.5", children: [
+        /* @__PURE__ */ jsxs3("p", { className: "text-2xs text-muted-foreground mt-0.5", children: [
           "Supports ",
           /* @__PURE__ */ jsx4("code", { className: "font-mono", children: ":" }),
           " and ",
@@ -1038,7 +1038,7 @@ var DeadLetters = () => {
         ] }),
         /* @__PURE__ */ jsxs4("div", { children: [
           /* @__PURE__ */ jsx5("span", { className: "text-muted-foreground font-semibold", children: "Event Payload:" }),
-          /* @__PURE__ */ jsx5("pre", { className: "whitespace-pre-wrap break-all mt-1 bg-background/60 p-2.5 rounded border border-ink/5", children: JSON.stringify(selectedDlq?.payload, null, 2) })
+          /* @__PURE__ */ jsx5("pre", { className: "whitespace-pre-wrap break-all mt-1 bg-surface-0 p-2.5 rounded border border-line", children: JSON.stringify(selectedDlq?.payload, null, 2) })
         ] })
       ] }),
       /* @__PURE__ */ jsx5(DialogFooter, { children: /* @__PURE__ */ jsx5(Button, { onClick: () => setSelectedDlq(null), children: "Close" }) })
