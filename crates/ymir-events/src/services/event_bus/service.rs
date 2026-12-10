@@ -124,10 +124,8 @@ impl EventBus {
         Errors::petition(
             callback_address,
             "POST",
-            None,
             PetitionFailure::Network,
             reason,
-            None,
         )
     }
 
@@ -194,24 +192,24 @@ impl EventBus {
             .dlq_repo
             .get_dead_letter(scope, dlq_id)
             .await?
-            .ok_or_else(|| Errors::missing_resource(dlq_id, "dead letter not found", None))?;
+            .ok_or_else(|| Errors::missing_resource(dlq_id, "dead letter not found"))?;
 
         let event_urn = Urn::from_str(&record.event_id)
             .or_else(|_| Urn::from_str(&format!("urn:uuid:{}", record.event_id)))
-            .map_err(|e| Errors::validation(format!("invalid event URN: {e}"), None))?;
+            .map_err(|e| Errors::validation(format!("invalid event URN: {e}")))?;
 
         let stored = self
             .event_repo
             .get_event_by_id(&OwnerScope::All, &event_urn, None)
             .await?
-            .ok_or_else(|| Errors::missing_resource(&record.event_id, "event not found", None))?;
+            .ok_or_else(|| Errors::missing_resource(&record.event_id, "event not found"))?;
 
         let sub = self
             .subscription_repo
             .get_subscription(&OwnerScope::All, &record.subscription_id)
             .await?
             .ok_or_else(|| {
-                Errors::missing_resource(&record.subscription_id, "subscription not found", None)
+                Errors::missing_resource(&record.subscription_id, "subscription not found")
             })?;
 
         match self

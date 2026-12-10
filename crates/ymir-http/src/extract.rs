@@ -23,7 +23,7 @@ use axum::http::HeaderMap;
 use axum::{Form, Json};
 use urn::Urn;
 
-use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::errors::{BadFormat, ErrorClass, Errors, Outcome};
 use ymir_gnap::grant_response::ErrorCode;
 
 // ===== AXUM EXTRACTOR LAYER UNWRAPPERS ===========================================================
@@ -34,8 +34,7 @@ pub fn extract_payload<T>(payload: Result<Json<T>, JsonRejection>) -> Outcome<T>
         Errors::format(
             BadFormat::Received,
             "Error extracting Json payload",
-            Some(Box::new(e)),
-        )
+        ).with_source(e)
     })
 }
 
@@ -45,8 +44,7 @@ pub fn extract_form_payload<T>(payload: Result<Form<T>, FormRejection>) -> Outco
         Errors::format(
             BadFormat::Received,
             "Error extracting form payload",
-            Some(Box::new(e)),
-        )
+        ).with_source(e)
     })
 }
 
@@ -56,7 +54,6 @@ pub fn extract_query_param(params: &HashMap<String, String>, key: &str) -> Outco
         Errors::format(
             BadFormat::Received,
             format!("Unable to retrieve '{}' from query params", key),
-            None,
         )
     })
 }
@@ -70,7 +67,7 @@ pub fn extract_gnap_token(headers: &HeaderMap) -> Outcome<String> {
         .and_then(|value| value.to_str().ok())
         .and_then(|s| s.strip_prefix("GNAP "))
         .map(|token| token.to_string())
-        .ok_or_else(|| Errors::unauthorized("GNAP token missing", None))
+        .ok_or_else(|| Errors::unauthorized("GNAP token missing"))
 }
 
 /// Validates perimeter headers to parse standard OAuth2 style Bearer authorization strings.
@@ -80,13 +77,13 @@ pub fn extract_bearer_token(headers: &HeaderMap) -> Outcome<String> {
         .and_then(|value| value.to_str().ok())
         .and_then(|s| s.strip_prefix("Bearer "))
         .map(|token| token.to_string())
-        .ok_or_else(|| Errors::unauthorized("Bearer token missing", None))
+        .ok_or_else(|| Errors::unauthorized("Bearer token missing"))
 }
 
 /// Parses unstructured network payload parameters safely into strongly typed data space [`Urn`] footprints.
 pub fn extract_path_urn(urn: &String) -> Outcome<Urn> {
     let id_urn =
-        Urn::from_str(urn).map_err(|e| Errors::parse(format!("Invalid Urn: {}", e), None))?;
+        Urn::from_str(urn).map_err(|e| Errors::parse(format!("Invalid Urn: {}", e)))?;
     Ok(id_urn)
 }
 
@@ -97,7 +94,6 @@ pub fn errors_to_error_code(e: &Errors) -> ErrorCode {
     match e {
         // Client-side: Malformed or unmappable inputs
         Errors::FormatError { .. } => ErrorCode::InvalidRequest,
-        Errors::CredentialRequestError { .. } => ErrorCode::InvalidRequest,
         Errors::ParseError { .. } => ErrorCode::InvalidRequest,
         Errors::FeatureNotImplError { .. } => ErrorCode::InvalidRequest,
 
@@ -117,16 +113,27 @@ pub fn errors_to_error_code(e: &Errors) -> ErrorCode {
         Errors::DatabaseError { .. }
         | Errors::ReadError { .. }
         | Errors::WriteError { .. }
-        | Errors::VaultError { .. }
-        | Errors::EnvVarError { .. }
-        | Errors::ModuleNotActiveError { .. }
         | Errors::CrazyError { .. } => ErrorCode::Other("server_error".to_string()),
 
         // Server-side: Errors encountered when executing external network data boundaries
-        Errors::PetitionError { .. }
-        | Errors::ProviderError { .. }
-        | Errors::ConsumerError { .. }
-        | Errors::AuthorityError { .. }
-        | Errors::WalletError { .. } => ErrorCode::Other("upstream_error".to_string()),
+        Errors::PetitionError { .. } => ErrorCode::Other("upstream_error".to_string()),
+
+        Errors::Domain { error, .. } => class_to_error_code(error.class()),
+    }
+}
+
+/// GNAP error code for an [`ErrorClass`], as the variants above map it.
+pub fn class_to_error_code(class: ErrorClass) -> ErrorCode {
+    match class {
+        ErrorClass::Invalid
+        | ErrorClass::NotFound
+        | ErrorClass::Conflict
+        | ErrorClass::NotImplemented => ErrorCode::InvalidRequest,
+        ErrorClass::Unauthorized | ErrorClass::Rejected => ErrorCode::InvalidClient,
+        ErrorClass::Forbidden | ErrorClass::Precondition => ErrorCode::RequestDenied,
+        ErrorClass::Upstream | ErrorClass::Unavailable => {
+            ErrorCode::Other("upstream_error".to_string())
+        }
+        ErrorClass::Internal => ErrorCode::Other("server_error".to_string()),
     }
 }

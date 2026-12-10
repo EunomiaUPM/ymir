@@ -181,7 +181,7 @@ async fn outbox_dispatcher_does_not_mark_dispatched_when_delivery_insert_fails()
     deliveries
         .expect_create_deliveries_batch()
         .times(1)
-        .returning(|_| Err(Errors::db("insert delivery failed", None)));
+        .returning(|_| Err(Errors::db("insert delivery failed")));
 
     let factory: Arc<dyn DataFactory> = Arc::new(MockFactory {
         events: Arc::new(events),

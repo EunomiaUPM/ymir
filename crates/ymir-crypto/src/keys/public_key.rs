@@ -64,7 +64,6 @@ impl PublicKey {
         Err(Errors::format(
             BadFormat::Received,
             "PEM is not a supported Ed25519/RSA PKCS#8",
-            None,
         ))
     }
     pub fn try_from_pkcs8_der(der: &[u8]) -> Outcome<Self> {
@@ -81,7 +80,6 @@ impl PublicKey {
         Err(Errors::format(
             BadFormat::Received,
             "PEM is not a supported Ed25519/RSA PKCS#8",
-            None,
         ))
     }
 
@@ -95,21 +93,20 @@ impl PublicKey {
             }),
             (Kty::Ec, Some(Crv::P256)) => Ok(PublicKey::P256 {
                 vk: P256VerifyingKey::from_public_key_pem(pem)
-                    .map_err(|e| Errors::parse("Invalid P-256 PKCS#8 PEM", Some(Box::new(e))))?,
+                    .map_err(|e| Errors::parse("Invalid P-256 PKCS#8 PEM").with_source(e))?,
             }),
             _ => Err(Errors::not_impl(
                 format!("Unsupported key/alg combination: kty={kty}, crv={crv:?}"),
-                None,
             )),
         }
     }
 
     pub fn try_from_certificate_pem(cert_pem: &str) -> Outcome<Self> {
         let (_, pem) = parse_x509_pem(cert_pem.as_bytes())
-            .map_err(|e| Errors::parse("Error parsing certificate", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Error parsing certificate").with_source(e))?;
 
         let (_, cert) = X509Certificate::from_der(&pem.contents)
-            .map_err(|e| Errors::parse("Invalid Certificate Structure", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("Invalid Certificate Structure").with_source(e))?;
 
         Self::try_from_pkcs8_der(cert.public_key().raw)
     }
@@ -121,7 +118,6 @@ impl PublicKey {
             VerificationMaterial::Multikey { .. } => {
                 return Err(Errors::not_impl(
                     "Multikey verification material not supported",
-                    None,
                 ));
             }
         };
@@ -132,7 +128,7 @@ impl PublicKey {
         let kty_str = jwk
             .get("kty")
             .and_then(|v| v.as_str())
-            .ok_or_else(|| Errors::format(BadFormat::Received, "JWK missing 'kty'", None))?;
+            .ok_or_else(|| Errors::format(BadFormat::Received, "JWK missing 'kty'"))?;
         let Ok(kty) = Kty::from_str(kty_str);
 
         let crv = jwk.get("crv").and_then(|v| v.as_str()).map(|s| {
@@ -158,7 +154,6 @@ impl PublicKey {
 
             _ => Err(Errors::not_impl(
                 format!("Unsupported key/alg combination: kty={kty}, crv={crv:?}"),
-                None,
             )),
         }
     }
@@ -174,7 +169,6 @@ impl PublicKey {
                 Alg::Ps512 => verify_ps::<Sha512>(vk, data, sig),
                 other => Err(Errors::not_impl(
                     format!("Unsupported alg  {}", other),
-                    None,
                 )),
             },
             PublicKey::Ed25519 { vk: pk } => {
@@ -182,26 +176,24 @@ impl PublicKey {
                     Errors::format(
                         BadFormat::Received,
                         "invalid Ed25519 signature encoding",
-                        Some(Box::new(e)),
-                    )
+                    ).with_source(e)
                 })?;
                 pk.verify_strict(data, &signature)
-                    .map_err(|e| Errors::forbidden("Invalid Signature", Some(Box::new(e))))
+                    .map_err(|e| Errors::forbidden("Invalid Signature").with_source(e))
             }
             PublicKey::P256 { vk } => {
                 if *alg != Alg::Es256 {
-                    return Err(Errors::not_impl(format!("Unsupported alg  {}", alg), None));
+                    return Err(Errors::not_impl(format!("Unsupported alg  {}", alg)));
                 }
                 // JWS carries r || s (RFC 7518 §3.4), not DER.
                 let signature = P256Signature::from_slice(sig).map_err(|e| {
                     Errors::format(
                         BadFormat::Received,
                         "invalid ES256 signature encoding",
-                        Some(Box::new(e)),
-                    )
+                    ).with_source(e)
                 })?;
                 vk.verify(data, &signature)
-                    .map_err(|e| Errors::forbidden("Invalid Signature", Some(Box::new(e))))
+                    .map_err(|e| Errors::forbidden("Invalid Signature").with_source(e))
             }
         }
     }
@@ -276,12 +268,11 @@ where
         Errors::format(
             BadFormat::Received,
             "invalid PKCS#1 v1.5 signature encoding",
-            Some(Box::new(e)),
-        )
+        ).with_source(e)
     })?;
 
     vk.verify(data, &signature)
-        .map_err(|e| Errors::forbidden("Invalid Signature", Some(Box::new(e))))
+        .map_err(|e| Errors::forbidden("Invalid Signature").with_source(e))
 }
 
 fn verify_ps<T>(pk: &RsaPublicKey, data: &[u8], sig: &[u8]) -> Outcome<()>
@@ -294,43 +285,42 @@ where
         Errors::format(
             BadFormat::Received,
             "invalid PSS signature encoding",
-            Some(Box::new(e)),
-        )
+        ).with_source(e)
     })?;
 
     vk.verify(data, &signature)
-        .map_err(|e| Errors::forbidden("Invalid Signature", Some(Box::new(e))))
+        .map_err(|e| Errors::forbidden("Invalid Signature").with_source(e))
 }
 
 fn parse_rsa_pem(pem: &str) -> Outcome<RsaPublicKey> {
     RsaPublicKey::from_public_key_pem(pem)
-        .map_err(|e| Errors::parse("Invalid RSA PKCS#8 PEM", Some(Box::new(e))))
+        .map_err(|e| Errors::parse("Invalid RSA PKCS#8 PEM").with_source(e))
 }
 
 fn parse_ed25519_pem(pem: &str) -> Outcome<Ed25519VerifyingKey> {
     Ed25519VerifyingKey::from_public_key_pem(pem)
-        .map_err(|e| Errors::parse("Invalid Ed25519 PKCS#8 PEM", Some(Box::new(e))))
+        .map_err(|e| Errors::parse("Invalid Ed25519 PKCS#8 PEM").with_source(e))
 }
 
 fn parse_rsa_der(der: &[u8]) -> Outcome<RsaPublicKey> {
     RsaPublicKey::from_public_key_der(der)
-        .map_err(|e| Errors::parse("Invalid RSA PKCS#8 DER", Some(Box::new(e))))
+        .map_err(|e| Errors::parse("Invalid RSA PKCS#8 DER").with_source(e))
 }
 
 fn parse_ed25519_der(der: &[u8]) -> Outcome<Ed25519VerifyingKey> {
     Ed25519VerifyingKey::from_public_key_der(der)
-        .map_err(|e| Errors::parse("Invalid Ed25519 PKCS#8 DER", Some(Box::new(e))))
+        .map_err(|e| Errors::parse("Invalid Ed25519 PKCS#8 DER").with_source(e))
 }
 
 pub fn rsa_public_key_from_jwk(jwk: &Value) -> Outcome<RsaPublicKey> {
     let n_b64 = jwk
         .get("n")
         .and_then(|v| v.as_str())
-        .ok_or_else(|| Errors::format(BadFormat::Received, "RSA JWK missing 'n'", None))?;
+        .ok_or_else(|| Errors::format(BadFormat::Received, "RSA JWK missing 'n'"))?;
     let e_b64 = jwk
         .get("e")
         .and_then(|v| v.as_str())
-        .ok_or_else(|| Errors::format(BadFormat::Received, "RSA JWK missing 'e'", None))?;
+        .ok_or_else(|| Errors::format(BadFormat::Received, "RSA JWK missing 'e'"))?;
 
     let n_bytes = decode_url_safe_no_pad(n_b64)?;
     let e_bytes = decode_url_safe_no_pad(e_b64)?;
@@ -342,8 +332,7 @@ pub fn rsa_public_key_from_jwk(jwk: &Value) -> Outcome<RsaPublicKey> {
         Errors::format(
             BadFormat::Received,
             "Invalid RSA public key components",
-            Some(Box::new(err)),
-        )
+        ).with_source(err)
     })
 }
 
@@ -351,21 +340,13 @@ pub fn rsa_public_key_from_jwk(jwk: &Value) -> Outcome<RsaPublicKey> {
 pub fn p256_public_key_from_jwk(jwk: &Value) -> Outcome<P256VerifyingKey> {
     let coordinate = |name: &str| -> Outcome<[u8; 32]> {
         let b64 = jwk.get(name).and_then(|v| v.as_str()).ok_or_else(|| {
-            Errors::format(
-                BadFormat::Received,
-                format!("EC JWK missing '{name}'"),
-                None,
-            )
+            Errors::format(BadFormat::Received, format!("EC JWK missing '{name}'"))
         })?;
         let bytes = decode_url_safe_no_pad(b64)?;
         bytes.as_slice().try_into().map_err(|_| {
             Errors::format(
                 BadFormat::Received,
-                format!(
-                    "P-256 coordinate '{name}' must be 32 bytes, got {}",
-                    bytes.len()
-                ),
-                None,
+                format!("P-256 coordinate '{name}' must be 32 bytes, got {}", bytes.len()),
             )
         })
     };
@@ -376,11 +357,7 @@ pub fn p256_public_key_from_jwk(jwk: &Value) -> Outcome<P256VerifyingKey> {
         false,
     );
     P256VerifyingKey::from_encoded_point(&point).map_err(|err| {
-        Errors::format(
-            BadFormat::Received,
-            "Invalid P-256 public key",
-            Some(Box::new(err)),
-        )
+        Errors::format(BadFormat::Received, "Invalid P-256 public key").with_source(err)
     })
 }
 
@@ -388,7 +365,7 @@ pub fn ed25519_public_key_from_jwk(jwk: &Value) -> Outcome<Ed25519VerifyingKey> 
     let x_b64 = jwk
         .get("x")
         .and_then(|v| v.as_str())
-        .ok_or_else(|| Errors::format(BadFormat::Received, "OKP JWK missing 'x'", None))?;
+        .ok_or_else(|| Errors::format(BadFormat::Received, "OKP JWK missing 'x'"))?;
 
     let x_bytes = decode_url_safe_no_pad(x_b64)?;
 
@@ -396,7 +373,6 @@ pub fn ed25519_public_key_from_jwk(jwk: &Value) -> Outcome<Ed25519VerifyingKey> 
         Errors::format(
             BadFormat::Received,
             format!("Ed25519 public key must be 32 bytes, got {}", x_bytes.len()),
-            None,
         )
     })?;
 
@@ -404,7 +380,6 @@ pub fn ed25519_public_key_from_jwk(jwk: &Value) -> Outcome<Ed25519VerifyingKey> 
         Errors::format(
             BadFormat::Received,
             "Invalid Ed25519 public key bytes",
-            Some(Box::new(err)),
-        )
+        ).with_source(err)
     })
 }

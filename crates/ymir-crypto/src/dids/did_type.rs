@@ -56,7 +56,6 @@ impl FromStr for DidType {
             "web" => Ok(DidType::Web),
             did => Err(Errors::not_impl(
                 format!("DidType {did} not supported"),
-                None,
             )),
         }
     }

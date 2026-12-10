@@ -62,7 +62,7 @@ impl UnitOfWork {
         let tx = db
             .begin()
             .await
-            .map_err(|e| Errors::db("failed to begin SQL transaction", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to begin SQL transaction").with_source(e))?;
         Ok(Self {
             exec: Some(Executor::Tx(Arc::new(TxCell::new(tx)))),
             hooks: Arc::new(Mutex::new(Vec::new())),
@@ -108,21 +108,15 @@ impl UnitOfWork {
                 let failed = cell.is_failed();
                 let Ok(cell) = Arc::try_unwrap(cell) else {
                     Self::clear_hooks(&self.hooks);
-                    return Err(Errors::db(
-                        "cannot commit unit of work: a transaction reference is still held",
-                        None,
-                    ));
+                    return Err(Errors::db("cannot commit unit of work: a transaction reference is still held"));
                 };
                 if failed {
                     Self::clear_hooks(&self.hooks);
                     let _ = cell.into_tx().rollback().await;
-                    return Err(Errors::db(
-                        "cannot commit unit of work: a SQL statement failed inside the transaction",
-                        None,
-                    ));
+                    return Err(Errors::db("cannot commit unit of work: a SQL statement failed inside the transaction"));
                 }
                 cell.into_tx().commit().await.map_err(|e| {
-                    Errors::db("failed to commit SQL transaction", Some(Box::new(e)))
+                    Errors::db("failed to commit SQL transaction").with_source(e)
                 })?;
                 Self::drain_and_run_hooks(&self.hooks);
                 Ok(())
@@ -148,7 +142,7 @@ impl UnitOfWork {
                 if let Some(Executor::Tx(cell)) = self.exec {
                     if let Ok(cell) = Arc::try_unwrap(cell) {
                         cell.into_tx().rollback().await.map_err(|e| {
-                            Errors::db("failed to roll back SQL transaction", Some(Box::new(e)))
+                            Errors::db("failed to roll back SQL transaction").with_source(e)
                         })?;
                     }
                 }

@@ -313,7 +313,7 @@ fn not_found_maps_to_not_found_with_reason() {
 #[test]
 fn forbidden_maps_to_permission_denied() {
     assert_eq!(
-        Errors::forbidden("nope", None).into_status().code(),
+        Errors::forbidden("nope").into_status().code(),
         Code::PermissionDenied
     );
 }
@@ -322,7 +322,7 @@ fn forbidden_maps_to_permission_denied() {
 #[test]
 fn unauthorized_maps_to_unauthenticated() {
     assert_eq!(
-        Errors::unauthorized("nope", None).into_status().code(),
+        Errors::unauthorized("nope").into_status().code(),
         Code::Unauthenticated
     );
 }
@@ -331,7 +331,7 @@ fn unauthorized_maps_to_unauthenticated() {
 #[test]
 fn bad_request_format_maps_to_invalid_argument() {
     assert_eq!(
-        Errors::format(BadFormat::Received, "bad", None)
+        Errors::format(BadFormat::Received, "bad")
             .into_status()
             .code(),
         Code::InvalidArgument
@@ -342,7 +342,7 @@ fn bad_request_format_maps_to_invalid_argument() {
 #[test]
 fn upstream_format_maps_to_unavailable() {
     assert_eq!(
-        Errors::format(BadFormat::Sent, "bad", None)
+        Errors::format(BadFormat::Sent, "bad")
             .into_status()
             .code(),
         Code::Unavailable
@@ -353,7 +353,7 @@ fn upstream_format_maps_to_unavailable() {
 #[test]
 fn not_implemented_maps_to_unimplemented() {
     assert_eq!(
-        Errors::not_impl("later", None).into_status().code(),
+        Errors::not_impl("later").into_status().code(),
         Code::Unimplemented
     );
 }
@@ -362,7 +362,7 @@ fn not_implemented_maps_to_unimplemented() {
 #[test]
 fn internal_errors_map_to_internal() {
     assert_eq!(
-        Errors::crazy("boom", None).into_status().code(),
+        Errors::crazy("boom").into_status().code(),
         Code::Internal
     );
 }

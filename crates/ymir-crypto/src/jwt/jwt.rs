@@ -45,7 +45,6 @@ impl<T: DeserializeOwned> Jwt<T> {
             return Err(Errors::format(
                 BadFormat::Received,
                 "JWT has wrong format",
-                None,
             ));
         }
 
@@ -55,12 +54,8 @@ impl<T: DeserializeOwned> Jwt<T> {
 
         let header: JwtHeader = serde_json::from_slice(&header_bytes)?;
         header.check_single_key()?;
-        let claims: JwtClaims<T> = serde_json::from_slice(&payload_bytes).map_err(|e| {
-            Errors::parse(
-                "JWT claims do not have the expected shape",
-                Some(Box::new(e)),
-            )
-        })?;
+        let claims: JwtClaims<T> = serde_json::from_slice(&payload_bytes)
+            .map_err(|e| Errors::parse("JWT claims do not have the expected shape").with_source(e))?;
         let signing_input_len = parts[0].len() + 1 + parts[1].len();
 
         Ok(Self {
@@ -140,7 +135,6 @@ where
                 .unwrap_or_default();
             return Err(Errors::security(
                 format!("JWT typ '{got}' is not the expected '{}'", T::TYP),
-                None,
             ));
         }
 
@@ -152,10 +146,7 @@ where
 
         if let Some(expected) = expected_aud {
             if !self.claims.has_audience(expected) {
-                return Err(Errors::unauthorized(
-                    format!("audience mismatch: expected '{expected}'"),
-                    None,
-                ));
+                return Err(Errors::unauthorized(format!("audience mismatch: expected '{expected}'")));
             }
         }
         Ok(())

@@ -26,5 +26,5 @@ p256 = { workspace = true }
 pkcs8 = { workspace = true }
 rand = { workspace = true }
 json-canon = { workspace = true }
-x509-parser = { workspace = true }
+x509-parser = { workspace = true, features = ["verify"] }
 sea-orm = { workspace = true, optional = true }

@@ -45,12 +45,11 @@ impl ParticipantRelationRepoTrait for ParticipantRelationPostgresRepo {
         participant_relation::Entity::find_by_id((user_id.to_string(), participant_id.to_string()))
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to get participant relation", Some(Box::new(e))))?
+            .map_err(|e| Errors::db("Unable to get participant relation").with_source(e))?
             .ok_or_else(|| {
                 Errors::missing_resource(
                     participant_id,
                     format!("User {user_id} has no relation with participant {participant_id}"),
-                    None,
                 )
             })
     }
@@ -60,7 +59,7 @@ impl ParticipantRelationRepoTrait for ParticipantRelationPostgresRepo {
             .filter(participant_relation::Column::ParticipantId.eq(participant_id))
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to get participant relations", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to get participant relations").with_source(e))
     }
 
     async fn get_visible_by_participant(
@@ -81,7 +80,7 @@ impl ParticipantRelationRepoTrait for ParticipantRelationPostgresRepo {
         let relations = select
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to get participant relations", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to get participant relations").with_source(e))?;
         Ok(relations
             .into_iter()
             .map(|mut relation| {
@@ -112,7 +111,7 @@ impl ParticipantRelationRepoTrait for ParticipantRelationPostgresRepo {
             )
             .exec_with_returning(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to upsert participant relation", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to upsert participant relation").with_source(e))
     }
 
     async fn delete(&self, user_id: &str, participant_id: &str) -> Outcome<()> {
@@ -122,7 +121,7 @@ impl ParticipantRelationRepoTrait for ParticipantRelationPostgresRepo {
         ))
         .exec(&self.db)
         .await
-        .map_err(|e| Errors::db("Unable to delete participant relation", Some(Box::new(e))))?;
+        .map_err(|e| Errors::db("Unable to delete participant relation").with_source(e))?;
         Ok(())
     }
 }

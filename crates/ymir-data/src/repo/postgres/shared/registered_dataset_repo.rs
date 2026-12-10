@@ -59,24 +59,14 @@ impl RegisteredDatasetPostgresRepo {
             .exec_without_returning(conn)
             .await
             .map(|_| ())
-            .map_err(|e| {
-                Errors::db(
-                    "Unable to upsert the registered datasets",
-                    Some(Box::new(e)),
-                )
-            })
+            .map_err(|e| Errors::db("Unable to upsert the registered datasets").with_source(e))
     }
 }
 
 #[async_trait]
 impl RegisteredDatasetRepoTrait for RegisteredDatasetPostgresRepo {
     async fn replace_all(&self, datasets: Vec<registered_dataset::Model>) -> Outcome<()> {
-        let fail = |e| {
-            Errors::db(
-                "Unable to replace the registered datasets",
-                Some(Box::new(e)),
-            )
-        };
+        let fail = |e| Errors::db("Unable to replace the registered datasets").with_source(e);
         let txn = self.db.begin().await.map_err(fail)?;
         registered_dataset::Entity::delete_many()
             .exec(&txn)
@@ -99,12 +89,7 @@ impl RegisteredDatasetRepoTrait for RegisteredDatasetPostgresRepo {
         if datasets.len() <= UPSERT_BATCH_SIZE {
             return Self::upsert_chunk(&self.db, datasets).await;
         }
-        let fail = |e| {
-            Errors::db(
-                "Unable to upsert the registered datasets",
-                Some(Box::new(e)),
-            )
-        };
+        let fail = |e| Errors::db("Unable to upsert the registered datasets").with_source(e);
         let txn = self.db.begin().await.map_err(fail)?;
         let mut iter = datasets.into_iter();
         loop {
@@ -126,12 +111,7 @@ impl RegisteredDatasetRepoTrait for RegisteredDatasetPostgresRepo {
             .exec(&self.db)
             .await
             .map(|_| ())
-            .map_err(|e| {
-                Errors::db(
-                    "Unable to delete the registered datasets",
-                    Some(Box::new(e)),
-                )
-            })
+            .map_err(|e| Errors::db("Unable to delete the registered datasets").with_source(e))
     }
 
     async fn get_by_ids(&self, ids: &[String]) -> Outcome<Vec<registered_dataset::Model>> {
@@ -139,13 +119,13 @@ impl RegisteredDatasetRepoTrait for RegisteredDatasetPostgresRepo {
             .filter(registered_dataset::Column::Id.is_in(ids.iter().cloned()))
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to get registered datasets", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to get registered datasets").with_source(e))
     }
 
     async fn get_all(&self) -> Outcome<Vec<registered_dataset::Model>> {
         registered_dataset::Entity::find()
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("Unable to get registered datasets", Some(Box::new(e))))
+            .map_err(|e| Errors::db("Unable to get registered datasets").with_source(e))
     }
 }

@@ -104,7 +104,7 @@ impl SubscriptionsRouter {
         let sub = repo
             .get_subscription(&OwnerScope::seeing(&user), &id)
             .await?
-            .ok_or_else(|| Errors::missing_resource(&id, "subscription not found", None))?;
+            .ok_or_else(|| Errors::missing_resource(&id, "subscription not found"))?;
         Ok(Json(SubscriptionView::assemble(sub)))
     }
 

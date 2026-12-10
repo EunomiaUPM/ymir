@@ -123,9 +123,9 @@ impl RecvGrantRepoTrait for RecvGrantPostgresRepo {
             .filter(grant::Column::Status.eq(GrantStatus::Approved))
             .one(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to get grant by token", Some(Box::new(e))))?
+            .map_err(|e| Errors::db("Unable to get grant by token").with_source(e))?
             // The token itself stays out of the error, which ends up in the logs.
-            .ok_or_else(|| Errors::missing_resource("token", "no valid grant for this token", None))
+            .ok_or_else(|| Errors::missing_resource("token", "no valid grant for this token"))
     }
 
     async fn get_by_managing_id(&self, managing_id: &str) -> Outcome<grant::Model> {
@@ -152,7 +152,7 @@ impl RecvGrantRepoTrait for RecvGrantPostgresRepo {
             .filter(grant::Column::Status.eq(GrantStatus::Approved))
             .exec(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to rotate grant token", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to rotate grant token").with_source(e))?;
         Ok(result.rows_affected == 1)
     }
 
@@ -169,7 +169,7 @@ impl RecvGrantRepoTrait for RecvGrantPostgresRepo {
             .filter(grant::Column::ManagingExpiresAt.lt(now))
             .exec(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to finalize expired grants", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to finalize expired grants").with_source(e))?;
         Ok(result.rows_affected)
     }
     async fn finalize_stale_pending(
@@ -188,7 +188,7 @@ impl RecvGrantRepoTrait for RecvGrantPostgresRepo {
             .filter(grant::Column::CreatedAt.lt(created_before))
             .exec(self.db())
             .await
-            .map_err(|e| Errors::db("Unable to finalize stale grants", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to finalize stale grants").with_source(e))?;
         Ok(result.rows_affected)
     }
 }

@@ -64,7 +64,6 @@ impl Did {
                     return Err(Errors::format(
                         BadFormat::Received,
                         "Invalid DID format",
-                        None,
                     ));
                 }
             };
@@ -80,7 +79,6 @@ impl Did {
         } else {
             Err(Errors::not_impl(
                 format!("Did format {did} not supported"),
-                None,
             ))
         }
     }
@@ -113,11 +111,7 @@ impl Did {
             Did::Web(w) => Self::resolve_web(w).await,
             #[cfg(not(feature = "client"))]
             Did::Web(w) => Err(Errors::not_impl(
-                format!(
-                    "resolving {} needs the `client` feature of ymir-core",
-                    w.id()
-                ),
-                None,
+                format!("resolving {} needs the `client` feature of ymir-core", w.id()),
             )),
         }
     }
@@ -130,7 +124,6 @@ impl Did {
             Errors::format(
                 BadFormat::Received,
                 format!("Invalid JWK JSON in did:jwk: {e}"),
-                None,
             )
         })?;
 
@@ -160,11 +153,9 @@ impl Did {
             return Err(Errors::petition(
                 url,
                 "GET",
-                Some(res.status()),
                 PetitionFailure::HttpStatus(res.status()),
                 "did:web resolution failed",
-                None,
-            ));
+            ).with_http_code(res.status()));
         }
 
         let doc: DidDocument = res.parse_json().await?;
@@ -177,7 +168,6 @@ impl Did {
                     did.id(),
                     doc.get_did()
                 ),
-                None,
             ));
         }
 

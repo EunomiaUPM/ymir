@@ -83,7 +83,7 @@ impl SeaOrmSubscriptionRepo {
             .filter(subscription::Column::Active.eq(true))
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to list subscriptions", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to list subscriptions").with_source(e))?;
         let mut records = Vec::with_capacity(models.len());
         for model in models {
             records.push(model.into_domain()?);
@@ -105,7 +105,7 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
     ) -> Outcome<SubscriptionRecord> {
         let id = format!("urn:uuid:{}", Uuid::new_v4());
         let pattern = TopicPattern::new(&dto.topic_pattern)
-            .map_err(|e| Errors::format(BadFormat::Received, e, None))?;
+            .map_err(|e| Errors::format(BadFormat::Received, e))?;
 
         let headers_val = dto
             .headers
@@ -134,7 +134,7 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
         subscription::Entity::insert(active)
             .exec_without_returning(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to create subscription", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to create subscription").with_source(e))?;
         self.invalidate_cache();
 
         Ok(SubscriptionRecord {
@@ -168,7 +168,7 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
             ))
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to query subscription", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to query subscription").with_source(e))?;
 
         match model {
             Some(m) => Ok(Some(m.into_domain()?)),
@@ -198,7 +198,7 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
             .clone()
             .count(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to count subscriptions", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to count subscriptions").with_source(e))?;
         let models = NaiveKeyset::apply(
             query,
             page,
@@ -208,7 +208,7 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
         )
         .all(&self.db)
         .await
-        .map_err(|e| Errors::db("failed to list subscriptions", Some(Box::new(e))))?;
+        .map_err(|e| Errors::db("failed to list subscriptions").with_source(e))?;
 
         let results = models
             .into_iter()
@@ -233,8 +233,8 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
             ))
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to find subscription", Some(Box::new(e))))?
-            .ok_or_else(|| Errors::missing_resource(id, "subscription not found", None))?;
+            .map_err(|e| Errors::db("failed to find subscription").with_source(e))?
+            .ok_or_else(|| Errors::missing_resource(id, "subscription not found"))?;
 
         let new_secret = dto.take_new_secret();
         let mut active: subscription::ActiveModel = model.into();
@@ -242,7 +242,7 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
             active.callback_address = ActiveValue::Set(addr);
         }
         if let Some(pat) = dto.topic_pattern {
-            TopicPattern::new(&pat).map_err(|e| Errors::format(BadFormat::Received, e, None))?;
+            TopicPattern::new(&pat).map_err(|e| Errors::format(BadFormat::Received, e))?;
             active.topic_pattern = ActiveValue::Set(pat);
         }
         if let Some(secret) = new_secret {
@@ -269,7 +269,7 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
         let updated = active
             .update(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to update subscription", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to update subscription").with_source(e))?;
         self.invalidate_cache();
 
         updated.into_domain()
@@ -286,7 +286,7 @@ impl EventSubscriptionRepo for SeaOrmSubscriptionRepo {
             ))
             .exec(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to delete subscription", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to delete subscription").with_source(e))?;
         self.invalidate_cache();
         Ok(())
     }

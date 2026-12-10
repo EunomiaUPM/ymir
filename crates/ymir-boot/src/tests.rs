@@ -137,7 +137,7 @@ async fn wait_any_reports_worker_that_stops_on_its_own() {
 #[tokio::test]
 async fn wait_any_reports_worker_failure() {
     let mut workers = WorkerSet::new(CancellationToken::new());
-    workers.spawn(Box::new(Finishes(Err(Errors::crazy("down", None)))));
+    workers.spawn(Box::new(Finishes(Err(Errors::crazy("down")))));
 
     let exit = workers.wait_any().await;
 

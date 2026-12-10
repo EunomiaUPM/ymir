@@ -48,7 +48,7 @@ impl KeysetPager {
             .clone()
             .count(db)
             .await
-            .map_err(|e| Errors::db("Unable to count listing", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to count listing").with_source(e))?;
 
         let order = match page.direction {
             SortDirection::Asc => Order::Asc,
@@ -64,7 +64,7 @@ impl KeysetPager {
             .limit(page.limit)
             .all(db)
             .await
-            .map_err(|e| Errors::db("Unable to fetch listing page", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to fetch listing page").with_source(e))?;
         Ok(Listed { items, total })
     }
 

@@ -36,13 +36,8 @@ impl OauthTokenValidatorTrait for StubValidator {
     async fn validate_token<'a>(&self, token: Option<&'a str>) -> Outcome<UserInfo> {
         match token.unwrap_or_default() {
             "root" => Ok(UserInfo::new("root", None, RolePath::root(), Map::new())),
-            "user" => Ok(UserInfo::new(
-                "ana",
-                None,
-                "/admin/upm/dit".parse()?,
-                Map::new(),
-            )),
-            _ => Err(Errors::unauthorized("invalid token", None)),
+            "user" => Ok(UserInfo::new("ana", None, "/admin/upm/dit".parse()?, Map::new())),
+            _ => Err(Errors::unauthorized("invalid token")),
         }
     }
 }

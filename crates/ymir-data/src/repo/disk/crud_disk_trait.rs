@@ -59,7 +59,6 @@ pub trait BasicDiskTrait: Send + Sync + 'static {
             return Err(Errors::missing_resource(
                 id,
                 format!("no entry with id {id}"),
-                None,
             ));
         }
         read_json(&path)
@@ -71,7 +70,6 @@ pub trait BasicDiskTrait: Send + Sync + 'static {
         if path.exists() {
             return Err(Errors::db(
                 format!("entry with id {} already exists", model.id()),
-                None,
             ));
         }
         write_json(&path, &model)?;
@@ -84,7 +82,6 @@ pub trait BasicDiskTrait: Send + Sync + 'static {
             return Err(Errors::missing_resource(
                 model.id(),
                 format!("cannot update missing entry {}", model.id()),
-                None,
             ));
         }
         write_json(&path, &model)?;
@@ -98,8 +95,7 @@ pub trait BasicDiskTrait: Send + Sync + 'static {
             Err(e) => Err(Errors::write(
                 path.display().to_string(),
                 "remove_file failed",
-                Some(Box::new(e)),
-            )),
+            ).with_source(e)),
         }
     }
 

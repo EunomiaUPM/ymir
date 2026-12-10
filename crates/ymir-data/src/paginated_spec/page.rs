@@ -131,7 +131,6 @@ impl Page {
             return Err(Errors::format(
                 BadFormat::Received,
                 "page limit must be strictly positive",
-                None,
             ));
         }
         Ok(())

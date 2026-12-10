@@ -81,18 +81,14 @@ impl VerifiedTokenValidator {
             .get("jwks_uri")
             .and_then(Value::as_str)
             .ok_or_else(|| {
-                Errors::format(
-                    BadFormat::Received,
-                    "OpenID configuration without jwks_uri",
-                    None,
-                )
+                Errors::format(BadFormat::Received, "OpenID configuration without jwks_uri")
             })?;
         let jwks: Value = http_client().get_json(jwks_uri, None).await?;
         let keys = jwks
             .get("keys")
             .and_then(Value::as_array)
             .cloned()
-            .ok_or_else(|| Errors::format(BadFormat::Received, "JWKS without keys", None))?;
+            .ok_or_else(|| Errors::format(BadFormat::Received, "JWKS without keys"))?;
         *self.keys.write().await = Some(keys.clone());
         Ok(keys)
     }
@@ -116,26 +112,26 @@ impl VerifiedTokenValidator {
         let jwk = match pick(&self.keys(false).await?) {
             Some(jwk) => jwk,
             None => pick(&self.keys(true).await?)
-                .ok_or_else(|| Errors::unauthorized("token signed with an unknown key", None))?,
+                .ok_or_else(|| Errors::unauthorized("token signed with an unknown key"))?,
         };
         PublicKey::parse_from_jwk(&jwk)
-            .map_err(|e| Errors::unauthorized("unusable signing key", Some(Box::new(e))))
+            .map_err(|e| Errors::unauthorized("unusable signing key").with_source(e))
     }
 
     /// The claims checks: issuer, expiry, not-before and, when configured, audience.
     fn check_claims(&self, claims: &Value) -> Outcome<()> {
         let now = chrono::Utc::now().timestamp();
         if claims.get("iss").and_then(Value::as_str) != Some(self.issuer.as_str()) {
-            return Err(Errors::unauthorized("token from another issuer", None));
+            return Err(Errors::unauthorized("token from another issuer"));
         }
         match claims.get("exp").and_then(Value::as_i64) {
             Some(exp) if exp + LEEWAY_SECS >= now => {}
-            Some(_) => return Err(Errors::unauthorized("token expired", None)),
-            None => return Err(Errors::unauthorized("token without expiry", None)),
+            Some(_) => return Err(Errors::unauthorized("token expired")),
+            None => return Err(Errors::unauthorized("token without expiry")),
         }
         if let Some(nbf) = claims.get("nbf").and_then(Value::as_i64) {
             if nbf - LEEWAY_SECS > now {
-                return Err(Errors::unauthorized("token not valid yet", None));
+                return Err(Errors::unauthorized("token not valid yet"));
             }
         }
         if let Some(audience) = &self.audience {
@@ -145,7 +141,7 @@ impl VerifiedTokenValidator {
                 _ => false,
             };
             if !matches {
-                return Err(Errors::unauthorized("token for another audience", None));
+                return Err(Errors::unauthorized("token for another audience"));
             }
         }
         Ok(())
@@ -155,14 +151,14 @@ impl VerifiedTokenValidator {
 #[async_trait]
 impl OauthTokenValidatorTrait for VerifiedTokenValidator {
     async fn validate_token<'a>(&self, token: Option<&'a str>) -> Outcome<UserInfo> {
-        let token = token.ok_or_else(|| Errors::unauthorized("missing bearer token", None))?;
+        let token = token.ok_or_else(|| Errors::unauthorized("missing bearer token"))?;
         let parts: Vec<&str> = token.split('.').collect();
         let [header_b64, payload_b64, signature_b64] = parts[..] else {
-            return Err(Errors::unauthorized("token is not a JWT", None));
+            return Err(Errors::unauthorized("token is not a JWT"));
         };
 
         let header: TokenHeader = serde_json::from_slice(&decode_url_safe_no_pad(header_b64)?)
-            .map_err(|e| Errors::unauthorized("token header unreadable", Some(Box::new(e))))?;
+            .map_err(|e| Errors::unauthorized("token header unreadable").with_source(e))?;
         // Asymmetric algorithms only: a realm signs with its private key.
         if !matches!(
             header.alg,
@@ -174,24 +170,21 @@ impl OauthTokenValidatorTrait for VerifiedTokenValidator {
                 | Alg::Ps512
                 | Alg::EdDsa
         ) {
-            return Err(Errors::unauthorized(
-                "token signed with an unaccepted algorithm",
-                None,
-            ));
+            return Err(Errors::unauthorized("token signed with an unaccepted algorithm"));
         }
 
         let key = self.public_key(header.kid.as_deref()).await?;
         let signing_input = &token[..header_b64.len() + 1 + payload_b64.len()];
         let signature = decode_url_safe_no_pad(signature_b64)?;
         key.verify_bytes(signing_input.as_bytes(), &signature, &header.alg)
-            .map_err(|e| Errors::unauthorized("invalid token signature", Some(Box::new(e))))?;
+            .map_err(|e| Errors::unauthorized("invalid token signature").with_source(e))?;
 
         let claims: Value = serde_json::from_slice(&decode_url_safe_no_pad(payload_b64)?)
-            .map_err(|e| Errors::unauthorized("token payload unreadable", Some(Box::new(e))))?;
+            .map_err(|e| Errors::unauthorized("token payload unreadable").with_source(e))?;
         self.check_claims(&claims)?;
 
         UserInfo::from_token(token)
-            .map_err(|e| Errors::unauthorized("token carries no valid user", Some(Box::new(e))))
+            .map_err(|e| Errors::unauthorized("token carries no valid user").with_source(e))
     }
 
     fn user_header(&self) -> &str {

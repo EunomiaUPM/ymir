@@ -31,6 +31,7 @@ use ymir_keystore::entities::secret_value::SecretValue;
 use ymir_keystore::entities::version::Version;
 use ymir_keystore::services::secrets::SecretStore;
 use ymir_keystore::services::secrets::service::SecretStoreImpl;
+use ymir_vault::errors::{VaultError, VaultErrors};
 
 use crate::support::fixtures::metadata;
 
@@ -360,9 +361,9 @@ async fn vault_secret_repo_create_compensates_on_vault_failure_and_guards_duplic
     failing_vault
         .expect_write_secret_map()
         .times(1)
-        .returning(|_, _| Err(Errors::vault("vault sealed", None)));
+        .returning(|_, _| Err(Errors::vault("vault sealed")));
 
     let comp_repo = VaultSecretRepo::with_backend(Arc::new(failing_vault), Arc::new(comp_db));
     let err = comp_repo.create_secret("tenant-1", &cmd).await.unwrap_err();
-    assert!(matches!(err, Errors::VaultError { .. }));
+    assert!(err.is::<VaultError>());
 }

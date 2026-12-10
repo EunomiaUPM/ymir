@@ -47,7 +47,7 @@ impl JwtKey {
         match self {
             JwtKey::Jwk(jwk) => {
                 if jwk.get("d").is_some() {
-                    return Err(Errors::security("JWT header carries a private key", None));
+                    return Err(Errors::security("JWT header carries a private key"));
                 }
                 PublicKey::parse_from_jwk(jwk)
             }
@@ -59,10 +59,8 @@ impl JwtKey {
     pub fn cert(&self) -> Outcome<Certificate> {
         match self {
             JwtKey::X5c(chain) => {
-                let leaf = chain
-                    .first()
-                    .ok_or_else(|| Errors::format(BadFormat::Received, "empty x5c", None))?;
-                Certificate::try_from_der(&decode_std_b64(leaf)?) // no existe aún: hoy solo hay PEM
+                let leaf = chain.first().ok_or_else(|| Errors::format(BadFormat::Received, "empty x5c"))?;
+                Certificate::try_from_der(&decode_std_b64(leaf)?)     // no existe aún: hoy solo hay PEM
             }
             other => Err(other.not("x5c")),
         }
@@ -74,9 +72,6 @@ impl JwtKey {
             JwtKey::Jwk(_) => "jwk",
             JwtKey::X5c(_) => "x5c",
         };
-        Errors::security(
-            format!("JWT header names its key as '{got}', '{expected}' expected"),
-            None,
-        )
+        Errors::security(format!("JWT header names its key as '{got}', '{expected}' expected"))
     }
 }

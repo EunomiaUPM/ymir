@@ -75,7 +75,7 @@ where
             .arg(stop)
             .query_async(&mut self.get_conn())
             .await
-            .map_err(|e| Errors::crazy("Redis cache operation failed", Some(Box::new(e))))?;
+            .map_err(|e| Errors::crazy("Redis cache operation failed").with_source(e))?;
 
         Self::hydrate_from_multiple_keys(self.get_conn(), keys).await
     }
@@ -99,7 +99,7 @@ where
             .arg(child_key)
             .query_async(&mut self.get_conn())
             .await
-            .map_err(|e| Errors::crazy("Redis cache operation failed", Some(Box::new(e))))?;
+            .map_err(|e| Errors::crazy("Redis cache operation failed").with_source(e))?;
         Ok(())
     }
 
@@ -120,7 +120,7 @@ where
             .arg(child_key)
             .query_async(&mut self.get_conn())
             .await
-            .map_err(|e| Errors::crazy("Redis cache operation failed", Some(Box::new(e))))?;
+            .map_err(|e| Errors::crazy("Redis cache operation failed").with_source(e))?;
         Ok(())
     }
 }

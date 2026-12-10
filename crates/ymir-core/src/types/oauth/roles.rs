@@ -78,7 +78,6 @@ impl FromStr for RolePath {
             return Err(Errors::format(
                 BadFormat::Received,
                 format!("invalid role path '{s}'"),
-                None,
             ));
         }
         Ok(Self(s.to_string()))

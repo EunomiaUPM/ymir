@@ -54,7 +54,7 @@ impl Draft20Request {
 
     pub fn parse(uri: &str) -> Outcome<Self> {
         let parsed = Url::parse(uri)
-            .map_err(|e| Errors::parse(format!("Invalid request URI: {uri}"), Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse(format!("Invalid request URI: {uri}")).with_source(e))?;
         let param = |name: &str| get_query_param(&parsed, name);
         let optional = |name: &str| {
             parsed
@@ -65,10 +65,7 @@ impl Draft20Request {
 
         let definition = if let Some(json) = optional("presentation_definition") {
             DefinitionSource::ByValue(serde_json::from_str(&json).map_err(|e| {
-                Errors::parse(
-                    "presentation_definition is not valid JSON",
-                    Some(Box::new(e)),
-                )
+                Errors::parse("presentation_definition is not valid JSON").with_source(e)
             })?)
         } else if let Some(pd_uri) = optional("presentation_definition_uri") {
             DefinitionSource::ByReference(pd_uri)
@@ -76,7 +73,6 @@ impl Draft20Request {
             return Err(Errors::format(
                 BadFormat::Received,
                 "URI lacks both presentation_definition and presentation_definition_uri",
-                None,
             ));
         };
 

@@ -60,7 +60,7 @@ impl ActiveModelBehavior for ActiveModel {}
 impl Model {
     pub fn into_domain(self) -> Outcome<DeadLetterRecord> {
         let status = DeadLetterStatus::from_str(&self.status)
-            .map_err(|e| Errors::db(format!("invalid dead letter status: {e}"), None))?;
+            .map_err(|e| Errors::db(format!("invalid dead letter status: {e}")))?;
 
         Ok(DeadLetterRecord {
             id: self.id,

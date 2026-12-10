@@ -60,7 +60,6 @@ impl JsonSchemaCheck {
             Errors::format(
                 BadFormat::Received,
                 format!("invalid JSON Schema: {e}"),
-                None,
             )
         })?;
         Ok(samples

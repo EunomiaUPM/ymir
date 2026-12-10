@@ -439,13 +439,13 @@ async fn composite_sink_isolates_non_critical_failures_and_propagates_critical_e
                 && env.source.participant_id.as_deref() == Some("did:web:alice.example")
         })
         .times(1)
-        .returning(|_| Err(Errors::crazy("pg failed", None)));
+        .returning(|_| Err(Errors::crazy("pg failed")));
 
     let mut failing_aux = MockEventSinkTrait::new();
     failing_aux
         .expect_emit_envelope()
         .times(1)
-        .returning(|_| Err(Errors::crazy("aux down", None)));
+        .returning(|_| Err(Errors::crazy("aux down")));
 
     let mut healthy_aux = MockEventSinkTrait::new();
     healthy_aux

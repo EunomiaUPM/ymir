@@ -48,6 +48,6 @@ impl<S: BootstrapServiceTrait> SetupMigrator<S> {
         } else {
             Self::up(db, None).await
         };
-        result.map_err(|e| Errors::db("Error running migrations", Some(Box::new(e))))
+        result.map_err(|e| Errors::db("Error running migrations").with_source(e))
     }
 }

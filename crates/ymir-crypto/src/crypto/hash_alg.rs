@@ -62,7 +62,6 @@ impl FromStr for HashAlg {
             "sha512" => Ok(HashAlg::Sha512),
             other => Err(Errors::not_impl(
                 format!("Unsupported hash algorithm: {other}"),
-                None,
             )),
         }
     }

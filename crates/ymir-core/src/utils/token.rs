@@ -52,7 +52,7 @@ pub fn is_active(iat: i64) -> Outcome<()> {
     if now + CLOCK_SKEW_LEEWAY >= iat {
         Ok(())
     } else {
-        Err(Errors::forbidden("Token is not yet valid", None))
+        Err(Errors::forbidden("Token is not yet valid"))
     }
 }
 
@@ -66,6 +66,6 @@ pub fn has_expired(exp: i64) -> Outcome<()> {
     if now - CLOCK_SKEW_LEEWAY <= exp {
         Ok(())
     } else {
-        Err(Errors::forbidden("Token has expired", None))
+        Err(Errors::forbidden("Token has expired"))
     }
 }

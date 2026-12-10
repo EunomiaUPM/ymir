@@ -108,7 +108,6 @@ impl PresentedCredential {
                     return Err(Errors::format(
                         BadFormat::Received,
                         format!("Presented credential of type '{}'", env.r#type),
-                        None,
                     ));
                 }
                 VC_JWT_DATA_URL_PREFIXES
@@ -118,7 +117,6 @@ impl PresentedCredential {
                         Errors::format(
                             BadFormat::Received,
                             "Enveloped credential is not a JWT data: URL",
-                            None,
                         )
                     })
             }

@@ -53,12 +53,8 @@ pub fn json_headers() -> HeaderMap {
 /// [`json_headers`] plus `Authorization: Bearer <token>`, sent per request instead of stored.
 pub fn bearer_headers(token: &str) -> Outcome<HeaderMap> {
     let mut headers = json_headers();
-    let value = HeaderValue::from_str(&format!("Bearer {token}")).map_err(|e| {
-        Errors::parse(
-            "Bearer token is not a valid header value",
-            Some(Box::new(e)),
-        )
-    })?;
+    let value = HeaderValue::from_str(&format!("Bearer {token}"))
+        .map_err(|e| Errors::parse("Bearer token is not a valid header value").with_source(e))?;
     headers.insert(AUTHORIZATION, value);
     Ok(headers)
 }
@@ -91,11 +87,9 @@ impl ResponseExt for Response {
         Err(Errors::petition(
             &url,
             "unknown",
-            Some(status),
             PetitionFailure::HttpStatus(status),
             message,
-            None,
-        ))
+        ).with_http_code(status))
     }
 
     async fn parse_json<T: DeserializeOwned>(self) -> Outcome<T> {
@@ -107,11 +101,9 @@ impl ResponseExt for Response {
             Errors::petition(
                 &url,
                 "unknown",
-                Some(status),
                 PetitionFailure::BodyDeserialization,
                 format!("Error deserializing body: {preview}"),
-                Some(Box::new(e)),
-            )
+            ).with_http_code(status).with_source(e)
         })
     }
 
@@ -122,11 +114,9 @@ impl ResponseExt for Response {
             Errors::petition(
                 &url,
                 "unknown",
-                Some(status),
                 PetitionFailure::BodyRead,
                 "Failed to read body",
-                Some(Box::new(e)),
-            )
+            ).with_http_code(status).with_source(e)
         })
     }
 }

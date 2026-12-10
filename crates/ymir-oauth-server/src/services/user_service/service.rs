@@ -117,14 +117,12 @@ impl UserServiceTrait for UserService {
             return Err(Errors::format(
                 BadFormat::Received,
                 "tenant_id already in use",
-                None,
             ));
         }
         if self.user_repo.get_by_email(&cmd.email).await?.is_some() {
             return Err(Errors::format(
                 BadFormat::Received,
                 "email already in use",
-                None,
             ));
         }
         let (password_hash, password_salt) = password::hash_password(&cmd.password)?;
@@ -161,7 +159,6 @@ impl UserServiceTrait for UserService {
             return Err(Errors::format(
                 BadFormat::Received,
                 "forbidden: only admins can change a user's role",
-                None,
             ));
         }
         let view = UserView::assemble(

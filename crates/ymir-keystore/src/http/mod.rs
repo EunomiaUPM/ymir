@@ -97,7 +97,7 @@ fn caller(req: &Request) -> AppResult<UserInfo> {
     req.extensions()
         .get::<UserInfo>()
         .cloned()
-        .ok_or_else(|| Errors::unauthorized("authentication required: missing user", None))
+        .ok_or_else(|| Errors::unauthorized("authentication required: missing user"))
 }
 
 /// System scope: only the root, acting as the `system` owner (the agent's own entries).
@@ -114,9 +114,7 @@ async fn not_system(req: Request, next: Next) -> AppResult<Response> {
     let user = caller(&req)?;
     if user.id() == SYSTEM_USER_ID && !user.is_root() {
         return Err(Errors::forbidden(
-            "the system entries are under /system and require root",
-            None,
-        ));
+            "the system entries are under /system and require root"));
     }
     Ok(next.run(req).await)
 }
@@ -128,10 +126,7 @@ pub(crate) fn ensure_user_key_writable(
 ) -> AppResult<()> {
     let raw = key.as_str();
     if !user.is_root() && (raw == "/system" || raw.starts_with("/system/")) {
-        return Err(Errors::forbidden(
-            "keys under /system are reserved for root",
-            None,
-        ));
+        return Err(Errors::forbidden("keys under /system are reserved for root"));
     }
     Ok(())
 }

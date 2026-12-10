@@ -72,7 +72,6 @@ pub trait JwtHeaderTrait {
             Some(k) => Err(Errors::format(
                 BadFormat::Received,
                 format!("JWT header names its key twice (also '{k}')"),
-                None,
             )),
             None => Ok(()),
         }

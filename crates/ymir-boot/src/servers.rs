@@ -72,7 +72,7 @@ impl HttpServer {
     pub fn local_addr(&self) -> Outcome<SocketAddr> {
         self.listener
             .local_addr()
-            .map_err(|e| Errors::crazy("HTTP listener has no local address", Some(Box::new(e))))
+            .map_err(|e| Errors::crazy("HTTP listener has no local address").with_source(e))
     }
 
     /// TLS material stored in the vault under the keys named by the environment.
@@ -89,7 +89,7 @@ impl HttpServer {
             key.data().as_bytes().to_vec(),
         )
         .await
-        .map_err(|e| Errors::crazy("Error parsing TLS certificate", Some(Box::new(e))))
+        .map_err(|e| Errors::crazy("Error parsing TLS certificate").with_source(e))
     }
 
     /// Binds `0.0.0.0:<port>`, logging under `service`.
@@ -97,7 +97,7 @@ impl HttpServer {
         let addr = format!("0.0.0.0:{port}");
         let listener = TcpListener::bind(&addr)
             .await
-            .map_err(|e| Errors::crazy(format!("Error binding {addr}"), Some(Box::new(e))))?;
+            .map_err(|e| Errors::crazy(format!("Error binding {addr}")).with_source(e))?;
         tracing::info!("{service} service listening on {addr}");
         Ok(listener)
     }
@@ -106,7 +106,7 @@ impl HttpServer {
         let listener = self
             .listener
             .into_std()
-            .map_err(|e| Errors::crazy("Error detaching TLS listener", Some(Box::new(e))))?;
+            .map_err(|e| Errors::crazy("Error detaching TLS listener").with_source(e))?;
         let handle = axum_server::Handle::new();
         let drain = handle.clone();
         tokio::spawn(async move {
@@ -114,11 +114,11 @@ impl HttpServer {
             drain.graceful_shutdown(Some(TLS_DRAIN));
         });
         axum_server::tls_rustls::from_tcp_rustls(listener, tls)
-            .map_err(|e| Errors::crazy("Error creating TLS server", Some(Box::new(e))))?
+            .map_err(|e| Errors::crazy("Error creating TLS server").with_source(e))?
             .handle(handle)
             .serve(self.router.into_make_service())
             .await
-            .map_err(|e| Errors::crazy("TLS HTTP server crashed", Some(Box::new(e))))
+            .map_err(|e| Errors::crazy("TLS HTTP server crashed").with_source(e))
     }
 }
 
@@ -138,7 +138,7 @@ impl BackgroundWorker for HttpServer {
         axum::serve(listener, self.router)
             .with_graceful_shutdown(token.cancelled_owned())
             .await
-            .map_err(|e| Errors::crazy("HTTP server crashed", Some(Box::new(e))))
+            .map_err(|e| Errors::crazy("HTTP server crashed").with_source(e))
     }
 }
 
@@ -202,7 +202,7 @@ impl BackgroundWorker for GrpcServer {
         }
         let reflection = reflection
             .build_v1()
-            .map_err(|e| Errors::crazy("Error building gRPC reflection", Some(Box::new(e))))?;
+            .map_err(|e| Errors::crazy("Error building gRPC reflection").with_source(e))?;
         Server::builder()
             .tcp_nodelay(true)
             .tcp_keepalive(Some(Duration::from_secs(60)))
@@ -216,6 +216,6 @@ impl BackgroundWorker for GrpcServer {
                 token.cancelled_owned(),
             )
             .await
-            .map_err(|e| Errors::crazy("gRPC server crashed", Some(Box::new(e))))
+            .map_err(|e| Errors::crazy("gRPC server crashed").with_source(e))
     }
 }

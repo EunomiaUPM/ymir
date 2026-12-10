@@ -73,7 +73,7 @@ fn or_not_found_turns_none_into_404() {
 /// `Errors::conflict` produces `ConflictError` with HTTP 409 and `is_conflict() == true`.
 #[test]
 fn conflict_error_carries_409_status_and_reason() {
-    let err = Errors::conflict("Version conflict: expected 2, found 3", None);
+    let err = Errors::conflict("Version conflict: expected 2, found 3");
     assert!(err.is_conflict());
     match err {
         Errors::ConflictError { reason, info, .. } => {

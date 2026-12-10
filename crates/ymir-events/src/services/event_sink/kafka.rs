@@ -575,9 +575,9 @@ mod rdkafka_impl {
                 client.set("ssl.key.password", &key_pw);
             }
 
-            let producer: FutureProducer = client.create().map_err(|e| {
-                Errors::validation(format!("failed to create Kafka producer: {e}"), None)
-            })?;
+            let producer: FutureProducer = client
+                .create()
+                .map_err(|e| Errors::validation(format!("failed to create Kafka producer: {e}")))?;
 
             Ok(Self {
                 producer,

@@ -112,7 +112,6 @@ impl VcStatusCheck {
                 if list.issuer != issuer || list.purpose != entry.status_purpose {
                     return Err(Errors::security(
                         "Status list does not belong to the VC issuer or purpose",
-                        None,
                     ));
                 }
                 Ok(Some(list.bits.get(entry.index()?)?))
@@ -141,7 +140,6 @@ impl VcStatusCheck {
         {
             return Err(Errors::security(
                 "Status list is not signed by the VC issuer",
-                None,
             ));
         }
         if !doc
@@ -151,22 +149,19 @@ impl VcStatusCheck {
         {
             return Err(Errors::security(
                 "Status list is not a BitstringStatusListCredential",
-                None,
             ));
         }
 
         let subject: BitstringStatusList = serde_json::from_value(doc.credential_subject.clone())
             .map_err(|e| {
-            Errors::format(
-                BadFormat::Received,
-                "Invalid BitstringStatusList subject",
-                Some(Box::new(e)),
-            )
-        })?;
+                Errors::format(
+                    BadFormat::Received,
+                    "Invalid BitstringStatusList subject",
+                ).with_source(e)
+            })?;
         if subject.r#type != BITSTRING_STATUS_LIST || subject.status_purpose != purpose {
             return Err(Errors::security(
                 "Status list purpose does not match the VC entry",
-                None,
             ));
         }
 
@@ -193,19 +188,17 @@ impl VcStatusCheck {
         let issued = iat.or(doc.valid_from.map(|t| t.timestamp()));
 
         if issued.is_some_and(|issued| issued > now + CLOCK_SKEW_LEEWAY_SECS) {
-            return Err(Errors::security("Status list is not valid yet", None));
+            return Err(Errors::security("Status list is not valid yet"));
         }
         if let Some(until) = doc.valid_until {
             return match now - CLOCK_SKEW_LEEWAY_SECS <= until.timestamp() {
                 true => Ok(()),
-                false => Err(Errors::security("Status list has expired", None)),
+                false => Err(Errors::security("Status list has expired")),
             };
         }
         match issued {
-            Some(issued) if now - issued <= (ttl_ms / 1000) as i64 + CLOCK_SKEW_LEEWAY_SECS => {
-                Ok(())
-            }
-            _ => Err(Errors::security("Status list is stale", None)),
+            Some(issued) if now - issued <= (ttl_ms / 1000) as i64 + CLOCK_SKEW_LEEWAY_SECS => Ok(()),
+            _ => Err(Errors::security("Status list is stale")),
         }
     }
 }

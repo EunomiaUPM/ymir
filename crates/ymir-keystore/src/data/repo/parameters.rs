@@ -89,12 +89,12 @@ impl RepoIntoErrors for ParameterRepoErrors {
     fn into_errors(self) -> Errors {
         match &self {
             Self::ParameterNotFound => {
-                Errors::missing_resource("parameter", self.to_string(), None)
+                Errors::missing_resource("parameter", self.to_string())
             }
             Self::ParameterAlreadyExists | Self::VersionConflict { .. } => {
-                Errors::conflict(self.to_string(), None)
+                Errors::conflict(self.to_string())
             }
-            _ => Errors::db(self.to_string(), Some(Box::new(self))),
+            _ => Errors::db(self.to_string()).with_source(self),
         }
     }
 }

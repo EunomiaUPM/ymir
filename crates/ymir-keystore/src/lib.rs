@@ -25,6 +25,7 @@
 //! Modules: [`entities`] (keys, entries, versions, secret values), [`services`], [`data`],
 //! [`http`], [`routes`], [`setup`].
 
+pub mod anchors;
 pub mod data;
 pub mod entities;
 pub mod http;
@@ -34,6 +35,7 @@ pub mod live;
 pub mod routes;
 pub mod services;
 pub mod setup;
+pub mod trust_list;
 
 /// Context of the keystore API.
 pub const EUNOMIA_KEYSTORE_CONTEXT_URL: &str =
@@ -44,6 +46,8 @@ pub use entities::entry::{Entry, SecretEntry};
 pub use entities::key::{Key, KeyPrefix};
 pub use entities::secret_value::SecretValue;
 pub use identity::{CertificateInfo, IDENTITY_KEY, IdentityStore};
+pub use anchors::{ANCHORS_KEY, EU_LIST_KEY, anchors_listeners, load_anchors};
+pub use trust_list::TrustListWorker;
 pub use listener::KeystoreListener;
 pub use live::{LiveConfig, LiveConfigEdit, LiveConfigView};
 pub use services::parameters::ParameterStore;

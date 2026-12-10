@@ -94,7 +94,7 @@ impl DeadLetterRouter {
             .dlq_repo()
             .get_dead_letter(&OwnerScope::seeing(&user), &id)
             .await?
-            .ok_or_else(|| Errors::missing_resource(&id, "dead letter not found", None))?;
+            .ok_or_else(|| Errors::missing_resource(&id, "dead letter not found"))?;
         Ok(Json(dead_letter))
     }
 

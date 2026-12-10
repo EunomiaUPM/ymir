@@ -53,7 +53,7 @@ impl RequestReference {
     /// The reference in `uri`, or `None` when the request comes by value.
     pub fn parse(uri: &str) -> Outcome<Option<Self>> {
         let parsed = Url::parse(uri)
-            .map_err(|e| Errors::parse(format!("Invalid request URI: {uri}"), Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse(format!("Invalid request URI: {uri}")).with_source(e))?;
         let Ok(request_uri) = get_query_param(&parsed, "request_uri") else {
             return Ok(None);
         };
@@ -62,7 +62,6 @@ impl RequestReference {
         if !client_id.starts_with(DECENTRALIZED_IDENTIFIER_PREFIX) {
             return Err(Errors::not_impl(
                 format!("Signed requests from '{client_id}' are not supported, only DIDs"),
-                None,
             ));
         }
         let post = match get_query_param(&parsed, "request_uri_method") {
@@ -72,7 +71,6 @@ impl RequestReference {
                 return Err(Errors::format(
                     BadFormat::Received,
                     format!("Unknown request_uri_method '{method}'"),
-                    None,
                 ));
             }
             Err(_) => false,
@@ -126,7 +124,6 @@ impl AuthorizationRequest {
         if body.client_id != reference.client_id {
             return Err(Errors::security(
                 "The Request Object names another client_id than the request URI",
-                None,
             ));
         }
         expect(&body.response_type, "vp_token", "response_type")?;
@@ -134,7 +131,7 @@ impl AuthorizationRequest {
         let nonce = request
             .claims()
             .nonce()
-            .ok_or_else(|| Errors::security("The Request Object lacks a nonce", None))?;
+            .ok_or_else(|| Errors::security("The Request Object lacks a nonce"))?;
 
         Ok(Self {
             client_id: body.client_id.clone(),
@@ -150,7 +147,7 @@ impl AuthorizationRequest {
     /// is its response URI (§5.9.3).
     pub fn parse(uri: &str) -> Outcome<Self> {
         let parsed = Url::parse(uri)
-            .map_err(|e| Errors::parse(format!("Invalid request URI: {uri}"), Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse(format!("Invalid request URI: {uri}")).with_source(e))?;
         let param = |name: &str| get_query_param(&parsed, name);
         let optional = |name: &str| {
             parsed
@@ -162,7 +159,6 @@ impl AuthorizationRequest {
         if optional("request").is_some() {
             return Err(Errors::not_impl(
                 "Signed OpenID4VP requests by value (JAR `request`) are not supported",
-                None,
             ));
         }
         expect(&param("response_type")?, "vp_token", "response_type")?;
@@ -176,19 +172,17 @@ impl AuthorizationRequest {
                 return Err(Errors::format(
                     BadFormat::Received,
                     "client_id must be redirect_uri: followed by the response_uri",
-                    None,
                 ));
             }
             None => {
                 return Err(Errors::not_impl(
                     format!("Client Identifier Prefix of '{client_id}' is not supported"),
-                    None,
                 ));
             }
         }
 
         let dcql_query = serde_json::from_str(&param("dcql_query")?).map_err(|e| {
-            Errors::parse("dcql_query is not a valid DCQL query", Some(Box::new(e)))
+            Errors::parse("dcql_query is not a valid DCQL query").with_source(e)
         })?;
 
         Ok(Self {
@@ -205,7 +199,6 @@ fn expect(value: &str, wanted: &str, name: &str) -> Outcome<()> {
     if value != wanted {
         return Err(Errors::not_impl(
             format!("{name} '{value}' is not supported, only '{wanted}'"),
-            None,
         ));
     }
     Ok(())

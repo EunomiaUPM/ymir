@@ -31,6 +31,7 @@ use ymir_core::errors::{AppResult, BadFormat, Errors, Outcome};
 use ymir_core::types::oauth::{RoleTrait, SYSTEM_USER_ID, UserInfo};
 use ymir_core::types::secrets::StringHelper;
 use ymir_core::utils::expect_from_env;
+use ymir_trust::CertTrust;
 use ymir_crypto::PemHelper;
 use ymir_crypto::keys::{Certificate, PrivateKey, oid};
 use ymir_vault::{VaultService, VaultTrait};
@@ -70,6 +71,12 @@ pub struct CertificateInfo {
     pub is_test: bool,
     /// The root chose to keep the test certificate.
     pub test_kept: bool,
+    /// The trust anchor its chain reaches, when the agent checks trust.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trusted_by: Option<String>,
+    /// Why its chain reaches no trust anchor, when the agent checks trust.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub untrusted: Option<String>,
 }
 
 /// What `PUT /identity/certificate` takes: PEM certificate and its PEM private key.
@@ -89,6 +96,8 @@ pub struct IdentityStore {
     test_fingerprints: Arc<Vec<String>>,
     cert_path: Option<String>,
     priv_key_path: Option<String>,
+    /// Checks the chain, to say whether it reaches a trust anchor; never refuses.
+    trust: Option<Arc<dyn CertTrust>>,
 }
 
 impl IdentityStore {
@@ -103,7 +112,14 @@ impl IdentityStore {
             test_fingerprints: Arc::new(test_fingerprints),
             cert_path: None,
             priv_key_path: None,
+            trust: None,
         }
+    }
+
+    /// Says, in [`CertificateInfo`], whether the certificate's chain reaches a trust anchor.
+    pub fn with_trust(mut self, trust: Arc<dyn CertTrust>) -> Self {
+        self.trust = Some(trust);
+        self
     }
 
     /// Overrides the Vault secret paths for certificate and private key storage.
@@ -144,11 +160,17 @@ impl IdentityStore {
         let cert = Certificate::try_from_pem(pem.data())?;
         let (not_before, not_after) = cert.validity();
         let fingerprint = cert.thumbprint_sha256();
-        let test_kept = !self
-            .params
-            .batch(&system(), &[Key::new(KEEP_TEST_KEY)?])
-            .await?
-            .is_empty();
+        let test_kept = !self.params.batch(&system(), &[Key::new(KEEP_TEST_KEY)?]).await?.is_empty();
+        let (trusted_by, untrusted) = match &self.trust {
+            None => (None, None),
+            Some(trust) => match trust.check(&Certificate::chain_from_pem(pem.data())?).await {
+                Ok(decision) => match decision.require_not_revoked() {
+                    Ok(()) => (Some(decision.anchor), None),
+                    Err(e) => (None, Some(e.reason().to_string())),
+                },
+                Err(e) => (None, Some(e.reason().to_string())),
+            },
+        };
         Ok(CertificateInfo {
             subject: cert.subject(),
             issuer: cert.issuer(),
@@ -159,6 +181,8 @@ impl IdentityStore {
             organization_identifier: cert.subject_attr(oid::ORGANIZATION_IDENTIFIER),
             self_signed: cert.is_self_signed(),
             test_kept,
+            trusted_by,
+            untrusted,
         })
     }
 
@@ -170,7 +194,7 @@ impl IdentityStore {
         upload: CertificateUpload,
     ) -> Outcome<CertificateInfo> {
         user.require_root()?;
-        let bad = |why: &str| Errors::format(BadFormat::Received, why.to_string(), None);
+        let bad = |why: &str| Errors::format(BadFormat::Received, why.to_string());
         let cert = Certificate::try_from_pem(&upload.certificate)?;
         cert.check_validity()?;
         let key_pem = PemHelper::priv_from_pem(upload.private_key.trim())?;

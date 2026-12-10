@@ -31,13 +31,14 @@ use ymir_module_loader::workers::BackgroundWorker;
 
 type Action = Arc<dyn Fn() -> Pin<Box<dyn Future<Output = Outcome<()>> + Send>> + Send + Sync>;
 
-/// Runs `action` when the parameter `key` is created or updated.
+/// Runs `action` when the parameter `key` is created or updated (and deleted, if asked).
 #[derive(Clone)]
 pub struct KeystoreListener {
     name: &'static str,
     bus: EventBus,
     key: String,
     action: Action,
+    on_delete: bool,
 }
 
 impl KeystoreListener {
@@ -51,7 +52,14 @@ impl KeystoreListener {
             bus,
             key: key.to_string(),
             action: Arc::new(move || Box::pin(action())),
+            on_delete: false,
         }
+    }
+
+    /// Also runs when the parameter is deleted.
+    pub fn also_on_delete(mut self) -> Self {
+        self.on_delete = true;
+        self
     }
 }
 
@@ -79,10 +87,10 @@ impl BackgroundWorker for KeystoreListener {
                 }
             };
             let topic = envelope.topic.to_string();
-            let written =
-                topic == "keystore_parameters:created" || topic == "keystore_parameters:updated";
-            let ours =
-                envelope.payload.get("name").and_then(|n| n.as_str()) == Some(self.key.as_str());
+            let written = topic == "keystore_parameters:created"
+                || topic == "keystore_parameters:updated"
+                || (self.on_delete && topic == "keystore_parameters:deleted");
+            let ours = envelope.payload.get("name").and_then(|n| n.as_str()) == Some(self.key.as_str());
             if written && ours {
                 tracing::info!(key = %self.key, worker = self.name, "Keystore change, reacting");
                 if let Err(e) = (self.action)().await {

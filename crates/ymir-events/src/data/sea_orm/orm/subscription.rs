@@ -71,7 +71,7 @@ impl Model {
     /// Decodes a subscription row into its domain record.
     pub fn into_domain(self) -> Outcome<SubscriptionRecord> {
         let topic_pattern = TopicPattern::new(&self.topic_pattern)
-            .map_err(|e| Errors::db(format!("invalid topic pattern: {e}"), None))?;
+            .map_err(|e| Errors::db(format!("invalid topic pattern: {e}")))?;
 
         let headers = self
             .headers

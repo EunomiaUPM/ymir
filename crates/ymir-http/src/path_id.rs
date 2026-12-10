@@ -44,15 +44,13 @@ impl PathId {
             Errors::format(
                 BadFormat::Received,
                 "path id is not base64url",
-                Some(Box::new(e)),
-            )
+            ).with_source(e)
         })?;
         String::from_utf8(bytes).map_err(|e| {
             Errors::format(
                 BadFormat::Received,
                 "path id is not UTF-8 text",
-                Some(Box::new(e)),
-            )
+            ).with_source(e)
         })
     }
 
@@ -68,7 +66,7 @@ impl<S: Send + Sync> FromRequestParts<S> for PathId {
         let Path(segment) = Path::<String>::from_request_parts(parts, state)
             .await
             .map_err(|e| {
-                Errors::format(BadFormat::Received, "missing path id", Some(Box::new(e)))
+                Errors::format(BadFormat::Received, "missing path id").with_source(e)
             })?;
         Ok(Self(Self::decode(&segment)?))
     }

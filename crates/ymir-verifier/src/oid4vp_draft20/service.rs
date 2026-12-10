@@ -63,13 +63,11 @@ impl VerifierTrait for VerifierService {
         if vcs.is_empty() {
             return Err(Errors::unauthorized(
                 "Unable to verify following oidc4vp",
-                None,
             ));
         }
         if vcs.iter().any(|vc| vc.single().is_none()) {
             return Err(Errors::not_impl(
                 "Alternative credential types are only asked for with OpenID4VP 1.0",
-                None,
             ));
         }
 

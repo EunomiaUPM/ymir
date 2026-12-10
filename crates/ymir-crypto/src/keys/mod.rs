@@ -27,7 +27,7 @@ mod public_key;
 mod sig_ctx;
 
 pub use alg::Alg;
-pub use certificate::{Certificate, oid};
+pub use certificate::{CertProfile, Certificate, oid};
 pub use crv::Crv;
 pub use crypto_suite::Cryptosuite;
 pub use key_ref::KeyRef;

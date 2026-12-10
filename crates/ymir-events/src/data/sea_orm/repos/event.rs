@@ -151,7 +151,7 @@ impl SeaOrmEventRepo {
             .filter(read_state::Column::EventId.is_in(event_ids.to_vec()))
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to fetch read states", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to fetch read states").with_source(e))?;
         Ok(rows
             .into_iter()
             .map(|r| {
@@ -203,7 +203,7 @@ impl SeaOrmEventRepo {
         let models = ordered
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to list events", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to list events").with_source(e))?;
 
         let mut matched = Vec::new();
         for model in models {
@@ -266,7 +266,7 @@ impl EventStoreRepo for SeaOrmEventRepo {
         event::Entity::insert(active)
             .exec_without_returning(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to insert event", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to insert event").with_source(e))?;
         Ok(())
     }
 
@@ -282,7 +282,7 @@ impl EventStoreRepo for SeaOrmEventRepo {
             .filter(Self::scope_condition(scope))
             .one(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to query event", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to query event").with_source(e))?;
 
         let Some(model) = model else {
             return Ok(None);
@@ -324,7 +324,7 @@ impl EventStoreRepo for SeaOrmEventRepo {
             .clone()
             .count(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to count events", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to count events").with_source(e))?;
         let models = NaiveKeyset::apply(
             query,
             page,
@@ -334,7 +334,7 @@ impl EventStoreRepo for SeaOrmEventRepo {
         )
         .all(&self.db)
         .await
-        .map_err(|e| Errors::db("failed to list events", Some(Box::new(e))))?;
+        .map_err(|e| Errors::db("failed to list events").with_source(e))?;
 
         let stored = self.attach_read_states(models, &reader).await?;
         Ok((stored, total))
@@ -348,7 +348,7 @@ impl EventStoreRepo for SeaOrmEventRepo {
             .filter(Self::read_exists_expr(&reader).not())
             .count(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to count unread events", Some(Box::new(e))))
+            .map_err(|e| Errors::db("failed to count unread events").with_source(e))
     }
 
     #[tracing::instrument(level = "debug", skip_all, err)]
@@ -372,7 +372,7 @@ impl EventStoreRepo for SeaOrmEventRepo {
             .into_tuple()
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to list unread events", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to list unread events").with_source(e))?;
 
         if unread_ids.is_empty() {
             return Ok(0);
@@ -405,7 +405,7 @@ impl EventStoreRepo for SeaOrmEventRepo {
         {
             Ok(_) => Ok(count),
             Err(DbErr::RecordNotInserted) => Ok(0),
-            Err(e) => Err(Errors::db("failed to mark events read", Some(Box::new(e)))),
+            Err(e) => Err(Errors::db("failed to mark events read").with_source(e)),
         }
     }
 
@@ -427,12 +427,7 @@ impl EventStoreRepo for SeaOrmEventRepo {
                 .await
             {
                 Ok(_) | Err(DbErr::RecordNotInserted) => {}
-                Err(e) => {
-                    return Err(Errors::db(
-                        "failed to batch insert events",
-                        Some(Box::new(e)),
-                    ));
-                }
+                Err(e) => return Err(Errors::db("failed to batch insert events").with_source(e)),
             }
         }
         Ok(())
@@ -454,7 +449,7 @@ impl EventStoreRepo for SeaOrmEventRepo {
         let models = query
             .all(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to claim pending events", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to claim pending events").with_source(e))?;
         models.into_iter().map(event::Model::into_domain).collect()
     }
 
@@ -471,7 +466,7 @@ impl EventStoreRepo for SeaOrmEventRepo {
             .filter(event::Column::Id.is_in(ids.to_vec()))
             .exec(&self.db)
             .await
-            .map_err(|e| Errors::db("failed to mark events dispatched", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("failed to mark events dispatched").with_source(e))?;
         Ok(())
     }
 }

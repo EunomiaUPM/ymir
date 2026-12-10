@@ -36,7 +36,7 @@ impl Canon {
         let context = json.get("@context").cloned();
 
         let value = json_canon::to_string(&json)
-            .map_err(|e| Errors::parse("canonicalization failed", Some(Box::new(e))))?;
+            .map_err(|e| Errors::parse("canonicalization failed").with_source(e))?;
         Ok(Canon { value, context })
     }
 }

@@ -36,7 +36,7 @@ impl DidPostgresRepo {
 
     async fn promote_to_default(&self, mut target: did::Model) -> Outcome<did::Model> {
         let txn = self.db.begin().await.map_err(|e| {
-            Errors::db("Unable to begin DID default transaction", Some(Box::new(e)))
+            Errors::db("Unable to begin DID default transaction").with_source(e)
         })?;
 
         did::Entity::update_many()
@@ -45,20 +45,17 @@ impl DidPostgresRepo {
             .filter(did::Column::Id.ne(&target.id))
             .exec(&txn)
             .await
-            .map_err(|e| Errors::db("Unable to clear previous default DID", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to clear previous default DID").with_source(e))?;
 
         target.default = true;
         let updated = target
             .into_active()
             .update(&txn)
             .await
-            .map_err(|e| Errors::db("Unable to set new default DID", Some(Box::new(e))))?;
+            .map_err(|e| Errors::db("Unable to set new default DID").with_source(e))?;
 
         txn.commit().await.map_err(|e| {
-            Errors::db(
-                "Unable to commit default DID transaction",
-                Some(Box::new(e)),
-            )
+            Errors::db("Unable to commit default DID transaction").with_source(e)
         })?;
         Ok(updated)
     }

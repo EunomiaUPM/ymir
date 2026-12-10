@@ -74,11 +74,11 @@ pub enum SecretRepoErrors {
 impl RepoIntoErrors for SecretRepoErrors {
     fn into_errors(self) -> Errors {
         match &self {
-            Self::SecretNotFound => Errors::missing_resource("secret", self.to_string(), None),
+            Self::SecretNotFound => Errors::missing_resource("secret", self.to_string()),
             Self::SecretAlreadyExists | Self::VersionConflict { .. } => {
-                Errors::conflict(self.to_string(), None)
+                Errors::conflict(self.to_string())
             }
-            _ => Errors::db(self.to_string(), Some(Box::new(self))),
+            _ => Errors::db(self.to_string()).with_source(self),
         }
     }
 }

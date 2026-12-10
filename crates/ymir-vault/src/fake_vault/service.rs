@@ -24,6 +24,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
+use crate::errors::VaultErrors;
 use crate::example::{or_example, stored};
 use crate::{DbPoolConnector, VaultTrait};
 use ymir_config::traits::DatabaseConfigTrait;
@@ -44,9 +45,9 @@ pub struct FakeVaultService {
 impl FakeVaultService {
     pub fn new() -> Outcome<Self> {
         let path = std::env::var("VAULT_PATH")
-            .map_err(|e| Errors::vault("VAULT_PATH env var not set", Some(Box::new(e))))?;
+            .map_err(|e| Errors::vault("VAULT_PATH env var not set").with_source(e))?;
         let db_path = std::env::var("VAULT_APP_DB")
-            .map_err(|e| Errors::vault("VAULT_APP_DB env var not set", Some(Box::new(e))))?;
+            .map_err(|e| Errors::vault("VAULT_APP_DB env var not set").with_source(e))?;
         Ok(Self::from_paths(path, db_path))
     }
 
@@ -87,10 +88,7 @@ impl VaultTrait for FakeVaultService {
         let target = self.path.join(stored(path));
         if target.exists() {
             std::fs::remove_file(&target).map_err(|e| {
-                Errors::vault(
-                    format!("Error deleting fake vault secret at {}", target.display()),
-                    Some(Box::new(e)),
-                )
+                Errors::vault(format!("Error deleting fake vault secret at {}", target.display())).with_source(e)
             })?;
         }
         Ok(())

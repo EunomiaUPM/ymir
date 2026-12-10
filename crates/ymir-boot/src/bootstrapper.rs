@@ -181,7 +181,6 @@ impl<S: BootstrapServiceTrait> Bootstrapper<S> {
         tracing::error!(worker = exit.name, "Worker {reason} unexpectedly");
         Err(Errors::crazy(
             format!("Worker '{}' {reason} unexpectedly", exit.name),
-            None,
         ))
     }
 }
