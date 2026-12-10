@@ -31,7 +31,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const hasDecorator = Boolean(startIcon || endIcon || onClear || isSearch);
 
     const baseInputStyles =
-      "w-full px-2.5 py-1 text-xs rounded-sm border border-line-strong bg-surface-0 text-text placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-sky/60 focus-visible:border-brand-sky/60 disabled:cursor-not-allowed disabled:opacity-50";
+      "w-full px-2.5 py-1 text-xs rounded-sm border border-line-strong bg-surface-1 dark:bg-surface-0 text-text placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-sky/60 focus-visible:border-brand-sky/60 disabled:cursor-not-allowed disabled:opacity-50";
 
     if (!hasDecorator) {
       return (
@@ -52,7 +52,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div
         className={cn(
-          "flex h-8 w-full items-center rounded-sm border border-line-strong bg-surface-0 px-2.5 text-xs text-text transition-colors focus-within:border-brand-sky/60 focus-within:ring-1 focus-within:ring-brand-sky/60",
+          "flex h-8 w-full items-center rounded-sm border border-line-strong bg-surface-1 dark:bg-surface-0 px-2.5 text-xs text-text transition-colors focus-within:border-brand-sky/60 focus-within:ring-1 focus-within:ring-brand-sky/60",
           containerClassName,
         )}
       >

@@ -26,7 +26,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className={cn("inline-flex h-8 rounded-sm border border-line-strong bg-surface-0", className)}
+      className={cn("inline-flex h-8 rounded-sm border border-line-strong bg-surface-1 dark:bg-surface-0", className)}
     >
       {options.map((o) => (
         <button
