@@ -15,105 +15,81 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::repo::postgres::IntoOverwriteActive;
-use ymir_gnap::grant_request::interact::{FinishMethod, HashMethod, InteractStart};
-use ymir_gnap::grant_request::interact::{FinishCallback, InteractRequest};
 use chrono::{DateTime, Utc};
-use rand::Rng;
-use rand::distributions::Alphanumeric;
-use sea_orm::ActiveValue;
+#[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use ymir_core::utils::create_opaque_token;
+use ymir_gnap::grant_request::interact::{
+    FinishCallback, FinishMethod, HashMethod, InteractRequest, InteractStart,
+};
 
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
-#[sea_orm(table_name = "sent_interactions")]
+/// The interaction of a grant this participant asked for, as client.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "sent_interactions"))]
 pub struct Model {
-    #[sea_orm(primary_key)]
-    pub id: String, // RANDOM
-    pub grant_id: String, // REQUEST
-    #[sea_orm(column_type = "JsonBinary")]
-    pub start: Vec<InteractStart>, // REQUEST
-    pub method: FinishMethod,              // REQUEST
-    pub callback_uri: String,              // REQUEST
-    pub client_nonce: String,              // RANDOM
-    pub hash_method: HashMethod,           // REQUEST
-    pub hints: Option<String>,             // REQUEST
-    pub continuation_endpoint: Option<String>, // RESPONSE
-    pub continuation_token: Option<String>,    // RESPONSE
-    pub continuation_wait: Option<i64>,        // RESPONSE
-    pub as_nonce: Option<String>,          // RESPONSE
-    pub oidc_vp_uri: Option<String>,       // RESPONSE
-    pub interact_ref: Option<String>,      // POST-RESPONSE
-    pub hash: Option<String>,              // POST-RESPONSE
-    pub created_at: DateTime<Utc>,         // DEFAULT
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
+    pub id: String,
+    pub grant_id: String,
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
+    pub start: Vec<InteractStart>,
+    pub method: FinishMethod,
+    pub callback_uri: String,
+    pub client_nonce: String,
+    pub hash_method: HashMethod,
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
+    pub hints: Option<Value>,
+    /// Set when the AS answers.
+    pub continuation_endpoint: Option<String>,
+    /// Set when the AS answers.
+    pub continuation_token: Option<String>,
+    /// Set when the AS answers.
+    pub continuation_wait: Option<i64>,
+    /// Set when the AS answers.
+    pub as_nonce: Option<String>,
+    /// Set when the AS answers: where the wallet presents.
+    pub oidc_vp_uri: Option<String>,
+    /// Set when the interaction finishes.
+    pub interact_ref: Option<String>,
+    /// Set when the interaction finishes.
+    pub hash: Option<String>,
+    pub created_at: DateTime<Utc>,
 }
 
 #[derive(Clone, Debug)]
 pub struct Plan {
-    pub grant_id: String,                // REQUEST
-    pub start: Vec<InteractStart>,       // REQUEST
-    pub method: FinishMethod,            // REQUEST
-    pub callback_uri: String,            // REQUEST
-    pub hash_method: Option<HashMethod>, // REQUEST
-    pub hints: Option<String>,           // REQUEST
+    pub grant_id: String,
+    pub start: Vec<InteractStart>,
+    pub method: FinishMethod,
+    pub callback_uri: String,
+    /// `sha-256` when absent.
+    pub hash_method: Option<HashMethod>,
+    pub hints: Option<Value>,
 }
 
-impl IntoOverwriteActive<ActiveModel> for Plan {
-    fn into_active(self) -> ActiveModel {
-        let nonce: String = rand::thread_rng()
-            .sample_iter(&Alphanumeric)
-            .take(36)
-            .map(char::from)
-            .collect();
-        let hash_method = self.hash_method.unwrap_or(HashMethod::Sha256);
-        ActiveModel {
-            id: ActiveValue::Set(uuid::Uuid::new_v4().to_string()),
-            grant_id: ActiveValue::Set(self.grant_id),
-            start: ActiveValue::Set(self.start),
-            method: ActiveValue::Set(self.method),
-            callback_uri: ActiveValue::Set(self.callback_uri),
-            client_nonce: ActiveValue::Set(nonce),
-            hash_method: ActiveValue::Set(hash_method),
-            hints: ActiveValue::Set(self.hints),
-            continuation_endpoint: ActiveValue::Set(None),
-            continuation_token: ActiveValue::Set(None),
-            continuation_wait: ActiveValue::Set(None),
-            as_nonce: ActiveValue::Set(None),
-            oidc_vp_uri: ActiveValue::Set(None),
-            interact_ref: ActiveValue::Set(None),
-            hash: ActiveValue::Set(None),
-            created_at: ActiveValue::Set(Utc::now()),
+impl From<Plan> for Model {
+    fn from(plan: Plan) -> Self {
+        Self {
+            id: Uuid::new_v4().to_string(),
+            grant_id: plan.grant_id,
+            start: plan.start,
+            method: plan.method,
+            callback_uri: plan.callback_uri,
+            client_nonce: create_opaque_token(),
+            hash_method: plan.hash_method.unwrap_or(HashMethod::Sha256),
+            hints: plan.hints,
+            continuation_endpoint: None,
+            continuation_token: None,
+            continuation_wait: None,
+            as_nonce: None,
+            oidc_vp_uri: None,
+            interact_ref: None,
+            hash: None,
+            created_at: Utc::now(),
         }
     }
 }
-
-impl IntoOverwriteActive<ActiveModel> for Model {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            id: ActiveValue::Set(self.id),
-            grant_id: ActiveValue::Set(self.grant_id),
-            start: ActiveValue::Set(self.start),
-            method: ActiveValue::Set(self.method),
-            callback_uri: ActiveValue::Set(self.callback_uri),
-            client_nonce: ActiveValue::Set(self.client_nonce),
-            hash_method: ActiveValue::Set(self.hash_method),
-            hints: ActiveValue::Set(self.hints),
-            continuation_endpoint: ActiveValue::Set(self.continuation_endpoint),
-            continuation_token: ActiveValue::Set(self.continuation_token),
-            continuation_wait: ActiveValue::Set(self.continuation_wait),
-            as_nonce: ActiveValue::Set(self.as_nonce),
-            oidc_vp_uri: ActiveValue::Set(self.oidc_vp_uri),
-            interact_ref: ActiveValue::Set(self.interact_ref),
-            hash: ActiveValue::Set(self.hash),
-            created_at: ActiveValue::Set(self.created_at),
-        }
-    }
-}
-
-#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-pub enum Relation {}
-
-impl ActiveModelBehavior for ActiveModel {}
 
 impl Model {
     /// The `interact` block of a grant request, from this interaction.
@@ -131,3 +107,10 @@ impl Model {
         }
     }
 }
+
+#[cfg(feature = "sea-orm")]
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {}
+
+#[cfg(feature = "sea-orm")]
+impl ActiveModelBehavior for ActiveModel {}

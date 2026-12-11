@@ -30,5 +30,3 @@ pub const JSON_SCHEMA_DIALECT: &str = "https://json-schema.org/draft/2020-12/sch
 /// Media type of a JSON Schema document.
 pub const JSON_SCHEMA_MEDIA_TYPE: &str = "application/schema+json";
 
-#[cfg(test)]
-mod tests;

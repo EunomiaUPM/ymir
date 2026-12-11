@@ -22,17 +22,10 @@ use ymir_vc::types::VcType;
 
 use async_trait::async_trait;
 
-/// Data Repository Contract for Verifiable Credentials (VCs) lifecycle management.
-///
-/// Inherits foundational CRUD operations from [`CrudRepoTrait`] and supplies
-/// cryptographic matching filters to resolve verification requests within the SSI ecosystem.
+/// The wallet's credentials.
 #[async_trait]
 pub trait VcRepoTrait: CrudRepoTrait<Model, Model> + Send + Sync + 'static {
-    // ===== EXTENDED SEMANTIC QUERIES =============================================================
-
-    /// Retrieves all stored Verifiable Credentials matching a specific schemas or contextual type.
-    ///
-    /// Useful for grouping credentials prior to rendering UI elements or compiling stats.
+    /// The credentials of type `type`.
     async fn filter_by_type(&self, r#type: VcType) -> Outcome<Vec<Model>>;
 }
 

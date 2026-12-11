@@ -21,11 +21,7 @@ use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 
-/// Data Repository Contract for Protected Resource Requests.
-///
-/// Inherits foundational CRUD capabilities from [`CrudRepoTrait`]. Tracks, historical logs,
-/// and updates the lifecycle state of rich authorization requests initiated by clients
-/// seeking access to transactional components or credential management subsystems.
+/// What each received grant asks for, and what it got.
 #[async_trait]
 pub trait ResourceReqRepoTrait: CrudRepoTrait<Model, Model> + Send + Sync + 'static {}
 

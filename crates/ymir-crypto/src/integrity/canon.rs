@@ -18,7 +18,6 @@
 use ymir_core::errors::{Errors, Outcome};
 use super::HashAlg;
 use serde::Serialize;
-use sha2::{Digest, Sha256, Sha384, Sha512};
 
 /// The JCS form of a value; only [`Canon::new`] builds one, so its bytes are canonical.
 pub struct Canon {
@@ -60,10 +59,6 @@ impl Canon {
     }
     /// The raw hash of the canonical form; callers format it (SRI, hex, ...).
     pub fn digest(&self, alg: HashAlg) -> Vec<u8> {
-        match alg {
-            HashAlg::Sha256 => Sha256::digest(self.as_bytes()).to_vec(),
-            HashAlg::Sha384 => Sha384::digest(self.as_bytes()).to_vec(),
-            HashAlg::Sha512 => Sha512::digest(self.as_bytes()).to_vec(),
-        }
+        alg.digest(self.as_bytes())
     }
 }

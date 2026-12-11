@@ -38,10 +38,10 @@ use sea_orm::ColumnTrait;
 use serde::{Deserialize, Serialize};
 use serde_json::Map;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_data::repo::postgres::listing::KeysetPager;
-use ymir_core::types::participants::Visibility;
+use ymir_data::repo::sea_orm::KeysetPager;
+use ymir_core::types::access::Visibility;
 
-use ymir_core::types::oauth::{RolePath, RoleTrait, SYSTEM_USER_ID, UserInfo, UserTrait};
+use ymir_core::types::access::{RolePath, RoleTrait, SYSTEM_USER_ID, UserInfo, UserTrait};
 
 // ==============================================================================================
 // Owner of a record
@@ -305,10 +305,10 @@ fn acting_condition<C: ColumnTrait>(
 #[cfg(test)]
 mod tests {
     use serde_json::Map;
-    use ymir_core::types::participants::Visibility;
+    use ymir_core::types::access::Visibility;
 
     use super::{OwnerScope, OwnershipTrait};
-    use ymir_core::types::oauth::{RolePath, SYSTEM_USER_ID, UserInfo};
+    use ymir_core::types::access::{RolePath, SYSTEM_USER_ID, UserInfo};
 
     fn role(path: &str) -> RolePath {
         path.parse().unwrap()

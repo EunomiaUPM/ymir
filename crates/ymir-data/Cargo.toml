@@ -5,26 +5,34 @@ edition.workspace = true
 license.workspace = true
 
 [features]
-default = []
+default = ["sea-orm"]
+# Tables, migrations and repositories on sea-orm (Postgres, SQLite).
+sea-orm = [
+    "dep:sea-orm",
+    "dep:sea-orm-migration",
+    "ymir-core/sea-orm",
+    "ymir-crypto/sea-orm",
+    "ymir-vc/sea-orm",
+    "ymir-oid4vc/sea-orm",
+    "ymir-gnap/sea-orm",
+]
 # mockall doubles of the traits, for the tests of dependent crates.
 mock = ["dep:mockall"]
 
 [dependencies]
-ymir-core = { workspace = true, features = ["sea-orm"] }
-ymir-crypto = { workspace = true, features = ["sea-orm"] }
-ymir-vc = { workspace = true, features = ["sea-orm"] }
-ymir-oid4vc = { workspace = true, features = ["sea-orm"] }
-ymir-gnap = { workspace = true, features = ["sea-orm"] }
-sea-orm = { workspace = true }
+ymir-core = { workspace = true }
+ymir-crypto = { workspace = true }
+ymir-vc = { workspace = true }
+ymir-oid4vc = { workspace = true }
+ymir-gnap = { workspace = true }
+sea-orm = { workspace = true, optional = true }
 async-trait = { workspace = true }
-sea-orm-migration = { workspace = true }
+sea-orm-migration = { workspace = true, optional = true }
 urn = { workspace = true }
 serde_urlencoded = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }
-sha2 = { workspace = true }
-rand = { workspace = true }
 base64 = { workspace = true }
 uuid = { workspace = true }
 url = { workspace = true }

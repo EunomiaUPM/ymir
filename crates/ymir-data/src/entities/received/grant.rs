@@ -15,41 +15,47 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::repo::postgres::IntoOverwriteActive;
-use ymir_gnap::GrantStatus;
-use ymir_gnap::grant_request::GrantKind;
-use ymir_core::types::oauth::RolePath;
-use ymir_core::types::participants::Visibility;
-use ymir_vc::VcTypeConfig;
 use chrono::{DateTime, Utc};
-use sea_orm::ActiveValue;
+#[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use ymir_core::types::access::{RolePath, Visibility};
+use ymir_gnap::GrantStatus;
+use ymir_gnap::grant_request::GrantKind;
+use ymir_vc::types::VcTypeConfig;
 
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
-#[sea_orm(table_name = "recv_grants")]
+/// A grant this participant received, as AS.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "received_grants"))]
 pub struct Model {
-    #[sea_orm(primary_key)]
-    pub id: String, // REQUEST
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
+    pub id: String,
     pub role: RolePath,
     /// Who sees the grant beyond the roles that handle it.
     pub visibility: Visibility,
-    pub participant_nick: String, // REQUEST
-    /// Peer that obtained access; set once the grant is approved.
-    pub participant_id: Option<String>, // COMPLETION
+    pub participant_nick: String,
+    /// Set when the grant is approved: the peer that got access.
+    pub participant_id: Option<String>,
     pub kind: GrantKind,
+    /// Set when the access token is issued, and on each rotation.
     pub final_token_hash: Option<String>,
+    /// Set with `final_token_hash`.
     pub final_expires_at: Option<DateTime<Utc>>,
+    /// Set when the access token is issued.
     pub managing_id: Option<String>,
+    /// Set with `final_token_hash`.
     pub managing_token_hash: Option<String>,
+    /// Set with `final_token_hash`.
     pub managing_expires_at: Option<DateTime<Utc>>,
-    #[sea_orm(column_type = "JsonBinary")]
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
     pub vc_type_config: Option<Vec<VcTypeConfig>>,
-    pub status: GrantStatus,             // DEFAULT
-    pub created_at: DateTime<Utc>,       // DEFAULT
-    pub ended_at: Option<DateTime<Utc>>, // COMPLETION
+    pub status: GrantStatus,
+    pub created_at: DateTime<Utc>,
+    /// Set when the grant ends.
+    pub ended_at: Option<DateTime<Utc>>,
 }
 
+/// The new access and managing tokens of a rotation, as stored.
 #[derive(Clone, Debug)]
 pub struct FinalRotation {
     pub final_token_hash: String,
@@ -67,51 +73,31 @@ pub struct Plan {
     pub kind: GrantKind,
 }
 
-impl IntoOverwriteActive<ActiveModel> for Plan {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            id: ActiveValue::Set(self.id),
-            role: ActiveValue::Set(self.role),
-            visibility: ActiveValue::Set(self.visibility),
-            participant_nick: ActiveValue::Set(self.participant_nick),
-            participant_id: ActiveValue::Set(None),
-            kind: ActiveValue::Set(self.kind),
-            final_token_hash: ActiveValue::Set(None),
-            final_expires_at: ActiveValue::Set(None),
-            managing_id: ActiveValue::Set(None),
-            managing_token_hash: ActiveValue::Set(None),
-            managing_expires_at: ActiveValue::Set(None),
-            vc_type_config: ActiveValue::Set(self.vc_type_config),
-            status: ActiveValue::Set(GrantStatus::Pending),
-            created_at: ActiveValue::Set(Utc::now()),
-            ended_at: ActiveValue::Set(None),
+impl From<Plan> for Model {
+    fn from(plan: Plan) -> Self {
+        Self {
+            id: plan.id,
+            role: plan.role,
+            visibility: plan.visibility,
+            participant_nick: plan.participant_nick,
+            participant_id: None,
+            kind: plan.kind,
+            final_token_hash: None,
+            final_expires_at: None,
+            managing_id: None,
+            managing_token_hash: None,
+            managing_expires_at: None,
+            vc_type_config: plan.vc_type_config,
+            status: GrantStatus::Pending,
+            created_at: Utc::now(),
+            ended_at: None,
         }
     }
 }
 
-impl IntoOverwriteActive<ActiveModel> for Model {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            id: ActiveValue::Set(self.id),
-            role: ActiveValue::Set(self.role),
-            visibility: ActiveValue::Set(self.visibility),
-            participant_nick: ActiveValue::Set(self.participant_nick),
-            participant_id: ActiveValue::Set(self.participant_id),
-            kind: ActiveValue::Set(self.kind),
-            final_token_hash: ActiveValue::Set(self.final_token_hash),
-            final_expires_at: ActiveValue::Set(self.final_expires_at),
-            managing_id: ActiveValue::Set(self.managing_id),
-            managing_token_hash: ActiveValue::Set(self.managing_token_hash),
-            managing_expires_at: ActiveValue::Set(self.managing_expires_at),
-            vc_type_config: ActiveValue::Set(self.vc_type_config),
-            status: ActiveValue::Set(self.status),
-            created_at: ActiveValue::Set(self.created_at),
-            ended_at: ActiveValue::Set(self.ended_at),
-        }
-    }
-}
-
+#[cfg(feature = "sea-orm")]
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {}
 
+#[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}

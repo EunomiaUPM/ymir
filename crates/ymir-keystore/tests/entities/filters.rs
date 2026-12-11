@@ -17,7 +17,9 @@
 
 //! PrefixFilter: emptiness, validation and how it is read from a query.
 
-use ymir_data::query::{QueryFilter, QuerySpec, Sort};
+use ymir_data::query::{QueryFilter, QuerySpec};
+
+use ymir_data::paginated_spec::Sort;
 use ymir_keystore::KeyPrefix;
 use ymir_keystore::entities::filters::PrefixFilter;
 

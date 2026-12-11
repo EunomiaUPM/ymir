@@ -128,11 +128,10 @@ impl Shape {
                 schema.insert("required".into(), json!(required));
             }
         }
-        if let Some(items) = &self.items {
-            if !items.types.is_empty() {
+        if let Some(items) = &self.items
+            && !items.types.is_empty() {
                 schema.insert("items".into(), Value::Object(items.schema()));
             }
-        }
         schema
     }
 

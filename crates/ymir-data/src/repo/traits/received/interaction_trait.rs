@@ -21,16 +21,10 @@ use crate::entities::received::interaction::{Model, Plan};
 use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 
-/// Data Repository Contract for Inbound GNAP User Interaction sessions.
-///
-/// Tracks the orchestration of authorization screens or interaction flows requested
-/// by external entities that must be resolved by the local platform's users.
+/// The interactions of the grants this participant received, as AS.
 #[async_trait]
 pub trait RecvInteractionRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync {
-    /// Locates an interaction record using its unique GNAP Continuation Identifier (`continuation_id`).
-    ///
-    /// Executed when a client returns to the continuation endpoint to claim tokens
-    /// after the out-of-band user interaction has finalized successfully.
+    /// The interaction a client continues with `continuation_id`.
     async fn get_by_continuation_id(&self, continuation_id: &str) -> Outcome<Model>;
 
     /// The latest interaction of the grant.

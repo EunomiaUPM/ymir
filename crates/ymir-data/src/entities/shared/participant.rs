@@ -15,24 +15,25 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::repo::postgres::IntoOverwriteActive;
-use ymir_core::types::participants::ParticipantType;
 use chrono::{DateTime, Utc};
+#[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
-use sea_orm::{ActiveValue, DeriveEntityModel};
 use serde::{Deserialize, Serialize};
+use ymir_core::types::ParticipantType;
 
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
-#[sea_orm(table_name = "participants")]
+/// A peer this participant knows.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "participants"))]
 pub struct Model {
-    #[sea_orm(primary_key, auto_increment = false)]
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key, auto_increment = false))]
     pub participant_id: String,
-    pub participant_nick: String,          // REQUEST
-    pub participant_type: ParticipantType, // REQUEST
-    pub base_url: String,                  // REQUEST
-    pub saved_at: DateTime<Utc>,           // DEFAULT
-    pub last_interaction: DateTime<Utc>,   // DEFAULT
-    pub extra_fields: serde_json::Value,   // REQUEST
+    pub participant_nick: String,
+    pub participant_type: ParticipantType,
+    pub base_url: String,
+    pub saved_at: DateTime<Utc>,
+    /// Updated by `touch` on each interaction.
+    pub last_interaction: DateTime<Utc>,
+    pub extra_fields: serde_json::Value,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -44,35 +45,24 @@ pub struct Plan {
     pub extra_fields: Option<serde_json::Value>,
 }
 
-impl IntoOverwriteActive<ActiveModel> for Plan {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            participant_id: ActiveValue::Set(self.participant_id),
-            participant_nick: ActiveValue::Set(self.participant_nick),
-            participant_type: ActiveValue::Set(self.participant_type),
-            base_url: ActiveValue::Set(self.base_url),
-            saved_at: ActiveValue::Set(Utc::now()),
-            last_interaction: ActiveValue::Set(Utc::now()),
-            extra_fields: ActiveValue::Set(self.extra_fields.unwrap_or(serde_json::json!({}))),
+impl From<Plan> for Model {
+    fn from(plan: Plan) -> Self {
+        let now = Utc::now();
+        Self {
+            participant_id: plan.participant_id,
+            participant_nick: plan.participant_nick,
+            participant_type: plan.participant_type,
+            base_url: plan.base_url,
+            saved_at: now,
+            last_interaction: now,
+            extra_fields: plan.extra_fields.unwrap_or_else(|| serde_json::json!({})),
         }
     }
 }
 
-impl IntoOverwriteActive<ActiveModel> for Model {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            participant_id: ActiveValue::Set(self.participant_id),
-            participant_nick: ActiveValue::Set(self.participant_nick),
-            participant_type: ActiveValue::Set(self.participant_type),
-            base_url: ActiveValue::Set(self.base_url),
-            saved_at: ActiveValue::Set(self.saved_at),
-            last_interaction: ActiveValue::Set(Utc::now()),
-            extra_fields: ActiveValue::Set(self.extra_fields),
-        }
-    }
-}
-
+#[cfg(feature = "sea-orm")]
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {}
 
+#[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}

@@ -15,93 +15,70 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::repo::postgres::IntoOverwriteActive;
-use ymir_vc::types::VcRequirement;
-use ymir_oid4vc::verification::VerificationStatus;
 use chrono::{DateTime, Utc};
-use rand::Rng;
-use rand::distributions::Alphanumeric;
-use sea_orm::ActiveValue;
+#[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use ymir_core::utils::create_opaque_token;
+use ymir_oid4vc::verification::VerificationStatus;
+use ymir_vc::types::VcRequirement;
 
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
-#[sea_orm(table_name = "recv_verification")]
+/// A presentation this participant asked for, as verifier.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "received_verifications"))]
 pub struct Model {
-    #[sea_orm(primary_key)]
-    pub id: String, // RANDOM
-    pub grant_id: String, // REQUEST
-    pub state: String, // RANDOM
-    pub nonce: String, // RANDOM
-    #[sea_orm(column_type = "JsonBinary")]
-    pub vc_type: Vec<VcRequirement>, // REQUEST
-    pub audience: String, // SEMI-RANDOM
-    pub holder: Option<String>, // RESPONSE
-    pub vpt: Option<String>, // RESPONSE
-    pub vcs: Vec<String>, // RESPONSE
-    pub status: VerificationStatus, // DEFAULT
-    pub created_at: DateTime<Utc>, // DEFAULT
-    pub ended_at: Option<DateTime<Utc>>, // RESPONSE
-                       // pub requirements: Value, TODO
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
+    pub id: String,
+    pub grant_id: String,
+    pub state: String,
+    pub nonce: String,
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
+    pub vc_type: Vec<VcRequirement>,
+    /// The response URI, ending in `state`.
+    pub audience: String,
+    /// Set when the wallet presents.
+    pub holder: Option<String>,
+    /// Set when the wallet presents.
+    pub vpt: Option<String>,
+    /// Set when the wallet presents.
+    pub vcs: Vec<String>,
+    pub status: VerificationStatus,
+    pub created_at: DateTime<Utc>,
+    /// Set when the wallet answers.
+    pub ended_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Clone, Debug)]
 pub struct Plan {
-    pub grant_id: String,     // REQUEST
-    pub audience: String,     // SEMI-RANDOM
-    pub vc_type: Vec<VcRequirement>, // REQUEST
+    pub grant_id: String,
+    /// The response URI without `state`.
+    pub audience: String,
+    pub vc_type: Vec<VcRequirement>,
 }
 
-impl IntoOverwriteActive<ActiveModel> for Plan {
-    fn into_active(self) -> ActiveModel {
-        let state: String = rand::thread_rng()
-            .sample_iter(&Alphanumeric)
-            .take(12)
-            .map(char::from)
-            .collect();
-        let nonce: String = rand::thread_rng()
-            .sample_iter(&Alphanumeric)
-            .take(12)
-            .map(char::from)
-            .collect();
-        let audience = format!("{}/{}", self.audience, &state);
-        ActiveModel {
-            id: ActiveValue::Set(uuid::Uuid::new_v4().to_string()),
-            grant_id: ActiveValue::Set(self.grant_id),
-            state: ActiveValue::Set(state),
-            nonce: ActiveValue::Set(nonce),
-            vc_type: ActiveValue::Set(self.vc_type),
-            audience: ActiveValue::Set(audience),
-            holder: ActiveValue::Set(None),
-            vpt: ActiveValue::Set(None),
-            vcs: ActiveValue::Set(Vec::new()),
-            status: ActiveValue::Set(VerificationStatus::Pending),
-            created_at: ActiveValue::Set(Utc::now()),
-            ended_at: ActiveValue::Set(None),
+impl From<Plan> for Model {
+    fn from(plan: Plan) -> Self {
+        let state = create_opaque_token();
+        Self {
+            id: uuid::Uuid::new_v4().to_string(),
+            grant_id: plan.grant_id,
+            audience: format!("{}/{state}", plan.audience),
+            state,
+            nonce: create_opaque_token(),
+            vc_type: plan.vc_type,
+            holder: None,
+            vpt: None,
+            vcs: Vec::new(),
+            status: VerificationStatus::Pending,
+            created_at: Utc::now(),
+            ended_at: None,
         }
     }
 }
 
-impl IntoOverwriteActive<ActiveModel> for Model {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            id: ActiveValue::Set(self.id),
-            grant_id: ActiveValue::Set(self.grant_id),
-            state: ActiveValue::Set(self.state),
-            nonce: ActiveValue::Set(self.nonce),
-            vc_type: ActiveValue::Set(self.vc_type),
-            audience: ActiveValue::Set(self.audience),
-            holder: ActiveValue::Set(self.holder),
-            vpt: ActiveValue::Set(self.vpt),
-            vcs: ActiveValue::Set(self.vcs),
-            status: ActiveValue::Set(self.status),
-            created_at: ActiveValue::Set(self.created_at),
-            ended_at: ActiveValue::Set(self.ended_at),
-        }
-    }
-}
-
+#[cfg(feature = "sea-orm")]
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {}
 
+#[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}

@@ -19,7 +19,7 @@
 
 use std::borrow::Borrow;
 
-use crate::paginated_spec::{Cursor, Page, Sort};
+use super::{Cursor, Page, Sort};
 use sea_orm::sea_query::Condition;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder, QuerySelect, Select};
 
@@ -59,11 +59,10 @@ impl<E: EntityTrait> SelectCursorExt<E> for Select<E> {
                     self.filter(time_col.lt(c.timestamp))
                 };
             }
-        } else if let Some(p) = page.page {
-            if p > 1 {
+        } else if let Some(p) = page.page
+            && p > 1 {
                 self = self.offset(((p - 1) * page.limit) as u64);
             }
-        }
 
         self = if sort.is_ascending() {
             self.order_by_asc(time_col)
@@ -110,11 +109,10 @@ impl<E: EntityTrait> SelectCursorExt<E> for Select<E> {
                     }
                 }
             }
-        } else if let Some(p) = page.page {
-            if p > 1 {
+        } else if let Some(p) = page.page
+            && p > 1 {
                 self = self.offset(((p - 1) * page.limit) as u64);
             }
-        }
 
         self = if sort.is_ascending() {
             self.order_by_asc(time_col).order_by_asc(id_col)

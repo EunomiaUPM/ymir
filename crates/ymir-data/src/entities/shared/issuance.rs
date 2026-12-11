@@ -8,38 +8,39 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::repo::postgres::IntoOverwriteActive;
-use ymir_core::types::access::RolePath;
-use ymir_oid4vc::issuance::BuildCtx;
-use ymir_vc::types::VcTypeConfig;
-use ymir_core::utils::create_opaque_token;
-use sea_orm::ActiveValue;
+#[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use ymir_core::types::access::RolePath;
+use ymir_core::utils::create_opaque_token;
+use ymir_oid4vc::issuance::BuildCtx;
+use ymir_vc::types::VcTypeConfig;
 
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
-#[sea_orm(table_name = "issuance")]
+/// A credential this participant issues (OpenID4VCI, Pre-Authorized Code flow).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "issuances"))]
 pub struct Model {
-    #[sea_orm(primary_key)]
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,
     pub role: RolePath,
     pub subject_name: String,
     pub pre_auth_code: String,
-    #[sea_orm(column_type = "JsonBinary")]
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
     pub vc_type_config: Vec<VcTypeConfig>,
     pub token: String,
+    /// Lifetime of `token`, in seconds.
     pub token_expiration: i64,
-    pub nonce: String,
     pub aud: String,
     pub issuer_did: String,
     pub credential_id: String,
+    /// Set when the credential is issued.
     pub credential: Option<String>,
     pub build_ctx: BuildCtx,
 }
@@ -55,51 +56,28 @@ pub struct Plan {
     pub build_ctx: BuildCtx,
 }
 
-impl IntoOverwriteActive<ActiveModel> for Plan {
-    fn into_active(self) -> ActiveModel {
-        let code = create_opaque_token();
-        let token = create_opaque_token();
-        let nonce = create_opaque_token();
-        let credential_id = format!("urn:uuid:{}", Uuid::new_v4().to_string());
-        ActiveModel {
-            role: ActiveValue::Set(self.role),
-            id: ActiveValue::Set(self.id),
-            subject_name: ActiveValue::Set(self.subject_name),
-            pre_auth_code: ActiveValue::Set(code),
-            vc_type_config: ActiveValue::Set(self.vc_type_config),
-            token: ActiveValue::Set(token),
-            token_expiration: ActiveValue::Set(600),
-            nonce: ActiveValue::Set(nonce),
-            aud: ActiveValue::Set(self.aud),
-            issuer_did: ActiveValue::Set(self.issuer_did),
-            credential_id: ActiveValue::Set(credential_id),
-            credential: ActiveValue::Set(None),
-            build_ctx: ActiveValue::Set(self.build_ctx),
+impl From<Plan> for Model {
+    fn from(plan: Plan) -> Self {
+        Self {
+            id: plan.id,
+            role: plan.role,
+            subject_name: plan.subject_name,
+            pre_auth_code: create_opaque_token(),
+            vc_type_config: plan.vc_type_config,
+            token: create_opaque_token(),
+            token_expiration: 600,
+            aud: plan.aud,
+            issuer_did: plan.issuer_did,
+            credential_id: format!("urn:uuid:{}", Uuid::new_v4()),
+            credential: None,
+            build_ctx: plan.build_ctx,
         }
     }
 }
 
-impl IntoOverwriteActive<ActiveModel> for Model {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            role: ActiveValue::Set(self.role),
-            id: ActiveValue::Set(self.id),
-            subject_name: ActiveValue::Set(self.subject_name),
-            pre_auth_code: ActiveValue::Set(self.pre_auth_code),
-            vc_type_config: ActiveValue::Set(self.vc_type_config),
-            token: ActiveValue::Set(self.token),
-            token_expiration: ActiveValue::Set(self.token_expiration),
-            nonce: ActiveValue::Set(self.nonce),
-            aud: ActiveValue::Set(self.aud),
-            issuer_did: ActiveValue::Set(self.issuer_did),
-            credential_id: ActiveValue::Set(self.credential_id),
-            credential: ActiveValue::Set(self.credential),
-            build_ctx: ActiveValue::Set(self.build_ctx),
-        }
-    }
-}
-
+#[cfg(feature = "sea-orm")]
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {}
 
+#[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}

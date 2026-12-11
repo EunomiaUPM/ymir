@@ -8,24 +8,25 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 use sea_orm_migration::MigrationTrait;
 
-pub mod m20260622_120020_grant;
-pub mod m20260622_120021_interaction;
-pub mod m20260622_120022_verification;
-pub mod m20261027_120023_grant_rounds;
-pub mod m20261027_120024_grant_rejected;
-pub mod m20261110_120025_verification_reason;
+mod m20260622_120020_grant;
+mod m20260622_120021_interaction;
+mod m20260622_120022_verification;
+mod m20261027_120023_grant_rounds;
+mod m20261027_120024_grant_rejected;
+mod m20261110_120025_verification_reason;
+mod m20261211_120026_request_uri_and_hints;
 
-/// All sent-side migrations, executed together.
-pub fn get_sent_migrations() -> Vec<Box<dyn MigrationTrait>> {
+/// Every migration of the sent side, in order.
+pub fn migrations() -> Vec<Box<dyn MigrationTrait>> {
     vec![
         Box::new(m20260622_120020_grant::Migration),
         Box::new(m20260622_120021_interaction::Migration),
@@ -33,5 +34,6 @@ pub fn get_sent_migrations() -> Vec<Box<dyn MigrationTrait>> {
         Box::new(m20261027_120023_grant_rounds::Migration),
         Box::new(m20261027_120024_grant_rejected::Migration),
         Box::new(m20261110_120025_verification_reason::Migration),
+        Box::new(m20261211_120026_request_uri_and_hints::Migration),
     ]
 }

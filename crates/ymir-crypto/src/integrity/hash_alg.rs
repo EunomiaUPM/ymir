@@ -19,6 +19,8 @@ use ymir_core::errors::Errors;
 use std::fmt::{self, Display, Formatter};
 use std::str::FromStr;
 
+use sha2::{Digest, Sha256, Sha384, Sha512};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum HashAlg {
     Sha256,
@@ -36,6 +38,15 @@ impl HashAlg {
             HashAlg::Sha512 => "sha512",
         }
     }
+    /// The raw digest of `data`.
+    pub fn digest(&self, data: impl AsRef<[u8]>) -> Vec<u8> {
+        match self {
+            HashAlg::Sha256 => Sha256::digest(data).to_vec(),
+            HashAlg::Sha384 => Sha384::digest(data).to_vec(),
+            HashAlg::Sha512 => Sha512::digest(data).to_vec(),
+        }
+    }
+
     /// Length in bytes of a digest produced by this algorithm.
     pub fn digest_len(&self) -> usize {
         match self {

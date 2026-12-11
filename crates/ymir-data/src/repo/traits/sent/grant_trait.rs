@@ -18,19 +18,14 @@
 use crate::entities::sent::grant::{Model, Plan};
 use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
-use crate::listing::{GrantSort, ListPage, Listed, SentGrantListFilter, VcRequestListFilter};
+use crate::{GrantSort, ListPage, Listed, SentGrantListFilter, VcRequestListFilter};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
-/// Data Repository Contract for Outbound Grant Requests (*Sent Grants*).
-///
-/// Inherits foundational CRUD layers from [`CrudRepoTrait`]. Tracks the execution state
-/// and polling lifecycles of grant requests sent to external Authorization Servers (AS),
-/// serving as the client-side audit ledger for active security negotiations.
+/// The grants this participant asked peers for, as client.
 #[async_trait]
 pub trait SentGrantRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 'static {
-    /// Lists one page of access-token grants visible to `filter.tenant`, filtered and paged in
-    /// the database.
+    /// One page of the access-token grants `filter.tenant` sees, paged in the database.
     async fn find_page(
         &self,
         filter: &SentGrantListFilter,
@@ -44,8 +39,7 @@ pub trait SentGrantRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 'static
         page: &ListPage<GrantSort>,
     ) -> Outcome<Listed<Model>>;
 
-    /// The latest approved access-token grant `user_id` holds with `participant_id`, with its
-    /// final token, expired or not; `None` if the user has none.
+    /// `user_id`'s latest approved access-token grant with `participant_id`, expired or not.
     async fn get_active_access(
         &self,
         user_id: &str,
@@ -61,9 +55,7 @@ pub trait SentGrantRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 'static
 
     async fn finalize_expired(&self, now: DateTime<Utc>) -> Outcome<u64>;
 
-    /// Finalizes the access grants still open (`Processing` / `Pending`) that were created before
-    /// `created_before`: requests whose presentation never came (the peer's wallet failed and
-    /// nobody told, or the peer went away). Returns how many.
+    /// Finalizes the open access grants created before `created_before`; how many.
     async fn finalize_stale_pending(
         &self,
         created_before: DateTime<Utc>,

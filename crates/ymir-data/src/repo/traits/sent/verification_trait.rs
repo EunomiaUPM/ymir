@@ -21,10 +21,7 @@ use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
-/// Data Repository Contract for Outbound OpenID4VP Verification Challenges.
-///
-/// Inherits foundational CRUD layers from [`CrudRepoTrait`]. Manages the transactional lifecycle
-/// of the OpenID4VP 1.0 requests this participant answers as holder.
+/// The OpenID4VP requests this participant answers, as holder.
 #[async_trait]
 pub trait SentVerificationRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 'static {
     /// The latest verification of the grant.

@@ -20,28 +20,16 @@ use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 
-/// Data Repository Contract for Decentralized Identifier (DID) records lifecycle.
-///
-/// Inherits foundational CRUD actions from [`CrudRepoTrait`] and encapsulates
-/// identity-switching mechanisms and indexed DID resolution queries.
+/// The wallet's DIDs.
 #[async_trait]
 pub trait DidRepoTrait: CrudRepoTrait<Model, Model> + Send + Sync + 'static {
-    /// Resolves local metadata for a complete, fully-qualified DID string.
-    ///
-    /// # Errors
-    /// Returns a missing resource error if the exact DID string is not provisioned in the ledger.
+    /// The DID `did`; missing-resource error if none.
     async fn get_by_did(&self, did: &str) -> Outcome<Model>;
 
-    /// Retrieves the active or primary DID designated as the default choice for outbound operations.
-    ///
-    /// This identity is typically utilized for implicit client handshakes or automated signing
-    /// contexts when no explicit identity is requested by the transaction.
+    /// The default DID, used when no other is asked for.
     async fn get_default(&self) -> Outcome<Model>;
 
-    /// Designates a specific DID record as the default primary identity for the execution context.
-    ///
-    /// Implementations should guarantee that this operation updates transactional state cleanly,
-    /// clearing any previous default flag atomically if multi-tenant constraints apply.
+    /// Makes `id` the default DID, and the previous one no longer.
     async fn set_default_id(&self, id: &str) -> Outcome<Model>;
     async fn set_default_by_did(&self, did: &str) -> Outcome<Model>;
     async fn delete_by_did(&self, did: &str) -> Outcome<()>;

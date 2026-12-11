@@ -21,8 +21,8 @@ use chrono::{DateTime, Utc};
 
 use ymir_gnap::GrantStatus;
 use ymir_gnap::grant_request::GrantKind;
-use ymir_core::types::oauth::{RolePath, UserInfo};
-use ymir_core::types::participants::ParticipantType;
+use ymir_core::types::access::{RolePath, UserInfo};
+use ymir_core::types::ParticipantType;
 
 /// Order a listing runs in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,7 +65,7 @@ pub enum ParticipantSort {
 ///
 /// Visibility: a peer is listed if (a) the caller added it, (b) someone added it as not
 /// `Private`, (c) someone whose role is strictly below the caller's added it, or (d) it has a
-/// received grant under the caller's role or one below it.
+/// received grant under the caller's role or one below it, or a public one.
 #[derive(Debug, Clone)]
 pub struct ParticipantListFilter {
     /// Caller and the role it acts under.

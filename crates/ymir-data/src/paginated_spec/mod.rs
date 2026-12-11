@@ -117,11 +117,12 @@
 //!
 //! [`PaginationParams`] is the older limit/page pair; `to_page` turns it into a [`Page`].
 
-pub mod cursor;
-pub mod page;
-pub mod paginated;
-pub mod sea_orm_ext;
-pub mod sort;
+mod cursor;
+mod page;
+mod paginated;
+#[cfg(feature = "sea-orm")]
+mod sea_orm_ext;
+mod sort;
 
 pub use cursor::{Cursor, DecodedCursor};
 pub use page::{
@@ -131,8 +132,7 @@ pub use page::{
     MAX_PAGE_LIMIT,
 };
 pub use paginated::Paginated;
+#[cfg(feature = "sea-orm")]
 pub use sea_orm_ext::SelectCursorExt;
 pub use sort::Sort;
 
-#[cfg(test)]
-mod tests;

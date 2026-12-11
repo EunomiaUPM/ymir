@@ -17,7 +17,7 @@
 
 use crate::entities::shared::participant_relation::Model;
 use ymir_core::errors::Outcome;
-use ymir_core::types::oauth::UserInfo;
+use ymir_core::types::access::UserInfo;
 use async_trait::async_trait;
 
 /// Which user added which participant, under which role and with what visibility. Keyed by
@@ -32,18 +32,15 @@ pub trait ParticipantRelationRepoTrait: Send + Sync + 'static {
     /// a user goes through [`get_visible_by_participant`](Self::get_visible_by_participant).
     async fn get_by_participant(&self, participant_id: &str) -> Outcome<Vec<Model>>;
 
-    /// The relations of `participant_id` that `user` sees: its own and those added under a role
-    /// below its own, whole; those of anyone else unless `Private`, and if `Anonymous` without
-    /// who added them (`user_id` set to [`ANONYMOUS_USER_ID`](crate::entities::shared::participant_relation::ANONYMOUS_USER_ID), no `username`). The root sees
-    /// them all, whole.
+    /// The relations of `participant_id` that `user` sees: its own and those under a role below,
+    /// whole; the rest unless `Private`, without who added them if `Anonymous`; the root, all.
     async fn get_visible_by_participant(
         &self,
         user: &UserInfo,
         participant_id: &str,
     ) -> Outcome<Vec<Model>>;
 
-    /// Creates the relation, or updates its username, role and visibility if the user already had
-    /// one.
+    /// Creates the relation, or updates its username, role and visibility.
     async fn force_update(&self, relation: Model) -> Outcome<Model>;
 
     async fn delete(&self, user_id: &str, participant_id: &str) -> Outcome<()>;

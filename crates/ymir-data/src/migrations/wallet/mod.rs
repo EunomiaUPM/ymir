@@ -8,21 +8,21 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 use sea_orm_migration::MigrationTrait;
 
-pub mod m20260622_120030_did;
-pub mod m20260622_120031_key;
-pub mod m20260622_120032_vc;
+mod m20260622_120030_did;
+mod m20260622_120031_key;
+mod m20260622_120032_vc;
 
-/// All wallet migrations, executed together.
-pub fn get_wallet_migrations() -> Vec<Box<dyn MigrationTrait>> {
+/// Every migration of the wallet, in order.
+pub fn migrations() -> Vec<Box<dyn MigrationTrait>> {
     vec![
         Box::new(m20260622_120030_did::Migration),
         Box::new(m20260622_120031_key::Migration),

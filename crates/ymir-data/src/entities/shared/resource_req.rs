@@ -15,43 +15,27 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::repo::postgres::IntoOverwriteActive;
-use ymir_gnap::grant_request::access::{AccessTokenFlag, ResourceAccess};
-use ymir_gnap::access_token::AccessToken;
-use sea_orm::ActiveValue;
+#[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use ymir_gnap::access_token::AccessToken;
+use ymir_gnap::grant_request::access::{AccessTokenFlag, ResourceAccess};
 
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
-#[sea_orm(table_name = "resources_reqs")]
+/// What a received grant asks for, and what it got.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "resource_requests"))]
 pub struct Model {
-    #[sea_orm(primary_key)]
-    pub id: String, // REQUEST
-    #[sea_orm(column_type = "JsonBinary")]
-    pub access: Vec<ResourceAccess>, // REQUEST
-    #[sea_orm(column_type = "JsonBinary")]
-    pub granted: Option<Vec<ResourceAccess>>, // RESPONSE
-    pub label: Option<String>, // REQUEST
-    #[sea_orm(column_type = "JsonBinary")]
-    pub flags: Option<Vec<AccessTokenFlag>>, // REQUEST
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
+    pub id: String,
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
+    pub access: Vec<ResourceAccess>,
+    /// Set when the grant is approved: what was granted.
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
+    pub granted: Option<Vec<ResourceAccess>>,
+    pub label: Option<String>,
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
+    pub flags: Option<Vec<AccessTokenFlag>>,
 }
-
-impl IntoOverwriteActive<ActiveModel> for Model {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            id: ActiveValue::Set(self.id),
-            access: ActiveValue::Set(self.access),
-            granted: ActiveValue::Set(self.granted),
-            label: ActiveValue::Set(self.label),
-            flags: ActiveValue::Set(self.flags),
-        }
-    }
-}
-
-#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-pub enum Relation {}
-
-impl ActiveModelBehavior for ActiveModel {}
 
 impl Model {
     /// The access token `token` for this request: what was granted, else what was asked.
@@ -67,3 +51,10 @@ impl Model {
         }
     }
 }
+
+#[cfg(feature = "sea-orm")]
+#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+pub enum Relation {}
+
+#[cfg(feature = "sea-orm")]
+impl ActiveModelBehavior for ActiveModel {}

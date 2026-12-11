@@ -21,7 +21,7 @@
 //! own filters, the page and the sort. [`QuerySpec`] deserializes all of it at once and splits
 //! it for the service. A filter is a plain struct that implements [`QueryFilter`] to validate
 //! itself, and [`FilterApplier`] to turn itself into conditions on a SeaORM select. Page,
-//! sort and cursor types come from [`crate::paginated_spec`] and are re-exported here.
+//! sort and cursor types come from [`crate::paginated_spec`].
 //!
 //! ## 1. Defining a filter
 //!
@@ -92,17 +92,9 @@
 //!
 //! From there, paging continues as described in [`crate::paginated_spec`].
 
-pub mod filter;
-pub mod spec;
+mod filter;
+mod spec;
 
 pub use filter::{validate_date_range, DateRange, FilterApplier, QueryFilter};
 pub use spec::QuerySpec;
 
-// Re-exports from paginated_spec for unified access and backwards compatibility.
-pub use crate::paginated_spec::{
-    clamp_page_limit, default_limit, Cursor, Page, Paginated, PaginationParams, Sort,
-    DEFAULT_PAGE_LIMIT, MAX_BATCH_IDS, MAX_PAGE_LIMIT,
-};
-
-#[cfg(test)]
-mod tests;

@@ -15,53 +15,62 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::repo::postgres::IntoOverwriteActive;
-use ymir_gnap::GrantStatus;
-use ymir_gnap::grant_request::GrantKind;
-use crate::entities::shared::participant_relation::ANONYMOUS_USER_ID;
-use ymir_core::types::oauth::{RolePath, UserInfo, UserTrait};
-use ymir_core::types::participants::Visibility;
-use ymir_vc::VcTypeConfig;
 use chrono::{DateTime, Utc};
-use sea_orm::ActiveValue;
+#[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use ymir_core::types::access::{RolePath, UserInfo, UserTrait, Visibility};
+use ymir_gnap::GrantStatus;
+use ymir_gnap::grant_request::GrantKind;
+use ymir_vc::types::VcTypeConfig;
 
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
-#[sea_orm(table_name = "sent_grants")]
+use crate::entities::shared::participant_relation::ANONYMOUS_USER_ID;
+
+/// A grant this participant asked a peer for, as client.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "sent_grants"))]
 pub struct Model {
-    #[sea_orm(primary_key)]
-    pub id: String, // ID of request
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
+    pub id: String,
     pub role: RolePath,
     pub user_id: String,
     /// Login name of `user_id` when the grant was requested, to show who asked for it.
     pub username: Option<String>,
-    pub participant_id: String, // ID of participant to who which we do the request
-    pub participant_nick: String, // Nick of participant
+    /// The peer asked.
+    pub participant_id: String,
+    pub participant_nick: String,
     /// Visibility the peer's relation gets once the grant completes.
     pub visibility: Visibility,
     pub grant_endpoint: String,
-    pub kind: GrantKind, // Type of request, (token or vc)
+    pub kind: GrantKind,
     pub status: GrantStatus,
+    /// Set when the peer issues the access token, and on each rotation.
     pub final_token: Option<String>,
+    /// Set with `final_token`.
     pub final_expires_at: Option<DateTime<Utc>>,
+    /// Set with `final_token`.
     pub managing_uri: Option<String>,
+    /// Set with `final_token`.
     pub managing_token: Option<String>,
+    /// Set with `final_token`.
     pub managing_expires_at: Option<DateTime<Utc>>,
-    #[sea_orm(column_type = "JsonBinary")]
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
     pub vc_type_config: Option<Vec<VcTypeConfig>>,
+    /// Set when the peer offers the credential.
     pub vc_uri: Option<String>,
+    /// Set when the peer answers: the id it gave the grant.
     pub as_assigned_id: Option<String>,
-    pub auto: bool, // If active, redeeming credentials or presented them is automatic
+    /// Whether credentials are redeemed or presented without asking.
+    pub auto: bool,
     pub requested: bool,
     pub created_at: DateTime<Utc>,
+    /// Set when the grant ends.
     pub ended_at: Option<DateTime<Utc>>,
 }
 
 impl Model {
-    /// The grant as `user` may get it: whole if it reaches the grant (its author, a role above,
-    /// or the root); otherwise without its secrets (the peer's tokens and managing URI, the
-    /// credential offer URI) and, if `Anonymous`, without its author.
+    /// The grant as `user` may get it: whole if it reaches it (author, a role above, root); else
+    /// without its tokens, managing URI and offer URI, and without its author if `Anonymous`.
     pub fn seen_by(mut self, user: &UserInfo) -> Self {
         if user.reaches(&self.user_id, &self.role) {
             return self;
@@ -94,65 +103,38 @@ pub struct Plan {
     pub requested: bool,
 }
 
-impl IntoOverwriteActive<ActiveModel> for Plan {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            id: ActiveValue::Set(self.id),
-            role: ActiveValue::Set(self.role),
-            user_id: ActiveValue::Set(self.user_id),
-            username: ActiveValue::Set(self.username),
-            participant_id: ActiveValue::Set(self.participant_id),
-            participant_nick: ActiveValue::Set(self.participant_nick),
-            visibility: ActiveValue::Set(self.visibility),
-            grant_endpoint: ActiveValue::Set(self.grant_endpoint),
-            kind: ActiveValue::Set(self.kind),
-            auto: ActiveValue::Set(self.auto.unwrap_or(false)),
-            requested: ActiveValue::Set(self.requested),
-            status: ActiveValue::Set(GrantStatus::Processing),
-            final_token: ActiveValue::Set(None),
-            final_expires_at: ActiveValue::Set(None),
-            managing_uri: ActiveValue::Set(None),
-            managing_token: ActiveValue::Set(None),
-            managing_expires_at: ActiveValue::Set(None),
-            vc_type_config: ActiveValue::Set(self.vc_type_config),
-            vc_uri: ActiveValue::Set(None),
-            as_assigned_id: ActiveValue::Set(None),
-            created_at: ActiveValue::Set(Utc::now()),
-            ended_at: ActiveValue::Set(None),
+impl From<Plan> for Model {
+    fn from(plan: Plan) -> Self {
+        Self {
+            id: plan.id,
+            role: plan.role,
+            user_id: plan.user_id,
+            username: plan.username,
+            participant_id: plan.participant_id,
+            participant_nick: plan.participant_nick,
+            visibility: plan.visibility,
+            grant_endpoint: plan.grant_endpoint,
+            kind: plan.kind,
+            status: GrantStatus::Processing,
+            final_token: None,
+            final_expires_at: None,
+            managing_uri: None,
+            managing_token: None,
+            managing_expires_at: None,
+            vc_type_config: plan.vc_type_config,
+            vc_uri: None,
+            as_assigned_id: None,
+            auto: plan.auto.unwrap_or(false),
+            requested: plan.requested,
+            created_at: Utc::now(),
+            ended_at: None,
         }
     }
 }
 
-impl IntoOverwriteActive<ActiveModel> for Model {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            id: ActiveValue::Set(self.id),
-            role: ActiveValue::Set(self.role),
-            user_id: ActiveValue::Set(self.user_id),
-            username: ActiveValue::Set(self.username),
-            participant_id: ActiveValue::Set(self.participant_id),
-            participant_nick: ActiveValue::Set(self.participant_nick),
-            visibility: ActiveValue::Set(self.visibility),
-            grant_endpoint: ActiveValue::Set(self.grant_endpoint),
-            kind: ActiveValue::Set(self.kind),
-            auto: ActiveValue::Set(self.auto),
-            requested: ActiveValue::Set(self.requested),
-            status: ActiveValue::Set(self.status),
-            final_token: ActiveValue::Set(self.final_token),
-            final_expires_at: ActiveValue::Set(self.final_expires_at),
-            managing_uri: ActiveValue::Set(self.managing_uri),
-            managing_token: ActiveValue::Set(self.managing_token),
-            managing_expires_at: ActiveValue::Set(self.managing_expires_at),
-            vc_type_config: ActiveValue::Set(self.vc_type_config),
-            vc_uri: ActiveValue::Set(self.vc_uri),
-            as_assigned_id: ActiveValue::Set(self.as_assigned_id),
-            created_at: ActiveValue::Set(self.created_at),
-            ended_at: ActiveValue::Set(self.ended_at),
-        }
-    }
-}
-
+#[cfg(feature = "sea-orm")]
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {}
 
+#[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}

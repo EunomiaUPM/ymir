@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 use ymir_core::errors::Outcome;
 
 use crate::paginated_spec::{Page, Sort};
-use crate::query::filter::QueryFilter;
+use super::QueryFilter;
 
 /// Unified query specification combining filters, pagination, and sort order.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

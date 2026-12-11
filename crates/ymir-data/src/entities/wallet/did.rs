@@ -8,37 +8,38 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::repo::postgres::IntoOverwriteActive;
+#[cfg(feature = "sea-orm")]
+use sea_orm::entity::prelude::*;
+use serde::{Deserialize, Serialize};
 use ymir_crypto::dids::{DidBuilder, DidDocument, DidService, DidType};
 use ymir_crypto::keys::KeyRef;
-use sea_orm::entity::prelude::*;
-use sea_orm::{ActiveValue, DeriveEntityModel};
-use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, DeriveEntityModel)]
-#[sea_orm(table_name = "dids")]
+/// A DID of the wallet.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "dids"))]
 pub struct Model {
-    #[sea_orm(primary_key)]
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,
     pub did: String,
     pub alias: String,
     pub r#default: bool,
     pub r#type: DidType,
-    #[sea_orm(column_type = "JsonBinary")]
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
     pub keys: Vec<KeyRef>,
     pub default_key: KeyRef,
     pub did_document: DidDocument,
-    #[sea_orm(column_type = "JsonBinary")]
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
     pub service: Option<Vec<DidService>>,
 }
 
+/// What a client sends to create a DID.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Plan {
     pub alias: String,
@@ -50,23 +51,9 @@ pub struct Plan {
     pub cert: Option<String>,
 }
 
-impl IntoOverwriteActive<ActiveModel> for Model {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            id: ActiveValue::Set(self.id),
-            did: ActiveValue::Set(self.did),
-            alias: ActiveValue::Set(self.alias),
-            r#default: ActiveValue::Set(self.r#default),
-            r#type: ActiveValue::Set(self.r#type),
-            keys: ActiveValue::Set(self.keys),
-            default_key: ActiveValue::Set(self.default_key),
-            did_document: ActiveValue::Set(self.did_document),
-            service: ActiveValue::Set(self.service),
-        }
-    }
-}
-
+#[cfg(feature = "sea-orm")]
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {}
 
+#[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}

@@ -8,14 +8,20 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+//! The sea-orm migrations, by area; each consumer runs the areas and shared tables it uses.
+
+mod json_column;
 
 pub mod received;
 pub mod sent;
 pub mod shared;
 pub mod wallet;
+
+pub(crate) use json_column::{json_to_text, text_to_json};

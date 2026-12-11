@@ -8,24 +8,53 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-pub mod m20260622_120000_participant;
-pub mod m20260622_120001_resource_req;
-pub mod m20260622_120002_issuance;
-pub mod m20261001_120000_participant_relation;
-pub mod m20261027_120003_resource_req_access;
-pub mod m20261028_120000_registered_dataset;
+//! Tables both sides may use: each consumer runs the ones it needs, each with all its migrations.
 
-// Short aliases — consumers pick the ones they need.
-pub use m20260622_120000_participant as participant;
-pub use m20260622_120001_resource_req as resource_req;
-pub use m20260622_120002_issuance as issuance;
-pub use m20261001_120000_participant_relation as participant_relation;
-pub use m20261027_120003_resource_req_access as resource_req_access;
-pub use m20261028_120000_registered_dataset as registered_dataset;
+use sea_orm_migration::MigrationTrait;
+
+mod m20260622_120000_participant;
+mod m20260622_120001_resource_req;
+mod m20260622_120002_issuance;
+mod m20261001_120000_participant_relation;
+mod m20261027_120003_resource_req_access;
+mod m20261028_120000_registered_dataset;
+mod m20261211_120004_resource_requests;
+mod m20261211_120005_issuances;
+mod m20261211_120006_participant_token;
+
+pub fn participant() -> Vec<Box<dyn MigrationTrait>> {
+    vec![
+        Box::new(m20260622_120000_participant::Migration),
+        Box::new(m20261211_120006_participant_token::Migration),
+    ]
+}
+
+pub fn participant_relation() -> Vec<Box<dyn MigrationTrait>> {
+    vec![Box::new(m20261001_120000_participant_relation::Migration)]
+}
+
+pub fn resource_request() -> Vec<Box<dyn MigrationTrait>> {
+    vec![
+        Box::new(m20260622_120001_resource_req::Migration),
+        Box::new(m20261027_120003_resource_req_access::Migration),
+        Box::new(m20261211_120004_resource_requests::Migration),
+    ]
+}
+
+pub fn issuance() -> Vec<Box<dyn MigrationTrait>> {
+    vec![
+        Box::new(m20260622_120002_issuance::Migration),
+        Box::new(m20261211_120005_issuances::Migration),
+    ]
+}
+
+pub fn registered_dataset() -> Vec<Box<dyn MigrationTrait>> {
+    vec![Box::new(m20261028_120000_registered_dataset::Migration)]
+}

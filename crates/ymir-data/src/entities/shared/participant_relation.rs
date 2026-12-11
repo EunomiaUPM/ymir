@@ -15,12 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::repo::postgres::IntoOverwriteActive;
-use ymir_core::types::participants::Visibility;
-use ymir_core::types::oauth::RolePath;
-use sea_orm::ActiveValue;
+#[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use ymir_core::types::access::{RolePath, Visibility};
 
 /// `user_id` of the relations the gatekeeper creates for peers whose grant it approved: the
 /// peer was brought in by verification, not by a person.
@@ -32,12 +30,12 @@ pub const ANONYMOUS_USER_ID: &str = "anonymous";
 
 /// A user added a participant, under which role, and how visible it left it to the rest of
 /// the organisation. The participant's own data lives in `participants`.
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Serialize, Deserialize)]
-#[sea_orm(table_name = "participant_relations")]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "participant_relations"))]
 pub struct Model {
-    #[sea_orm(primary_key, auto_increment = false)]
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key, auto_increment = false))]
     pub user_id: String,
-    #[sea_orm(primary_key, auto_increment = false)]
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key, auto_increment = false))]
     pub participant_id: String,
     /// Login name of `user_id` when it added the participant; never shown for `Anonymous`.
     pub username: Option<String>,
@@ -46,19 +44,9 @@ pub struct Model {
     pub visibility: Visibility,
 }
 
-impl IntoOverwriteActive<ActiveModel> for Model {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            user_id: ActiveValue::Set(self.user_id),
-            participant_id: ActiveValue::Set(self.participant_id),
-            username: ActiveValue::Set(self.username),
-            role: ActiveValue::Set(self.role),
-            visibility: ActiveValue::Set(self.visibility),
-        }
-    }
-}
-
+#[cfg(feature = "sea-orm")]
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {}
 
+#[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}

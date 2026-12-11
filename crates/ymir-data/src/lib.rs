@@ -17,11 +17,19 @@
 
 //! Persistence: entities, migrations, repositories, listings, queries and pagination.
 
-pub mod batch_requests;
 pub mod entities;
 pub mod json_schema;
-pub mod listing;
+#[cfg(feature = "sea-orm")]
 pub mod migrations;
 pub mod paginated_spec;
 pub mod query;
 pub mod repo;
+
+mod batch_requests;
+mod listing;
+
+pub use batch_requests::{BatchRequests, BatchRequestsAsString};
+pub use listing::{
+    GrantSort, Keyset, ListPage, Listed, ParticipantListFilter, ParticipantSort,
+    RecvGrantListFilter, SentGrantListFilter, SortDirection, VcRequestListFilter,
+};

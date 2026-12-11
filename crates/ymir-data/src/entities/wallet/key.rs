@@ -8,24 +8,24 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::repo::postgres::IntoOverwriteActive;
-use ymir_crypto::keys::{Crv, Kty};
 use chrono::{DateTime, Utc};
+#[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
-use sea_orm::{ActiveValue, DeriveEntityModel};
 use serde::{Deserialize, Serialize};
+use ymir_crypto::keys::{Crv, Kty};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, DeriveEntityModel)]
-#[sea_orm(table_name = "keys")]
+/// A key of the wallet; its PEM lives in the vault.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "keys"))]
 pub struct Model {
-    #[sea_orm(primary_key)]
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,
     pub alias: String,
     pub kty: Kty,
@@ -33,6 +33,7 @@ pub struct Model {
     pub created_at: DateTime<Utc>,
 }
 
+/// What a client sends to register a key.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Plan {
     pub id: String,
@@ -40,27 +41,9 @@ pub struct Plan {
     pub pem: String,
 }
 
-impl IntoOverwriteActive<ActiveModel> for Model {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            id: ActiveValue::Set(self.id),
-            alias: ActiveValue::Set(self.alias),
-            kty: ActiveValue::Set(self.kty),
-            crv: ActiveValue::Set(self.crv),
-            created_at: ActiveValue::Set(self.created_at),
-        }
-    }
-}
-
-// impl TryInto<PrivateKey> for Model {
-//     type Error = Errors;
-//
-//     fn try_into(self) -> Result<PrivateKey, Self::Error> {
-//         PrivateKey::from_safe_pem(&self.pem, &self.kty, self.crv.as_ref())
-//     }
-// }
-//
+#[cfg(feature = "sea-orm")]
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {}
 
+#[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}

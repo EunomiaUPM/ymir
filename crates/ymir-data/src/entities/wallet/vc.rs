@@ -8,26 +8,26 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::repo::postgres::IntoOverwriteActive;
-use ymir_oid4vc::issuance::VcBody;
-use ymir_vc::types::{VcFormat, VcType};
 use chrono::{DateTime, Utc};
+#[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
-use sea_orm::{ActiveValue, DeriveEntityModel};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ymir_oid4vc::issuance::VcBody;
+use ymir_vc::types::{VcFormat, VcType};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, DeriveEntityModel)]
-#[sea_orm(table_name = "vcs")]
+/// A credential the wallet holds.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "vcs"))]
 pub struct Model {
-    #[sea_orm(primary_key)]
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,
     pub vc_body: VcBody,
     pub vc_type: VcType,
@@ -39,28 +39,15 @@ pub struct Model {
     pub added_on: DateTime<Utc>,
 }
 
+/// What a client sends to store a credential.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Plan {
     pub vc_body: VcBody,
 }
 
-impl IntoOverwriteActive<ActiveModel> for Model {
-    fn into_active(self) -> ActiveModel {
-        ActiveModel {
-            id: ActiveValue::Set(self.id),
-            vc_body: ActiveValue::Set(self.vc_body),
-            vc_type: ActiveValue::Set(self.vc_type),
-            vc_format: ActiveValue::Set(self.vc_format),
-            holder_did: ActiveValue::Set(self.holder_did),
-            issuer_did: ActiveValue::Set(self.issuer_did),
-            parsed_document: ActiveValue::Set(self.parsed_document),
-            valid_until: ActiveValue::Set(self.valid_until),
-            added_on: ActiveValue::Set(self.added_on),
-        }
-    }
-}
-
+#[cfg(feature = "sea-orm")]
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {}
 
+#[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}

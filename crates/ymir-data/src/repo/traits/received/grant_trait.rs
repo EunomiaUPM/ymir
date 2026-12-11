@@ -18,14 +18,11 @@
 use crate::entities::received::grant::{FinalRotation, Model, Plan};
 use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
-use crate::listing::{GrantSort, ListPage, Listed, RecvGrantListFilter};
+use crate::{GrantSort, ListPage, Listed, RecvGrantListFilter};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
-/// Data Repository Contract for Inbound GNAP Grant Requests (*Received Grants*).
-///
-/// Inherits foundational CRUD layers from [`CrudRepoTrait`]. Acts as the core ledger
-/// for an Authorization Server (AS), tracking incoming authorization requests pending negotiation.
+/// The grants this participant received, as AS.
 #[async_trait]
 pub trait RecvGrantRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 'static {
     /// Lists one page of grants matching `filter`, filtered and paged in the database.
@@ -35,8 +32,7 @@ pub trait RecvGrantRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 'static
         page: &ListPage<GrantSort>,
     ) -> Outcome<Listed<Model>>;
 
-    /// The approved access-token grant whose final token hashes to `hash` and has not expired at
-    /// `now`; missing-resource error if no such grant exists.
+    /// The approved access-token grant whose unexpired final token hashes to `hash`.
     async fn get_valid_by_final_hash(&self, hash: &str, now: DateTime<Utc>) -> Outcome<Model>;
 
     async fn get_by_managing_id(&self, managing_id: &str) -> Outcome<Model>;
@@ -50,9 +46,7 @@ pub trait RecvGrantRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 'static
 
     async fn finalize_expired(&self, now: DateTime<Utc>) -> Outcome<u64>;
 
-    /// Finalizes the access grants still open (`Pending`) that were created before
-    /// `created_before`: requests whose presentation never came (the peer's wallet failed and
-    /// nobody told, or the peer went away). Returns how many.
+    /// Finalizes the `Pending` access grants created before `created_before`; how many.
     async fn finalize_stale_pending(
         &self,
         created_before: DateTime<Utc>,

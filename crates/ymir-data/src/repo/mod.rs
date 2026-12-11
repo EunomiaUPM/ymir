@@ -15,6 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-pub mod disk;
-pub mod postgres;
+#[cfg(feature = "sea-orm")]
+pub mod sea_orm;
 pub mod traits;

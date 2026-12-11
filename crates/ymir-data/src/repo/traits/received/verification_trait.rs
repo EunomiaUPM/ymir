@@ -21,16 +21,10 @@ use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
-/// Data Repository Contract for Received OpenID4VP Presentation Requests.
-///
-/// Tracks verification requests received from external Verifiers, storing session states
-/// while the local wallet processes and constructs the target Verifiable Presentation response.
+/// The presentations this participant asked for, as verifier.
 #[async_trait]
 pub trait RecvVerificationRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 'static {
-    /// Resolves an active inbound verification session via its OAuth2/OIDC cross-network `state` parameter.
-    ///
-    /// Essential for securely mapping incoming token/presentation callback handshakes
-    /// back to the initial authorization transactional context.
+    /// The verification the wallet answers with `state`.
     async fn get_by_state(&self, state: &str) -> Outcome<Model>;
 
     /// The latest verification of the grant.

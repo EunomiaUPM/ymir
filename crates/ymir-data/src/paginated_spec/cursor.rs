@@ -21,7 +21,7 @@ use base64::Engine;
 use chrono::{DateTime, FixedOffset, TimeZone, Utc};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 
-use super::sort::Sort;
+use super::Sort;
 
 /// Decoded cursor components representing pagination state.
 #[derive(Debug, Clone, PartialEq, Eq)]

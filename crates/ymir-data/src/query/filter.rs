@@ -69,14 +69,13 @@ impl DateRange {
         after: Option<DateTime<Utc>>,
         before: Option<DateTime<Utc>>,
     ) -> Outcome<()> {
-        if let (Some(a), Some(b)) = (after, before) {
-            if a >= b {
+        if let (Some(a), Some(b)) = (after, before)
+            && a >= b {
                 return Err(Errors::format(
                     BadFormat::Received,
                     "createdAfter must be strictly before createdBefore",
                 ));
             }
-        }
         Ok(())
     }
 }

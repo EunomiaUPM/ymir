@@ -20,25 +20,13 @@ use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 
-/// Data Repository Contract for OpenID4VCI v1.0 Issuance Sessions.
-///
-/// Orchestrates the persistence of active credential issuance states, tracking
-/// transactional lifetimes from initialization (`Plan`) down to ephemeral token authorization evaluations (`Model`).
+/// The credentials this participant issues (OpenID4VCI 1.0).
 #[async_trait]
 pub trait IssuanceRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 'static {
-    /// Retrieves an issuance session using its associated pre-authorized code.
-    ///
-    /// Utilized during the Pre-Authorized Code Flow handshake when a remote Wallet
-    /// hits the token endpoint using a code extracted from a `Credential Offer`.
-    ///
-    /// # Errors
-    /// Returns a missing resource error if the pre-auth code is invalid or expired.
+    /// The issuance of the pre-authorized `code`; missing-resource error if none.
     async fn get_by_pre_auth_code(&self, code: &str) -> Outcome<Model>;
 
-    /// Locates an active issuance transaction bound to a specific OAuth 2.0 / GNAP Access Token.
-    ///
-    /// Executed at the `/credential` endpoint to guarantee that the incoming request
-    /// possesses authorized coverage over the requested Verifiable Credentials configuration layout.
+    /// The issuance of the access `token`, at the Credential Endpoint.
     async fn get_by_token(&self, token: &str) -> Outcome<Model>;
 }
 

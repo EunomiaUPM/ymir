@@ -21,11 +21,7 @@ use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 
-/// Data Repository Contract for Cryptographic Key Management registries.
-///
-/// Inherits comprehensive CRUD capabilities from [`CrudRepoTrait`]. This interface
-/// orchestrates the persistence of verification key metadata, asymmetric algorithm mappings,
-/// and DID fragment pointers, serving as the relational anchor for the secure cryptographic Vault.
+/// The wallet's keys; their PEMs live in the vault.
 #[async_trait]
 pub trait KeyRepoTrait: CrudRepoTrait<Model, Model> + Send + Sync + 'static {}
 

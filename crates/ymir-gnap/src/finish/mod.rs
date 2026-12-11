@@ -16,7 +16,9 @@
  */
 
 mod callback;
+mod hash;
 mod interaction_finish;
 
 pub use callback::{ApprovedCallbackBody, CallbackBody, RejectedCallbackBody};
+pub use hash::{InteractionSecrets, interaction_hash};
 pub use interaction_finish::InteractionFinishResponse;

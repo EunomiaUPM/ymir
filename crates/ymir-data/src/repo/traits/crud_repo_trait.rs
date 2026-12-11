@@ -18,29 +18,25 @@
 use ymir_core::errors::Outcome;
 use async_trait::async_trait;
 
-/// Unified Data Access Object (DAO) core contract.
-///
-/// Decouples business services from storage implementations. Operates over
-/// a read-only immutable Domain Model (`M`) and a transactional creation payload or Plan (`P`).
+/// The CRUD of every repository: `M` is the stored row, `P` what a new one is made from.
 #[async_trait]
 pub trait CrudRepoTrait<M, P>: Send + Sync + 'static
 where
     M: Send + Sync + 'static,
     P: Send + Sync + 'static,
 {
-    /// Retrieves a paginated subset of domain models.
-    /// Default thresholds are determined by the underlying engine.
+    /// Up to `limit` rows from `offset`.
     async fn get_all(&self, limit: Option<u64>, offset: Option<u64>) -> Outcome<Vec<M>>;
 
-    /// Fetches a unique domain identity. Returns a missing resource error if not found.
+    /// The row `id`; missing-resource error if none.
     async fn get_by_id(&self, id: &str) -> Outcome<M>;
 
-    /// Persists a lifecycle initialization plan, transforming it into a complete domain model.
+    /// Creates a row from `plan`.
     async fn create(&self, plan: P) -> Outcome<M>;
 
-    /// Synchronizes mutations from an active model back into the storage layer.
+    /// Writes every column of `model`.
     async fn update(&self, model: M) -> Outcome<M>;
 
-    /// Purges a resource record permanently by its unique identifier.
+    /// Deletes the row `id`.
     async fn delete(&self, id: &str) -> Outcome<()>;
 }
