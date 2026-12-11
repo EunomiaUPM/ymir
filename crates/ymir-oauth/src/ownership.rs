@@ -38,7 +38,7 @@ use sea_orm::ColumnTrait;
 use serde::{Deserialize, Serialize};
 use serde_json::Map;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_data::repo::sea_orm::KeysetPager;
+use ymir_data::repo::sea_orm::Like;
 use ymir_core::types::access::Visibility;
 
 use ymir_core::types::access::{RolePath, RoleTrait, SYSTEM_USER_ID, UserInfo, UserTrait};
@@ -294,7 +294,7 @@ fn acting_condition<C: ColumnTrait>(
 ) -> Condition {
     Condition::any()
         .add(user_col.eq(user_id))
-        .add(role_col.like(KeysetPager::below(role)))
+        .add(role_col.like(Like::below(role)))
         .add(
             Condition::all()
                 .add(user_col.eq(SYSTEM_USER_ID))

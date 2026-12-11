@@ -15,25 +15,22 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! SeaORM pagination extensions for cursor-based keyset pagination.
+//! Keyset paging for a SeaORM `Select`, on the same condition as the repositories.
 
 use std::borrow::Borrow;
 
-use super::{Cursor, Page, Sort};
-use sea_orm::sea_query::Condition;
-use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder, QuerySelect, Select};
+use sea_orm::sea_query::{Expr, SimpleExpr};
+use sea_orm::{ColumnTrait, EntityTrait, Order, QueryFilter, QueryOrder, QuerySelect, Select};
 
-/// Extension trait providing cursor-based pagination and sorting for SeaORM `Select<E>`.
+use crate::repo::sea_orm::keyset_condition;
+
+use super::{Page, Sort};
+
+/// Cursor or page-index paging for a `Select`, ordered by a timestamp and the id.
 pub trait SelectCursorExt<E: EntityTrait> {
-    /// Applies cursor pagination and sorting using a timestamp column.
-    fn apply_cursor_pagination<C: ColumnTrait, S: Borrow<Sort>>(
-        self,
-        page: &Page,
-        sort: S,
-        time_col: C,
-    ) -> Self;
-
-    /// Applies cursor pagination with deterministic tie-breaking using timestamp and ID columns.
+    /// Orders by `(time_col, id_col)` and resumes after the cursor, or skips to `page.page`.
+    ///
+    /// Validate the page first ([`Page::validate`]): an invalid cursor here yields an empty page.
     fn apply_cursor_pagination_with_tie_break<C: ColumnTrait, Id: ColumnTrait, S: Borrow<Sort>>(
         self,
         page: &Page,
@@ -44,82 +41,29 @@ pub trait SelectCursorExt<E: EntityTrait> {
 }
 
 impl<E: EntityTrait> SelectCursorExt<E> for Select<E> {
-    fn apply_cursor_pagination<C: ColumnTrait, S: Borrow<Sort>>(
-        mut self,
-        page: &Page,
-        sort: S,
-        time_col: C,
-    ) -> Self {
-        let sort = *sort.borrow();
-        if let Some(cursor) = &page.cursor {
-            if let Ok(c) = Cursor::decode(cursor) {
-                self = if sort.is_ascending() {
-                    self.filter(time_col.gt(c.timestamp))
-                } else {
-                    self.filter(time_col.lt(c.timestamp))
-                };
-            }
-        } else if let Some(p) = page.page
-            && p > 1 {
-                self = self.offset(((p - 1) * page.limit) as u64);
-            }
-
-        self = if sort.is_ascending() {
-            self.order_by_asc(time_col)
-        } else {
-            self.order_by_desc(time_col)
-        };
-
-        self.limit(page.limit as u64)
-    }
-
     fn apply_cursor_pagination_with_tie_break<C: ColumnTrait, Id: ColumnTrait, S: Borrow<Sort>>(
-        mut self,
+        self,
         page: &Page,
         sort: S,
         time_col: C,
         id_col: Id,
     ) -> Self {
-        let sort = *sort.borrow();
-        if let Some(cursor) = &page.cursor {
-            if let Ok(c) = Cursor::decode(cursor) {
-                match &c.id {
-                    Some(id) => {
-                        let cond = if sort.is_ascending() {
-                            Condition::any().add(time_col.gt(c.timestamp)).add(
-                                Condition::all()
-                                    .add(time_col.eq(c.timestamp))
-                                    .add(id_col.gt(id.clone())),
-                            )
-                        } else {
-                            Condition::any().add(time_col.lt(c.timestamp)).add(
-                                Condition::all()
-                                    .add(time_col.eq(c.timestamp))
-                                    .add(id_col.lt(id.clone())),
-                            )
-                        };
-                        self = self.filter(cond);
-                    }
-                    None => {
-                        self = if sort.is_ascending() {
-                            self.filter(time_col.gt(c.timestamp))
-                        } else {
-                            self.filter(time_col.lt(c.timestamp))
-                        };
-                    }
-                }
+        let direction = sort.borrow().direction();
+        let select = match page.keyset() {
+            Ok(Some(after)) => {
+                let timestamp = Expr::col(time_col.as_column_ref()).into();
+                self.filter(keyset_condition(timestamp, id_col, direction, &after))
             }
-        } else if let Some(p) = page.page
-            && p > 1 {
-                self = self.offset(((p - 1) * page.limit) as u64);
-            }
-
-        self = if sort.is_ascending() {
-            self.order_by_asc(time_col).order_by_asc(id_col)
-        } else {
-            self.order_by_desc(time_col).order_by_desc(id_col)
+            Ok(None) => match page.page {
+                Some(index) if index > 1 => self.offset(u64::from(index - 1) * u64::from(page.limit)),
+                _ => self,
+            },
+            Err(_) => self.filter(SimpleExpr::from(Expr::val(false))),
         };
-
-        self.limit(page.limit as u64)
+        let order = Order::from(direction);
+        select
+            .order_by(time_col, order.clone())
+            .order_by(id_col, order)
+            .limit(u64::from(page.limit))
     }
 }

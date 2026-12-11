@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Keyset pagination, substring and role-path matching shared by the sea-orm repositories.
+//! Keyset pagination shared by the sea-orm repositories and `SelectCursorExt`.
 
-use sea_orm::sea_query::{Condition, Expr, LikeExpr, SimpleExpr};
+use sea_orm::sea_query::{Condition, Expr, SimpleExpr};
 use sea_orm::{
     ColumnTrait, DatabaseConnection, EntityTrait, Order, PaginatorTrait, QueryFilter, QueryOrder,
     QuerySelect, Select,
@@ -25,7 +25,6 @@ use sea_orm::{
 
 use ymir_core::errors::{Errors, Outcome};
 use crate::{Keyset, ListPage, Listed, SortDirection};
-use ymir_core::types::access::RolePath;
 
 /// Runs a filtered listing as one page in the database, never in memory.
 pub struct KeysetPager;
@@ -33,12 +32,12 @@ pub struct KeysetPager;
 impl KeysetPager {
     /// Counts the rows matching `select`, then fetches the page ordered by `(timestamp, id)`
     /// that starts right after `page.after`.
-    pub async fn fetch<E, S>(
+    pub async fn fetch<E>(
         db: &DatabaseConnection,
         select: Select<E>,
         timestamp: SimpleExpr,
         id: E::Column,
-        page: &ListPage<S>,
+        page: &ListPage,
     ) -> Outcome<Listed<E::Model>>
     where
         E: EntityTrait,
@@ -50,14 +49,11 @@ impl KeysetPager {
             .await
             .map_err(|e| Errors::db("Unable to count listing").with_source(e))?;
 
-        let order = match page.direction {
-            SortDirection::Asc => Order::Asc,
-            SortDirection::Desc => Order::Desc,
-        };
         let select = match &page.after {
-            Some(after) => select.filter(Self::after(&timestamp, id, page.direction, after)),
+            Some(after) => select.filter(keyset_condition(timestamp.clone(), id, page.direction, after)),
             None => select,
         };
+        let order = Order::from(page.direction);
         let items = select
             .order_by(timestamp, order.clone())
             .order_by(id, order)
@@ -67,47 +63,30 @@ impl KeysetPager {
             .map_err(|e| Errors::db("Unable to fetch listing page").with_source(e))?;
         Ok(Listed { items, total })
     }
+}
 
-    /// Rows strictly past the keyset in the listing's direction.
-    fn after<C: ColumnTrait>(
-        timestamp: &SimpleExpr,
-        id: C,
-        direction: SortDirection,
-        after: &Keyset,
-    ) -> Condition {
-        let ts = || Expr::expr(timestamp.clone());
-        let past_ts = match direction {
-            SortDirection::Asc => ts().gt(after.timestamp),
-            SortDirection::Desc => ts().lt(after.timestamp),
-        };
-        match &after.id {
-            None => Condition::all().add(past_ts),
-            Some(last_id) => {
-                let past_id = match direction {
-                    SortDirection::Asc => id.gt(last_id.clone()),
-                    SortDirection::Desc => id.lt(last_id.clone()),
-                };
-                Condition::any()
-                    .add(past_ts)
-                    .add(Condition::all().add(ts().eq(after.timestamp)).add(past_id))
-            }
+/// Rows strictly past `after` in `direction`: a later timestamp, or the same one and a later id.
+pub(crate) fn keyset_condition<C: ColumnTrait>(
+    timestamp: SimpleExpr,
+    id: C,
+    direction: SortDirection,
+    after: &Keyset,
+) -> Condition {
+    let ts = || Expr::expr(timestamp.clone());
+    let (past_ts, past_id) = match direction {
+        SortDirection::Asc => (ts().gt(after.timestamp), id.gt(after.id.clone())),
+        SortDirection::Desc => (ts().lt(after.timestamp), id.lt(after.id.clone())),
+    };
+    Condition::any()
+        .add(past_ts)
+        .add(Condition::all().add(ts().eq(after.timestamp)).add(past_id))
+}
+
+impl From<SortDirection> for Order {
+    fn from(direction: SortDirection) -> Self {
+        match direction {
+            SortDirection::Asc => Order::Asc,
+            SortDirection::Desc => Order::Desc,
         }
-    }
-
-    /// `LIKE` pattern matching `text` anywhere, with its wildcards taken literally.
-    pub fn contains(text: &str) -> LikeExpr {
-        LikeExpr::new(format!("%{}%", Self::escape(text))).escape('\\')
-    }
-
-    /// `LIKE` pattern matching every role path strictly below `role`; never `role` itself.
-    pub fn below(role: &RolePath) -> LikeExpr {
-        LikeExpr::new(format!("{}/%", Self::escape(role.as_str()))).escape('\\')
-    }
-
-    /// Escapes the `LIKE` wildcards in `text` so they match literally.
-    fn escape(text: &str) -> String {
-        text.replace('\\', "\\\\")
-            .replace('%', "\\%")
-            .replace('_', "\\_")
     }
 }

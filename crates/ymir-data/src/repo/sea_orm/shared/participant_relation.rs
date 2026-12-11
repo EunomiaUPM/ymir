@@ -24,7 +24,7 @@ use crate::entities::shared::{
 };
 use ymir_core::errors::{Errors, Outcome};
 use crate::repo::sea_orm::{SeaOrmRepo, overwrite};
-use crate::repo::sea_orm::KeysetPager;
+use crate::repo::sea_orm::Like;
 use crate::repo::traits::shared::ParticipantRelationRepoTrait;
 use ymir_core::types::access::{RoleTrait, UserInfo, UserTrait, Visibility};
 
@@ -62,7 +62,7 @@ impl ParticipantRelationRepoTrait for SeaOrmRepo<participant_relation::Entity> {
             select = select.filter(
                 Condition::any()
                     .add(participant_relation::Column::UserId.eq(user.id()))
-                    .add(participant_relation::Column::Role.like(KeysetPager::below(user.role())))
+                    .add(participant_relation::Column::Role.like(Like::below(user.role())))
                     .add(
                         participant_relation::Column::Visibility.ne(Visibility::Private),
                     ),

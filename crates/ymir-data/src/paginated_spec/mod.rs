@@ -37,8 +37,8 @@
 //!
 //! ## 2. Paging a SeaORM select
 //!
-//! [`SelectCursorExt`] adds the cursor condition, the order and the limit to a `Select`. Use the
-//! tie-break variant whenever two rows can share a timestamp; it orders by the id column too.
+//! [`SelectCursorExt`] adds the cursor condition, the order and the limit to a `Select`. It
+//! orders by the id column too, so rows sharing a timestamp are neither skipped nor repeated.
 //!
 //! ```rust,ignore
 //! use ymir::paginated_spec::{Page, SelectCursorExt, Sort};
@@ -71,7 +71,7 @@
 //!
 //! ```rust,ignore
 //! let list_page =
-//!     page.list_page(sort, ParticipantSort::SavedAt, ParticipantSort::LastInteraction)?;
+//!     page.list_page(sort)?;
 //! let listed = self.repo().participant().find_page(&list_filter, &list_page).await?;
 //! ```
 //!
@@ -89,12 +89,11 @@
 //!     self.repo.get_dataset_repo().get_all_datasets(&filters, &page, sort).await?;
 //! let dtos: Vec<DatasetDto> = datasets.into_iter().map(Into::into).collect();
 //! Ok(Paginated::from_page(dtos, &page, total, |d| {
-//!     Cursor::encode_composite(&d.inner.dct_issued, &d.inner.id)
+//!     Cursor::encode(&d.inner.dct_issued, &d.inner.id)
 //! }))
 //! ```
 //!
-//! `Paginated::from_window` does the same for queries that fetched `limit + 1` rows (see
-//! `Page::fetch_limit`), and `map` converts the items while keeping cursor and total.
+//! `Paginated::from_window` does the same for queries that fetched `limit + 1` rows, and `map` converts the items while keeping cursor and total.
 //!
 //! ## 5. What the client gets
 //!
@@ -107,12 +106,12 @@
 //!
 //! ## 6. Cursors
 //!
-//! A [`Cursor`] is URL-safe base64 over an RFC 3339 timestamp, optionally followed by `#` and the
-//! row id. Clients treat it as opaque; a malformed one is a 400.
+//! A [`Cursor`] is URL-safe base64 over an RFC 3339 timestamp, `#` and the row id. Clients treat
+//! it as opaque; a malformed one is a 400 from [`Page::validate`].
 //!
 //! ```rust,ignore
-//! let cursor = Cursor::encode_composite(&row.created_at, &row.id);
-//! let decoded = Cursor::decode(&cursor)?; // DecodedCursor { timestamp, id: Some(..) }
+//! let cursor = Cursor::encode(&row.created_at, &row.id);
+//! let keyset = Cursor::decode(&cursor)?; // Keyset { timestamp, id }
 //! ```
 //!
 //! [`PaginationParams`] is the older limit/page pair; `to_page` turns it into a [`Page`].
@@ -124,11 +123,9 @@ mod paginated;
 mod sea_orm_ext;
 mod sort;
 
-pub use cursor::{Cursor, DecodedCursor};
+pub use cursor::Cursor;
 pub use page::{
-    clamp_page_limit, default_limit, deserialize_opt_bool_from_str_or_bool,
-    deserialize_opt_u32_from_str_or_int, deserialize_opt_u64_from_str_or_int,
-    deserialize_u32_from_str_or_int, Page, PaginationParams, DEFAULT_PAGE_LIMIT, MAX_BATCH_IDS,
+    from_str_or_value, opt_from_str_or_value, Page, PaginationParams, DEFAULT_PAGE_LIMIT,
     MAX_PAGE_LIMIT,
 };
 pub use paginated::Paginated;

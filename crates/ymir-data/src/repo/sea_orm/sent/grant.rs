@@ -18,17 +18,18 @@
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use sea_orm::sea_query::{Condition, Expr, Func};
-use sea_orm::{ActiveValue, ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, Select};
+use sea_orm::{ActiveValue, ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder};
 
 use crate::entities::sent::grant;
-use crate::entities::sent::grant::Model;
+use crate::entities::sent::grant::{ListFilter, Model};
 use ymir_core::errors::{Errors, Outcome};
-use crate::repo::sea_orm::KeysetPager;
+use crate::repo::sea_orm::{KeysetPager, Like};
 use crate::repo::sea_orm::SeaOrmRepo;
+use crate::repo::traits::PagedRepoTrait;
 use crate::repo::traits::sent::SentGrantRepoTrait;
 use ymir_gnap::GrantStatus;
 use ymir_gnap::grant_request::GrantKind;
-use crate::{GrantSort, ListPage, Listed, SentGrantListFilter, VcRequestListFilter};
+use crate::{ListPage, ListSort, Listed};
 use ymir_core::types::access::{RoleTrait, UserInfo, Visibility};
 
 impl SeaOrmRepo<grant::Entity> {
@@ -40,39 +41,42 @@ impl SeaOrmRepo<grant::Entity> {
         }
         Condition::any()
             .add(grant::Column::UserId.eq(user.id()))
-            .add(grant::Column::Role.like(KeysetPager::below(user.role())))
+            .add(grant::Column::Role.like(Like::below(user.role())))
             .add(grant::Column::Visibility.ne(Visibility::Private))
     }
+}
 
-    /// Applies the filters both listings share and fetches the page.
-    async fn fetch_page(
-        &self,
-        mut select: Select<grant::Entity>,
-        common: CommonFilter<'_>,
-        page: &ListPage<GrantSort>,
-    ) -> Outcome<Listed<Model>> {
-        if let Some(id) = common.participant_id_contains {
-            select = select.filter(grant::Column::ParticipantId.like(KeysetPager::contains(id)));
+#[async_trait]
+impl PagedRepoTrait for SeaOrmRepo<grant::Entity> {
+    type Filter = ListFilter;
+    type Item = Model;
+
+    async fn find_page(&self, filter: &ListFilter, page: &ListPage) -> Outcome<Listed<Model>> {
+        let mut select = grant::Entity::find()
+            .filter(grant::Column::Kind.eq(filter.kind.clone()))
+            .filter(Self::visible_to(&filter.tenant));
+        if let Some(id) = &filter.participant_id_contains {
+            select = select.filter(grant::Column::ParticipantId.like(Like::contains(id)));
         }
-        if let Some(nick) = common.nick_contains {
+        if let Some(nick) = &filter.nick_contains {
             select = select.filter(
                 Expr::expr(Func::lower(Expr::col(grant::Column::ParticipantNick)))
-                    .like(KeysetPager::contains(&nick.to_lowercase())),
+                    .like(Like::contains(&nick.to_lowercase())),
             );
         }
-        if let Some(status) = common.status {
+        if let Some(status) = &filter.status {
             select = select.filter(grant::Column::Status.eq(status.clone()));
         }
-        if let Some(after) = common.created_after {
+        if let Some(after) = filter.created_after {
             select = select.filter(grant::Column::CreatedAt.gte(after));
         }
-        if let Some(before) = common.created_before {
+        if let Some(before) = filter.created_before {
             select = select.filter(grant::Column::CreatedAt.lte(before));
         }
         let timestamp = match page.sort {
-            GrantSort::Created => Expr::col(grant::Column::CreatedAt).into(),
+            ListSort::Created => Expr::col(grant::Column::CreatedAt).into(),
             // Open grants have no end yet; they sort by creation.
-            GrantSort::Updated => Func::coalesce([
+            ListSort::Updated => Func::coalesce([
                 Expr::col(grant::Column::EndedAt).into(),
                 Expr::col(grant::Column::CreatedAt).into(),
             ])
@@ -82,54 +86,8 @@ impl SeaOrmRepo<grant::Entity> {
     }
 }
 
-/// Filters shared by the access-token and VC-request listings.
-struct CommonFilter<'a> {
-    participant_id_contains: Option<&'a String>,
-    nick_contains: Option<&'a String>,
-    status: Option<&'a GrantStatus>,
-    created_after: Option<DateTime<Utc>>,
-    created_before: Option<DateTime<Utc>>,
-}
-
 #[async_trait]
 impl SentGrantRepoTrait for SeaOrmRepo<grant::Entity> {
-    async fn find_page(
-        &self,
-        filter: &SentGrantListFilter,
-        page: &ListPage<GrantSort>,
-    ) -> Outcome<Listed<Model>> {
-        // Kind fixed here so this private listing never returns VC requests, and vice versa.
-        let select = grant::Entity::find()
-            .filter(grant::Column::Kind.eq(GrantKind::AccessToken))
-            .filter(Self::visible_to(&filter.tenant));
-        let common = CommonFilter {
-            participant_id_contains: filter.participant_id_contains.as_ref(),
-            nick_contains: filter.nick_contains.as_ref(),
-            status: filter.status.as_ref(),
-            created_after: filter.created_after,
-            created_before: filter.created_before,
-        };
-        self.fetch_page(select, common, page).await
-    }
-
-    async fn find_vc_requests_page(
-        &self,
-        filter: &VcRequestListFilter,
-        page: &ListPage<GrantSort>,
-    ) -> Outcome<Listed<Model>> {
-        let select = grant::Entity::find()
-            .filter(grant::Column::Kind.eq(GrantKind::CredentialRequest))
-            .filter(Self::visible_to(&filter.tenant));
-        let common = CommonFilter {
-            participant_id_contains: filter.participant_id_contains.as_ref(),
-            nick_contains: filter.nick_contains.as_ref(),
-            status: filter.status.as_ref(),
-            created_after: filter.created_after,
-            created_before: filter.created_before,
-        };
-        self.fetch_page(select, common, page).await
-    }
-
     async fn get_active_access(
         &self,
         user_id: &str,

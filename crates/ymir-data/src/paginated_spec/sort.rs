@@ -15,14 +15,16 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Sort order definitions for collections and repositories.
+//! Sort orders a list endpoint accepts.
 
 use std::fmt;
 use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
 
-/// Standard collection sorting options.
+use crate::SortDirection;
+
+/// Order of a listing, by creation or update time; newest first by default.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum Sort {
@@ -31,29 +33,36 @@ pub enum Sort {
     CreatedAtDesc,
     UpdatedAtAsc,
     UpdatedAtDesc,
-    #[serde(other)]
-    Other,
 }
 
 impl Sort {
-    /// Returns true if the sort order is ascending.
     pub fn is_ascending(&self) -> bool {
         matches!(self, Self::CreatedAtAsc | Self::UpdatedAtAsc)
     }
 
-    /// Returns true if the sort order is descending.
     pub fn is_descending(&self) -> bool {
         !self.is_ascending()
     }
 
-    /// Wire name of the sort order (snake_case, matching its serde representation).
+    pub fn direction(&self) -> SortDirection {
+        if self.is_ascending() { SortDirection::Asc } else { SortDirection::Desc }
+    }
+
+    /// `created` or `updated`, whichever this order sorts by.
+    pub fn pick<'a, T: ?Sized>(&self, created: &'a T, updated: &'a T) -> &'a T {
+        match self {
+            Self::CreatedAtAsc | Self::CreatedAtDesc => created,
+            Self::UpdatedAtAsc | Self::UpdatedAtDesc => updated,
+        }
+    }
+
+    /// Wire name, as serde writes it.
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::CreatedAtAsc => "created_at_asc",
             Self::CreatedAtDesc => "created_at_desc",
             Self::UpdatedAtAsc => "updated_at_asc",
             Self::UpdatedAtDesc => "updated_at_desc",
-            Self::Other => "other",
         }
     }
 }
@@ -64,7 +73,6 @@ impl fmt::Display for Sort {
     }
 }
 
-/// Strict parser: unknown names are an error (unlike serde, which maps them to `Other`).
 impl FromStr for Sort {
     type Err = String;
 

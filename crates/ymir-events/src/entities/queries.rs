@@ -20,7 +20,7 @@
 use chrono::{DateTime, Utc};
 use serde::Deserialize;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_data::paginated_spec::deserialize_opt_bool_from_str_or_bool;
+use ymir_data::paginated_spec::opt_from_str_or_value;
 use ymir_data::query::QueryFilter;
 
 use crate::entities::envelope::{EventCategory, EventOutcome, EventSeverity};
@@ -63,7 +63,7 @@ pub struct EventFilter {
     pub dataset_id: Option<String>,
     pub peer_id: Option<String>,
     /// `false` keeps unread events only, `true` read ones (per caller).
-    #[serde(default, deserialize_with = "deserialize_opt_bool_from_str_or_bool")]
+    #[serde(default, deserialize_with = "opt_from_str_or_value")]
     pub read: Option<bool>,
     pub created_after: Option<DateTime<Utc>>,
     pub created_before: Option<DateTime<Utc>>,
@@ -113,7 +113,7 @@ impl QueryFilter for EventFilter {
 /// Subscription listing filter; `active` accepts `true`/`false` or `1`/`0`.
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct SubscriptionFilter {
-    #[serde(default, deserialize_with = "deserialize_opt_bool_from_str_or_bool")]
+    #[serde(default, deserialize_with = "opt_from_str_or_value")]
     pub active: Option<bool>,
 }
 

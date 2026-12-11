@@ -16,8 +16,6 @@
  */
 
 use crate::entities::wallet::key::Model;
-#[cfg(feature = "mock")]
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 
@@ -26,18 +24,4 @@ use async_trait::async_trait;
 pub trait KeyRepoTrait: CrudRepoTrait<Model, Model> + Send + Sync + 'static {}
 
 #[cfg(feature = "mock")]
-mockall::mock! {
-    pub KeyRepoTrait {}
-
-    #[async_trait]
-    impl CrudRepoTrait<Model, Model> for KeyRepoTrait {
-        async fn get_all(&self, limit: Option<u64>, offset: Option<u64>) -> Outcome<Vec<Model>>;
-        async fn get_by_id(&self, id: &str) -> Outcome<Model>;
-        async fn create(&self, plan: Model) -> Outcome<Model>;
-        async fn update(&self, model: Model) -> Outcome<Model>;
-        async fn delete(&self, id: &str) -> Outcome<()>;
-    }
-
-    #[async_trait]
-    impl KeyRepoTrait for KeyRepoTrait {}
-}
+repo_mock!(KeyRepoTrait<Model, Model> {});

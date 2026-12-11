@@ -20,6 +20,7 @@ use chrono::{DateTime, Utc};
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use ymir_core::types::ParticipantType;
+use ymir_core::types::access::UserInfo;
 
 /// A peer this participant knows.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -66,3 +67,19 @@ pub enum Relation {}
 
 #[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}
+
+/// Participant filter; `ParticipantType::All` matches every type.
+///
+/// Visibility: a peer is listed if (a) the caller added it, (b) someone added it as not
+/// `Private`, (c) someone whose role is strictly below the caller's added it, or (d) it has a
+/// received grant under the caller's role or one below it, or a public one.
+#[derive(Debug, Clone)]
+pub struct ListFilter {
+    /// Caller and the role it acts under.
+    pub tenant: UserInfo,
+    pub participant_type: ParticipantType,
+    pub nick_contains: Option<String>,
+    pub id_contains: Option<String>,
+    pub saved_after: Option<DateTime<Utc>>,
+    pub saved_before: Option<DateTime<Utc>>,
+}

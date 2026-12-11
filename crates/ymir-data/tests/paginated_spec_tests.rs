@@ -36,22 +36,22 @@ fn page_defaults_and_clamps_its_limit() {
     assert_eq!(zero_page.clamped().limit, 1);
 }
 
-/// A timestamp cursor decodes to the same second.
+/// A cursor decodes to the same second.
 #[test]
 fn timestamp_cursor_round_trips() {
     let now = Utc::now();
-    let cursor_str = Cursor::encode_timestamp(&now);
+    let cursor_str = Cursor::encode(&now, "id-1");
     assert!(!cursor_str.is_empty());
 
-    let decoded = Cursor::decode_utc_timestamp(&cursor_str).expect("cursor should decode");
-    assert_eq!(now.timestamp(), decoded.timestamp());
+    let decoded = Cursor::decode(&cursor_str).expect("cursor should decode");
+    assert_eq!(now.timestamp(), decoded.timestamp.timestamp());
 }
 
 /// Bad base64, or base64 that is not a date, is rejected.
 #[test]
 fn malformed_cursor_is_rejected() {
-    assert!(Cursor::decode_timestamp("not-base64!").is_err());
-    assert!(Cursor::decode_timestamp("bm90LWEtZGF0ZQ==").is_err());
+    assert!(Cursor::decode("not-base64!").is_err());
+    assert!(Cursor::decode("bm90LWEtZGF0ZQ==").is_err());
 }
 
 /// A window with more items than the limit is cut and points at the last item kept.
@@ -83,24 +83,24 @@ fn default_sort_is_created_at_desc() {
 fn composite_cursor_round_trips_with_id() {
     let now = Utc::now();
     let id = "urn:item:uuid-456";
-    let cursor_str = Cursor::encode_composite(&now, id);
+    let cursor_str = Cursor::encode(&now, id);
     assert!(!cursor_str.is_empty());
 
     let decoded = Cursor::decode(&cursor_str).expect("composite cursor should decode");
     assert_eq!(now.timestamp(), decoded.timestamp.timestamp());
-    assert_eq!(decoded.id.as_deref(), Some(id));
+    assert_eq!(decoded.id, id);
 }
 
 /// A cursor built from a non-UTC time decodes to the same instant.
 #[test]
 fn cursor_keeps_the_original_offset() {
     let fixed = chrono::DateTime::parse_from_rfc3339("2026-09-13T23:30:00+02:00").unwrap();
-    let cursor_str = Cursor::encode_timestamp(&fixed);
+    let cursor_str = Cursor::encode(&fixed, "id-1");
     assert!(!cursor_str.is_empty());
 
     let decoded = Cursor::decode(&cursor_str).unwrap();
     assert_eq!(decoded.timestamp, fixed);
-    assert_eq!(decoded.id, None);
+    assert_eq!(decoded.id, "id-1");
 }
 
 /// `from_page` sets a next cursor only when the page came back full, and keeps the total.
@@ -122,23 +122,22 @@ fn from_page_sets_cursor_only_on_full_pages() {
     assert_eq!(short_paginated.total, Some(1));
 }
 
-/// A sorted cursor encodes the column the list is sorted by, plus the id when given.
+/// A cursor built from `Sort::pick` encodes the column the list is sorted by, and the id.
 #[test]
 fn sorted_cursor_encodes_the_sort_column() {
     let created = chrono::DateTime::parse_from_rfc3339("2026-01-01T00:00:00Z").unwrap();
     let updated = chrono::DateTime::parse_from_rfc3339("2026-02-01T00:00:00Z").unwrap();
 
-    let cur_created = Cursor::encode_sorted(&created, &updated, &Sort::CreatedAtDesc);
+    let cur_created = Cursor::encode(Sort::CreatedAtDesc.pick(&created, &updated), "id-1");
     let dec_created = Cursor::decode(&cur_created).unwrap();
     assert_eq!(dec_created.timestamp, created);
 
-    let cur_updated = Cursor::encode_sorted(&created, &updated, &Sort::UpdatedAtDesc);
+    let cur_updated = Cursor::encode(Sort::UpdatedAtDesc.pick(&created, &updated), "id-1");
     let dec_updated = Cursor::decode(&cur_updated).unwrap();
     assert_eq!(dec_updated.timestamp, updated);
 
-    let cur_with_id =
-        Cursor::encode_sorted_with_id(&created, &updated, &Sort::UpdatedAtAsc, Some("id-123"));
+    let cur_with_id = Cursor::encode(Sort::UpdatedAtAsc.pick(&created, &updated), "id-123");
     let dec_with_id = Cursor::decode(&cur_with_id).unwrap();
     assert_eq!(dec_with_id.timestamp, updated);
-    assert_eq!(dec_with_id.id.as_deref(), Some("id-123"));
+    assert_eq!(dec_with_id.id, "id-123");
 }

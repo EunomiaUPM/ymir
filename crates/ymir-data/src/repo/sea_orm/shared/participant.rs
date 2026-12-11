@@ -18,10 +18,11 @@
 use crate::entities::received::grant as recv_grant;
 use crate::entities::shared::{participant, participant_relation};
 use ymir_core::errors::{Errors, Outcome};
-use crate::repo::sea_orm::KeysetPager;
+use crate::repo::sea_orm::{KeysetPager, Like};
 use crate::repo::sea_orm::{SeaOrmRepo, overwrite};
+use crate::repo::traits::PagedRepoTrait;
 use crate::repo::traits::shared::ParticipantRepoTrait;
-use crate::{ListPage, Listed, ParticipantListFilter, ParticipantSort};
+use crate::{ListPage, ListSort, Listed};
 use ymir_core::types::access::UserInfo;
 use ymir_core::types::ParticipantType;
 use ymir_core::types::access::Visibility;
@@ -42,7 +43,7 @@ impl SeaOrmRepo<participant::Entity> {
                     .add(
                         participant_relation::Column::Visibility.ne(Visibility::Private),
                     )
-                    .add(participant_relation::Column::Role.like(KeysetPager::below(user.role()))),
+                    .add(participant_relation::Column::Role.like(Like::below(user.role()))),
             )
             .to_owned();
         // (d) has a received grant under the user's role or one below it, or a public one.
@@ -52,13 +53,59 @@ impl SeaOrmRepo<participant::Entity> {
             .cond_where(
                 Condition::any()
                     .add(recv_grant::Column::Role.eq(user.role().clone()))
-                    .add(recv_grant::Column::Role.like(KeysetPager::below(user.role())))
+                    .add(recv_grant::Column::Role.like(Like::below(user.role())))
                     .add(recv_grant::Column::Visibility.eq(Visibility::Public)),
             )
             .to_owned();
         Condition::any()
             .add(participant::Column::ParticipantId.in_subquery(by_relation))
             .add(participant::Column::ParticipantId.in_subquery(by_recv_grant))
+    }
+}
+
+#[async_trait]
+impl PagedRepoTrait for SeaOrmRepo<participant::Entity> {
+    type Filter = participant::ListFilter;
+    type Item = participant::Model;
+
+    async fn find_page(
+        &self,
+        filter: &participant::ListFilter,
+        page: &ListPage,
+    ) -> Outcome<Listed<participant::Model>> {
+        let mut select = participant::Entity::find().filter(Self::visible_to(&filter.tenant));
+        if filter.participant_type != ParticipantType::All {
+            select = select
+                .filter(participant::Column::ParticipantType.eq(filter.participant_type.clone()));
+        }
+        if let Some(nick) = &filter.nick_contains {
+            select = select.filter(
+                Expr::expr(Func::lower(Expr::col(participant::Column::ParticipantNick)))
+                    .like(Like::contains(&nick.to_lowercase())),
+            );
+        }
+        if let Some(id) = &filter.id_contains {
+            select =
+                select.filter(participant::Column::ParticipantId.like(Like::contains(id)));
+        }
+        if let Some(after) = filter.saved_after {
+            select = select.filter(participant::Column::SavedAt.gte(after));
+        }
+        if let Some(before) = filter.saved_before {
+            select = select.filter(participant::Column::SavedAt.lte(before));
+        }
+        let timestamp = match page.sort {
+            ListSort::Created => Expr::col(participant::Column::SavedAt).into(),
+            ListSort::Updated => Expr::col(participant::Column::LastInteraction).into(),
+        };
+        KeysetPager::fetch(
+            self.db(),
+            select,
+            timestamp,
+            participant::Column::ParticipantId,
+            page,
+        )
+        .await
     }
 }
 
@@ -92,48 +139,6 @@ impl ParticipantRepoTrait for SeaOrmRepo<participant::Entity> {
             .all(self.db())
             .await
             .map_err(|e| Errors::db("Unable to get participant batch").with_source(e))
-    }
-
-    async fn find_page(
-        &self,
-        filter: &ParticipantListFilter,
-        page: &ListPage<ParticipantSort>,
-    ) -> Outcome<Listed<participant::Model>> {
-        let mut select = participant::Entity::find().filter(Self::visible_to(&filter.tenant));
-        if filter.participant_type != ParticipantType::All {
-            select = select
-                .filter(participant::Column::ParticipantType.eq(filter.participant_type.clone()));
-        }
-        if let Some(nick) = &filter.nick_contains {
-            select = select.filter(
-                Expr::expr(Func::lower(Expr::col(participant::Column::ParticipantNick)))
-                    .like(KeysetPager::contains(&nick.to_lowercase())),
-            );
-        }
-        if let Some(id) = &filter.id_contains {
-            select =
-                select.filter(participant::Column::ParticipantId.like(KeysetPager::contains(id)));
-        }
-        if let Some(after) = filter.saved_after {
-            select = select.filter(participant::Column::SavedAt.gte(after));
-        }
-        if let Some(before) = filter.saved_before {
-            select = select.filter(participant::Column::SavedAt.lte(before));
-        }
-        let timestamp = match page.sort {
-            ParticipantSort::SavedAt => Expr::col(participant::Column::SavedAt).into(),
-            ParticipantSort::LastInteraction => {
-                Expr::col(participant::Column::LastInteraction).into()
-            }
-        };
-        KeysetPager::fetch(
-            self.db(),
-            select,
-            timestamp,
-            participant::Column::ParticipantId,
-            page,
-        )
-        .await
     }
 
     async fn force_update(&self, plan: participant::Plan) -> Outcome<participant::Model> {

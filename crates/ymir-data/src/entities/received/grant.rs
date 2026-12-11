@@ -101,3 +101,19 @@ pub enum Relation {}
 
 #[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}
+
+/// Filter over grants this connector received.
+///
+/// Visibility: grants assigned to the caller's role or to a role below it, any `Public` one, and
+/// any that grants a registered dataset the caller sees.
+#[derive(Debug, Clone)]
+pub struct ListFilter {
+    /// Caller's id and role.
+    pub user_id: String,
+    pub role: RolePath,
+    pub kind: GrantKind,
+    pub nick_contains: Option<String>,
+    pub status: Option<GrantStatus>,
+    pub created_after: Option<DateTime<Utc>>,
+    pub created_before: Option<DateTime<Utc>>,
+}

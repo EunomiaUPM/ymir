@@ -60,7 +60,7 @@
 //!     scope: AccessScope,
 //!     Query(q): Query<ClientQuery>,
 //! ) -> AppResult<Json<Paginated<ClientView>>> {
-//!     let (filter, page, sort) = q.into_domain();
+//!     let (filter, page, sort) = q.into_parts();
 //!     Ok(Json(s.client_svc.list_clients(&scope, &filter, &page, &sort).await?))
 //! }
 //! ```

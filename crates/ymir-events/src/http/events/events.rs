@@ -188,7 +188,7 @@ impl EventsRouter {
             .await?;
         Ok(Json(
             Paginated::from_page(events, &page, Some(total), |last| {
-                Cursor::encode_composite(&last.envelope.timestamp, last.envelope.id.as_ref())
+                Cursor::encode(&last.envelope.timestamp, last.envelope.id.as_ref())
             })
             .map(EventView::assemble),
         ))

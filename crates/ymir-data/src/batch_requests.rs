@@ -15,21 +15,16 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Request body for batch lookups by id: `{"ids": [...]}`, as URNs or as plain strings.
-//!
-//! Services should reject lists longer than `crate::paginated_spec::MAX_BATCH_IDS`.
+//! Request body for batch lookups by id: `{"ids": [...]}`.
 
 use serde::{Deserialize, Serialize};
 use urn::Urn;
 
-/// Ids to look up, parsed as URNs.
-#[derive(Debug, Deserialize, Serialize)]
-pub struct BatchRequests {
-    pub ids: Vec<Urn>,
-}
+/// Most ids a service accepts in one batch lookup.
+pub const MAX_BATCH_IDS: usize = 100;
 
-/// Ids to look up, kept as plain strings.
+/// Ids to look up: URNs by default, `BatchRequests<String>` for plain ones.
 #[derive(Debug, Deserialize, Serialize)]
-pub struct BatchRequestsAsString {
-    pub ids: Vec<String>,
+pub struct BatchRequests<T = Urn> {
+    pub ids: Vec<T>,
 }

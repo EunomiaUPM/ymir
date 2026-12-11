@@ -39,25 +39,15 @@ impl NaiveKeyset {
     {
         let ascending = sort.is_ascending();
         if let Some(cursor) = page.cursor.as_deref().and_then(|c| Cursor::decode(c).ok()) {
-            let ts = cursor.timestamp_utc().naive_utc();
-            let beyond = if ascending {
-                time_col.gt(ts)
+            let ts = cursor.timestamp.naive_utc();
+            let (beyond, tie) = if ascending {
+                (time_col.gt(ts), id_col.gt(cursor.id))
             } else {
-                time_col.lt(ts)
+                (time_col.lt(ts), id_col.lt(cursor.id))
             };
-            let condition = match cursor.id {
-                Some(id) => {
-                    let tie = if ascending {
-                        id_col.gt(id)
-                    } else {
-                        id_col.lt(id)
-                    };
-                    Condition::any()
-                        .add(beyond)
-                        .add(Condition::all().add(time_col.eq(ts)).add(tie))
-                }
-                None => Condition::all().add(beyond),
-            };
+            let condition = Condition::any()
+                .add(beyond)
+                .add(Condition::all().add(time_col.eq(ts)).add(tie));
             select = select.filter(condition);
         } else if let Some(p) = page.page.filter(|p| *p > 1) {
             select = select.offset(((p - 1) * page.limit) as u64);

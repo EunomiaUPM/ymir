@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [features]
-default = ["sea-orm"]
+default = ["sea-orm", "api", "json-schema"]
 # Tables, migrations and repositories on sea-orm (Postgres, SQLite).
 sea-orm = [
     "dep:sea-orm",
@@ -16,6 +16,10 @@ sea-orm = [
     "ymir-oid4vc/sea-orm",
     "ymir-gnap/sea-orm",
 ]
+# HTTP list contract: pagination, query specs and batch lookups.
+api = ["dep:base64", "dep:urn"]
+# JSON Schema inference and checks.
+json-schema = ["dep:jsonschema", "dep:url"]
 # mockall doubles of the traits, for the tests of dependent crates.
 mock = ["dep:mockall"]
 
@@ -28,13 +32,15 @@ ymir-gnap = { workspace = true }
 sea-orm = { workspace = true, optional = true }
 async-trait = { workspace = true }
 sea-orm-migration = { workspace = true, optional = true }
-urn = { workspace = true }
-serde_urlencoded = { workspace = true }
+urn = { workspace = true, optional = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }
-base64 = { workspace = true }
+base64 = { workspace = true, optional = true }
 uuid = { workspace = true }
-url = { workspace = true }
-jsonschema = { workspace = true }
+url = { workspace = true, optional = true }
+jsonschema = { workspace = true, optional = true }
 mockall = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_urlencoded = { workspace = true }

@@ -15,14 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Database-side listings: filters, keyset order and page size resolved by the repositories.
+//! Database-side listings: keyset order and page size resolved by the repositories; each
+//! entity defines its own `ListFilter`.
 
 use chrono::{DateTime, Utc};
-
-use ymir_gnap::GrantStatus;
-use ymir_gnap::grant_request::GrantKind;
-use ymir_core::types::access::{RolePath, UserInfo};
-use ymir_core::types::ParticipantType;
 
 /// Order a listing runs in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,13 +31,13 @@ pub enum SortDirection {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Keyset {
     pub timestamp: DateTime<Utc>,
-    pub id: Option<String>,
+    pub id: String,
 }
 
 /// A page request resolved in the database, ordered by `(timestamp, id)`.
 #[derive(Debug, Clone)]
-pub struct ListPage<S> {
-    pub sort: S,
+pub struct ListPage {
+    pub sort: ListSort,
     pub direction: SortDirection,
     pub after: Option<Keyset>,
     pub limit: u64,
@@ -54,79 +50,10 @@ pub struct Listed<T> {
     pub total: u64,
 }
 
-/// Timestamp a participant listing is ordered by.
+/// Which of a table's two sort timestamps a listing orders by; each repository maps them to its
+/// columns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ParticipantSort {
-    SavedAt,
-    LastInteraction,
-}
-
-/// Participant filter; `ParticipantType::All` matches every type.
-///
-/// Visibility: a peer is listed if (a) the caller added it, (b) someone added it as not
-/// `Private`, (c) someone whose role is strictly below the caller's added it, or (d) it has a
-/// received grant under the caller's role or one below it, or a public one.
-#[derive(Debug, Clone)]
-pub struct ParticipantListFilter {
-    /// Caller and the role it acts under.
-    pub tenant: UserInfo,
-    pub participant_type: ParticipantType,
-    pub nick_contains: Option<String>,
-    pub id_contains: Option<String>,
-    pub saved_after: Option<DateTime<Utc>>,
-    pub saved_before: Option<DateTime<Utc>>,
-}
-
-/// Timestamp a grant listing is ordered by; `Updated` falls back to creation for open grants.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum GrantSort {
+pub enum ListSort {
     Created,
     Updated,
-}
-
-/// Filter over the access-token grants this connector sent.
-///
-/// Visibility: the caller's own grants, those requested under a role strictly below the
-/// caller's, and those of anyone that are not `Private`. Users sharing the caller's exact role do
-/// not see each other's private grants; the root sees them all.
-#[derive(Debug, Clone)]
-pub struct SentGrantListFilter {
-    /// Caller and the role it acts under; its own grants are always listed.
-    pub tenant: UserInfo,
-    pub participant_id_contains: Option<String>,
-    pub nick_contains: Option<String>,
-    pub status: Option<GrantStatus>,
-    pub created_after: Option<DateTime<Utc>>,
-    pub created_before: Option<DateTime<Utc>>,
-}
-
-/// Filter over the VC requests this connector sent.
-///
-/// Visibility: as for access-token grants; VC requests are created `Public`, since credentials
-/// belong to the whole connector.
-#[derive(Debug, Clone)]
-pub struct VcRequestListFilter {
-    /// Caller and the role it acts under.
-    pub tenant: UserInfo,
-    pub participant_id_contains: Option<String>,
-    pub nick_contains: Option<String>,
-    pub status: Option<GrantStatus>,
-    pub created_after: Option<DateTime<Utc>>,
-    pub created_before: Option<DateTime<Utc>>,
-}
-
-/// Filter over grants this connector received.
-///
-/// Visibility: grants assigned to the caller's role or to a role below it, any `Public` one, and
-/// any that grants a registered dataset the caller sees.
-#[derive(Debug, Clone)]
-pub struct RecvGrantListFilter {
-    /// Caller's id and role.
-    pub user_id: String,
-    pub role: RolePath,
-    pub kind: GrantKind,
-    pub nick_contains: Option<String>,
-    pub status: Option<GrantStatus>,
-    pub created_after: Option<DateTime<Utc>>,
-    pub created_before: Option<DateTime<Utc>>,
 }

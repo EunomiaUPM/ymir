@@ -78,7 +78,7 @@ impl DeadLetterRouter {
             dead_letters,
             &page,
             Some(total),
-            |last| Cursor::encode_composite(&last.failed_at, &last.id),
+            |last| Cursor::encode(&last.failed_at, &last.id),
         )))
     }
 

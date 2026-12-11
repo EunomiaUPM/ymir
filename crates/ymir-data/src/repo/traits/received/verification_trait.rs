@@ -42,27 +42,13 @@ pub trait RecvVerificationRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 
 }
 
 #[cfg(feature = "mock")]
-mockall::mock! {
-    pub RecvVerificationRepoTrait {}
-
-    #[async_trait]
-    impl CrudRepoTrait<Model, Plan> for RecvVerificationRepoTrait {
-        async fn get_all(&self, limit: Option<u64>, offset: Option<u64>) -> Outcome<Vec<Model>>;
-        async fn get_by_id(&self, id: &str) -> Outcome<Model>;
-        async fn create(&self, plan: Plan) -> Outcome<Model>;
-        async fn update(&self, model: Model) -> Outcome<Model>;
-        async fn delete(&self, id: &str) -> Outcome<()>;
-    }
-
-    #[async_trait]
-    impl RecvVerificationRepoTrait for RecvVerificationRepoTrait {
-        async fn get_by_state(&self, state: &str) -> Outcome<Model>;
-        async fn get_latest_by_grant(&self, grant_id: &str) -> Outcome<Model>;
-        async fn get_all_by_grant(&self, grant_id: &str) -> Outcome<Vec<Model>>;
-        async fn expire_stale_pending(
-            &self,
-            created_before: DateTime<Utc>,
-            now: DateTime<Utc>,
-        ) -> Outcome<u64>;
-    }
-}
+repo_mock!(RecvVerificationRepoTrait<Model, Plan> {
+    async fn get_by_state(&self, state: &str) -> Outcome<Model>;
+    async fn get_latest_by_grant(&self, grant_id: &str) -> Outcome<Model>;
+    async fn get_all_by_grant(&self, grant_id: &str) -> Outcome<Vec<Model>>;
+    async fn expire_stale_pending(
+    &self,
+    created_before: DateTime<Utc>,
+    now: DateTime<Utc>,
+    ) -> Outcome<u64>;
+});

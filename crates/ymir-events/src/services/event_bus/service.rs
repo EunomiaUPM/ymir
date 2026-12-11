@@ -250,7 +250,7 @@ impl EventBus {
             let Some(last) = dead_letters.last() else {
                 break;
             };
-            page.cursor = Some(Cursor::encode_composite(&last.failed_at, &last.id));
+            page.cursor = Some(Cursor::encode(&last.failed_at, &last.id));
             let batch_len = dead_letters.len();
 
             for dl in dead_letters {

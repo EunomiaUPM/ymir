@@ -19,6 +19,7 @@ use chrono::{DateTime, Utc};
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use serde_json::Value;
 use ymir_core::utils::create_opaque_token;
 use ymir_crypto::keys::KeyMaterial;

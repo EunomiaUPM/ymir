@@ -209,16 +209,16 @@ impl SeaOrmEventRepo {
         let filtered_after_cursor: Vec<EventEnvelope> = if let Some(cursor) =
             page.cursor.as_deref().and_then(|c| Cursor::decode(c).ok())
         {
-            let ts = cursor.timestamp_utc().naive_utc();
+            let ts = cursor.timestamp.naive_utc();
             let ascending = sort.is_ascending();
             matched
                 .into_iter()
                 .filter(|ev| {
                     let ev_ts = ev.timestamp.naive_utc();
                     if ascending {
-                        ev_ts > ts || (ev_ts == ts && cursor.id.as_deref().is_some_and(|cid| ev.id.as_str() > cid))
+                        ev_ts > ts || (ev_ts == ts && ev.id.as_str() > cursor.id.as_str())
                     } else {
-                        ev_ts < ts || (ev_ts == ts && cursor.id.as_deref().is_some_and(|cid| ev.id.as_str() < cid))
+                        ev_ts < ts || (ev_ts == ts && ev.id.as_str() < cursor.id.as_str())
                     }
                 })
                 .collect()

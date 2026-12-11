@@ -58,7 +58,7 @@ fn query_spec_reads_flat_json() {
     assert_eq!(spec.sort, Sort::CreatedAtAsc);
 }
 
-/// Query strings deserialize too, and an unknown sort falls back to `Sort::Other`.
+/// Query strings deserialize too, and an unknown sort is rejected.
 #[test]
 fn query_spec_reads_query_strings() {
     let qs = "limit=10&sort=created_at_desc";
@@ -78,9 +78,8 @@ fn query_spec_reads_query_strings() {
     assert_eq!(spec2.sort, Sort::CreatedAtAsc);
 
     let qs_unknown_sort = "limit=10&sort=state_asc";
-    let spec3: QuerySpec<DummyFilter, Sort> = serde_urlencoded::from_str(qs_unknown_sort)
-        .expect("should deserialize unknown sort to Other");
-    assert_eq!(spec3.sort, Sort::Other);
+    let spec3: Result<QuerySpec<DummyFilter, Sort>, _> = serde_urlencoded::from_str(qs_unknown_sort);
+    assert!(spec3.is_err());
 }
 
 /// `into_parts` hands back the filter, page and sort it was built with.

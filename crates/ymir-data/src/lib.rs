@@ -15,21 +15,24 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Persistence: entities, migrations, repositories, listings, queries and pagination.
+//! Persistence: entities, migrations, repositories and listings; with `api`, the list contract
+//! (pagination, query specs, batch lookups).
 
 pub mod entities;
+#[cfg(feature = "json-schema")]
 pub mod json_schema;
 #[cfg(feature = "sea-orm")]
 pub mod migrations;
+#[cfg(feature = "api")]
 pub mod paginated_spec;
+#[cfg(feature = "api")]
 pub mod query;
 pub mod repo;
 
+#[cfg(feature = "api")]
 mod batch_requests;
 mod listing;
 
-pub use batch_requests::{BatchRequests, BatchRequestsAsString};
-pub use listing::{
-    GrantSort, Keyset, ListPage, Listed, ParticipantListFilter, ParticipantSort,
-    RecvGrantListFilter, SentGrantListFilter, SortDirection, VcRequestListFilter,
-};
+#[cfg(feature = "api")]
+pub use batch_requests::{BatchRequests, MAX_BATCH_IDS};
+pub use listing::{Keyset, ListPage, ListSort, Listed, SortDirection};

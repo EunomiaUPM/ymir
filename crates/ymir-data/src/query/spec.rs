@@ -54,29 +54,9 @@ impl<F, S> QuerySpec<F, S> {
         (self.filter, self.page, self.sort)
     }
 
-    /// Alias for into_parts matching domain conversion conventions.
-    pub fn into_domain(self) -> (F, Page, S) {
-        self.into_parts()
-    }
-
-    /// Replaces the filter with another filter instance.
-    pub fn with_filter<NewF>(self, filter: NewF) -> QuerySpec<NewF, S> {
-        QuerySpec {
-            filter,
-            page: self.page,
-            sort: self.sort,
-        }
-    }
-
     /// Replaces the pagination configuration.
     pub fn with_page(mut self, page: Page) -> Self {
         self.page = page;
-        self
-    }
-
-    /// Replaces the sorting order.
-    pub fn with_sort(mut self, sort: S) -> Self {
-        self.sort = sort;
         self
     }
 }

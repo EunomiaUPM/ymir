@@ -15,10 +15,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+// First: the macros of `repo_mock` are only seen by the modules declared after it.
+#[cfg(feature = "mock")]
+#[macro_use]
+mod repo_mock;
+
 mod crud_repo_trait;
+mod paged_repo_trait;
 pub mod received;
 pub mod sent;
 pub mod shared;
 pub mod wallet;
 
 pub use crud_repo_trait::CrudRepoTrait;
+pub use paged_repo_trait::PagedRepoTrait;

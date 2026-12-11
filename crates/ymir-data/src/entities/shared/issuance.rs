@@ -18,6 +18,7 @@
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use ymir_core::types::access::RolePath;
 use ymir_core::utils::create_opaque_token;
 use ymir_oid4vc::issuance::BuildCtx;

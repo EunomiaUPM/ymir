@@ -22,21 +22,26 @@ use sea_orm::sea_query::{Condition, Expr, Func};
 use sea_orm::{ActiveValue, ColumnTrait, EntityTrait, QueryFilter};
 
 use crate::entities::received::grant;
+use crate::entities::received::grant::{ListFilter, Model};
 use ymir_core::errors::{Errors, Outcome};
-use crate::repo::sea_orm::KeysetPager;
+use crate::repo::sea_orm::{KeysetPager, Like};
 use crate::repo::sea_orm::SeaOrmRepo;
+use crate::repo::traits::PagedRepoTrait;
 use crate::repo::traits::received::RecvGrantRepoTrait;
 use ymir_gnap::GrantStatus;
 use ymir_gnap::grant_request::GrantKind;
-use crate::{GrantSort, ListPage, Listed, RecvGrantListFilter};
+use crate::{ListPage, ListSort, Listed};
 use ymir_core::types::access::SYSTEM_USER_ID;
 
 #[async_trait]
-impl RecvGrantRepoTrait for SeaOrmRepo<grant::Entity> {
+impl PagedRepoTrait for SeaOrmRepo<grant::Entity> {
+    type Filter = ListFilter;
+    type Item = Model;
+
     async fn find_page(
         &self,
-        filter: &RecvGrantListFilter,
-        page: &ListPage<GrantSort>,
+        filter: &ListFilter,
+        page: &ListPage,
     ) -> Outcome<Listed<grant::Model>> {
         let mut select = grant::Entity::find().filter(grant::Column::Kind.eq(filter.kind.clone()));
         // Grants assigned to the caller's role or to a role below it, any public one, and those
@@ -61,14 +66,14 @@ impl RecvGrantRepoTrait for SeaOrmRepo<grant::Entity> {
         select = select.filter(
             Condition::any()
                 .add(grant::Column::Role.eq(filter.role.clone()))
-                .add(grant::Column::Role.like(KeysetPager::below(&filter.role)))
+                .add(grant::Column::Role.like(Like::below(&filter.role)))
                 .add(grant::Column::Visibility.eq(Visibility::Public))
                 .add(grants_seen_dataset),
         );
         if let Some(nick) = &filter.nick_contains {
             select = select.filter(
                 Expr::expr(Func::lower(Expr::col(grant::Column::ParticipantNick)))
-                    .like(KeysetPager::contains(&nick.to_lowercase())),
+                    .like(Like::contains(&nick.to_lowercase())),
             );
         }
         if let Some(status) = &filter.status {
@@ -81,9 +86,9 @@ impl RecvGrantRepoTrait for SeaOrmRepo<grant::Entity> {
             select = select.filter(grant::Column::CreatedAt.lte(before));
         }
         let timestamp = match page.sort {
-            GrantSort::Created => Expr::col(grant::Column::CreatedAt).into(),
+            ListSort::Created => Expr::col(grant::Column::CreatedAt).into(),
             // Open grants have no end yet; they sort by creation.
-            GrantSort::Updated => Func::coalesce([
+            ListSort::Updated => Func::coalesce([
                 Expr::col(grant::Column::EndedAt).into(),
                 Expr::col(grant::Column::CreatedAt).into(),
             ])
@@ -91,7 +96,10 @@ impl RecvGrantRepoTrait for SeaOrmRepo<grant::Entity> {
         };
         KeysetPager::fetch(self.db(), select, timestamp, grant::Column::Id, page).await
     }
+}
 
+#[async_trait]
+impl RecvGrantRepoTrait for SeaOrmRepo<grant::Entity> {
     async fn get_valid_by_final_hash(
         &self,
         hash: &str,

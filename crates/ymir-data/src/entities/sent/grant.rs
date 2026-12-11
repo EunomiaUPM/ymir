@@ -138,3 +138,22 @@ pub enum Relation {}
 
 #[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}
+
+/// Filter over the grants of one `kind` this connector sent.
+///
+/// Visibility: the caller's own grants, those requested under a role strictly below the
+/// caller's, and those of anyone that are not `Private`. Users sharing the caller's exact role do
+/// not see each other's private grants; the root sees them all. VC requests are created
+/// `Public`, since credentials belong to the whole connector.
+#[derive(Debug, Clone)]
+pub struct ListFilter {
+    /// Caller and the role it acts under; its own grants are always listed.
+    pub tenant: UserInfo,
+    /// Access-token grants or VC requests; a listing never mixes them.
+    pub kind: GrantKind,
+    pub participant_id_contains: Option<String>,
+    pub nick_contains: Option<String>,
+    pub status: Option<GrantStatus>,
+    pub created_after: Option<DateTime<Utc>>,
+    pub created_before: Option<DateTime<Utc>>,
+}

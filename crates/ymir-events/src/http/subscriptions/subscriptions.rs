@@ -87,7 +87,7 @@ impl SubscriptionsRouter {
             .await?;
         Ok(Json(
             Paginated::from_page(subs, &page, Some(total), |last| {
-                Cursor::encode_composite(&last.created_at, &last.id)
+                Cursor::encode(&last.created_at, &last.id)
             })
             .map(SubscriptionView::assemble),
         ))

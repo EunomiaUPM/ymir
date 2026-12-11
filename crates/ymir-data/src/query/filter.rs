@@ -61,29 +61,21 @@ impl DateRange {
 
     /// Validates that created_after is strictly before created_before.
     pub fn validate(&self) -> Outcome<()> {
-        Self::validate_bounds(self.created_after, self.created_before)
-    }
-
-    /// Validates that an after timestamp precedes a before timestamp.
-    pub fn validate_bounds(
-        after: Option<DateTime<Utc>>,
-        before: Option<DateTime<Utc>>,
-    ) -> Outcome<()> {
-        if let (Some(a), Some(b)) = (after, before)
-            && a >= b {
-                return Err(Errors::format(
-                    BadFormat::Received,
-                    "createdAfter must be strictly before createdBefore",
-                ));
-            }
-        Ok(())
+        validate_date_range(self.created_after, self.created_before)
     }
 }
 
-/// Backwards compatible function for validating date range boundaries.
+/// Fails unless `after` is strictly before `before`, when both are set.
 pub fn validate_date_range(
     after: Option<DateTime<Utc>>,
     before: Option<DateTime<Utc>>,
 ) -> Outcome<()> {
-    DateRange::validate_bounds(after, before)
+    if let (Some(a), Some(b)) = (after, before)
+        && a >= b {
+            return Err(Errors::format(
+                BadFormat::Received,
+                "createdAfter must be strictly before createdBefore",
+            ));
+        }
+    Ok(())
 }

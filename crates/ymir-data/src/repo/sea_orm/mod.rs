@@ -18,6 +18,7 @@
 //! The repositories on sea-orm (Postgres, SQLite): one generic [`SeaOrmRepo`] per table, with the
 //! CRUD written once and each table's queries in its own file.
 
+mod like;
 mod listing;
 mod received;
 mod repo;
@@ -25,6 +26,9 @@ mod sent;
 mod shared;
 mod wallet;
 
+pub use like::Like;
+#[cfg(feature = "api")]
+pub(crate) use listing::keyset_condition;
 pub use listing::KeysetPager;
 pub(crate) use repo::overwrite;
 pub use repo::SeaOrmRepo;
