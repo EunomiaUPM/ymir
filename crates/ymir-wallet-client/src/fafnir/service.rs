@@ -29,16 +29,17 @@ use ymir_core::client::ClientTrait;
 use ymir_vault::{VaultService, VaultTrait};
 use crate::WalletTrait;
 use ymir_crypto::dids::{Did, DidBuilder, DidDocument, DidService};
-use ymir_core::types::http::HttpBody;
-use ymir_crypto::PemHelper;
-use ymir_core::types::secrets::StringHelper;
-use ymir_oid4vc::verification::{PresentationRequest, UNTRUSTED_REQUEST};
+use ymir_core::client::HttpBody;
+use ymir_crypto::keys::KeyPem;
+use ymir_vault::StringHelper;
+use ymir_oid4vc::verification::{AuthorizationRequest, UNTRUSTED_REQUEST};
 use ymir_gaiax::ComplianceRequest;
 use crate::types::{
     DidSearch, Identity, KeyRef, OidcUri, PresentRequest, PresentationChoice, PresentationPreview,
 };
 use crate::WalletInfo;
-use ymir_core::utils::{ResponseExt, expect_from_env, http_client, json_headers, protocol_client};
+use ymir_core::client::{ResponseExt, http_client, protocol_client};
+use ymir_core::utils::{expect_from_env, json_headers};
 
 use async_trait::async_trait;
 use reqwest::Response;
@@ -104,7 +105,7 @@ impl FafnirService {
     ) -> Outcome<did::Model> {
         // ===== REGISTER KEY ======================================================================
         let priv_vault_path = expect_from_env("VAULT_APP_PRIV_KEY");
-        let key_data: PemHelper = vault.read(None, &priv_vault_path).await?;
+        let key_data: KeyPem = vault.read(None, &priv_vault_path).await?;
         let cert = match std::env::var("VAULT_APP_CERT") {
             Ok(path) => match vault.read::<StringHelper>(None, &path).await {
                 Ok(cert) => Some(cert.data().to_string()),
@@ -427,7 +428,7 @@ impl WalletTrait for FafnirService {
         Self::redirect_or_fail(res, &url, "POST").await
     }
 
-    async fn resolve_oid4vp(&self, uri: &str) -> Outcome<PresentationRequest> {
+    async fn resolve_oid4vp(&self, uri: &str) -> Outcome<AuthorizationRequest> {
         let (res, url) = self.post_uri("vp/resolve_request", uri).await?;
         if res.status().is_success() {
             return res.parse_json().await;

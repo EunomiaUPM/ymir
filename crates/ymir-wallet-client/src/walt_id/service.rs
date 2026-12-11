@@ -24,7 +24,7 @@ use super::super::WalletTrait;
 use ymir_data::entities::wallet::{did, key, vc};
 use ymir_core::errors::Outcome;
 use ymir_crypto::dids::{Did, DidDocument};
-use ymir_oid4vc::verification::PresentationRequest;
+use ymir_oid4vc::verification::AuthorizationRequest;
 use ymir_gaiax::ComplianceRequest;
 use crate::types::{DidSearch, Identity, PresentationChoice, PresentationPreview};
 use crate::WalletInfo;
@@ -139,7 +139,7 @@ impl WalletTrait for WaltIdService {
         todo!()
     }
 
-    async fn resolve_oid4vp(&self, _uri: &str) -> Outcome<PresentationRequest> {
+    async fn resolve_oid4vp(&self, _uri: &str) -> Outcome<AuthorizationRequest> {
         todo!()
     }
 

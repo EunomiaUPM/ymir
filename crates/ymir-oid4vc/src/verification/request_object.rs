@@ -8,30 +8,27 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-
-//! The signed Request Object of an OpenID4VP 1.0 request passed by reference (`request_uri`,
-//! JAR / RFC 9101): what the Verifier serves and the wallet verifies.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-
-use ymir_crypto::crypto::{HasProofPurpose, ProofPurpose};
+use ymir_crypto::integrity::{HasProofPurpose, ProofPurpose};
 use ymir_crypto::jwt::{HasJwtType, JwtType};
-use crate::verification::DcqlQuery;
+
+use super::DcqlQuery;
 
 /// Media type the Request Object is served with (RFC 9101 §5.2.3).
 pub const REQUEST_OBJECT_MEDIA_TYPE: &str = "application/oauth-authz-req+jwt";
+
 /// `aud` of a Request Object under Static Discovery (OpenID4VP 1.0 §5.8).
 pub const SELF_ISSUED_AUDIENCE: &str = "https://self-issued.me/v2";
 
-/// What a Request Object carries besides its registered claims (`iss` = the Client Identifier,
-/// `aud`, `nonce`, `iat`, `exp`): the Authorization Request parameters.
+/// The signed Request Object of a request by reference (RFC 9101): the request parameters.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct RequestObjectPayload {
     /// Must equal the `client_id` of the URI that pointed here.
@@ -59,7 +56,7 @@ impl HasJwtType for RequestObjectPayload {
     const TYP: JwtType = JwtType::RequestObject;
 }
 
-/// What a wallet may post to a `request_uri` with `request_uri_method=post` (§5.10), as a form.
+/// What a wallet may post as a form to a `request_uri` with `request_uri_method=post` (§5.10).
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct RequestUriPost {
     /// The wallet's metadata, a JSON object as a string.

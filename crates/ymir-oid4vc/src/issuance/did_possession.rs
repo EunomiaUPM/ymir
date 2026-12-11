@@ -8,24 +8,18 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_crypto::crypto::{HasProofPurpose, ProofPurpose};
-use ymir_crypto::jwt::{HasJwtType, JwtType};
 use serde::{Deserialize, Serialize};
+use ymir_crypto::integrity::{HasProofPurpose, ProofPurpose};
+use ymir_crypto::jwt::{HasJwtType, JwtType};
 
-// ════════════════════════════════════════════════════════════════════════════════
-//   DidPossession
-// ════════════════════════════════════════════════════════════════════════════════
-
-/// OpenID4VCI 1.0 proof of possession (F.1): every claim it uses (`aud`, `iat`, `nonce`, `iss`)
-/// is a registered one, in [`JwtClaims`](ymir_crypto::jwt::JwtClaims); the type is what says it
-/// is a proof (its `typ` and the key's purpose).
+/// Proof of possession (OpenID4VCI 1.0 F.1): registered claims only, so just a `typ` and a purpose.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct DidPossession {}
 

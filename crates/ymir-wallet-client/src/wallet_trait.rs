@@ -18,7 +18,7 @@
 use ymir_data::entities::wallet::{did, key, vc};
 use ymir_core::errors::Outcome;
 use ymir_crypto::dids::{Did, DidDocument};
-use ymir_oid4vc::verification::PresentationRequest;
+use ymir_oid4vc::verification::AuthorizationRequest;
 use ymir_gaiax::ComplianceRequest;
 use crate::types::{DidSearch, Identity, PresentationChoice, PresentationPreview};
 use crate::WalletInfo;
@@ -131,7 +131,7 @@ pub trait WalletTrait: Send + Sync + 'static {
     async fn process_oid4vp(&self, uri: &str) -> Outcome<Option<String>>;
 
     /// Resolves an OID4VP request without answering it; a security error if it is not authentic.
-    async fn resolve_oid4vp(&self, uri: &str) -> Outcome<PresentationRequest>;
+    async fn resolve_oid4vp(&self, uri: &str) -> Outcome<AuthorizationRequest>;
 
     /// What the wallet holds for the OID4VP request at `uri` and what it presents by default.
     async fn preview_oid4vp(&self, uri: &str) -> Outcome<PresentationPreview>;

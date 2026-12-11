@@ -16,9 +16,9 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
-use ymir_core::types::oauth::RolePath;
-use ymir_oid4vc::issuance::build_ctx::BuildCtx;
-use ymir_vc::VcTypeConfig;
+use ymir_core::types::access::RolePath;
+use ymir_oid4vc::issuance::BuildCtx;
+use ymir_vc::types::VcTypeConfig;
 use ymir_core::utils::create_opaque_token;
 use sea_orm::ActiveValue;
 use sea_orm::entity::prelude::*;

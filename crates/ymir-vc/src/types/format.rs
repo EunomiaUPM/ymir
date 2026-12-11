@@ -34,7 +34,7 @@ impl_str_enum!(VcFormat, ignore_case {
     JwtVcJson => "jwt_vc_json",
     JwtVcJsonLd => "jwt_vc_json-ld",
     LdpVc => "ldp_vc",
-    SdJwtVc => "vc+sd-jwt",
+    SdJwtVc => "dc+sd-jwt" | "vc+sd-jwt",
     MsoMdoc => "mso_mdoc",
 });
 

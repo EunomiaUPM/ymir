@@ -8,41 +8,31 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//! OpenID4VP 1.0 messages: the Authorization Request, by value or by reference with its signed
+//! Request Object, the DCQL query, what the wallet posts back and the state of a verification.
+
 mod authorization_request;
-pub mod dcql;
-mod direct_post_response;
-mod presentation_request;
-pub mod request_object;
-mod status;
-mod verify_payload;
-mod vp_doc;
+mod dcql;
+mod direct_post;
+mod request_object;
 mod request_passing;
+mod status;
 
-pub use authorization_request::{AuthorizationRequest, RequestReference};
+pub use authorization_request::{
+    AuthorizationRequest, DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, REDIRECT_URI_PREFIX,
+    RequestReference, UNTRUSTED_REQUEST, VerifierProof,
+};
 pub use dcql::{CredentialQuery, CredentialQueryMeta, CredentialSetQuery, DcqlQuery};
-pub use direct_post_response::DirectPostResponse;
-pub use request_object::{RequestObjectPayload, RequestUriPost};
-pub use presentation_request::{PresentationRequest, UNTRUSTED_REQUEST, VerifierProof};
-pub use ymir_vc::Rejection;
-pub use status::VerificationStatus;
-pub use verify_payload::VerifyPayload;
-pub use vp_doc::VpDocument;
+pub use direct_post::{DirectPostPayload, DirectPostResponse};
+pub use request_object::{
+    REQUEST_OBJECT_MEDIA_TYPE, RequestObjectPayload, RequestUriPost, SELF_ISSUED_AUDIENCE,
+};
 pub use request_passing::RequestPassing;
-
-/// Client Identifier Prefix of an unsigned request whose client is identified by its response
-/// URI (OpenID4VP 1.0 §5.9.3): the Client Identifier is `redirect_uri:` + `response_uri`.
-pub const REDIRECT_URI_PREFIX: &str = "redirect_uri:";
-
-/// Client Identifier Prefix of a Verifier identified by its DID (§5.9.3): the Client Identifier
-/// is `decentralized_identifier:` + the DID, and its requests are signed with a key of the DID.
-pub const DECENTRALIZED_IDENTIFIER_PREFIX: &str = "decentralized_identifier:";
-
-/// Response mode where the wallet posts its answer to `response_uri` as a form (§8.2).
-pub const DIRECT_POST: &str = "direct_post";
+pub use status::VerificationStatus;

@@ -40,15 +40,15 @@ use ymir_vault::{VaultService, VaultTrait};
 use ymir_crypto::dids::Did;
 use ymir_gnap::grant_request::GrantRequestKind;
 use ymir_gnap::grant_request::client::Client;
+use ymir_oid4vc::issuance::metadata::{AuthServerMetadata, IssuerMetadata};
 use ymir_oid4vc::issuance::{
-    AuthServerMetadata, CredentialRequest, DidPossession, IssuerMetadata,
-    IssuingToken, VcCredOffer, VcTransmissionOffer,
+    CredentialOffer, CredentialOfferPassing, CredentialRequest, DidPossession, TokenResponse,
 };
 use ymir_crypto::jwt::{Jwt, JwtCheck, JwtClaims, JwtHeaderTrait};
 use ymir_crypto::keys::{PrivateKey, SigningCtx};
 use ymir_crypto::keys::KeyPem;
 use ymir_core::types::access::RolePath;
-use ymir_oid4vc::issuance::build_ctx::BuildCtx;
+use ymir_oid4vc::issuance::BuildCtx;
 use ymir_vc::vcs::VcPayload;
 use ymir_vc::types::{VcType, VcTypeConfig};
 use ymir_wallet_client::types::Identity;
@@ -148,17 +148,17 @@ impl IssuerTrait for IssuerService {
         Ok(issuance)
     }
 
-    fn get_cred_offer_data(&self, model: &issuance::Model) -> VcCredOffer {
+    fn get_cred_offer_data(&self, model: &issuance::Model) -> CredentialOffer {
         info!("Retrieving credential offer data");
 
-        VcCredOffer::pre_authorized(
+        CredentialOffer::pre_authorized(
             self.config.get_host(HostType::Http),
             &model.pre_auth_code,
             &model.vc_type_config,
         )
     }
 
-    fn generate_issuing_uri(&self, offer_type: VcTransmissionOffer) -> Outcome<String> {
+    fn generate_issuing_uri(&self, offer_type: CredentialOfferPassing) -> Outcome<String> {
         let api_path = self.config.get_api_path();
         let host = format!(
             "{}{}/issuer",
@@ -167,7 +167,7 @@ impl IssuerTrait for IssuerService {
         );
 
         match offer_type {
-            VcTransmissionOffer::ByReference(id) => {
+            CredentialOfferPassing::ByReference(id) => {
                 let credential_offer_endpoint = format!("{}/credentialOffer?id={}", host, id);
                 let encoded = urlencoding::encode(&credential_offer_endpoint);
 
@@ -178,7 +178,7 @@ impl IssuerTrait for IssuerService {
                 info!("Issuing uri (by reference): {uri}");
                 Ok(uri)
             }
-            VcTransmissionOffer::ByValue(cred_offer) => {
+            CredentialOfferPassing::ByValue(cred_offer) => {
                 let json_string = serde_json::to_string(&cred_offer)?;
 
                 let encoded_json = urlencoding::encode(&json_string);
@@ -205,9 +205,9 @@ impl IssuerTrait for IssuerService {
 
     // TODO: the pre-authorized code is not single use (OpenID4VCI 1.0 §4.1.1); acceptable only
     // once the proof of possession is bound to the GNAP client key (see validate_cred_req).
-    fn get_token(&self, model: &issuance::Model) -> IssuingToken {
+    fn get_token(&self, model: &issuance::Model) -> TokenResponse {
         info!("Giving token");
-        IssuingToken::new(&model.token, model.token_expiration as u32)
+        TokenResponse::new(&model.token, model.token_expiration as u32)
     }
 
     fn new_nonce(&self) -> String {

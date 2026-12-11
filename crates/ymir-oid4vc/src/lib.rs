@@ -15,7 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! OpenID for Verifiable Credentials: issuance (OID4VCI) and verification (OID4VP) messages.
+//! OpenID for Verifiable Credentials: the messages of issuance (OpenID4VCI 1.0) and presentation
+//! (OpenID4VP 1.0), and their errors.
 
 pub mod errors;
 pub mod issuance;

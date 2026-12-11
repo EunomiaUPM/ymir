@@ -15,16 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use serde::{Deserialize, Serialize};
+//! OpenID4VCI rejections, answered with the code and body the spec gives.
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct VpDocument {
-    #[serde(rename = "@context")]
-    pub context: Vec<String>,
-    pub id: String,
-    pub r#type: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub holder: Option<String>,
-    #[serde(rename = "verifiableCredential")]
-    pub verifiable_credential: Vec<String>,
-}
+mod credential;
+mod token;
+
+pub use credential::{CredentialError, CredentialErrorCode, CredentialErrors};
+pub use token::{TokenError, TokenErrorCode, TokenErrors};

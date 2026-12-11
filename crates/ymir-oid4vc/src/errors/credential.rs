@@ -8,11 +8,11 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 use std::fmt::{Display, Formatter};
@@ -20,13 +20,16 @@ use std::fmt::{Display, Formatter};
 use serde_json::json;
 use ymir_core::errors::{DomainError, ErrorClass, Errors};
 
-/// Error codes of the OID4VCI 1.0 Credential Endpoint (section 8.3.1.2).
+/// Error codes of the Credential Endpoint (OpenID4VCI 1.0 §8.3.1.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CredentialErrorCode {
     InvalidCredentialRequest,
     UnknownCredentialConfiguration,
+    UnknownCredentialIdentifier,
     InvalidProof,
     InvalidNonce,
+    InvalidEncryptionParameters,
+    CredentialRequestDenied,
 }
 
 impl CredentialErrorCode {
@@ -35,13 +38,16 @@ impl CredentialErrorCode {
         match self {
             Self::InvalidCredentialRequest => "invalid_credential_request",
             Self::UnknownCredentialConfiguration => "unknown_credential_configuration",
+            Self::UnknownCredentialIdentifier => "unknown_credential_identifier",
             Self::InvalidProof => "invalid_proof",
             Self::InvalidNonce => "invalid_nonce",
+            Self::InvalidEncryptionParameters => "invalid_encryption_parameters",
+            Self::CredentialRequestDenied => "credential_request_denied",
         }
     }
 }
 
-/// Rejection of a credential request, answered as `{error, error_description}`.
+/// A rejected credential request, answered with 400 and `{error, error_description}`.
 #[derive(Debug)]
 pub struct CredentialError {
     pub code: CredentialErrorCode,
@@ -61,7 +67,7 @@ impl DomainError for CredentialError {
         ErrorClass::Invalid
     }
     fn code(&self) -> u16 {
-        3130
+        4600
     }
     fn message(&self) -> &'static str {
         "Credential Request Error"
@@ -73,12 +79,15 @@ impl DomainError for CredentialError {
 
 /// `Errors::credential_request(...)`, available with this trait in scope.
 pub trait CredentialErrors {
-    /// A [`CredentialError`] with its OID4VCI code and reason.
+    /// A [`CredentialError`] with its code and reason.
     fn credential_request(code: CredentialErrorCode, reason: impl Into<String>) -> Errors;
 }
 
 impl CredentialErrors for Errors {
     fn credential_request(code: CredentialErrorCode, reason: impl Into<String>) -> Errors {
-        Errors::domain(CredentialError { code, reason: reason.into() })
+        Errors::domain(CredentialError {
+            code,
+            reason: reason.into(),
+        })
     }
 }

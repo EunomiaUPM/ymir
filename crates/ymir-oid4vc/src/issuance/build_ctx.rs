@@ -8,11 +8,11 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #[cfg(feature = "sea-orm")]
@@ -20,6 +20,7 @@ use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+/// What the issuer needs to build a credential, kept with the issuance (stored by ymir-data).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
 pub struct BuildCtx {
@@ -31,6 +32,7 @@ pub struct BuildCtx {
 }
 
 impl BuildCtx {
+    /// A context with only the subject and, when the client authenticated with one, its certificate.
     pub fn base(subject_name: impl Into<String>, cert: Option<String>) -> Self {
         Self {
             subject_name: subject_name.into(),
@@ -39,33 +41,5 @@ impl BuildCtx {
             vcs: Vec::new(),
             claims: Value::Null,
         }
-    }
-
-    pub fn holder_did(mut self, holder_did: impl Into<String>) -> Self {
-        self.holder_did = Some(holder_did.into());
-        self
-    }
-    pub fn cert(mut self, cert: impl Into<String>) -> Self {
-        self.cert = Some(cert.into());
-        self
-    }
-    pub fn vcs(mut self, vcs: Vec<String>) -> Self {
-        self.vcs = vcs;
-        self
-    }
-    pub fn push_vc(mut self, vc: impl Into<String>) -> Self {
-        self.vcs.push(vc.into());
-        self
-    }
-    pub fn claim(mut self, key: impl Into<String>, value: impl Serialize) -> Self {
-        let value = serde_json::to_value(value).unwrap_or(Value::Null);
-
-        let map = self
-            .claims
-            .as_object_mut()
-            .expect("claims must be initialized as a JSON object");
-
-        map.insert(key.into(), value);
-        self
     }
 }

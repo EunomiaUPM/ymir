@@ -16,7 +16,7 @@
  */
 
 use crate::repo::postgres::IntoOverwriteActive;
-use ymir_vc::VcRequirement;
+use ymir_vc::types::VcRequirement;
 use ymir_oid4vc::verification::VerificationStatus;
 use chrono::{DateTime, Utc};
 use rand::Rng;

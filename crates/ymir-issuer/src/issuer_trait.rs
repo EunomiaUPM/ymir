@@ -19,16 +19,16 @@ use ymir_data::entities::shared::issuance;
 use ymir_core::errors::Outcome;
 use ymir_gnap::grant_request::GrantRequestKind;
 use ymir_gnap::grant_request::client::Client;
+use ymir_oid4vc::issuance::metadata::{AuthServerMetadata, IssuerMetadata};
 use ymir_oid4vc::issuance::{
-    AuthServerMetadata, CredentialRequest, IssuerMetadata, IssuingToken, VcCredOffer,
-    VcTransmissionOffer,
+    CredentialOffer, CredentialOfferPassing, CredentialRequest, TokenResponse,
 };
 // use ymir_vc::VCJwtClaims;
 use ymir_crypto::dids::Did;
 use ymir_crypto::jwt::{Jwt, JwtClaims};
-use ymir_vc::VcPayload;
-use ymir_core::types::oauth::RolePath;
-use ymir_vc::{VcType, VcTypeConfig};
+use ymir_vc::vcs::VcPayload;
+use ymir_core::types::access::RolePath;
+use ymir_vc::types::{VcType, VcTypeConfig};
 use async_trait::async_trait;
 
 /// OpenID4VCI Verifiable Credential Issuer service specification.
@@ -52,13 +52,13 @@ pub trait IssuerTrait: Send + Sync + 'static {
     ) -> Outcome<issuance::Plan>;
 
     /// Compiles token payload data necessary to build a pre-authorized credential offer.
-    fn get_cred_offer_data(&self, model: &issuance::Model) -> VcCredOffer;
+    fn get_cred_offer_data(&self, model: &issuance::Model) -> CredentialOffer;
 
     /// Generates a standard-compliant `openid-credential-offer://` URI wrapper.
     ///
-    /// Depending on the [`VcTransmissionOffer`] configuration, embeds the payload
+    /// Depending on the [`CredentialOfferPassing`] configuration, embeds the payload
     /// either inline (`ByValue`) or as a short-lived URL query reference (`ByReference`).
-    fn generate_issuing_uri(&self, offer_type: VcTransmissionOffer) -> Outcome<String>;
+    fn generate_issuing_uri(&self, offer_type: CredentialOfferPassing) -> Outcome<String>;
 
     // ===== METADATA DISCOVERY ====================================================================
 
@@ -70,8 +70,8 @@ pub trait IssuerTrait: Send + Sync + 'static {
 
     // ===== SECURITY VALIDATION & SIGNING =========================================================
 
-    /// Formulates a valid access [`IssuingToken`] package containing session lifetimes.
-    fn get_token(&self, model: &issuance::Model) -> IssuingToken;
+    /// Formulates a valid access [`TokenResponse`] package containing session lifetimes.
+    fn get_token(&self, model: &issuance::Model) -> TokenResponse;
 
     /// A fresh `c_nonce` for the Nonce Endpoint (OIDC4VCI 1.0 §7): five minutes, one use.
     fn new_nonce(&self) -> String;

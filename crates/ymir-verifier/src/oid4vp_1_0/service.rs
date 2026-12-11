@@ -41,7 +41,7 @@ use ymir_crypto::jwt::{Jwt, JwtCheck, JwtClaims, JwtHeaderTrait};
 use ymir_crypto::keys::{Alg, PrivateKey, SigningCtx};
 use ymir_crypto::keys::KeyPem;
 use ymir_vc::types::{VcFormat, VcRequirement};
-use ymir_oid4vc::verification::request_object::SELF_ISSUED_AUDIENCE;
+use ymir_oid4vc::verification::SELF_ISSUED_AUDIENCE;
 use ymir_oid4vc::verification::{
     CredentialQuery, DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, DcqlQuery, REDIRECT_URI_PREFIX,
     RequestObjectPayload, RequestPassing, VerificationStatus,

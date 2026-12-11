@@ -18,7 +18,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::traits::VerifyReqConfigTrait;
-use ymir_vc::VcRequirement;
+use ymir_vc::types::VcRequirement;
 use ymir_oid4vc::verification::RequestPassing;
 
 /// Verification compliance matrix specifying required credential parameters and trust anchors.
