@@ -26,7 +26,7 @@
 //! ## 1. A handler
 //!
 //! ```rust,ignore
-//! use ymir::grpc::{IntoStatus, ListParams, ProtoField};
+//! use ymir_http::grpc::{IntoStatus, ListParams, ProtoField};
 //!
 //! async fn get_dataset_by_id(
 //!     &self,
@@ -50,7 +50,7 @@
 //! with the field name in front (`"created_after: invalid RFC3339 ..."`).
 //!
 //! ```rust,ignore
-//! use ymir::grpc::{InvalidField, ProtoEnum, ProtoField, ProtoFieldList};
+//! use ymir_http::grpc::{InvalidField, ProtoEnum, ProtoField, ProtoFieldList};
 //!
 //! let id = req.id.urn("id")?;                                    // required
 //! let after = req.created_after.opt_rfc3339("created_after")?;   // "" is None
@@ -100,7 +100,7 @@
 //! integer fields survive the round trip; integers beyond `f64` precision do not.
 //!
 //! ```rust,ignore
-//! use ymir::grpc::{JsonStruct, JsonStructExt};
+//! use ymir_http::grpc::{JsonStruct, JsonStructExt};
 //!
 //! let content: OdrlPolicyInfo = req.content.unwrap_or_default().into_typed("content")?;
 //! let proto = PolicyTemplate {
@@ -117,15 +117,12 @@
 //! `ALREADY_EXISTS`, 412 to `FAILED_PRECONDITION`, 429 to `RESOURCE_EXHAUSTED`, 501 to
 //! `UNIMPLEMENTED`, 502 and 503 to `UNAVAILABLE`, anything else to `INTERNAL`.
 
-pub mod field;
-pub mod json;
-pub mod page;
-pub mod status;
+mod field;
+mod json;
+mod page;
+mod status;
 
 pub use field::{InvalidField, ProtoEnum, ProtoField, ProtoFieldList};
 pub use json::{JsonStruct, JsonStructExt, JsonValueExt};
 pub use page::{ListParams, PageMeta, PageParams};
 pub use status::IntoStatus;
-
-#[cfg(test)]
-mod tests;

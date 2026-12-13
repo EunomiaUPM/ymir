@@ -21,41 +21,35 @@ use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse};
 use axum::routing::get;
 
-use crate::routes::openapi;
 
-/// HTTP API Gateway Router governing self-contained API documentation assets.
-///
-/// Serves the standardized OpenAPI 3.0/3.1 specification metadata alongside a
-/// browser-rendered Swagger UI shell, ensuring machine-readable discovery and interactive
-/// contract validation for external ecosystem actors.
+/// The service's OpenAPI document and a Swagger UI page over it.
 pub struct OpenapiRouter {
-    /// In-memory raw representation of the compiled OpenAPI json contract sheet.
+    /// The OpenAPI document, as JSON.
     openapi: String,
 }
 
 impl OpenapiRouter {
-    /// Instantiates a new OpenAPI documentation service layer with its backing contract string.
+    /// Where the document is served, relative to the mount point.
+    pub const JSON: &str = "/openapi.json";
+    /// Where the Swagger UI page is served, relative to the mount point.
+    pub const SWAGGER: &str = "/openapi";
+
     pub fn new(openapi: String) -> OpenapiRouter {
         OpenapiRouter { openapi }
     }
 
-    /// Provisions and registers target endpoints into a unified sub-routing architecture branch.
-    ///
-    /// # Exposed Map
-    /// * `GET /openapi.json` - Yields the raw machine-parsable JSON specification.
-    /// * `GET /openapi`      - Renders an interactive Swagger UI documentation dashboard.
+    /// `GET /openapi.json` serves the document; `GET /openapi`, the Swagger UI page.
     pub fn router(self) -> Router {
         Router::new()
-            .route(openapi::JSON, get(Self::get_json))
+            .route(Self::JSON, get(Self::get_json))
             // Relative to the Swagger page, so it works under any mount point.
             .route(
-                openapi::SWAGGER,
-                get(|| Self::get_swagger(openapi::JSON.trim_start_matches('/'))),
+                Self::SWAGGER,
+                get(|| Self::get_swagger(Self::JSON.trim_start_matches('/'))),
             )
             .with_state(self.openapi)
     }
 
-    /// Axum endpoint handler retrieving the inner raw string asset forced as a structured JSON payload.
     async fn get_json(State(openapi): State<String>) -> impl IntoResponse {
         (
             StatusCode::OK,
@@ -64,7 +58,8 @@ impl OpenapiRouter {
         )
     }
 
-    /// Utility helper injecting the destination document route parameter inside an embedded HTML container framework.
+    /// Swagger UI page loading the document from `route`; swagger-ui-dist is pinned to 5.36.0 and
+    /// checked with Subresource Integrity, so a changed file on the CDN is not run.
     async fn get_swagger(route: &str) -> impl IntoResponse {
         let html = format!(
             r#"<!doctype html>
@@ -72,26 +67,19 @@ impl OpenapiRouter {
             <head>
               <meta charset="utf-8" />
               <title>Swagger UI</title>
-              <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist/swagger-ui.css" />
+              <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.36.0/swagger-ui.css"
+                integrity="sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc"
+                crossorigin="anonymous" />
               <style>
                 body {{ margin:0; display:flex; flex-direction:column; height:100vh; }}
                 #swagger-ui {{ flex:1; }}
-                footer {{
-                  text-align:center;
-                  padding:10px;
-                  background:#f8f8f8;
-                  border-top:1px solid #ddd;
-                  font-size:0.9em;
-                  color:#555;
-                }}
               </style>
             </head>
             <body>
               <div id="swagger-ui"></div>
-              <footer>
-                &copy; 2025 Universidad Politécnica de Madrid - UPM | Rainbow API Documentation
-              </footer>
-              <script src="https://unpkg.com/swagger-ui-dist/swagger-ui-bundle.js"></script>
+              <script src="https://unpkg.com/swagger-ui-dist@5.36.0/swagger-ui-bundle.js"
+                integrity="sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+"
+                crossorigin="anonymous"></script>
               <script>
                 window.onload = function() {{
                   SwaggerUIBundle({{

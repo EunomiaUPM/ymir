@@ -15,12 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Process telemetry: logs always; OTLP traces and metrics when `OTEL_EXPORTER_OTLP_ENDPOINT`
-//! is set. Every other knob comes from the standard `OTEL_*` variables.
+//! Process telemetry: logs always; OTLP traces, metrics and logs when
+//! `OTEL_EXPORTER_OTLP_ENDPOINT` is set. Every other knob comes from the standard `OTEL_*` variables.
 //!
-//! `AgentCli::run` calls [`Telemetry::init`] first and [`Telemetry::shutdown`] last, so agents
-//! only touch this module through [`TraceParent`], to keep a trace across work that leaves the
-//! request, such as an event handled later by a bus listener.
+//! `AgentCli::run` calls [`Telemetry::init`] first and [`Telemetry::shutdown`] last.
 //!
 //! | Variable | Effect |
 //! |---|---|
@@ -28,25 +26,13 @@
 //! | `LOG_FORMAT=json` | JSON logs with the current span |
 //! | `LOG_SPAN_EVENTS=close` | emit span close timing events on stdout (`FmtSpan::CLOSE`) |
 //! | `OTEL_EXPORTER_OTLP_ENDPOINT` | turns on OTLP export over gRPC |
-//! | `OTEL_TRACES_EXPORTER=none`, `OTEL_METRICS_EXPORTER=none` | switch one signal off |
+//! | `OTEL_TRACES_EXPORTER=none`, `OTEL_METRICS_EXPORTER=none`, `OTEL_LOGS_EXPORTER=none` | switch one signal off |
 //! | `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` | override the resource |
-//!
-//! ```rust,ignore
-//! use ymir::telemetry::TraceParent;
-//!
-//! // When the work is queued, inside the request span:
-//! let envelope = EventEnvelope { trace_context: TraceParent::current(), /* ... */ };
-//!
-//! // When it is picked up, in a new span:
-//! let span = tracing::info_span!("event.consume");
-//! TraceParent::link(&span, envelope.trace_context.as_deref());
-//! ```
 
-use std::collections::HashMap;
 use std::sync::{OnceLock, RwLock};
 
-use opentelemetry::propagation::{TextMapCompositePropagator, TextMapPropagator as _};
-use opentelemetry::trace::{SpanContext, TraceContextExt, TracerProvider as _};
+use opentelemetry::propagation::TextMapCompositePropagator;
+use opentelemetry::trace::TracerProvider as _;
 use opentelemetry::{global, KeyValue};
 use opentelemetry_otlp::{LogExporter, MetricExporter, SpanExporter};
 use opentelemetry_sdk::logs::SdkLoggerProvider;
@@ -55,8 +41,6 @@ use opentelemetry_sdk::propagation::{BaggagePropagator, TraceContextPropagator};
 use opentelemetry_sdk::resource::{EnvResourceDetector, TelemetryResourceDetector};
 use opentelemetry_sdk::trace::SdkTracerProvider;
 use opentelemetry_sdk::Resource;
-use tracing::Span;
-use tracing_opentelemetry::OpenTelemetrySpanExt;
 use tracing_subscriber::filter::LevelFilter;
 use tracing_subscriber::fmt::format::FmtSpan;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt, EnvFilter, Layer};
@@ -241,7 +225,7 @@ impl Telemetry {
         }
     }
 
-    /// `OTEL_TRACES_EXPORTER=none` / `OTEL_METRICS_EXPORTER=none` switch a signal off.
+    /// `OTEL_<SIGNAL>_EXPORTER=none` switches that signal off.
     fn signal_enabled(env: &str) -> bool {
         std::env::var(env).map_or(true, |v| v != "none")
     }
@@ -260,41 +244,5 @@ impl Telemetry {
                 Box::new(EnvResourceDetector::new()),
             ])
             .build()
-    }
-}
-
-/// W3C `traceparent` of work that outlives its request (events, queued retries).
-pub struct TraceParent;
-
-impl TraceParent {
-    const HEADER: &'static str = "traceparent";
-
-    /// The current span's `traceparent`; `None` without an OTel layer or a sampled span.
-    pub fn current() -> Option<String> {
-        let cx = Span::current().context();
-        let mut carrier = HashMap::new();
-        global::get_text_map_propagator(|p| p.inject_context(&cx, &mut carrier));
-        carrier.remove(Self::HEADER)
-    }
-
-    /// Parses a W3C `traceparent` value into an OpenTelemetry span context, if valid.
-    pub fn parse_context(traceparent: &str) -> Option<SpanContext> {
-        let carrier = HashMap::from([(Self::HEADER.to_string(), traceparent.to_string())]);
-        let cx = TraceContextPropagator::new().extract(&carrier);
-        let span_ctx = cx.span().span_context().clone();
-        span_ctx.is_valid().then_some(span_ctx)
-    }
-
-    /// Links `span` to the trace that produced `traceparent`, keeping its own parent.
-    pub fn link(span: &Span, traceparent: Option<&str>) {
-        let Some(traceparent) = traceparent else {
-            return;
-        };
-        let carrier = HashMap::from([(Self::HEADER.to_string(), traceparent.to_string())]);
-        let cx = global::get_text_map_propagator(|p| p.extract(&carrier));
-        let origin = cx.span().span_context().clone();
-        if origin.is_valid() {
-            span.add_link(origin);
-        }
     }
 }

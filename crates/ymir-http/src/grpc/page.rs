@@ -19,21 +19,24 @@
 
 use tonic::Status;
 
-use crate::grpc::field::ProtoField;
+use super::{InvalidField, ProtoField};
 use ymir_data::paginated_spec::{DEFAULT_PAGE_LIMIT, Page, Paginated, Sort};
 
 /// Parses the `limit` / `cursor` / `sort` triple every proto list request carries.
 pub struct PageParams;
 
 impl PageParams {
-    /// `limit == 0` means the default limit; empty cursor / sort mean first page / default order.
+    /// `limit == 0` means the default limit, and larger ones are clamped; empty cursor / sort mean
+    /// first page / default order. A malformed cursor is `INVALID_ARGUMENT`.
     pub fn from_proto(limit: u32, cursor: &str, sort: &str) -> Result<(Page, Sort), Status> {
         let limit = if limit == 0 {
             DEFAULT_PAGE_LIMIT
         } else {
             limit
         };
-        let page = Page::new(limit, cursor.non_empty().map(str::to_owned));
+        let page = Page::new(limit, cursor.non_empty().map(str::to_owned)).clamped();
+        page.validate()
+            .map_err(|e| InvalidField::status("cursor", e.reason()))?;
         let sort = sort.opt_parsed::<Sort>("sort")?.unwrap_or_default();
         Ok((page, sort))
     }

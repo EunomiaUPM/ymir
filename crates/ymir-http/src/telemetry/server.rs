@@ -18,13 +18,9 @@
 //! Server spans for the HTTP and gRPC planes: W3C trace context in, OTel semantic
 //! attributes on the span, and one request-duration histogram per plane.
 //!
-//! The boot installs [`HttpTracing::http_layer`], [`HttpTracing::record_http_duration`] and
-//! [`HttpTracing::grpc_layer`] on the composed planes, so modules get spans for free. The
-//! histograms are `http.server.request.duration` and `rpc.server.call.duration`, in seconds.
-
-mod extracted_headers;
-
-pub use extracted_headers::ExtractedHeaders;
+//! The boot wraps the composed HTTP router with [`HttpTracing::wrap`] and the gRPC server with
+//! [`HttpTracing::grpc_layer`], so modules get spans for free. The histograms are
+//! `http.server.request.duration` and `rpc.server.call.duration`, in seconds.
 
 use std::sync::LazyLock;
 use std::time::{Duration, Instant};
@@ -33,6 +29,8 @@ use axum::body::Body;
 use axum::extract::MatchedPath;
 use axum::middleware::Next;
 use axum::response::Response as AxumResponse;
+use axum::Router;
+use http::HeaderValue;
 use http::{HeaderMap, Request, Response};
 use opentelemetry::metrics::Histogram;
 use opentelemetry::propagation::Extractor;
@@ -47,7 +45,7 @@ use tracing_opentelemetry::OpenTelemetrySpanExt;
 use uuid::Uuid;
 
 /// Read-only view of request headers for the global propagator.
-pub struct TraceHeaders<'a>(pub &'a HeaderMap);
+struct TraceHeaders<'a>(pub &'a HeaderMap);
 
 impl Extractor for TraceHeaders<'_> {
     fn get(&self, key: &str) -> Option<&str> {
@@ -75,7 +73,7 @@ impl<B> MakeSpan<B> for ServerSpan {
     fn make_span(&mut self, req: &Request<B>) -> Span {
         let request_id = req
             .headers()
-            .get("x-request-id")
+            .get(REQUEST_ID)
             .and_then(|v| v.to_str().ok())
             .map(str::to_owned)
             .unwrap_or_else(|| Uuid::new_v4().to_string());
@@ -186,10 +184,43 @@ impl<B> OnResponse<B> for ServerOutcome {
 static HTTP_DURATION: LazyLock<Histogram<f64>> =
     LazyLock::new(|| HttpTracing::histogram("http.server.request.duration"));
 
+const REQUEST_ID: &str = "x-request-id";
+
 /// Tracing layers and metrics for the HTTP and gRPC servers.
 pub struct HttpTracing;
 
 impl HttpTracing {
+    /// The composed router with, from the outside in: the request id, the server span and the
+    /// duration metric.
+    pub fn wrap(router: Router) -> Router {
+        router
+            .layer(axum::middleware::from_fn(Self::record_http_duration))
+            .layer(Self::http_layer())
+            .layer(axum::middleware::from_fn(Self::request_id))
+    }
+
+    /// Keeps the caller's `x-request-id` if it is 1 to 64 characters of `A-Z a-z 0-9 - _`, or sets
+    /// a new UUID, so the span, the handler and the response all carry the same id.
+    async fn request_id(mut req: Request<Body>, next: Next) -> AxumResponse {
+        let id = req
+            .headers()
+            .get(REQUEST_ID)
+            .and_then(|v| v.to_str().ok())
+            .filter(|id| Self::is_sane_id(id))
+            .map(str::to_owned)
+            .unwrap_or_else(|| Uuid::new_v4().to_string());
+        let value = HeaderValue::from_str(&id).expect("ASCII request id");
+        req.headers_mut().insert(REQUEST_ID, value.clone());
+        let mut res = next.run(req).await;
+        res.headers_mut().insert(REQUEST_ID, value);
+        res
+    }
+
+    fn is_sane_id(id: &str) -> bool {
+        (1..=64).contains(&id.len())
+            && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    }
+
     /// Layer for the composed axum router; `Router::layer` runs after routing, so
     /// `MatchedPath` is already in the request extensions.
     pub fn http_layer() -> TraceLayer<HttpMakeClassifier, ServerSpan, ServerSpan, ServerOutcome> {
@@ -238,12 +269,9 @@ impl HttpTracing {
 
     /// Built after `Telemetry::init`, so it binds to the real meter provider (or the no-op one).
     fn histogram(name: &'static str) -> Histogram<f64> {
-        global::meter("common")
+        global::meter(env!("CARGO_PKG_NAME"))
             .f64_histogram(name)
             .with_unit("s")
             .build()
     }
 }
-
-#[cfg(test)]
-mod tests;

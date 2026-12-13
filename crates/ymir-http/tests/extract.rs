@@ -23,7 +23,7 @@ use axum::http::{Request, StatusCode};
 use axum::routing::get;
 use tower::ServiceExt;
 
-use super::PathId;
+use ymir_http::extract::PathId;
 
 /// A DID with a percent-encoded port survives the round trip unchanged.
 #[test]

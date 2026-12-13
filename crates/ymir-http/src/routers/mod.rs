@@ -15,16 +15,13 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Fallback handler for unknown routes, answering 404 in the common error format.
-//!
-//! The boot sets it as the fallback of the composed router; modules do not mount it.
+//! The routers the boot mounts on every server: health probes, the OpenAPI document and the 404
+//! fallback.
 
-use axum::response::IntoResponse;
-use ymir_core::errors::Errors;
+mod health;
+mod not_found;
+mod openapi;
 
-/// Logs the unknown route and answers 404.
-pub async fn global_handler_404(uri: axum::http::Uri) -> impl IntoResponse {
-    tracing::info!("404 Not Found: {}", uri);
-    Errors::missing_resource(uri.to_string(), "Route not found or Method not allowed")
-        .into_response()
-}
+pub use health::HealthRouter;
+pub use not_found::not_found;
+pub use openapi::OpenapiRouter;

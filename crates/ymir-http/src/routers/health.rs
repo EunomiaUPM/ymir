@@ -20,36 +20,31 @@ use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{Value, json};
 
-use crate::routes::health;
-use ymir_core::utils::http_client;
+use ymir_core::client::http_client;
 
-/// HTTP API Gateway Router governing infrastructure diagnostic probes.
-///
-/// Provisions standard stateless endpoints utilized by network proxies, load balancers,
-/// and container orchestrators (such as Kubernetes pods) to evaluate host operational availability.
+/// Health probes for load balancers and orchestrators, plus the state of the outbound circuits.
 pub struct HealthRouter;
 
 impl HealthRouter {
-    /// Instantiates a new stateless network health diagnostic boundary layer.
+    const HEALTH: &str = "/health";
+    const HEALTHZ: &str = "/healthz";
+    const LIVENESS: &str = "/liveness";
+    const READINESS: &str = "/readiness";
+    const CIRCUITS: &str = "/health/circuits";
+
     pub fn new() -> Self {
         Self {}
     }
 
-    /// Composes and registers standard diagnostic routes into a unified sub-routing architecture branch.
-    ///
-    /// # Exposed Map
-    /// * `GET /health`     - Standard environment availability check.
-    /// * `GET /healthz`    - Legacy and cloud-native container diagnostic check.
-    /// * `GET /liveness`   - Kubernetes liveness probe context (asserts container process is active).
-    /// * `GET /readiness`  - Kubernetes readiness probe context (asserts network instance is ready to ingest active traffic).
-    /// * `GET /health/circuits` - Outbound hosts whose circuit breaker is open or probing.
+    /// `GET /health`, `/healthz`, `/liveness` and `/readiness` answer `OK`; `GET /health/circuits`
+    /// lists the outbound hosts whose circuit breaker is open or probing.
     pub fn router(self) -> Router {
         Router::new()
-            .route(health::HEALTH, get(Self::get_ok))
-            .route(health::HEALTHZ, get(Self::get_ok))
-            .route(health::LIVENESS, get(Self::get_ok))
-            .route(health::READINESS, get(Self::get_ok))
-            .route(health::CIRCUITS, get(Self::get_circuits))
+            .route(Self::HEALTH, get(Self::get_ok))
+            .route(Self::HEALTHZ, get(Self::get_ok))
+            .route(Self::LIVENESS, get(Self::get_ok))
+            .route(Self::READINESS, get(Self::get_ok))
+            .route(Self::CIRCUITS, get(Self::get_circuits))
     }
 
     /// Always 200: a failing peer must not take this instance out of rotation.
@@ -67,7 +62,6 @@ impl HealthRouter {
         Json(json!({ "status": status, "circuits": degraded }))
     }
 
-    /// Stateless Axum endpoint handler returning an immutable string indicator to validate thread execution.
     async fn get_ok() -> impl IntoResponse {
         "OK".into_response()
     }

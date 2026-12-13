@@ -29,7 +29,7 @@ use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider};
 use tower::ServiceExt;
 use tracing_subscriber::layer::SubscriberExt;
 
-use crate::http_tracing::HttpTracing;
+use ymir_http::telemetry::HttpTracing;
 
 const TRACE_ID: &str = "4bf92f3577b34da6a3ce929d0e0e4736";
 const PARENT_ID: &str = "00f067aa0ba902b7";

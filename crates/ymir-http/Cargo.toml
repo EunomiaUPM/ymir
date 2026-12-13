@@ -11,7 +11,7 @@ grpc = ["dep:tonic", "dep:prost-types", "dep:ymir-data"]
 
 [dependencies]
 ymir-core = { workspace = true, features = ["axum", "client"] }
-ymir-data = { workspace = true, optional = true }
+ymir-data = { workspace = true, optional = true, features = ["api"] }
 axum = { workspace = true }
 tokio = { workspace = true }
 urn = { workspace = true }

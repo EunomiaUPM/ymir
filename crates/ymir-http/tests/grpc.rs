@@ -15,6 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#![cfg(feature = "grpc")]
+
 //! The gRPC adapter layer: proto field parsing, JSON to `prost_types::Struct`, page params and
 //! the error to `Status` mapping.
 
@@ -26,11 +28,11 @@ use tonic::Code;
 use ymir_core::errors::{BadFormat, Errors};
 
 use ymir_core::errors::ResourceError;
-use crate::grpc::{
+use ymir_http::grpc::{
     IntoStatus, InvalidField, JsonStruct, JsonStructExt, JsonValueExt, ListParams, PageMeta,
     PageParams, ProtoEnum, ProtoField, ProtoFieldList,
 };
-use ymir_data::paginated_spec::{DEFAULT_PAGE_LIMIT, Paginated, Sort};
+use ymir_data::paginated_spec::{Cursor, DEFAULT_PAGE_LIMIT, Paginated, Sort};
 
 #[derive(Debug, PartialEq)]
 enum Colour {
@@ -251,9 +253,10 @@ fn zero_limit_and_empty_strings_mean_defaults() {
 /// Explicit limit, cursor and sort are passed through.
 #[test]
 fn explicit_values_are_passed_through() {
-    let (page, sort) = PageParams::from_proto(5, "abc", "updated_at_asc").unwrap();
+    let cursor = Cursor::encode(&Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap(), "id-1");
+    let (page, sort) = PageParams::from_proto(5, &cursor, "updated_at_asc").unwrap();
     assert_eq!(page.limit, 5);
-    assert_eq!(page.cursor.as_deref(), Some("abc"));
+    assert_eq!(page.cursor.as_deref(), Some(cursor.as_str()));
     assert_eq!(sort, Sort::UpdatedAtAsc);
 }
 
@@ -290,10 +293,11 @@ fn page_meta_maps_missing_cursor_and_total_to_proto_defaults() {
 /// ListParams pairs the filter with the parsed page and sort.
 #[test]
 fn list_params_pairs_filter_with_page_and_sort() {
-    let params = ListParams::new("filter", 7, "c", "created_at_asc").unwrap();
+    let cursor = Cursor::encode(&Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap(), "id-1");
+    let params = ListParams::new("filter", 7, &cursor, "created_at_asc").unwrap();
     assert_eq!(params.filter, "filter");
     assert_eq!(params.page.limit, 7);
-    assert_eq!(params.page.cursor.as_deref(), Some("c"));
+    assert_eq!(params.page.cursor.as_deref(), Some(cursor.as_str()));
     assert_eq!(params.sort, Sort::CreatedAtAsc);
 
     let err = ListParams::new((), 0, "", "bogus").unwrap_err();

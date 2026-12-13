@@ -24,7 +24,7 @@ use serde::Serialize;
 use serde_json::Value as JsonValue;
 use tonic::Status;
 
-use crate::grpc::field::InvalidField;
+use super::InvalidField;
 
 /// Conversions between typed Rust values and `google.protobuf.Struct`.
 pub struct JsonStruct;

@@ -15,18 +15,12 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod health_router;
-mod openapi_router;
-mod path_id;
-pub mod routes;
+//! HTTP plumbing shared by the ymir servers: the routers the boot mounts, request extractors,
+//! telemetry and, with `grpc`, the gRPC adapter helpers.
 
 pub mod extract;
 #[cfg(feature = "grpc")]
 pub mod grpc;
-pub mod http_global_404;
-pub mod http_tracing;
+pub mod routers;
+pub mod routes;
 pub mod telemetry;
-
-pub use health_router::HealthRouter;
-pub use openapi_router::OpenapiRouter;
-pub use path_id::PathId;

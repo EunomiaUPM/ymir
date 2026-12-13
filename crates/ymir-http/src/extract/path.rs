@@ -15,18 +15,23 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Ids (DIDs) in route paths, encoded as base64url without padding (RFC 4648 §5).
+//! Path parameters: URNs, and ids (DIDs) encoded as base64url without padding (RFC 4648 §5).
 //!
 //! A `did:web` with a port carries it percent-encoded (`did:web:host%3A3000`), and every
 //! percent-decoding on the way (axum, a proxy, a gateway) turns it into `host:3000`, a different
 //! DID. Base64url uses only `A-Z a-z 0-9 - _`, which no decoding changes. Browsers encode with
 //! `encodePathId` from `@eunomia/ui`.
 
+use std::str::FromStr;
+
 use axum::extract::{FromRequestParts, Path};
 use axum::http::request::Parts;
+use urn::Urn;
 
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::utils::{decode_url_safe_no_pad, encode_url_safe_no_pad};
+
+use super::Extract;
 
 /// The id behind the single path parameter of a route, already decoded.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -72,5 +77,9 @@ impl<S: Send + Sync> FromRequestParts<S> for PathId {
     }
 }
 
-#[cfg(test)]
-mod tests;
+impl Extract {
+    /// A path segment parsed as a URN.
+    pub fn path_urn(segment: &str) -> Outcome<Urn> {
+        Urn::from_str(segment).map_err(|e| Errors::parse(format!("Invalid Urn: {}", e)))
+    }
+}
