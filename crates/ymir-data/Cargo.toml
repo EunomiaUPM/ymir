@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [features]
-default = ["sea-orm", "api", "json-schema"]
+default = []
 # Tables, migrations and repositories on sea-orm (Postgres, SQLite).
 sea-orm = [
     "dep:sea-orm",

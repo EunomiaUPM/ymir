@@ -15,6 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#![cfg(feature = "json-schema")]
+
 //! Schema inference from samples, meta-schema checks and sample validation.
 
 use serde_json::json;

@@ -15,6 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#![cfg(feature = "api")]
+
 //! QuerySpec deserialization and the DateRange invariant, with a sample filter.
 
 use chrono::{Duration, Utc};

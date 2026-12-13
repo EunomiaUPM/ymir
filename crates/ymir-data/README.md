@@ -11,13 +11,14 @@ and JSON Schema helpers.
 
 | Feature | Enables | Default |
 |---|---|---|
-| `sea-orm` | The tables on the entities, the migrations, `repo::sea_orm` and, with `api`, `SelectCursorExt` | yes |
-| `api` | The list contract of the HTTP endpoints: `paginated_spec`, `query` and `BatchRequests` | yes |
-| `json-schema` | `json_schema` | yes |
+| `sea-orm` | The tables on the entities, the migrations, `repo::sea_orm` and, with `api`, `SelectCursorExt` | no |
+| `api` | The list contract of the HTTP endpoints: `paginated_spec`, `query` and `BatchRequests` | no |
+| `json-schema` | `json_schema` | no |
 | `mock` | mockall doubles of the repository traits | no |
 
-Without `sea-orm` the entities are plain serde types and the crate does not pull sea-orm. Without
-`api` only the entities, the repositories and the listings remain.
+No feature is on by default: each consumer asks for what it uses. Without `sea-orm` the entities
+are plain serde types and the crate does not pull sea-orm; without `api` only the entities, the
+repositories and the listings remain.
 
 ## Contents
 

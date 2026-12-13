@@ -15,6 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#![cfg(feature = "api")]
+
 //! Page limits, cursor encoding and the Paginated window, without a database.
 
 use chrono::Utc;
