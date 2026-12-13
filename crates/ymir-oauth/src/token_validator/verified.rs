@@ -15,6 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+use std::time::{Duration, Instant};
+
 use async_trait::async_trait;
 use serde::Deserialize;
 use serde_json::Value;
@@ -24,11 +26,21 @@ use super::OauthTokenValidatorTrait;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::client::ClientExt;
 use ymir_crypto::keys::{Alg, PublicKey};
-use ymir_core::types::oauth::UserInfo;
-use ymir_core::utils::{decode_url_safe_no_pad, http_client};
+use ymir_core::types::access::UserInfo;
+use ymir_core::utils::decode_url_safe_no_pad;
+use ymir_core::client::http_client;
 
 /// Seconds of clock skew tolerated on `exp` and `nbf`.
 const LEEWAY_SECS: i64 = 30;
+
+/// The keys are fetched again at most this often, however many unknown `kid`s arrive.
+const MIN_REFRESH: Duration = Duration::from_secs(60);
+
+/// The realm's keys in memory and when they were fetched.
+struct Keys {
+    jwks: Vec<Value>,
+    fetched: Instant,
+}
 
 /// Header of an identity provider's JWT. Unlike [`Jwt`](ymir_crypto::jwt::Jwt), whose `kid` is
 /// a DID URL, here the `kid` is whatever the provider names its keys with.
@@ -45,13 +57,13 @@ struct TokenHeader {
 ///
 /// The keys come from the realm's OpenID configuration (`{issuer}/.well-known/openid-configuration`
 /// → `jwks_uri`) on first use; they are kept in memory and fetched again when a token is signed
-/// with a key they do not hold (the realm rotated them). RSA (RS*/PS*) and Ed25519 keys only:
+/// with a key they do not hold (the realm rotated them), at most once a minute. RSA (RS*/PS*) and Ed25519 keys only:
 /// [`PublicKey`] has no ECDSA, and Keycloak signs with RS256 by default.
 pub struct VerifiedTokenValidator {
     user_header: String,
     issuer: String,
     audience: Option<String>,
-    keys: RwLock<Option<Vec<Value>>>,
+    keys: RwLock<Option<Keys>>,
 }
 
 impl VerifiedTokenValidator {
@@ -65,12 +77,26 @@ impl VerifiedTokenValidator {
         }
     }
 
-    /// The realm's signing keys (JWKs): the ones in memory, or fetched again when `refresh`.
-    async fn keys(&self, refresh: bool) -> Outcome<Vec<Value>> {
-        if !refresh {
-            if let Some(keys) = self.keys.read().await.as_ref() {
-                return Ok(keys.clone());
-            }
+    /// The keys in memory, fetched on first use.
+    async fn cached(&self) -> Outcome<Vec<Value>> {
+        if let Some(keys) = self.keys.read().await.as_ref() {
+            return Ok(keys.jwks.clone());
+        }
+        self.refresh().await?;
+        self.keys
+            .read()
+            .await
+            .as_ref()
+            .map(|keys| keys.jwks.clone())
+            .ok_or_else(|| Errors::unauthorized("no signing keys"))
+    }
+
+    /// Fetches the keys again unless the last fetch is less than [`MIN_REFRESH`] old; whether
+    /// it did.
+    async fn refresh(&self) -> Outcome<bool> {
+        let mut slot = self.keys.write().await;
+        if slot.as_ref().is_some_and(|keys| keys.fetched.elapsed() < MIN_REFRESH) {
+            return Ok(false);
         }
         let discovery_url = format!(
             "{}/.well-known/openid-configuration",
@@ -84,17 +110,17 @@ impl VerifiedTokenValidator {
                 Errors::format(BadFormat::Received, "OpenID configuration without jwks_uri")
             })?;
         let jwks: Value = http_client().get_json(jwks_uri, None).await?;
-        let keys = jwks
+        let jwks = jwks
             .get("keys")
             .and_then(Value::as_array)
             .cloned()
             .ok_or_else(|| Errors::format(BadFormat::Received, "JWKS without keys"))?;
-        *self.keys.write().await = Some(keys.clone());
-        Ok(keys)
+        *slot = Some(Keys { jwks, fetched: Instant::now() });
+        Ok(true)
     }
 
     /// The signing key `kid` names (the only signing key when the token names none), fetching
-    /// the keys again once if it is not among them.
+    /// the keys again if it is not among them and they are old enough.
     async fn public_key(&self, kid: Option<&str>) -> Outcome<PublicKey> {
         let pick = |keys: &[Value]| -> Option<Value> {
             let mut signing = keys
@@ -107,10 +133,11 @@ impl VerifiedTokenValidator {
                 None => signing.next().cloned(),
             }
         };
-        let jwk = match pick(&self.keys(false).await?) {
+        let unknown = || Errors::unauthorized("token signed with an unknown key");
+        let jwk = match pick(&self.cached().await?) {
             Some(jwk) => jwk,
-            None => pick(&self.keys(true).await?)
-                .ok_or_else(|| Errors::unauthorized("token signed with an unknown key"))?,
+            None if self.refresh().await? => pick(&self.cached().await?).ok_or_else(unknown)?,
+            None => return Err(unknown()),
         };
         PublicKey::parse_from_jwk(&jwk)
             .map_err(|e| Errors::unauthorized("unusable signing key").with_source(e))

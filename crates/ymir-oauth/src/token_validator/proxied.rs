@@ -19,8 +19,7 @@ use async_trait::async_trait;
 
 use super::OauthTokenValidatorTrait;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_core::types::http::USER_TOKEN_HEADER;
-use ymir_core::types::oauth::UserInfo;
+use ymir_core::types::access::UserInfo;
 
 /// Reads the user from a JWT that an authenticating proxy (oauth2-proxy in front of Keycloak)
 /// already verified and forwarded.
@@ -39,13 +38,6 @@ impl ProxiedTokenValidator {
         Self {
             user_header: user_header.to_ascii_lowercase(),
         }
-    }
-}
-
-impl Default for ProxiedTokenValidator {
-    /// Reads the user's token from [`USER_TOKEN_HEADER`].
-    fn default() -> Self {
-        Self::new(USER_TOKEN_HEADER)
     }
 }
 

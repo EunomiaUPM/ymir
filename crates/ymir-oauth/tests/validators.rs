@@ -21,11 +21,12 @@
 use serde_json::Map;
 use ymir_core::errors::Errors;
 
-use crate::token_validator::{FixedUserValidator, OauthTokenValidatorTrait, ProxiedTokenValidator};
-use ymir_core::types::oauth::{RolePath, RoleTrait, UserInfo, UserTrait};
-// use ymir_config::OauthConfig;
+use ymir_oauth::OauthConfigValidator;
+use ymir_oauth::token_validator::{
+    FixedUserValidator, OauthTokenValidatorTrait, ProxiedTokenValidator,
+};
+use ymir_core::types::access::{RolePath, RoleTrait, USER_TOKEN_HEADER, UserInfo, UserTrait};
 use ymir_config::types::OauthConfig;
-use crate::OauthConfigValidator;
 
 /// Unsigned JWT as oauth2-proxy would forward it from Keycloak: `sub` 0b6f-uuid, email
 /// ana@upm.es, preferred_username ana, role [/admin/upm/dit, /admin/upm/dit/gsi].
@@ -76,25 +77,11 @@ fn ensure_reaches_hides_unreachable_records_as_not_found() {
     assert!(matches!(err, Errors::MissingResourceError { .. }), "{err:?}");
 }
 
-// /// Identities are managed only below the caller's role; the root manages any of them.
-// #[test]
-// fn manages_only_roles_below_and_root_manages_all() {
-//     let ana = user("ana", "/admin/upm/dit");
-//     assert!(ana.manages(&role("/admin/upm/dit/gsi")));
-//     assert!(!ana.manages(&role("/admin/upm/dit")));
-//     assert!(!ana.manages(&role("/admin/upm")));
-//     assert!(ana.require_manages(&role("/admin/upm/dit")).is_err());
-
-//     let root = UserInfo::system();
-//     assert!(root.manages(&RolePath::root()));
-//     assert!(root.manages(&role("/admin/upm")));
-// }
-
 /// The proxied validator reads the forwarded token: subject, email, login name and the highest
 /// of its roles; without a token it is a 401.
 #[tokio::test]
 async fn proxied_validator_reads_the_forwarded_token() {
-    let user = ProxiedTokenValidator::default()
+    let user = ProxiedTokenValidator::new(USER_TOKEN_HEADER)
         .validate_token(Some(FORWARDED_JWT))
         .await
         .unwrap();
@@ -103,8 +90,8 @@ async fn proxied_validator_reads_the_forwarded_token() {
     assert_eq!(user.username(), Some("ana"));
     assert_eq!(user.role(), &role("/admin/upm/dit"));
 
-    assert!(ProxiedTokenValidator::default().validate_token(None).await.is_err());
-    assert!(ProxiedTokenValidator::default().validate_token(Some("not-a-jwt")).await.is_err());
+    assert!(ProxiedTokenValidator::new(USER_TOKEN_HEADER).validate_token(None).await.is_err());
+    assert!(ProxiedTokenValidator::new(USER_TOKEN_HEADER).validate_token(Some("not-a-jwt")).await.is_err());
 }
 
 /// The fixed validator is the configured user, token or not.
@@ -141,7 +128,7 @@ fn oauth_config_reads_each_provider() {
     let OauthConfig::Keycloak(defaults) = keycloak else {
         panic!("expected keycloak");
     };
-    assert_eq!(defaults.user_header, ymir_core::types::http::USER_TOKEN_HEADER);
+    assert_eq!(defaults.user_header, USER_TOKEN_HEADER);
     assert!(!defaults.strict);
 
     let strict: OauthConfig = serde_json::from_value(serde_json::json!({

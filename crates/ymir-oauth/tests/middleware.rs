@@ -31,11 +31,11 @@ use serde_json::Map;
 use tower::ServiceExt;
 use ymir_core::errors::{Errors, Outcome};
 
-use crate::OauthHttpMiddleware;
-use ymir_core::types::http::USER_TOKEN_HEADER;
+use ymir_oauth::OauthHttpMiddleware;
+use ymir_core::types::access::USER_TOKEN_HEADER;
 
-use crate::token_validator::OauthTokenValidatorTrait;
-use ymir_core::types::oauth::{RolePath, RoleTrait, UserInfo};
+use ymir_oauth::token_validator::OauthTokenValidatorTrait;
+use ymir_core::types::access::{RolePath, RoleTrait, UserInfo};
 
 /// Accepts one root and one regular user token; anything else is unauthorized.
 struct StubValidator;
@@ -82,7 +82,8 @@ async fn json(resp: axum::response::Response) -> serde_json::Value {
     serde_json::from_slice(&bytes).unwrap()
 }
 
-/// The bearer is trimmed; a missing, non-bearer or blank header is rejected.
+/// The bearer is trimmed, its scheme in any case; a missing, non-bearer or blank header is
+/// rejected.
 #[tokio::test]
 async fn bearer_is_trimmed_and_non_bearer_rejected() {
     let mut headers = HeaderMap::new();
@@ -114,6 +115,10 @@ async fn bearer_is_trimmed_and_non_bearer_rejected() {
         HeaderValue::from_static("Basic dXNlcjpwYXNz"),
     );
     assert!(OauthHttpMiddleware::bearer(&basic_headers).is_err());
+
+    let mut lowercase = HeaderMap::new();
+    lowercase.insert(AUTHORIZATION, HeaderValue::from_static("bearer secret_jwt_token"));
+    assert_eq!(OauthHttpMiddleware::bearer(&lowercase).unwrap(), "secret_jwt_token");
 
     let mut blank_bearer = HeaderMap::new();
     blank_bearer.insert(AUTHORIZATION, HeaderValue::from_static("Bearer   "));
@@ -171,86 +176,42 @@ async fn user_without_middleware_is_unauthorized() {
     assert_eq!(resp.status(), StatusCode::UNAUTHORIZED);
 }
 
-/// Tokens are also read from `token` and `access_token` query params, and permissive mode
-/// lets anonymous requests through.
+/// A token in the query string is not read; the security headers go on the response.
 #[tokio::test]
-async fn query_tokens_and_permissive_mode_are_accepted() {
-    let validator: Arc<dyn OauthTokenValidatorTrait> = Arc::new(StubValidator);
-
-    let req_query = Request::builder()
-        .uri("/data?token=valid_user_token")
+async fn query_tokens_are_ignored() {
+    let req = Request::builder()
+        .uri("/protected?token=valid_user_token")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(
-        OauthHttpMiddleware::extract_token(&req_query),
-        Some("valid_user_token".to_string())
-    );
+    assert_eq!(app().oneshot(req).await.unwrap().status(), StatusCode::UNAUTHORIZED);
 
-    let req_access_token = Request::builder()
-        .uri("/data?access_token=my_custom_token")
+    let req = Request::builder()
+        .uri("/protected")
+        .header(AUTHORIZATION, "Bearer valid_user_token")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(
-        OauthHttpMiddleware::extract_token(&req_access_token),
-        Some("my_custom_token".to_string())
-    );
-
-    let permissive = OauthHttpMiddleware::permissive(Some(validator.clone()));
-    let app_permissive = Router::new()
-        .route(
-            "/check",
-            get(|req: Request| async move {
-                let has_user = req.extensions().get::<UserInfo>().is_some();
-                Json(serde_json::json!({ "authenticated": has_user }))
-            }),
-        )
-        .layer(middleware::from_fn(move |req, next| {
-            let mw = permissive.clone();
-            async move { mw.handle(req, next).await }
-        }));
-
-    let req_anon = Request::builder()
-        .uri("/check")
-        .body(Body::empty())
-        .unwrap();
-    let resp_anon = app_permissive.clone().oneshot(req_anon).await.unwrap();
-    assert_eq!(resp_anon.status(), StatusCode::OK);
-    assert_eq!(
-        resp_anon.headers().get("x-content-type-options").unwrap(),
-        "nosniff"
-    );
-    assert_eq!(json(resp_anon).await["authenticated"], false);
-
-    let req_auth = Request::builder()
-        .uri("/check?token=valid_root_token")
-        .body(Body::empty())
-        .unwrap();
-    let resp_auth = app_permissive.oneshot(req_auth).await.unwrap();
-    assert_eq!(resp_auth.status(), StatusCode::OK);
-    assert_eq!(json(resp_auth).await["authenticated"], true);
+    let resp = app().oneshot(req).await.unwrap();
+    assert_eq!(resp.headers().get("x-content-type-options").unwrap(), "nosniff");
+    assert!(resp.headers().get("x-xss-protection").is_none());
 }
 
 /// The user's token forwarded by the proxy wins over `Authorization`, which stays for the
-/// protocols; without it, the bearer of `Authorization` is used as before.
-#[test]
-fn user_token_header_wins_over_authorization() {
+/// protocols; a blank one is ignored.
+#[tokio::test]
+async fn user_token_header_wins_over_authorization() {
     let both = Request::builder()
-        .header(USER_TOKEN_HEADER, " user_jwt ")
-        .header(AUTHORIZATION, "Bearer peer_gnap_token")
+        .uri("/protected")
+        .header(USER_TOKEN_HEADER, " valid_user_token ")
+        .header(AUTHORIZATION, "Bearer valid_root_token")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(OauthHttpMiddleware::extract_token(&both).as_deref(), Some("user_jwt"));
-
-    let only_bearer = Request::builder()
-        .header(AUTHORIZATION, "Bearer user_jwt")
-        .body(Body::empty())
-        .unwrap();
-    assert_eq!(OauthHttpMiddleware::extract_token(&only_bearer).as_deref(), Some("user_jwt"));
+    assert_eq!(json(app().oneshot(both).await.unwrap()).await["user_id"], "ana");
 
     let blank = Request::builder()
+        .uri("/protected")
         .header(USER_TOKEN_HEADER, "  ")
-        .header(AUTHORIZATION, "Bearer user_jwt")
+        .header(AUTHORIZATION, "Bearer valid_root_token")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(OauthHttpMiddleware::extract_token(&blank).as_deref(), Some("user_jwt"));
+    assert_eq!(json(app().oneshot(blank).await.unwrap()).await["user_id"], "root");
 }

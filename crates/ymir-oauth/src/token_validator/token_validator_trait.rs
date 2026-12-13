@@ -18,8 +18,7 @@
 use async_trait::async_trait;
 
 use ymir_core::errors::Outcome;
-use ymir_core::types::http::USER_TOKEN_HEADER;
-use ymir_core::types::oauth::UserInfo;
+use ymir_core::types::access::{USER_TOKEN_HEADER, UserInfo};
 
 /// Port each identity provider implements: who is behind a request's bearer token.
 #[cfg_attr(feature = "mock", mockall::automock)]

@@ -19,7 +19,7 @@ use async_trait::async_trait;
 
 use super::OauthTokenValidatorTrait;
 use ymir_core::errors::Outcome;
-use ymir_core::types::oauth::UserInfo;
+use ymir_core::types::access::UserInfo;
 
 /// Authenticates every request as the same user, token or not. For local development only.
 pub struct FixedUserValidator {

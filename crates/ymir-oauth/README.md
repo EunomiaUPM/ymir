@@ -1,0 +1,40 @@
+# ymir-oauth
+
+Who the caller is and what it may touch: the token validators, the HTTP middleware that puts the
+caller's `UserInfo` in the request, record ownership over the role tree and, with `grpc`, the same
+for gRPC calls. The `built_in` provider (an OAuth server of our own) is not operational.
+
+**Depends on:** ymir-core, ymir-crypto, ymir-data (`sea-orm`), ymir-config · **Used by:**
+ymir-module-loader, -events, -keystore; heimdall, ds-agent
+
+## Features
+
+| Feature | Enables | Default |
+|---|---|---|
+| `grpc` | `GrpcAuth`: the caller from tonic metadata | no |
+| `mock` | `MockOauthTokenValidatorTrait` (mockall), for other crates' tests | no |
+
+## Contents
+
+| Module | What it holds |
+|---|---|
+| `token_validator` | `OauthTokenValidatorTrait` and its providers: `FixedUserValidator` (`static`), `ProxiedTokenValidator` (`keycloak`, decodes what oauth2-proxy verified), `VerifiedTokenValidator` (`keycloak` with `strict`: signature against the realm's JWKS, issuer, expiry, audience) |
+| `config_validator` | `OauthConfigValidator`: the validator an `oauth` config block describes |
+| `middleware` | `OauthHttpMiddleware::run` (route layer) and `bearer` |
+| `ownership` | `Owner`, `OwnerScope` (a query's `WHERE` over the owner columns), `OwnershipTrait`, `acting_as`, `impl_owned!` |
+| `grpc` | `GrpcAuth` |
+
+**Entry points:** the boot builds the validator once with `config.oauth().validator(is_prod)` and
+keeps it in the root context. Routers add
+`route_layer(from_fn_with_state(validator, OauthHttpMiddleware::run))` and handlers take
+`user: UserInfo`; services pass `OwnerScope::seeing(&user)` or `OwnerScope::acting(&user)` to the
+repositories.
+
+The token comes from the validator's user header (where the proxy forwards it), else from the
+`Authorization` bearer (scheme in any case); never from the query string. `static` in production
+only warns: every request would be its fixed user. The realm's keys stay in memory and are fetched
+again at most once a minute.
+
+## Tests
+
+`cargo test -p ymir-oauth --all-features` — no services needed.

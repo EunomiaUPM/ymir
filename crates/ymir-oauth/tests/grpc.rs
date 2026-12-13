@@ -15,6 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#![cfg(feature = "grpc")]
+
 //! GrpcAuth: bearer extraction and the UserInfo read from metadata, with a stub validator.
 
 use std::sync::Arc;
@@ -24,9 +26,9 @@ use tonic::metadata::MetadataMap;
 use tonic::Code;
 use ymir_core::errors::{Errors, Outcome};
 
-use crate::grpc::GrpcAuth;
-use crate::token_validator::OauthTokenValidatorTrait;
-use ymir_core::types::oauth::{RolePath, RoleTrait, UserInfo};
+use ymir_oauth::GrpcAuth;
+use ymir_oauth::token_validator::OauthTokenValidatorTrait;
+use ymir_core::types::access::{RolePath, RoleTrait, UserInfo};
 
 /// Accepts a root and a regular user token; anything else is unauthorized.
 struct StubValidator;

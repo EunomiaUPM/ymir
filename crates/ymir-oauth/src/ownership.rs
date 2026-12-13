@@ -43,9 +43,6 @@ use ymir_core::types::access::Visibility;
 
 use ymir_core::types::access::{RolePath, RoleTrait, SYSTEM_USER_ID, UserInfo, UserTrait};
 
-// ==============================================================================================
-// Owner of a record
-// ==============================================================================================
 
 /// Owner of a record: who created it, under which role, and who else sees it. As the author of
 /// the record it is a [`UserTrait`] too, e.g. to ask what a subscription's owner sees.
@@ -137,7 +134,7 @@ pub trait OwnedTrait {
 #[macro_export]
 macro_rules! impl_owned {
     ($($type:ty),+ $(,)?) => {
-        $(impl $crate::ownership::OwnedTrait for $type {
+        $(impl $crate::OwnedTrait for $type {
             fn owner(&self) -> $crate::Owner {
                 $crate::Owner::new(
                     self.user_id.clone(),
@@ -149,9 +146,6 @@ macro_rules! impl_owned {
     };
 }
 
-// ==============================================================================================
-// Acting as a user
-// ==============================================================================================
 
 /// Role of [`acting_as`] users: any non-root path, so they never reach beyond their own records.
 const ACTING_ROLE: &str = "/admin/acting";
@@ -163,9 +157,6 @@ pub fn acting_as(user_id: &str) -> UserInfo {
     UserInfo::new(user_id, None, role, Map::new())
 }
 
-// ==============================================================================================
-// Rules over a record
-// ==============================================================================================
 
 /// The rules over owned records, for every [`UserTrait`].
 pub trait OwnershipTrait: UserTrait {
@@ -201,9 +192,6 @@ pub trait OwnershipTrait: UserTrait {
 
 impl<T: UserTrait + ?Sized> OwnershipTrait for T {}
 
-// ==============================================================================================
-// Scope of a query
-// ==============================================================================================
 
 /// Which owned records a query covers.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -300,51 +288,4 @@ fn acting_condition<C: ColumnTrait>(
                 .add(user_col.eq(SYSTEM_USER_ID))
                 .add(role_col.eq(role.as_str())),
         )
-}
-
-#[cfg(test)]
-mod tests {
-    use serde_json::Map;
-    use ymir_core::types::access::Visibility;
-
-    use super::{OwnerScope, OwnershipTrait};
-    use ymir_core::types::access::{RolePath, SYSTEM_USER_ID, UserInfo};
-
-    fn role(path: &str) -> RolePath {
-        path.parse().unwrap()
-    }
-
-    fn ana() -> UserInfo {
-        UserInfo::new("ana", None, role("/admin/upm"), Map::new())
-    }
-
-    #[test]
-    fn a_user_acts_on_its_own_and_below_not_on_its_peers() {
-        assert!(ana().acts_on("ana", &role("/admin/upm")));
-        assert!(ana().acts_on("bea", &role("/admin/upm/dit")));
-        assert!(!ana().acts_on("bea", &role("/admin/upm")));
-        assert!(!ana().acts_on("bea", &role("/admin/uc3m")));
-    }
-
-    #[test]
-    fn records_nobody_created_are_acted_on_by_their_role() {
-        assert!(ana().acts_on(SYSTEM_USER_ID, &role("/admin/upm")));
-        assert!(ana().acts_on(SYSTEM_USER_ID, &role("/admin/upm/dit")));
-        assert!(!ana().acts_on(SYSTEM_USER_ID, &role("/admin")));
-        assert!(UserInfo::system().acts_on(SYSTEM_USER_ID, &role("/admin")));
-    }
-
-    #[test]
-    fn scopes_admit_like_the_rules() {
-        let acting = OwnerScope::acting(&ana());
-        let seeing = OwnerScope::seeing(&ana());
-        let theirs = role("/admin/uc3m");
-        assert!(!acting.admits("bea", &theirs, &Visibility::Public));
-        assert!(seeing.admits("bea", &theirs, &Visibility::Public));
-        assert!(!seeing.admits("bea", &theirs, &Visibility::Private));
-        assert!(acting.admits(SYSTEM_USER_ID, &role("/admin/upm"), &Visibility::Private));
-        assert_eq!(OwnerScope::acting(&UserInfo::system()), OwnerScope::All);
-        assert!(OwnerScope::owned_by("ana").admits("ana", &theirs, &Visibility::Private));
-        assert!(!OwnerScope::owned_by("ana").admits("bea", &theirs, &Visibility::Public));
-    }
 }

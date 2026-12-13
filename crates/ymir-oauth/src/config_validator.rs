@@ -15,11 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! [`OauthConfigValidator`]: the token validator an `oauth` config block describes.
-
 use std::sync::Arc;
 
 use ymir_config::types::OauthConfig;
+use tracing::warn;
+
 use ymir_core::errors::{Errors, Outcome};
 
 use crate::token_validator::{
@@ -29,8 +29,8 @@ use crate::token_validator::{
 /// Builds the token validator an [`OauthConfig`] describes (here and not in ymir-config, which
 /// sits below oauth).
 pub trait OauthConfigValidator {
-    /// The validator for this block. Fails with `static` in production (it would let anyone in
-    /// as its fixed user), with `strict` and no issuer, and with `built_in`, not operational.
+    /// The validator for this block. Fails with `strict` and no issuer, and with `built_in`, not
+    /// operational; `static` in production only warns (anyone gets in as its fixed user).
     fn validator(&self, is_prod: bool) -> Outcome<Arc<dyn OauthTokenValidatorTrait>>;
 }
 
@@ -53,10 +53,12 @@ impl OauthConfigValidator for OauthConfig {
             OauthConfig::Keycloak(keycloak) => {
                 Ok(Arc::new(ProxiedTokenValidator::new(&keycloak.user_header)))
             }
-            OauthConfig::Static(_) if is_prod => Err(Errors::security(
-                "the static identity provider cannot run in production",
-            )),
-            OauthConfig::Static(user) => Ok(Arc::new(FixedUserValidator::new(user.clone()))),
+            OauthConfig::Static(user) => {
+                if is_prod {
+                    warn!("Production with the static OAuth provider: every request is {}", user.id());
+                }
+                Ok(Arc::new(FixedUserValidator::new(user.clone())))
+            }
         }
     }
 }

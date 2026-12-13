@@ -15,168 +15,71 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Axum middleware that turns a request's bearer token into the caller's `UserInfo`.
-
 use std::sync::Arc;
 
 use axum::extract::{Request, State};
-use axum::http::header::{AUTHORIZATION, WWW_AUTHENTICATE};
-use axum::http::{HeaderMap, HeaderValue, StatusCode};
+use axum::http::header::AUTHORIZATION;
+use axum::http::{HeaderMap, HeaderValue};
 use axum::middleware::Next;
-use axum::response::{IntoResponse, Response};
-use serde_json::json;
+use axum::response::Response;
 use ymir_core::errors::{AppResult, Errors, Outcome};
 
 use crate::token_validator::OauthTokenValidatorTrait;
 
-// USER_TOKEN_HEADER lives in ymir-core's types::http (ymir-config needs it).
-pub use ymir_core::types::http::USER_TOKEN_HEADER;
-
-/// Authenticates the requests of a router: reads the user's token (the validator's
-/// [`user_header`], then the bearer of `Authorization`, then the `token` / `access_token` query
-/// parameter), asks the validator for the user and stores it in the request, where handlers take
-/// it as a `UserInfo` extractor.
-///
-/// [`user_header`]: OauthTokenValidatorTrait::user_header
-#[derive(Clone)]
-pub struct OauthHttpMiddleware {
-    validator: Option<Arc<dyn OauthTokenValidatorTrait>>,
-    strict: bool,
-}
+/// Authenticates the requests of a router: put [`run`](Self::run) as a route layer with the
+/// validator as state; handlers take the caller as a `UserInfo` extractor.
+pub struct OauthHttpMiddleware;
 
 impl OauthHttpMiddleware {
-    /// `strict` rejects requests without a valid token; otherwise they pass unauthenticated.
-    pub fn new(validator: Option<Arc<dyn OauthTokenValidatorTrait>>, strict: bool) -> Self {
-        Self { validator, strict }
-    }
-
-    /// Creates a strict auth middleware with a required token validator.
-    pub fn strict(validator: Arc<dyn OauthTokenValidatorTrait>) -> Self {
-        Self::new(Some(validator), true)
-    }
-
-    /// Creates a permissive auth middleware where unauthenticated requests pass through.
-    pub fn permissive(validator: Option<Arc<dyn OauthTokenValidatorTrait>>) -> Self {
-        Self::new(validator, false)
-    }
-
-    /// Axum middleware function extracting and validating token from state.
+    /// Reads the user's token (the validator's `user_header`, else the bearer of `Authorization`),
+    /// asks the validator for the user and stores it in the request; any failure is a 401.
     pub async fn run(
         State(validator): State<Arc<dyn OauthTokenValidatorTrait>>,
         mut req: Request,
         next: Next,
     ) -> AppResult<Response> {
-        let token = Self::extract_token_from(&req, validator.user_header());
+        let token = Self::token(&req, validator.user_header());
         let user = validator.validate_token(token.as_deref()).await?;
         req.extensions_mut().insert(user);
         let mut resp = next.run(req).await;
-        Self::apply_security_headers(&mut resp);
+        Self::security_headers(&mut resp);
         Ok(resp)
     }
 
-    /// Extracts the user's token: from [`USER_TOKEN_HEADER`] when a proxy forwards it, else from
-    /// the Authorization bearer or the URL query string (`token`/`access_token`).
-    pub fn extract_token(req: &Request) -> Option<String> {
-        Self::extract_token_from(req, USER_TOKEN_HEADER)
-    }
-
-    /// Like [`extract_token`](Self::extract_token), with the user's token in `user_header`.
-    pub fn extract_token_from(req: &Request, user_header: &str) -> Option<String> {
-        if let Some(token) = Self::user_token_from(req.headers(), user_header) {
-            return Some(token.to_string());
-        }
-
-        if let Ok(token) = Self::bearer(req.headers()) {
-            return Some(token.to_string());
-        }
-
-        if let Some(query) = req.uri().query() {
-            for pair in query.split('&') {
-                if let Some((k, v)) = pair.split_once('=') {
-                    if (k == "token" || k == "access_token") && !v.trim().is_empty() {
-                        return Some(v.to_string());
-                    }
-                }
-            }
-        }
-
-        None
-    }
-
-    /// The user's token forwarded by the proxy in [`USER_TOKEN_HEADER`], if any.
-    pub fn user_token(headers: &HeaderMap) -> Option<&str> {
-        Self::user_token_from(headers, USER_TOKEN_HEADER)
-    }
-
-    /// The user's token forwarded by the proxy in `user_header`, if any.
-    pub fn user_token_from<'a>(headers: &'a HeaderMap, user_header: &str) -> Option<&'a str> {
-        headers
-            .get(user_header)
-            .and_then(|v| v.to_str().ok())
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-    }
-
-    /// Extracts the Bearer token string from the HTTP Authorization header.
+    /// The bearer of `Authorization`, trimmed; the scheme in any case (RFC 9110 §11.1).
     pub fn bearer(headers: &HeaderMap) -> Outcome<&str> {
         headers
             .get(AUTHORIZATION)
             .and_then(|v| v.to_str().ok())
-            .and_then(|v| v.strip_prefix("Bearer "))
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
+            .and_then(bearer_of)
             .ok_or_else(|| Errors::unauthorized("missing or malformed Authorization header"))
     }
 
-    /// Middleware handler injecting security headers and validating identity.
-    pub async fn handle(&self, mut req: Request, next: Next) -> Response {
-        if let Some(validator) = &self.validator {
-            let token = Self::extract_token_from(&req, validator.user_header());
-            match validator.validate_token(token.as_deref()).await {
-                Ok(user) => {
-                    req.extensions_mut().insert(user);
-                }
-                Err(e) if self.strict => {
-                    return Self::unauthorized_response(&format!("invalid token: {e}"));
-                }
-                Err(_) => {}
-            }
-        }
-        let mut resp = next.run(req).await;
-        Self::apply_security_headers(&mut resp);
-        resp
+    fn token(req: &Request, user_header: &str) -> Option<String> {
+        req.headers()
+            .get(user_header)
+            .and_then(|v| v.to_str().ok())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .or_else(|| Self::bearer(req.headers()).ok())
+            .map(str::to_string)
     }
 
-    /// Applies standard protective HTTP security headers to the response.
-    pub fn apply_security_headers(resp: &mut Response) {
+    /// Until the boot sets them on every response.
+    fn security_headers(resp: &mut Response) {
         let headers = resp.headers_mut();
-        headers.insert(
-            "x-content-type-options",
-            HeaderValue::from_static("nosniff"),
-        );
+        headers.insert("x-content-type-options", HeaderValue::from_static("nosniff"));
         headers.insert("x-frame-options", HeaderValue::from_static("SAMEORIGIN"));
-        headers.insert(
-            "x-xss-protection",
-            HeaderValue::from_static("1; mode=block"),
-        );
         headers.insert(
             "referrer-policy",
             HeaderValue::from_static("strict-origin-when-cross-origin"),
         );
     }
+}
 
-    /// Builds a standardized 401 Unauthorized response with security headers.
-    pub fn unauthorized_response(msg: &str) -> Response {
-        let body = axum::Json(json!({
-            "error": "unauthorized",
-            "error_description": msg
-        }));
-        let mut resp = (StatusCode::UNAUTHORIZED, body).into_response();
-        resp.headers_mut().insert(
-            WWW_AUTHENTICATE,
-            HeaderValue::from_static("Bearer realm=\"ds-gateway\", error=\"invalid_token\""),
-        );
-        Self::apply_security_headers(&mut resp);
-        resp
-    }
+/// The token of a `Bearer <token>` value: the scheme in any case, the token trimmed and not blank.
+pub(crate) fn bearer_of(value: &str) -> Option<&str> {
+    let (scheme, token) = value.split_once(' ')?;
+    let token = token.trim();
+    (scheme.eq_ignore_ascii_case("bearer") && !token.is_empty()).then_some(token)
 }

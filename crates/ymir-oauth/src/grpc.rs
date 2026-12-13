@@ -15,19 +15,18 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Bearer-token validation into the caller's `UserInfo` over tonic `MetadataMap`.
-
 use std::sync::Arc;
 
-use tonic::metadata::MetadataMap;
 use tonic::Status;
+use tonic::metadata::MetadataMap;
 
-use ymir_core::types::oauth::UserInfo;
+use ymir_core::types::access::UserInfo;
 
+use crate::middleware::bearer_of;
 use crate::token_validator::OauthTokenValidatorTrait;
-use crate::AUTHORIZATION_HEADER;
 
-/// Validates bearer tokens from metadata into the caller's `UserInfo`.
+/// Authenticates gRPC calls: the bearer of the `authorization` metadata into the caller's
+/// `UserInfo`, or `Unauthenticated`.
 #[derive(Clone)]
 pub struct GrpcAuth {
     validator: Arc<dyn OauthTokenValidatorTrait>,
@@ -38,7 +37,6 @@ impl GrpcAuth {
         Self { validator }
     }
 
-    /// Validates the bearer token carried in metadata and returns the user behind it.
     pub async fn user(&self, meta: &MetadataMap) -> Result<UserInfo, Status> {
         let token = Self::bearer(meta).ok();
         self.validator
@@ -47,13 +45,11 @@ impl GrpcAuth {
             .map_err(|e| Status::unauthenticated(e.reason().to_string()))
     }
 
-    /// Extracts the bearer token from the `authorization` metadata entry.
+    /// The bearer of the `authorization` metadata, trimmed; the scheme in any case.
     pub fn bearer(meta: &MetadataMap) -> Result<&str, Status> {
-        meta.get(AUTHORIZATION_HEADER)
+        meta.get("authorization")
             .and_then(|v| v.to_str().ok())
-            .and_then(|v| v.strip_prefix("Bearer "))
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
+            .and_then(bearer_of)
             .ok_or_else(|| Status::unauthenticated("missing or malformed Authorization metadata"))
     }
 }
