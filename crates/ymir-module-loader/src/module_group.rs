@@ -15,13 +15,12 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Modules grouped into one module.
+use axum::Router;
+use ymir_http::routes::mount;
 
+use crate::agent_module_trait::AgentModuleTrait;
 use crate::seeders::BootSeeder;
 use crate::workers::BackgroundWorker;
-use crate::service_module::ServiceModuleTrait;
-use crate::utils::mount;
-use axum::Router;
 use sea_orm_migration::MigrationTrait;
 #[cfg(feature = "grpc")]
 use tonic::service::RoutesBuilder;
@@ -31,7 +30,7 @@ use tonic::service::RoutesBuilder;
 pub struct ModuleGroup {
     name: &'static str,
     prefix: Option<String>,
-    modules: Vec<Box<dyn ServiceModuleTrait>>,
+    modules: Vec<Box<dyn AgentModuleTrait>>,
 }
 
 impl ModuleGroup {
@@ -51,13 +50,13 @@ impl ModuleGroup {
     }
 
     /// Add a module — or another group. Chainable.
-    pub fn register(mut self, module: impl ServiceModuleTrait + 'static) -> Self {
+    pub fn register(mut self, module: impl AgentModuleTrait + 'static) -> Self {
         self.modules.push(Box::new(module));
         self
     }
 }
 
-impl ServiceModuleTrait for ModuleGroup {
+impl AgentModuleTrait for ModuleGroup {
     fn name(&self) -> &'static str {
         self.name
     }

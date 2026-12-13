@@ -15,8 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Long-running background tasks supervised as one set with coordinated shutdown.
-
 use std::collections::HashMap;
 use std::time::Duration;
 

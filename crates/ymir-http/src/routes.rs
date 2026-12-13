@@ -19,7 +19,9 @@
 //! they are mounted (`ymir_verifier::routes`, `ymir_wallet_client::routes`, `OpenapiRouter::JSON`).
 //! Paths with a parameter are axum templates (`/pd/{state}`): routers use them as they are, and
 //! whoever builds a URL fills them with [`fill`], or takes the part before the parameter with
-//! [`base`].
+//! [`base`]. [`mount`] puts a router under a prefix.
+
+use axum::Router;
 
 /// `template` with its parameter (the first `{…}` segment) replaced by `value`; unchanged if it
 /// has none.
@@ -29,6 +31,15 @@ pub fn fill(template: &str, value: &str) -> String {
             format!("{}{}{}", &template[..open], value, &template[close + 1..])
         }
         _ => template.to_string(),
+    }
+}
+
+/// `sub` nested under `path`, or merged when `path` is empty (axum cannot nest at `/`).
+pub fn mount(router: Router, path: &str, sub: Router) -> Router {
+    if path.is_empty() {
+        router.merge(sub)
+    } else {
+        router.nest(path, sub)
     }
 }
 

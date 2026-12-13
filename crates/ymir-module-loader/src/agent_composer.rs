@@ -15,25 +15,24 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Root of the composition that the boot reads every plane from.
+use axum::Router;
+use ymir_http::routes::mount;
 
+use crate::agent_module_trait::AgentModuleTrait;
+use crate::module_group::ModuleGroup;
 use crate::seeders::BootSeeder;
 use crate::workers::BackgroundWorker;
-use crate::module_group::ModuleGroup;
-use crate::service_module::ServiceModuleTrait;
-use crate::utils::mount;
-use axum::Router;
 use sea_orm_migration::MigrationTrait;
 #[cfg(feature = "grpc")]
 use tonic::service::{Routes, RoutesBuilder};
 
-/// Root of the composition: a [`ModuleGroup`] of already-wired modules,
-/// exposing each composed plane.
-pub struct ServiceComposer {
+/// The whole agent: the modules an agent's `compose` returns, read by the boot as one router,
+/// one set of gRPC routes, its workers and its seeders.
+pub struct AgentComposer {
     root: ModuleGroup,
 }
 
-impl ServiceComposer {
+impl AgentComposer {
     pub fn new() -> Self {
         Self {
             root: ModuleGroup::new("root"),
@@ -42,7 +41,7 @@ impl ServiceComposer {
 
     /// Add a module — or a whole [`ModuleGroup`]. Chainable; composition
     /// order = registration order.
-    pub fn register(mut self, module: impl ServiceModuleTrait + 'static) -> Self {
+    pub fn register(mut self, module: impl AgentModuleTrait + 'static) -> Self {
         self.root = self.root.register(module);
         self
     }
@@ -85,7 +84,7 @@ impl ServiceComposer {
     }
 }
 
-impl Default for ServiceComposer {
+impl Default for AgentComposer {
     fn default() -> Self {
         Self::new()
     }

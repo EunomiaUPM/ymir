@@ -15,8 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! One-off boot tasks (seeding, provisioning, cache resets) run in registration order.
-
 #[cfg(feature = "redis")]
 use ymir_core::errors::Errors;
 use ymir_core::errors::Outcome;
@@ -89,8 +87,8 @@ impl BootSeeder for RedisCacheFlush {
     /// A cache that cannot be flushed is not fatal: log and keep booting.
     async fn seed(&self) -> Outcome<()> {
         match Self::flush(&self.url).await {
-            Ok(()) => tracing::info!("Redis cache at {} flushed", self.url),
-            Err(e) => tracing::warn!("Failed to flush Redis at {}: {}", self.url, e),
+            Ok(()) => tracing::info!("Redis cache flushed"),
+            Err(e) => tracing::warn!(error = %e, "Failed to flush the Redis cache"),
         }
         Ok(())
     }

@@ -17,6 +17,7 @@ ymir-config = { workspace = true }
 ymir-http = { workspace = true }
 ymir-oauth = { workspace = true }
 ymir-vault = { workspace = true }
+ymir-data = { workspace = true, features = ["sea-orm"] }
 sea-orm = { workspace = true }
 async-trait = { workspace = true }
 axum = { workspace = true }

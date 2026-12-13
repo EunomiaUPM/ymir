@@ -1,0 +1,36 @@
+# ymir-module-loader
+
+How an agent is put together from modules: each module brings its HTTP and gRPC surfaces,
+background workers and boot seeders; the composer joins them for the boot, and the root context
+holds what all of them share.
+
+**Depends on:** ymir-core, ymir-config, ymir-http, ymir-oauth, ymir-vault, ymir-data (`sea-orm`) ·
+**Used by:** ymir-boot, -events, -keystore; heimdall, ds-agent
+
+## Features
+
+| Feature | Enables | Default |
+|---|---|---|
+| `grpc` | The `grpc` and `grpc_descriptors` hooks and `AgentComposer::grpc_routes` | no |
+| `redis` | `RedisCacheFlush`, a seeder that empties Redis at boot | no |
+
+## Contents
+
+| Module | What it holds |
+|---|---|
+| `agent_module_trait` | `AgentModuleTrait`: one slice of an agent (OAuth, the keystore, a protocol surface); every hook defaults to nothing |
+| `module_group` | `ModuleGroup`: modules that are one module together, optionally under one HTTP prefix; groups nest |
+| `agent_composer` | `AgentComposer`: the whole agent, read by the boot as one router, gRPC routes, workers and seeders |
+| `root_context` | `RootContext`: the vault, the database pool, the token validator and the event settings, built once per process |
+| `workers` | `BackgroundWorker` and `WorkerSet`: tasks that run until cancelled, waited on together and stopped with a grace period |
+| `seeders` | `BootSeeder` and `BootPhase`: one-off boot tasks, before or after the servers listen |
+
+**Entry points:** the boot builds `RootContext::connect(config.common(), vault)`; the agent's
+`compose` returns `AgentComposer::new().register(…)` with each module, built from the root
+context; the boot then mounts `http_router()`, serves `grpc_routes()`, spawns `workers()` in a
+`WorkerSet` and runs `seeders()` by phase. Migrations are static (`XModule::migrations()`): the
+agent lists them in foreign-key order without building any module.
+
+## Tests
+
+None here; `ymir-boot`'s tests cover `WorkerSet` and the composer.

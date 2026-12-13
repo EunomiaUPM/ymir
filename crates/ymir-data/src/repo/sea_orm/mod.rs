@@ -20,6 +20,7 @@
 
 mod like;
 mod listing;
+mod pool;
 mod received;
 mod repo;
 mod sent;
@@ -30,5 +31,6 @@ pub use like::Like;
 #[cfg(feature = "api")]
 pub(crate) use listing::keyset_condition;
 pub use listing::KeysetPager;
+pub use pool::connect_pool;
 pub(crate) use repo::overwrite;
 pub use repo::SeaOrmRepo;

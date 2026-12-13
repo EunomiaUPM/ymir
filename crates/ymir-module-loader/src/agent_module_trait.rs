@@ -15,8 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! The contract every composable module implements.
-
 use axum::Router;
 use sea_orm_migration::MigrationTrait;
 #[cfg(feature = "grpc")]
@@ -25,9 +23,9 @@ use tonic::service::RoutesBuilder;
 use crate::seeders::BootSeeder;
 use crate::workers::BackgroundWorker;
 
-/// One composable slice of an agent, built with its dependencies. Every hook defaults to
-/// nothing, so a module implements only the planes it has.
-pub trait ServiceModuleTrait: Send + Sync {
+/// One slice of an agent (OAuth, the keystore, a protocol surface), built with its
+/// dependencies. Every hook defaults to nothing, so a module implements only the planes it has.
+pub trait AgentModuleTrait: Send + Sync {
     /// Stable identifier, used for logging/diagnostics.
     fn name(&self) -> &'static str;
 

@@ -21,11 +21,13 @@ use std::sync::Arc;
 
 use ymir_core::errors::Outcome;
 use ymir_vault::VaultTrait;
-use ymir_vault::global::VaultService;
 use sea_orm::DatabaseConnection;
+use ymir_data::repo::sea_orm::connect_pool;
 
-use ymir_config::traits::{ConnectionConfigTrait, EventsConfigTrait, OauthConfigTrait};
-use ymir_config::types::{CommonConfig, EventNodeIdentity, EventsConfig};
+use ymir_config::traits::{
+    ConnectionConfigTrait, DatabaseConfigTrait, EventsConfigTrait, OauthConfigTrait,
+};
+use ymir_config::types::{CommonConfig, DbSecrets, EventNodeIdentity, EventsConfig};
 use ymir_oauth::OauthConfigValidator;
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 use ymir_http::telemetry::Telemetry;
@@ -33,7 +35,7 @@ use ymir_http::telemetry::Telemetry;
 /// One vault, one DB pool, one token validator and event pipeline settings for the whole process.
 #[derive(Clone)]
 pub struct RootContext {
-    pub vault: Arc<VaultService>,
+    pub vault: Arc<dyn VaultTrait>,
     pub db: DatabaseConnection,
     pub validator: Arc<dyn OauthTokenValidatorTrait>,
     pub events_config: EventsConfig,
@@ -42,9 +44,10 @@ pub struct RootContext {
 
 impl RootContext {
     /// Opens the database through the vault, validates event config and builds the validator.
-    pub async fn connect(common: &CommonConfig, vault: Arc<VaultService>) -> Outcome<Self> {
+    pub async fn connect(common: &CommonConfig, vault: Arc<dyn VaultTrait>) -> Outcome<Self> {
         common.events().validate()?;
-        let db = vault.get_db_connection(common).await?;
+        let secrets: DbSecrets = vault.read(&vault.config().paths.db).await?;
+        let db = connect_pool(common.get_full_db_url(&secrets)).await?;
         let events_config = common.events().clone();
         let default_service = Telemetry::service_name().unwrap_or_else(|| "ymir-agent".to_string());
         let node_identity = Arc::new(EventNodeIdentity::from_config(&events_config, &default_service));
@@ -55,28 +58,5 @@ impl RootContext {
             events_config,
             node_identity,
         })
-    }
-
-    /// Overrides the logical service name when config did not pin one explicitly.
-    pub fn with_default_service(self, service: &str) -> Self {
-        self.node_identity.set_default_service(service);
-        self
-    }
-
-    /// Builds a test-only context with default event configuration.
-    pub fn for_test(
-        vault: Arc<VaultService>,
-        db: DatabaseConnection,
-        validator: Arc<dyn OauthTokenValidatorTrait>,
-    ) -> Self {
-        let events_config = EventsConfig::default();
-        let node_identity = Arc::new(EventNodeIdentity::from_config(&events_config, "test-agent"));
-        Self {
-            vault,
-            db,
-            validator,
-            events_config,
-            node_identity,
-        }
     }
 }
