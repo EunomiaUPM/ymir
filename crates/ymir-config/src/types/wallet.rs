@@ -18,7 +18,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::traits::WalletConfigTrait;
-use crate::types::CommonHostsConfig;
+use crate::types::{CommonHostsConfig, HostConfig};
 
 /// Which wallet the app talks to.
 #[derive(Serialize, Deserialize, Default, Clone, Debug)]
@@ -30,12 +30,25 @@ pub enum WalletInstance {
 
 /// Technical exposure matrix defining wallet instance characteristics and gateway endpoints.
 #[derive(Deserialize, Serialize, Clone, Debug)]
+#[serde(default)]
 pub struct WalletConfig {
-    /// Active runtime state profile tracker. Leverages internal `Default` implementations.
-    #[serde(default)]
+    /// Active runtime state profile tracker.
     pub wallet: WalletInstance,
     /// Multi-transport routing descriptors dedicated to wallet network integrations.
     pub api: CommonHostsConfig,
+}
+
+impl Default for WalletConfig {
+    fn default() -> Self {
+        Self {
+            wallet: WalletInstance::Fafnir,
+            api: CommonHostsConfig {
+                http: HostConfig::local("7001"),
+                grpc: None,
+                graphql: None,
+            },
+        }
+    }
 }
 
 impl WalletConfigTrait for WalletConfig {

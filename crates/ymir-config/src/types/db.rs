@@ -24,6 +24,7 @@ use ymir_core::errors::Errors;
 
 /// Core database configuration tracking endpoints and driver backends.
 #[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(default)]
 pub struct DatabaseConfig {
     /// Engine architecture driver flag.
     pub db_type: DbType,
@@ -31,6 +32,16 @@ pub struct DatabaseConfig {
     pub url: String,
     /// Ingress connection port vector.
     pub port: String,
+}
+
+impl Default for DatabaseConfig {
+    fn default() -> Self {
+        Self {
+            db_type: DbType::Postgres,
+            url: "localhost".to_string(),
+            port: "5432".to_string(),
+        }
+    }
 }
 
 impl DatabaseConfigTrait for DatabaseConfig {
@@ -77,4 +88,12 @@ impl FromStr for DbType {
             _ => Err(Errors::parse("unknown database type")),
         }
     }
+}
+
+/// Database credentials, read from the vault.
+#[derive(Deserialize, Serialize, Clone, Debug)]
+pub struct DbSecrets {
+    pub user: String,
+    pub password: String,
+    pub name: String,
 }

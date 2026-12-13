@@ -20,11 +20,21 @@ use serde::{Deserialize, Serialize};
 
 /// Technical exposure matrix defining versioning constraints and specification locations.
 #[derive(Deserialize, Serialize, Clone, Debug)]
+#[serde(default)]
 pub struct ApiConfig {
     /// Canonical version identifier segment used for route dispatch structuring (e.g., "v1").
     pub version: String,
     /// Absolute or relative file-system track path pointing to the local OpenAPI specification sheet asset.
     pub openapi_path: String,
+}
+
+impl Default for ApiConfig {
+    fn default() -> Self {
+        Self {
+            version: "v1".to_string(),
+            openapi_path: "/app/static/specs/openapi/openapi.json".to_string(),
+        }
+    }
 }
 
 impl ApiConfigTrait for ApiConfig {

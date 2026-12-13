@@ -19,8 +19,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use ymir_core::types::http::USER_TOKEN_HEADER;
-use ymir_core::types::oauth::UserInfo;
+use ymir_core::types::access::{USER_TOKEN_HEADER, UserInfo};
 
 /// Who authenticates the users, chosen in the yaml with `provider`. Without the block, `static`
 /// as the system user, so nothing has to be configured locally.
@@ -43,68 +42,27 @@ impl Default for OauthConfig {
 
 /// How the user's token reaches the app from the proxy in front of Keycloak.
 #[derive(Serialize, Deserialize, Debug, Clone)]
+#[serde(default)]
 pub struct KeycloakConfig {
     /// Header where the proxy forwards the user's token. `Authorization` stays for the
     /// protocols (GNAP, DSP, OID4VCI).
-    #[serde(default = "KeycloakConfig::default_user_header")]
     pub user_header: String,
     /// Verify the token (signature, expiry and issuer) instead of trusting the proxy.
-    #[serde(default)]
     pub strict: bool,
     /// The realm that issues the tokens (its URL, as in their `iss`); required with `strict`.
     /// The signing keys are fetched from its OpenID configuration.
-    #[serde(default)]
     pub issuer: Option<String>,
     /// With `strict`, the client the token has to be for (`aud`); any when not set.
-    #[serde(default)]
     pub audience: Option<String>,
-}
-
-impl KeycloakConfig {
-    fn default_user_header() -> String {
-        USER_TOKEN_HEADER.to_string()
-    }
 }
 
 impl Default for KeycloakConfig {
     fn default() -> Self {
         Self {
-            user_header: Self::default_user_header(),
+            user_header: USER_TOKEN_HEADER.to_string(),
             strict: false,
             issuer: None,
             audience: None,
         }
     }
 }
-
-// The validator is built in ymir-oauth (`OauthConfigValidator`): config sits below oauth.
-// impl OauthConfig {
-//     /// The validator for this block. Fails with `static` in production (it would let anyone in
-//     /// as its fixed user), with `strict` and no issuer, and with `built_in`, not operational.
-//     pub fn validator(&self, is_prod: bool) -> Outcome<Arc<dyn OauthTokenValidatorTrait>> {
-//         match self {
-//             OauthConfig::BuiltIn => Err(Errors::security(
-//                 "the built_in OAuth provider is not operational yet; use keycloak or static",
-//                 None,
-//             )),
-//             OauthConfig::Keycloak(keycloak) if keycloak.strict => {
-//                 let issuer = keycloak.issuer.clone().ok_or_else(|| {
-//                     Errors::security("oauth: strict keycloak needs the issuer of the realm", None)
-//                 })?;
-//                 Ok(Arc::new(VerifiedTokenValidator::new(
-//                     &keycloak.user_header,
-//                     issuer,
-//                     keycloak.audience.clone(),
-//                 )))
-//             }
-//             OauthConfig::Keycloak(keycloak) => {
-//                 Ok(Arc::new(ProxiedTokenValidator::new(&keycloak.user_header)))
-//             }
-//             OauthConfig::Static(_) if is_prod => Err(Errors::security(
-//                 "the static identity provider cannot run in production",
-//                 None,
-//             )),
-//             OauthConfig::Static(user) => Ok(Arc::new(FixedUserValidator::new(user.clone()))),
-//         }
-//     }
-// }

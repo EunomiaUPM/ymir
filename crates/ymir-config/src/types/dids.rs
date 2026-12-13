@@ -16,15 +16,17 @@
  */
 
 use serde::de::Error;
+use serde::ser::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use crate::traits::DidConfigTrait;
 
 /// Polymorphic deployment configuration tracking decentralized identifier strategies.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub enum DidConfig {
     /// Pure cryptographic key derived locally bound scheme.
+    #[default]
     Jwk,
     /// Web host infrastructure anchored identifier scheme layout.
     Web { web_config: DidWebConfig },
@@ -60,16 +62,20 @@ impl<'de> Deserialize<'de> for DidConfig {
 }
 
 impl Serialize for DidConfig {
-    /// Flattens variant instances into standard config-driven outbound string or object schemas.
+    /// The shape the deserializer reads: an object with its `type`.
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
     {
-        match self {
-            DidConfig::Jwk => serializer.serialize_str("Jwk"),
-            DidConfig::Web { web_config } => web_config.serialize(serializer),
-            DidConfig::Other(other) => other.serialize(serializer),
-        }
+        let (tag, mut value) = match self {
+            DidConfig::Jwk => ("Jwk", Value::Object(Map::new())),
+            DidConfig::Web { web_config } => {
+                ("Web", serde_json::to_value(web_config).map_err(S::Error::custom)?)
+            }
+            DidConfig::Other(other) => (other.as_str(), Value::Object(Map::new())),
+        };
+        value["type"] = Value::from(tag);
+        value.serialize(serializer)
     }
 }
 
@@ -77,6 +83,7 @@ impl Serialize for DidConfig {
 
 /// Dedicated parameters driving domain-bound `did:web` deployments.
 #[derive(Deserialize, Serialize, Clone, Debug)]
+#[serde(default)]
 pub struct DidWebConfig {
     /// Target authority domain string host location.
     pub domain: String,
@@ -84,6 +91,16 @@ pub struct DidWebConfig {
     pub path: Option<String>,
     /// Custom network port exposure parameter if overriding default TLS hooks.
     pub port: Option<String>,
+}
+
+impl Default for DidWebConfig {
+    fn default() -> Self {
+        Self {
+            domain: "localhost".to_string(),
+            path: None,
+            port: None,
+        }
+    }
 }
 
 impl DidConfigTrait for DidConfig {

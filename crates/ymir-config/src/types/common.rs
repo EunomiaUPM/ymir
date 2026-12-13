@@ -17,23 +17,25 @@
 
 use crate::traits::{
     ApiConfigTrait, ConnectionConfigTrait, DatabaseConfigTrait, EventsConfigTrait, HostsConfigTrait,
-    OauthConfigTrait,
+    OauthConfigTrait, VaultConfigTrait,
 };
 use crate::types::{
     ApiConfig, CommonHostsConfig, ConnectionConfig, DatabaseConfig, EventsConfig, OauthConfig,
+    VaultConfig,
 };
 use serde::{Deserialize, Serialize};
 
-/// Hosts, database, API, connection flags, event pipeline and auth settings every agent embeds.
-#[derive(Serialize, Deserialize, Clone, Debug)]
+/// Hosts, database, API, connection flags, vault paths, event pipeline and auth settings every
+/// agent embeds.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
 pub struct CommonConfig {
     hosts: CommonHostsConfig,
     db: DatabaseConfig,
     api: ApiConfig,
     connection: ConnectionConfig,
-    #[serde(default)]
+    vault: VaultConfig,
     oauth: OauthConfig,
-    #[serde(default)]
     events: EventsConfig,
 }
 
@@ -52,6 +54,12 @@ impl DatabaseConfigTrait for CommonConfig {
 impl ConnectionConfigTrait for CommonConfig {
     fn connection(&self) -> &ConnectionConfig {
         &self.connection
+    }
+}
+
+impl VaultConfigTrait for CommonConfig {
+    fn vault(&self) -> &VaultConfig {
+        &self.vault
     }
 }
 

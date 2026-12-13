@@ -23,46 +23,26 @@ use serde::{Deserialize, Serialize};
 pub const EU_LOTL_URL: &str = "https://ec.europa.eu/tools/lotl/eu-lotl.xml";
 
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
+#[serde(default)]
 pub struct TrustListConfig {
-    #[serde(default = "enabled")]
     pub enabled: bool,
-    #[serde(default = "lotl_url")]
     pub lotl_url: String,
     /// Countries as the LOTL names them (`ES`; Greece is `EL`).
-    #[serde(default = "countries")]
     pub countries: Vec<String>,
     /// Providers, by part of the name the lists give them (`FNMT-RCM`); empty, all of them.
-    #[serde(default)]
     pub providers: Vec<String>,
     /// Service types, the end of their ETSI URI (`CA/QC`: CA of qualified certificates).
-    #[serde(default = "service_types")]
     pub service_types: Vec<String>,
 }
 
 impl Default for TrustListConfig {
     fn default() -> Self {
         Self {
-            enabled: enabled(),
-            lotl_url: lotl_url(),
-            countries: countries(),
+            enabled: true,
+            lotl_url: EU_LOTL_URL.to_string(),
+            countries: vec!["ES".to_string()],
             providers: Vec::new(),
-            service_types: service_types(),
+            service_types: vec!["CA/QC".to_string()],
         }
     }
-}
-
-fn enabled() -> bool {
-    true
-}
-
-fn lotl_url() -> String {
-    EU_LOTL_URL.to_string()
-}
-
-fn countries() -> Vec<String> {
-    vec!["ES".to_string()]
-}
-
-fn service_types() -> Vec<String> {
-    vec!["CA/QC".to_string()]
 }

@@ -15,21 +15,28 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use ymir_core::errors::Outcome;
-use crate::values::parse_yaml;
-use ymir_core::utils::read;
 
-/// Loading an agent config from a YAML file.
-pub trait ConfigLoader: Sized + DeserializeOwned {
-    /// Reads the agent's config; by default the whole file is this config.
-    fn load(env_file: &str) -> Outcome<Self> {
-        Self::local_load(env_file)
+use crate::layers;
+
+/// An agent's config, in three layers: its defaults, then the YAML file, then the environment.
+pub trait ConfigLoader: Default + Serialize + DeserializeOwned {
+    /// Prefix of the variables that override it: `EUNOMIA_DS_AGENT__API__VERSION` sets
+    /// `api.version`.
+    const ENV_PREFIX: &'static str;
+
+    /// Reads the config; override it to validate what [`ConfigLoader::layered`] gives.
+    fn load(file: Option<&str>) -> Outcome<Self> {
+        Self::layered(file)
     }
 
-    /// Reads the file as this config alone; a relative path is resolved from the working directory.
-    fn local_load(env_file: &str) -> Outcome<Self> {
-        parse_yaml(&read(env_file)?)
+    /// Defaults, then `file` if any (relative to the working directory), then the environment.
+    fn layered(file: Option<&str>) -> Outcome<Self> {
+        let vars = std::env::vars_os()
+            .filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)));
+        layers::layered(file, Self::ENV_PREFIX, vars)
     }
 }

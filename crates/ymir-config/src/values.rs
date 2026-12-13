@@ -15,10 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Config logging, YAML parsing and shallow JSON merge.
+//! Config logging and shallow JSON merge.
 
 use serde::Serialize;
-use serde::de::DeserializeOwned;
 use tracing::info;
 
 use ymir_core::errors::{Errors, Outcome};
@@ -33,12 +32,6 @@ pub fn show_table(config: &impl Serialize) -> Outcome<()> {
     .to_string();
     info!("Current Config:\n{}", table);
     Ok(())
-}
-
-/// Parses YAML text (not a path, despite the name).
-pub fn parse_yaml<T: DeserializeOwned>(path: &str) -> Outcome<T> {
-    serde_norway::from_str(path)
-        .map_err(|e| Errors::parse("Unable to parse config file").with_source(e))
 }
 
 /// Overwrites the top-level keys of `base` with those of `patch`; non-objects are ignored.

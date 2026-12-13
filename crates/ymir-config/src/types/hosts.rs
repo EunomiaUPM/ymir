@@ -21,6 +21,7 @@ use std::fmt::Display;
 
 /// Data representation wrapping single transport perimeter networking specs.
 #[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(default)]
 pub struct HostConfig {
     /// Target routing scheme protocol (e.g. "http", "https").
     pub protocol: String,
@@ -32,6 +33,24 @@ pub struct HostConfig {
     pub internal_port: Option<String>,
 }
 
+impl HostConfig {
+    /// `http://localhost:<port>`.
+    pub fn local(port: &str) -> Self {
+        Self {
+            protocol: "http".to_string(),
+            url: "localhost".to_string(),
+            port: Some(port.to_string()),
+            internal_port: None,
+        }
+    }
+}
+
+impl Default for HostConfig {
+    fn default() -> Self {
+        Self::local("8080")
+    }
+}
+
 impl SingleHostTrait for HostConfig {
     fn host(&self) -> &HostConfig {
         self
@@ -39,7 +58,8 @@ impl SingleHostTrait for HostConfig {
 }
 
 /// Unified host transport layout controlling node exposure surfaces.
-#[derive(Serialize, Deserialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
 pub struct CommonHostsConfig {
     /// Primary entry endpoint managing standard Web interactions.
     pub http: HostConfig,

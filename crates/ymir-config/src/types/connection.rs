@@ -19,7 +19,8 @@ use crate::traits::ConnectionConfigTrait;
 use serde::{Deserialize, Serialize};
 
 /// Deployment boundaries and infrastructure environment configuration tracks.
-#[derive(Deserialize, Serialize, Clone, Debug)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(default)]
 pub struct ConnectionConfig {
     /// Flag indicating if enforcement settings should lock parameters under production conditions.
     pub is_prod: bool,

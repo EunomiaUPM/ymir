@@ -24,6 +24,7 @@ mod did_trait;
 mod events_trait;
 mod hosts_trait;
 mod oauth_trait;
+mod vault_trait;
 mod verify_req_trait;
 mod wallet_trait;
 
@@ -36,5 +37,6 @@ pub use did_trait::DidConfigTrait;
 pub use events_trait::EventsConfigTrait;
 pub use hosts_trait::{HostsConfigTrait, SingleHostTrait};
 pub use oauth_trait::OauthConfigTrait;
+pub use vault_trait::VaultConfigTrait;
 pub use verify_req_trait::VerifyReqConfigTrait;
 pub use wallet_trait::WalletConfigTrait;

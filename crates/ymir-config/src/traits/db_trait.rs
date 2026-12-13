@@ -16,7 +16,7 @@
  */
 
 use crate::types::{DatabaseConfig, DbType};
-use ymir_core::types::secrets::DbSecrets;
+use crate::types::DbSecrets;
 
 /// Shared behavior for component configurations provisioning structural database connections.
 pub trait DatabaseConfigTrait {
