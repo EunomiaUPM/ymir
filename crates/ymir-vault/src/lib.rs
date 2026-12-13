@@ -15,51 +15,22 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-pub mod errors;
-pub mod example;
-pub mod fake_vault;
-pub mod global;
-pub mod vault_rs;
-pub mod vault_trait;
-pub mod vault_utils;
+//! The agent's secrets: database and wallet credentials, its own key and certificate, and the
+//! domain certificate for HTTPS. Kept in HashiCorp Vault ([`HashiCorpVault`]) or, in development,
+//! in files ([`FileVault`]); [`VaultSelector`] picks one from the config.
 
-pub use global::VaultService;
+mod errors;
+mod file;
+mod hashicorp;
+mod seed;
+mod selector;
+mod text_secret;
+mod vault_trait;
+
+pub use errors::{VaultError, VaultErrors};
+pub use file::FileVault;
+pub use hashicorp::HashiCorpVault;
+pub use seed::SeedFile;
+pub use selector::VaultSelector;
+pub use text_secret::TextSecret;
 pub use vault_trait::VaultTrait;
-
-use std::sync::Arc;
-use std::time::Duration;
-
-use sea_orm::{ConnectOptions, Database, DatabaseConnection};
-
-use ymir_core::errors::{Errors, Outcome};
-
-/// Shared SQLx/SeaORM pool configuration used by vault database connectors.
-pub(crate) struct DbPoolConnector;
-
-impl DbPoolConnector {
-    /// Connects to Postgres with a pre-warmed pool and hot-path SQL logging disabled.
-    pub(crate) async fn connect(url: String) -> Outcome<DatabaseConnection> {
-        let mut options = ConnectOptions::new(url);
-        options
-            .min_connections(2)
-            .max_connections(25)
-            .connect_timeout(Duration::from_secs(5))
-            .acquire_timeout(Duration::from_secs(5))
-            .idle_timeout(Duration::from_secs(300))
-            .max_lifetime(Duration::from_secs(1800))
-            .sqlx_logging(false);
-        Database::connect(options)
-            .await
-            .map_err(|e| Errors::db("Error connecting to database").with_source(e))
-    }
-}
-
-/// Capability provider for the Secure Cryptographic Secret Vault engine.
-///
-/// Yields direct access to the `VaultService` enum dispatcher. This circumvents
-/// unnecessary trait vtable lookups, delivering highly efficient access to
-/// Sea-ORM connection strings and raw asymmetric PEM keys.
-pub trait HasVault {
-    /// Returns a reference-counted pointer to the operational Vault dispatcher.
-    fn vault(&self) -> Arc<VaultService>;
-}

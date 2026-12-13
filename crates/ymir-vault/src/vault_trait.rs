@@ -15,61 +15,53 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::collections::HashMap;
-
 use async_trait::async_trait;
-use sea_orm::DatabaseConnection;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use ymir_config::traits::DatabaseConfigTrait;
+use ymir_config::types::VaultConfig;
 use ymir_core::errors::Outcome;
 
-/// Secure Secret Vault abstraction.
-///
-/// Provides an interface for reading and writing sensitive data, validating
-/// cryptographic storage mounts, and provisioning dynamic database connections.
+use crate::seed::{self, SeedFile};
+
+/// Where the secrets are kept. Works with JSON so it can be `dyn`; the typed `read` and `write`
+/// are on `dyn VaultTrait`.
 #[async_trait]
-pub trait VaultTrait: Send + Sync + 'static {
-    // ===== SECRET MANAGEMENT (READ / WRITE) ======================================================
+pub trait VaultTrait: Send + Sync {
+    /// The `vault` block it was built from: the path of each secret.
+    fn config(&self) -> &VaultConfig;
 
-    /// Retrieves and deserializes a secret from the specified vault path.
-    ///
-    /// If no `mount` is provided, a default system secret engine mount will be assumed.
-    async fn read<T>(&self, mount: Option<&str>, path: &str) -> Outcome<T>
-    where
-        T: DeserializeOwned + Send;
+    /// Whether the secrets are kept safe; the file vault keeps them in clear.
+    fn keeps_secrets_safe(&self) -> bool;
 
-    /// Retrieves a raw, unstructured JSON [`Value`] secret from the vault.
-    async fn basic_read(&self, mount: Option<&str>, path: &str) -> Outcome<Value>;
+    async fn read_value(&self, path: &str) -> Outcome<Value>;
 
-    /// Stores a serializable secret into the specified vault path.
-    async fn write<T>(&self, mount: Option<&str>, path: &str, secret: &T) -> Outcome<()>
-    where
-        T: Serialize + Send + Sync;
+    async fn write_value(&self, path: &str, secret: Value) -> Outcome<()>;
 
-    // ===== PROVISIONING & CONFIGURATION ==========================================================
+    /// Gets the store ready to be written; nothing by default.
+    async fn prepare(&self) -> Outcome<()> {
+        Ok(())
+    }
 
-    /// Seeds multiple secrets into the vault at once.
-    ///
-    /// Useful during environment initialization or bootstrap sequences.
-    async fn write_all_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()>;
+    /// Writes every seed file, replacing what the vault has.
+    async fn seed_all(&self, seeds: &[SeedFile]) -> Outcome<()> {
+        seed::seed(self, seeds, true).await
+    }
 
-    /// Like [`write_all_secrets`](Self::write_all_secrets), but keeps the secrets already there, so
-    /// what was changed at runtime survives a new setup.
-    async fn write_missing_secrets(&self, map: Option<HashMap<String, Value>>) -> Outcome<()>;
+    /// Writes only the missing ones, so what changed at runtime survives a new setup.
+    async fn seed_missing(&self, seeds: &[SeedFile]) -> Outcome<()> {
+        seed::seed(self, seeds, false).await
+    }
+}
 
-    /// Validates that the backend storage mount is initialized, unsealed, and reachable.
-    async fn check_mount(&self) -> Outcome<()>;
+impl dyn VaultTrait + '_ {
+    pub async fn read<T: DeserializeOwned>(&self, path: &str) -> Outcome<T> {
+        Ok(serde_json::from_value(self.read_value(path).await?)?)
+    }
 
-    // ===== INFRASTRUCTURE CONNECTIONS ============================================================
-
-    /// Establishes a database connection using configuration parameters retrieved via the vault.
-    ///
-    /// This may leverage dynamic credentials engines to safely acquire short-lived database
-    /// access tokens before wrapping the resulting connection pool into a [`DatabaseConnection`].
-    async fn get_db_connection<T>(&self, config: &T) -> Outcome<DatabaseConnection>
-    where
-        T: DatabaseConfigTrait + Send + Sync;
+    pub async fn write<T: Serialize>(&self, path: &str, secret: &T) -> Outcome<()> {
+        let value = serde_json::to_value(secret)?;
+        self.write_value(path, value).await
+    }
 }

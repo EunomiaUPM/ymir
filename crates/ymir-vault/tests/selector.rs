@@ -15,20 +15,15 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_config::traits::ConnectionConfigTrait;
-use ymir_config::types::ConnectionConfig;
+use ymir_config::traits::{ConnectionConfigTrait, VaultConfigTrait};
+use ymir_config::types::{ConnectionConfig, VaultConfig};
+use ymir_vault::VaultSelector;
 
-use super::VaultSelector;
-
-struct Flags(ConnectionConfig);
+struct Flags(ConnectionConfig, VaultConfig);
 
 impl Flags {
     fn new(is_prod: bool, is_vault_real: bool) -> Self {
-        Self(ConnectionConfig {
-            is_prod,
-            is_vault_real,
-            has_proxy: false,
-        })
+        Self(ConnectionConfig { is_prod, is_vault_real, has_proxy: false }, VaultConfig::default())
     }
 }
 
@@ -38,17 +33,15 @@ impl ConnectionConfigTrait for Flags {
     }
 }
 
-/// A production config on the fake vault is rejected before any vault is built.
-#[test]
-fn production_on_fake_vault_is_rejected() {
-    assert!(VaultSelector::check(&Flags::new(true, false)).is_err());
-    assert!(VaultSelector::select(&Flags::new(true, false)).is_err());
+impl VaultConfigTrait for Flags {
+    fn vault(&self) -> &VaultConfig {
+        &self.1
+    }
 }
 
-/// Development may use either vault, and production the real one.
+/// Production may run on the file vault (edge devices); it only warns.
 #[test]
-fn other_combinations_pass_the_check() {
-    assert!(VaultSelector::check(&Flags::new(false, false)).is_ok());
-    assert!(VaultSelector::check(&Flags::new(false, true)).is_ok());
-    assert!(VaultSelector::check(&Flags::new(true, true)).is_ok());
+fn production_on_file_vault_is_allowed() {
+    let vault = VaultSelector::select(&Flags::new(true, false)).expect("file vault");
+    assert!(!vault.keeps_secrets_safe());
 }

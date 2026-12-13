@@ -15,5 +15,21 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod service;
-pub use service::RealVaultService;
+use serde::{Deserialize, Serialize};
+
+/// A text secret (a PEM) as the object KV v2 needs: `{"inner": "..."}`.
+#[derive(Deserialize, Serialize, Clone, Debug)]
+pub struct TextSecret {
+    #[serde(rename = "inner")]
+    text: String,
+}
+
+impl TextSecret {
+    pub fn new(text: impl Into<String>) -> Self {
+        Self { text: text.into() }
+    }
+
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+}
