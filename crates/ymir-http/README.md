@@ -16,7 +16,7 @@ HTTP plumbing shared by the ymir servers: the health and OpenAPI routers, reques
 
 | Module | What it holds |
 |---|---|
-| `routers` | `HealthRouter`, `OpenapiRouter` (with its public paths `JSON` and `SWAGGER`) and the `not_found` fallback |
+| `routers` | `HealthRouter`, `OpenapiRouter` (with its public paths `JSON` and `SWAGGER`), the `not_found` fallback and `with_security_headers` (`nosniff`, `x-frame-options`, `referrer-policy` on every response) |
 | `extract` | `Extract` (bodies, query parameters, `GNAP`/`Bearer` tokens, path URNs) and the axum extractors `PathId` (base64url ids in paths) and `ExtractedHeaders` |
 | `telemetry` | `Telemetry` (logs and OTLP), `HttpTracing` (server spans, request id, duration histograms) and `TraceParent` |
 | `routes` | `fill` and `base` for route templates; each crate keeps its own paths |

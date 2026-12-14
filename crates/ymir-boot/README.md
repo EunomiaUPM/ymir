@@ -1,0 +1,48 @@
+# ymir-boot
+
+What every agent binary shares: the command line, the start-up sequence, the HTTP and gRPC servers
+and graceful shutdown. An agent's `main` is one call; the agent only fills in
+`BootstrapServiceTrait`.
+
+**Depends on:** ymir-core, ymir-config, ymir-http, ymir-data (`sea-orm`), ymir-vault,
+ymir-module-loader · **Used by:** heimdall, ds-agent (every binary)
+
+## Features
+
+| Feature | Enables | Default |
+|---|---|---|
+| `grpc` | The gRPC server, with reflection | no |
+| `redis` | `RedisCacheFlush` of ymir-module-loader | no |
+
+## Contents
+
+| Item | What it is |
+|---|---|
+| `BootstrapServiceTrait` | What an agent fills in: `type Config`, `migrations()` (static, in foreign-key order), `compose()` (its modules), `seeds()` (vault files; by default `SeedFile::common`), `seeders()`, `banner()` |
+| `AgentCli` | The command line: `start [-e config.yaml]`, `setup [-e config.yaml] [--reset] [--overwrite-secrets]`; without `-e`, the config is the defaults and the environment |
+| `SetupMigrator` | The sea-orm migrator over the agent's migrations, for tests that build a database |
+
+```rust,ignore
+#[tokio::main]
+async fn main() -> Outcome<()> {
+    AgentCli::<HeimdallBoot>::run(SERVICE_NAME, SERVICE_BIG_NAME).await
+}
+```
+
+**`start`:** loads the config (and logs it) → picks the vault → `RootContext` → runs the agent's
+`BeforeServe` seeders → `compose` → the modules' `BeforeServe` seeders → spawns the HTTP server
+(and gRPC), and every module's workers, in one `WorkerSet` → runs the `AfterServe` seeders → waits
+for SIGINT/SIGTERM or a worker that stops on its own → stops the workers with 15 s of grace.
+
+The HTTP server mounts the composed router, the health check (at the root and under the API
+version) and a 404 fallback, with the security headers on every response
+(`with_security_headers`), wrapped by `HttpTracing::wrap` (request id, span, duration). It
+listens on `0.0.0.0`; TLS comes from the vault (`paths.tls`) in production without a proxy.
+
+**`setup`:** seeds the vault (`seed_missing`, or `seed_all` with `--overwrite-secrets`) and applies
+the migrations (`--reset` rolls everything back first, destroying data). Secrets are only written
+here, never at `start`.
+
+## Tests
+
+`cargo test -p ymir-boot` — the HTTP server as a worker; no services needed.

@@ -19,8 +19,8 @@
 
 use std::marker::PhantomData;
 
-use sea_orm::sea_query::{Alias, DynIden, IntoIden};
 use sea_orm::DatabaseConnection;
+use sea_orm::sea_query::{Alias, DynIden, IntoIden};
 use sea_orm_migration::{MigrationTrait, MigratorTrait};
 use ymir_core::errors::{Errors, Outcome};
 

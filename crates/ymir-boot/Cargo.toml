@@ -8,13 +8,14 @@ license.workspace = true
 default = []
 # gRPC plane of the boot: tonic server and reflection.
 grpc = ["dep:tonic", "dep:tonic-reflection", "ymir-module-loader/grpc"]
-# Redis-backed caches and the boot-time cache flush.
-redis = ["dep:redis", "ymir-module-loader/redis"]
+# The boot-time flush of the Redis cache.
+redis = ["ymir-module-loader/redis"]
 
 [dependencies]
 ymir-core = { workspace = true }
 ymir-config = { workspace = true }
 ymir-http = { workspace = true }
+ymir-data = { workspace = true, features = ["sea-orm"] }
 ymir-vault = { workspace = true }
 ymir-module-loader = { workspace = true }
 sea-orm = { workspace = true }
@@ -22,9 +23,7 @@ async-trait = { workspace = true }
 axum = { workspace = true }
 tokio = { workspace = true }
 sea-orm-migration = { workspace = true }
-urn = { workspace = true }
 serde = { workspace = true }
-serde_json = { workspace = true }
 tracing = { workspace = true }
 tokio-util = { workspace = true }
 clap = { workspace = true }
@@ -32,4 +31,3 @@ axum-server = { workspace = true }
 rustls = { workspace = true }
 tonic = { workspace = true, optional = true }
 tonic-reflection = { workspace = true, optional = true }
-redis = { workspace = true, optional = true }

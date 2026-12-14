@@ -223,7 +223,7 @@ impl HttpTracing {
 
     /// Layer for the composed axum router; `Router::layer` runs after routing, so
     /// `MatchedPath` is already in the request extensions.
-    pub fn http_layer() -> TraceLayer<HttpMakeClassifier, ServerSpan, ServerSpan, ServerOutcome> {
+    fn http_layer() -> TraceLayer<HttpMakeClassifier, ServerSpan, ServerSpan, ServerOutcome> {
         let plane = Plane::Http;
         TraceLayer::new_for_http()
             .make_span_with(ServerSpan { plane })
@@ -236,7 +236,7 @@ impl HttpTracing {
 
     /// Middleware recording `http.server.request.duration` by method, route and status;
     /// mount it with `Router::layer` so `MatchedPath` is known.
-    pub async fn record_http_duration(req: Request<Body>, next: Next) -> AxumResponse {
+    async fn record_http_duration(req: Request<Body>, next: Next) -> AxumResponse {
         let method = req.method().to_string();
         let route = req
             .extensions()

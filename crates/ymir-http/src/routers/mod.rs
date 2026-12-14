@@ -16,12 +16,14 @@
  */
 
 //! The routers the boot mounts on every server: health probes, the OpenAPI document and the 404
-//! fallback.
+//! fallback, and the security headers it puts on every response.
 
 mod health;
 mod not_found;
 mod openapi;
+mod security;
 
 pub use health::HealthRouter;
 pub use not_found::not_found;
 pub use openapi::OpenapiRouter;
+pub use security::with_security_headers;

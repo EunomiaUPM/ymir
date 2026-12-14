@@ -176,7 +176,7 @@ async fn user_without_middleware_is_unauthorized() {
     assert_eq!(resp.status(), StatusCode::UNAUTHORIZED);
 }
 
-/// A token in the query string is not read; the security headers go on the response.
+/// A token in the query string is not read.
 #[tokio::test]
 async fn query_tokens_are_ignored() {
     let req = Request::builder()
@@ -184,15 +184,6 @@ async fn query_tokens_are_ignored() {
         .body(Body::empty())
         .unwrap();
     assert_eq!(app().oneshot(req).await.unwrap().status(), StatusCode::UNAUTHORIZED);
-
-    let req = Request::builder()
-        .uri("/protected")
-        .header(AUTHORIZATION, "Bearer valid_user_token")
-        .body(Body::empty())
-        .unwrap();
-    let resp = app().oneshot(req).await.unwrap();
-    assert_eq!(resp.headers().get("x-content-type-options").unwrap(), "nosniff");
-    assert!(resp.headers().get("x-xss-protection").is_none());
 }
 
 /// The user's token forwarded by the proxy wins over `Authorization`, which stays for the

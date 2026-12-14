@@ -46,9 +46,9 @@ async fn server_span_joins_incoming_traceparent() {
         .with(tracing_opentelemetry::layer().with_tracer(provider.tracer("test")));
     let _guard = tracing::subscriber::set_default(subscriber);
 
-    let app = Router::new()
-        .route("/items/{id}", get(|| async { StatusCode::NO_CONTENT }))
-        .layer(HttpTracing::http_layer());
+    let app = HttpTracing::wrap(
+        Router::new().route("/items/{id}", get(|| async { StatusCode::NO_CONTENT })),
+    );
     let req = Request::get("/items/42")
         .header("traceparent", format!("00-{TRACE_ID}-{PARENT_ID}-01"))
         .body(Body::empty())

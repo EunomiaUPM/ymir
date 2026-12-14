@@ -33,4 +33,5 @@ agent lists them in foreign-key order without building any module.
 
 ## Tests
 
-None here; `ymir-boot`'s tests cover `WorkerSet` and the composer.
+`cargo test -p ymir-module-loader` — no services needed; stub workers that stop, fail, panic or
+ignore cancellation exercise `WorkerSet` and `AgentComposer`.

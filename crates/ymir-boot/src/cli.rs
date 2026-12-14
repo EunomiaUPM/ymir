@@ -19,12 +19,12 @@
 
 use std::marker::PhantomData;
 
-use ymir_core::errors::Outcome;
 use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
+use ymir_core::errors::Outcome;
+use ymir_http::telemetry::Telemetry;
 
 use crate::BootstrapServiceTrait;
-use crate::bootstrapper::Bootstrapper;
-use ymir_http::telemetry::Telemetry;
+use crate::bootstrapper;
 
 #[derive(Parser, Debug)]
 struct CliArgs {
@@ -42,8 +42,9 @@ enum CliCommand {
 
 #[derive(Args, Debug)]
 struct EnvArgs {
+    /// YAML config file; without it, the defaults and the environment.
     #[arg(short, long)]
-    env_file: String,
+    env_file: Option<String>,
 }
 
 #[derive(Args, Debug)]
@@ -73,9 +74,9 @@ impl<S: BootstrapServiceTrait> AgentCli<S> {
             .get_matches();
         let args = CliArgs::from_arg_matches(&matches).unwrap_or_else(|e| e.exit());
         let outcome = match args.command {
-            CliCommand::Start(env) => Bootstrapper::<S>::start(&env.env_file).await,
+            CliCommand::Start(env) => bootstrapper::start::<S>(env.env_file.as_deref()).await,
             CliCommand::Setup(setup) => {
-                Bootstrapper::<S>::setup(&setup.env.env_file, setup.reset, setup.overwrite_secrets)
+                bootstrapper::setup::<S>(setup.env.env_file.as_deref(), setup.reset, setup.overwrite_secrets)
                     .await
             }
         };
