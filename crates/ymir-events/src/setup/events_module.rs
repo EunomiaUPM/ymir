@@ -1,0 +1,134 @@
+/*
+ * Copyright (C) 2026 - Universidad Politécnica de Madrid - UPM
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+//! The bus as a module: its pipeline, API, retry worker and migrations.
+
+use std::mem;
+use std::sync::{Arc, Mutex};
+
+use axum::Router;
+use sea_orm_migration::MigrationTrait;
+use ymir_core::errors::Outcome;
+use ymir_module_loader::{AgentModuleTrait, BackgroundWorker, RootContext};
+use ymir_oauth::token_validator::OauthTokenValidatorTrait;
+
+use crate::SERVICE_NAME;
+use crate::data::DataFactoryTrait;
+use crate::data::migrations::get_events_migrations;
+use crate::data::repo::sea_orm::SeaOrmDataFactory;
+use crate::http::EventsHttpRouter;
+use crate::services::event_bus::{EventBus, RetryPolicy, RetryWorker};
+use crate::services::event_sink::{AsyncTelemetrySink, EventPipelineBuilder, EventSinkTrait};
+
+/// Messages the in-process broadcast keeps for a slow listener.
+const BROADCAST_CAPACITY: usize = 1024;
+
+/// The local bus, the sink pipeline in front of it, the webhook retry worker and the API.
+pub struct EventsModule {
+    bus: Arc<EventBus>,
+    sink: Arc<dyn EventSinkTrait>,
+    retry_worker: RetryWorker,
+    /// Workers of the pipeline (telemetry flush, Kafka relay), handed over once on boot.
+    pipeline_workers: Mutex<Vec<Box<dyn BackgroundWorker>>>,
+    validator: Arc<dyn OauthTokenValidatorTrait>,
+}
+
+impl EventsModule {
+    /// Builds the bus, sink pipeline and retry worker on the shared database.
+    pub fn compose(root: &RootContext) -> Outcome<Self> {
+        let policy = RetryPolicy::default();
+        let factory = SeaOrmDataFactory::new(root.db.clone());
+        let event_repo = factory.event_repository();
+        let subscription_repo = factory.subscription_repository();
+        let delivery_repo = factory.delivery_repository();
+        let dlq_repo = factory.dlq_repository();
+
+        let bus = Arc::new(
+            EventBus::new(
+                event_repo.clone(),
+                subscription_repo.clone(),
+                delivery_repo.clone(),
+                dlq_repo.clone(),
+                policy.clone(),
+                BROADCAST_CAPACITY,
+            )
+            .with_node_identity(root.node_identity.clone()),
+        );
+        let local_bus: Arc<dyn EventSinkTrait> = bus.clone();
+        let pipeline = EventPipelineBuilder::build(
+            &root.events_config,
+            root.node_identity.clone(),
+            Some(local_bus),
+            Some(factory.outbox_repository()),
+        )?;
+        let pipeline =
+            AsyncTelemetrySink::wrap(pipeline, AsyncTelemetrySink::DEFAULT_QUEUE_CAPACITY);
+        let retry_worker = RetryWorker::new(
+            event_repo,
+            subscription_repo,
+            delivery_repo,
+            dlq_repo,
+            bus.dispatcher(),
+            policy,
+        );
+
+        Ok(Self {
+            bus,
+            sink: pipeline.sink,
+            retry_worker,
+            pipeline_workers: Mutex::new(pipeline.workers),
+            validator: root.validator.clone(),
+        })
+    }
+
+    /// Local bus handle (in-process SSE stream and webhook dispatcher).
+    pub fn event_bus(&self) -> EventBus {
+        (*self.bus).clone()
+    }
+
+    /// Canonical multi-sink handle handed out to every domain module.
+    pub fn event_sink(&self) -> Arc<dyn EventSinkTrait> {
+        self.sink.clone()
+    }
+
+    /// Return all SeaORM database migrations for the events bus, read states and outbox.
+    pub fn migrations() -> Vec<Box<dyn MigrationTrait>> {
+        get_events_migrations()
+    }
+}
+
+impl AgentModuleTrait for EventsModule {
+    fn name(&self) -> &'static str {
+        SERVICE_NAME
+    }
+
+    fn migrations(&self) -> Vec<Box<dyn MigrationTrait>> {
+        Self::migrations()
+    }
+
+    fn http(&self) -> Option<(String, Router)> {
+        let router = EventsHttpRouter::build(self.bus.clone(), self.sink.clone(), self.validator.clone());
+        Some((format!("/api/v1/{SERVICE_NAME}"), router))
+    }
+
+    fn workers(&self) -> Vec<Box<dyn BackgroundWorker>> {
+        let mut workers: Vec<Box<dyn BackgroundWorker>> = vec![Box::new(self.retry_worker.clone())];
+        let mut pipeline = self.pipeline_workers.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        workers.extend(mem::take(&mut *pipeline));
+        workers
+    }
+}

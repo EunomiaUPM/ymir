@@ -15,14 +15,14 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! No-op sink, adapters over `EventBus`, and smart pointer delegating impls.
+//! The sink that drops every event.
 
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use ymir_core::errors::Outcome;
 
-use crate::entities::envelope::EventEnvelope;
+use crate::entities::EventEnvelope;
 use crate::services::event_bus::EventBus;
 use crate::services::event_sink::EventSinkTrait;
 
@@ -38,11 +38,6 @@ impl NoopEventSink {
             None => Arc::new(Self),
         }
     }
-
-    /// Returns an existing sink when present, or a `NoopEventSink` otherwise.
-    pub fn or_sink(sink: Option<Arc<dyn EventSinkTrait>>) -> Arc<dyn EventSinkTrait> {
-        sink.unwrap_or_else(|| Arc::new(Self))
-    }
 }
 
 #[async_trait]
@@ -53,57 +48,5 @@ impl EventSinkTrait for NoopEventSink {
 
     async fn emit_envelopes(&self, _: Vec<EventEnvelope>) -> Outcome<()> {
         Ok(())
-    }
-}
-
-#[async_trait]
-impl EventSinkTrait for EventBus {
-    async fn emit_envelope(&self, envelope: EventEnvelope) -> Outcome<()> {
-        self.publish(envelope).await?;
-        Ok(())
-    }
-
-    async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
-        self.publish_batch(envelopes).await?;
-        Ok(())
-    }
-}
-
-#[async_trait]
-impl<T: EventSinkTrait> EventSinkTrait for Option<T> {
-    async fn emit_envelope(&self, envelope: EventEnvelope) -> Outcome<()> {
-        match self {
-            Some(sink) => sink.emit_envelope(envelope).await,
-            None => Ok(()),
-        }
-    }
-
-    async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
-        match self {
-            Some(sink) => sink.emit_envelopes(envelopes).await,
-            None => Ok(()),
-        }
-    }
-}
-
-#[async_trait]
-impl<T: EventSinkTrait + ?Sized> EventSinkTrait for &T {
-    async fn emit_envelope(&self, envelope: EventEnvelope) -> Outcome<()> {
-        (**self).emit_envelope(envelope).await
-    }
-
-    async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
-        (**self).emit_envelopes(envelopes).await
-    }
-}
-
-#[async_trait]
-impl<T: EventSinkTrait + ?Sized> EventSinkTrait for Arc<T> {
-    async fn emit_envelope(&self, envelope: EventEnvelope) -> Outcome<()> {
-        (**self).emit_envelope(envelope).await
-    }
-
-    async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
-        (**self).emit_envelopes(envelopes).await
     }
 }

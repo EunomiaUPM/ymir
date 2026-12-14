@@ -29,7 +29,7 @@ use ymir_config::types::OtlpEventsConfig;
 use ymir_core::errors::Outcome;
 use ymir_http::telemetry::{Telemetry, TraceParent};
 
-use crate::entities::envelope::{EventEnvelope, EventSeverity};
+use crate::entities::{EventEnvelope, EventSeverity};
 use crate::services::event_sink::EventSinkTrait;
 
 /// Maps canonical [`EventEnvelope`] events onto OpenTelemetry Logs (`SdkLoggerProvider`).

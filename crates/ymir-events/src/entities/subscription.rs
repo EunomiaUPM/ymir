@@ -24,10 +24,10 @@ use std::str::FromStr;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use ymir_oauth::Owner;
-use ymir_core::secret::Secret;
+use ymir_core::types::Secret;
 
-use crate::entities::topic::Topic;
-use crate::entities::topic_pattern::TopicPattern;
+use crate::entities::Topic;
+use crate::entities::TopicPattern;
 
 /// Controls the JSON body posted to a webhook endpoint.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]

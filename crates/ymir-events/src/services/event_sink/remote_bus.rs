@@ -26,10 +26,10 @@ use axum::http::{HeaderMap, HeaderValue};
 use ymir_config::types::RemoteBusEventsConfig;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_core::client::{ClientExt, ClientService};
-use ymir_core::types::http::HttpBody;
+use ymir_core::client::HttpBody;
 
-use crate::entities::commands::PublishEventRequest;
-use crate::entities::envelope::EventEnvelope;
+use crate::entities::PublishEventRequest;
+use crate::entities::EventEnvelope;
 use crate::services::event_sink::EventSinkTrait;
 
 /// Forwards canonical envelopes over HTTP to another node's `ymir-events` ingest API.

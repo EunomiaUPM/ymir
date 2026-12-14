@@ -9,7 +9,7 @@ license.workspace = true
 ymir-core = { workspace = true, features = ["client"] }
 ymir-config = { workspace = true }
 ymir-http = { workspace = true }
-ymir-data = { workspace = true }
+ymir-data = { workspace = true, features = ["api"] }
 ymir-oauth = { workspace = true }
 ymir-module-loader = { workspace = true }
 serde = { workspace = true }
@@ -20,7 +20,6 @@ tracing-opentelemetry = { workspace = true }
 opentelemetry = { workspace = true }
 opentelemetry_sdk = { workspace = true }
 axum = { workspace = true }
-thiserror = { workspace = true }
 chrono = { workspace = true }
 urn = { workspace = true }
 log = { workspace = true }

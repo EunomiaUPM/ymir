@@ -23,20 +23,24 @@ use async_trait::async_trait;
 use opentelemetry::metrics::Counter;
 use opentelemetry::{KeyValue, global};
 use tracing::warn;
-use ymir_module_loader::workers::BackgroundWorker;
-use ymir_config::types::{EventNodeIdentity, EventsConfig, KafkaFailureMode};
+use ymir_module_loader::BackgroundWorker;
+#[cfg(feature = "kafka")]
+use ymir_config::types::KafkaFailureMode;
+use ymir_config::types::{EventNodeIdentity, EventsConfig};
 use ymir_core::errors::{Errors, Outcome};
 
-use crate::data::repo::EventOutboxRepo;
-use crate::entities::envelope::EventEnvelope;
-use crate::services::event_sink::noop::NoopEventSink;
-use crate::services::event_sink::otlp::OtlpEventSink;
-use crate::services::event_sink::remote_bus::RemoteBusSink;
-use crate::services::event_sink::stdout_json::TracingJsonSink;
+use crate::data::repo::traits::EventOutboxRepoTrait;
+use crate::entities::EventEnvelope;
+use crate::services::event_sink::NoopEventSink;
+use crate::services::event_sink::OtlpEventSink;
+use crate::services::event_sink::RemoteBusSink;
+use crate::services::event_sink::TracingJsonSink;
 use crate::services::event_sink::EventSinkTrait;
 
 #[cfg(feature = "kafka")]
-use crate::services::event_sink::kafka::{KafkaEventSink, KafkaOutboxWorker};
+use crate::services::event_sink::{
+    KafkaEventSink, KafkaOutboxWorker, KafkaProducerTrait, RdkafkaProducerAdapter,
+};
 
 static SINK_FAILURES: LazyLock<Counter<u64>> = LazyLock::new(|| {
     global::meter("events")
@@ -85,59 +89,8 @@ impl CompositeEventSink {
         });
     }
 
-    /// Returns registered sink names in execution order (diagnostics and tests).
-    pub fn sink_names(&self) -> Vec<&'static str> {
-        self.sinks.iter().map(|entry| entry.name).collect()
-    }
-}
-
-impl CompositeEventSink {
-    fn handle_sink_error(
-        entry_name: &'static str,
-        critical: bool,
-        count: u64,
-        detail: &str,
-        err: Errors,
-        first_critical_err: &mut Option<Errors>,
-    ) {
-        SINK_FAILURES.add(count, &[KeyValue::new("sink", entry_name)]);
-        if critical {
-            if first_critical_err.is_none() {
-                *first_critical_err = Some(err);
-            }
-        } else {
-            warn!(sink = entry_name, detail, error = ?err, "Non-critical event sink failed");
-        }
-    }
-}
-
-#[async_trait]
-impl EventSinkTrait for CompositeEventSink {
-    async fn emit_envelope(&self, mut envelope: EventEnvelope) -> Outcome<()> {
-        let snapshot = self.node_identity.snapshot();
-        envelope.apply_node_identity(&snapshot);
-
-        let mut first_critical_err: Option<Errors> = None;
-        for entry in &self.sinks {
-            if let Err(err) = entry.sink.emit_envelope(envelope.clone()).await {
-                Self::handle_sink_error(
-                    entry.name,
-                    entry.critical,
-                    1,
-                    &envelope.id.to_string(),
-                    err,
-                    &mut first_critical_err,
-                );
-            }
-        }
-
-        match first_critical_err {
-            Some(err) => Err(err),
-            None => Ok(()),
-        }
-    }
-
-    async fn emit_envelopes(&self, mut envelopes: Vec<EventEnvelope>) -> Outcome<()> {
+    /// Sends `envelopes` to every sink; the first critical failure is returned, the rest logged.
+    async fn fan_out(&self, mut envelopes: Vec<EventEnvelope>) -> Outcome<()> {
         if envelopes.is_empty() {
             return Ok(());
         }
@@ -145,26 +98,31 @@ impl EventSinkTrait for CompositeEventSink {
         for envelope in &mut envelopes {
             envelope.apply_node_identity(&snapshot);
         }
-
-        let mut first_critical_err: Option<Errors> = None;
-        let detail = format!("batch={}", envelopes.len());
+        let count = envelopes.len() as u64;
+        let mut first_critical: Option<Errors> = None;
         for entry in &self.sinks {
-            if let Err(err) = entry.sink.emit_envelopes(envelopes.clone()).await {
-                Self::handle_sink_error(
-                    entry.name,
-                    entry.critical,
-                    envelopes.len() as u64,
-                    &detail,
-                    err,
-                    &mut first_critical_err,
-                );
+            let Err(err) = entry.sink.emit_envelopes(envelopes.clone()).await else {
+                continue;
+            };
+            SINK_FAILURES.add(count, &[KeyValue::new("sink", entry.name)]);
+            if !entry.critical {
+                warn!(sink = entry.name, count, error = ?err, "Non-critical event sink failed");
+            } else if first_critical.is_none() {
+                first_critical = Some(err);
             }
         }
+        first_critical.map_or(Ok(()), Err)
+    }
+}
 
-        match first_critical_err {
-            Some(err) => Err(err),
-            None => Ok(()),
-        }
+#[async_trait]
+impl EventSinkTrait for CompositeEventSink {
+    async fn emit_envelope(&self, envelope: EventEnvelope) -> Outcome<()> {
+        self.fan_out(vec![envelope]).await
+    }
+
+    async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
+        self.fan_out(envelopes).await
     }
 }
 
@@ -178,25 +136,12 @@ pub struct BuiltEventPipeline {
 pub struct EventPipelineBuilder;
 
 impl EventPipelineBuilder {
-    /// Builds a standalone pipeline directly from `RootContext` (for binaries without `EventsModule`).
-    pub fn from_root(
-        root: &ymir_module_loader::root_context::RootContext,
-        local_bus: Option<Arc<dyn EventSinkTrait>>,
-    ) -> Outcome<BuiltEventPipeline> {
-        Self::build(
-            &root.events_config,
-            root.node_identity.clone(),
-            local_bus,
-            None,
-        )
-    }
-
     /// Builds the configured sink pipeline without failing when optional exporters are off.
     pub fn build(
         config: &EventsConfig,
         node_identity: Arc<EventNodeIdentity>,
         local_bus: Option<Arc<dyn EventSinkTrait>>,
-        outbox_repo: Option<Arc<dyn EventOutboxRepo>>,
+        outbox_repo: Option<Arc<dyn EventOutboxRepoTrait>>,
     ) -> Outcome<BuiltEventPipeline> {
         config.validate()?;
 
@@ -245,14 +190,26 @@ impl EventPipelineBuilder {
         config: &EventsConfig,
         composite: &mut CompositeEventSink,
         workers: &mut Vec<Box<dyn BackgroundWorker>>,
-        outbox_repo: Option<Arc<dyn EventOutboxRepo>>,
+        outbox_repo: Option<Arc<dyn EventOutboxRepoTrait>>,
     ) -> Outcome<()> {
-        let kafka_sink = KafkaEventSink::new(config.kafka.clone(), outbox_repo.clone())?;
-        composite.add_sink("kafka", Arc::new(kafka_sink));
-        if config.kafka.failure_mode == KafkaFailureMode::OutboxRelay {
-            if let Some(repo) = outbox_repo {
-                workers.push(Box::new(KafkaOutboxWorker::new(&config.kafka, repo)?));
-            }
+        let relay = config.kafka.failure_mode == KafkaFailureMode::OutboxRelay;
+        if relay && outbox_repo.is_none() {
+            return Err(Errors::validation(
+                "events.kafka.failure_mode is outbox_relay, but this process has no outbox store \
+                 (a standalone pipeline); use best_effort_with_metrics",
+            ));
+        }
+        let producer: Arc<dyn KafkaProducerTrait> =
+            Arc::new(RdkafkaProducerAdapter::from_config(&config.kafka)?);
+        let sink = KafkaEventSink::with_producer(config.kafka.clone(), producer.clone(), outbox_repo.clone());
+        composite.add_sink("kafka", Arc::new(sink));
+        if relay && let Some(repo) = outbox_repo {
+            workers.push(Box::new(KafkaOutboxWorker::with_producer(
+                producer,
+                repo,
+                KafkaOutboxWorker::POLL_INTERVAL,
+                KafkaOutboxWorker::MAX_ATTEMPTS,
+            )));
         }
         Ok(())
     }
@@ -262,7 +219,7 @@ impl EventPipelineBuilder {
         _: &EventsConfig,
         _: &mut CompositeEventSink,
         _: &mut Vec<Box<dyn BackgroundWorker>>,
-        _: Option<Arc<dyn EventOutboxRepo>>,
+        _: Option<Arc<dyn EventOutboxRepoTrait>>,
     ) -> Outcome<()> {
         Err(Errors::validation(
             "events.kafka.enabled is true, but ymir-events was compiled without the 'kafka' feature",

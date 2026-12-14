@@ -18,6 +18,7 @@
 //! Sink pipeline tests: OTLP logs, Kafka routing & mock outbox relay, remote bus HTTP relay,
 //! structured tracing sink, and `CompositeEventSink` isolation.
 
+#[cfg(feature = "kafka")]
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -26,6 +27,7 @@ use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::post;
 use axum::{Json, Router};
+#[cfg(feature = "kafka")]
 use chrono::Utc;
 use opentelemetry::logs::AnyValue;
 use opentelemetry::{SpanId, TraceId};
@@ -33,28 +35,27 @@ use opentelemetry_sdk::logs::{InMemoryLogExporter, SdkLoggerProvider};
 use tokio::net::TcpListener;
 use ymir_config::types::{
     EventNodeIdentity, EventSeverityLevel, EventsConfig, KafkaEventsConfig, KafkaFailureMode,
-    KafkaKeyStrategy, KafkaTopicStrategy, OtlpEventsConfig, RemoteBusEventsConfig,
-    StdoutEventsConfig,
+    OtlpEventsConfig, RemoteBusEventsConfig, StdoutEventsConfig,
 };
+#[cfg(feature = "kafka")]
+use ymir_config::types::{KafkaKeyStrategy, KafkaTopicStrategy};
 use ymir_core::errors::Errors;
 use ymir_oauth::Owner;
-use ymir_core::types::participants::Visibility;
-use ymir_events::data::repo::MockEventOutboxRepo;
-use ymir_events::entities::commands::PublishEventRequest;
-use ymir_events::entities::outbox::{OutboxRecord, OutboxStatus};
-use ymir_events::schemas::dataspace::DataAccessPayload;
-use ymir_events::schemas::identity::{GrantAction, GrantDirection, IdentityGrantPayload};
-use ymir_events::{
-    CompositeEventSink, DeliveryClass, EventCategory, EventContext, EventEnvelope, EventPayload,
-    EventPipelineBuilder, EventSeverity, EventSinkTrait, EventSource, KafkaRouting,
-    MockEventSinkTrait, MockKafkaProducerPort, OtlpEventSink, RemoteBusSink, TracingJsonSink,
-    TypedEventSink,
-};
-
+use ymir_core::types::access::Visibility;
+use ymir_events::data::repo::traits::MockEventOutboxRepoTrait;
+use ymir_events::entities::PublishEventRequest;
 #[cfg(feature = "kafka")]
-use ymir_events::{KafkaEventSink, KafkaOutboxWorker};
-#[cfg(not(feature = "kafka"))]
-use ymir_events::services::event_sink::kafka::{KafkaEventSink, KafkaOutboxWorker};
+use ymir_events::entities::{OutboxRecord, OutboxStatus};
+use crate::support::payloads::{
+    DataAccessPayload, GrantAction, GrantDirection, IdentityGrantPayload,
+};
+use ymir_events::{
+    CompositeEventSink, DeliveryClass, EventContext, EventPayloadTrait,
+    EventPipelineBuilder, EventSeverity, EventSinkTrait, EventSource, MockEventSinkTrait,
+    OtlpEventSink, RemoteBusSink, TracingJsonSink, TypedEventSink,
+};
+#[cfg(feature = "kafka")]
+use ymir_events::{EventCategory, KafkaEventSink, KafkaOutboxWorker, KafkaRouting, MockKafkaProducerTrait};
 
 fn test_owner() -> Owner {
     Owner::new("user-1", "/admin/upm".parse().unwrap(), Visibility::Public)
@@ -272,6 +273,7 @@ async fn remote_bus_sink_preserves_identity_headers_and_correlation() {
     );
 }
 
+#[cfg(feature = "kafka")]
 #[test]
 fn kafka_routing_supports_single_domain_and_category_strategies() {
     let source = EventSource::from_snapshot(&node_identity().snapshot(), "transfer-agent");
@@ -317,15 +319,16 @@ fn kafka_routing_supports_single_domain_and_category_strategies() {
     assert_eq!(headers["participant_id"], "did:web:alice.example");
 }
 
+#[cfg(feature = "kafka")]
 #[tokio::test]
 async fn kafka_sink_spools_only_audit_durable_events_when_outbox_relay_is_enabled() {
-    let mut producer = MockKafkaProducerPort::new();
+    let mut producer = MockKafkaProducerTrait::new();
     producer
         .expect_produce()
         .times(2)
-        .returning(|_| Err("broker unreachable".to_string()));
+        .returning(|_| Err(Errors::validation("broker unreachable")));
 
-    let mut outbox = MockEventOutboxRepo::new();
+    let mut outbox = MockEventOutboxRepoTrait::new();
     outbox
         .expect_enqueue()
         .withf(|rec| {
@@ -363,6 +366,7 @@ async fn kafka_sink_spools_only_audit_durable_events_when_outbox_relay_is_enable
     assert!(sink.deliver_envelope(telemetry).await.is_err());
 }
 
+#[cfg(feature = "kafka")]
 #[tokio::test]
 async fn kafka_outbox_worker_handles_delivery_reschedule_and_dead_letter() {
     let now = Utc::now();
@@ -381,7 +385,7 @@ async fn kafka_outbox_worker_handles_delivery_reschedule_and_dead_letter() {
         delivered_at: None,
     };
 
-    let mut producer = MockKafkaProducerPort::new();
+    let mut producer = MockKafkaProducerTrait::new();
     let call_count = Arc::new(Mutex::new(0u32));
     let counter = call_count.clone();
     producer.expect_produce().times(3).returning(move |_| {
@@ -390,11 +394,11 @@ async fn kafka_outbox_worker_handles_delivery_reschedule_and_dead_letter() {
         if *guard == 1 {
             Ok(())
         } else {
-            Err("down".to_string())
+            Err(Errors::validation("down"))
         }
     });
 
-    let mut outbox = MockEventOutboxRepo::new();
+    let mut outbox = MockEventOutboxRepoTrait::new();
     let rec1 = sample("ob-ok", 0);
     let rec2 = sample("ob-retry", 0);
     let rec3 = sample("ob-dlq", 2);
@@ -432,23 +436,24 @@ async fn kafka_outbox_worker_handles_delivery_reschedule_and_dead_letter() {
 async fn composite_sink_isolates_non_critical_failures_and_propagates_critical_error() {
     let mut local = MockEventSinkTrait::new();
     local
-        .expect_emit_envelope()
-        .withf(|env| {
-            env.source.dataspace_id.as_deref() == Some("ds-demo")
-                && env.source.participant_id.as_deref() == Some("did:web:alice.example")
+        .expect_emit_envelopes()
+        .withf(|envs| {
+            envs.len() == 1
+                && envs[0].source.dataspace_id.as_deref() == Some("ds-demo")
+                && envs[0].source.participant_id.as_deref() == Some("did:web:alice.example")
         })
         .times(1)
         .returning(|_| Err(Errors::crazy("pg failed")));
 
     let mut failing_aux = MockEventSinkTrait::new();
     failing_aux
-        .expect_emit_envelope()
+        .expect_emit_envelopes()
         .times(1)
         .returning(|_| Err(Errors::crazy("aux down")));
 
     let mut healthy_aux = MockEventSinkTrait::new();
     healthy_aux
-        .expect_emit_envelope()
+        .expect_emit_envelopes()
         .times(1)
         .returning(|_| Ok(()));
 
@@ -491,7 +496,7 @@ fn pipeline_builder_constructs_with_kafka_disabled_and_validates_kafka_feature()
         ..Default::default()
     };
 
-    let outbox = Arc::new(MockEventOutboxRepo::new());
+    let outbox = Arc::new(MockEventOutboxRepoTrait::new());
     let kafka_result = EventPipelineBuilder::build(&kafka_cfg, node_identity(), None, Some(outbox));
 
     #[cfg(feature = "kafka")]
@@ -517,8 +522,7 @@ fn event_severity_orders_cleanly() {
 async fn async_telemetry_sink_queues_telemetry_for_worker_and_keeps_audit_sync() {
     use tokio::sync::Notify;
     use tokio_util::sync::CancellationToken;
-    use ymir_module_loader::workers::BackgroundWorker;
-    use ymir_events::AsyncTelemetrySink;
+    use ymir_events::{AsyncTelemetrySink, BuiltEventPipeline};
 
     let flushed = Arc::new(Notify::new());
     let flushed_signal = flushed.clone();
@@ -542,7 +546,13 @@ async fn async_telemetry_sink_queues_telemetry_for_worker_and_keeps_audit_sync()
             Ok(())
         });
 
-    let (sink, worker) = AsyncTelemetrySink::open(Arc::new(inner), 16);
+    let pipeline = BuiltEventPipeline {
+        sink: Arc::new(inner),
+        workers: Vec::new(),
+    };
+    let pipeline = AsyncTelemetrySink::wrap(pipeline, 16);
+    let sink = pipeline.sink;
+    let worker = pipeline.workers.into_iter().next().expect("flush worker");
     let ctx = EventContext::for_owner(test_owner());
     let src = EventSource::for_crate("dataplane");
     let audit_env = sample_denied_grant("g-1", "expired")
@@ -562,7 +572,7 @@ async fn async_telemetry_sink_queues_telemetry_for_worker_and_keeps_audit_sync()
     let cancel = CancellationToken::new();
     let handle = tokio::spawn({
         let cancel = cancel.clone();
-        async move { Box::new(worker).run(cancel).await }
+        async move { worker.run(cancel).await }
     });
     tokio::time::timeout(Duration::from_secs(2), flushed.notified())
         .await

@@ -15,9 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Unified dataspace event envelope, typed domain schemas, and composable delivery sinks.
+//! Unified dataspace event envelope, the payload trait each crate implements, and composable
+//! delivery sinks.
 //!
-//! Producers emit typed `EventPayload` values through `EventSinkTrait` / `TypedEventSink` (with
+//! Producers emit typed `EventPayloadTrait` values through `EventSinkTrait` / `TypedEventSink` (with
 //! caller `EventContext`), which fan out across local Postgres/webhooks (`EventBus`),
 //! OpenTelemetry Logs (`OtlpEventSink`), Apache Kafka (`KafkaEventSink`), structured stdout, or a
 //! remote bus API.
@@ -26,34 +27,30 @@ pub mod data;
 pub mod entities;
 pub mod http;
 pub mod routes;
-pub mod schemas;
 pub mod services;
 pub mod setup;
 
 /// Service id, also the mount path segment of the API.
 pub const SERVICE_NAME: &str = "events";
 
-pub use entities::dto::EntityDeletedDto;
-pub use entities::envelope::{
-    ActorType, DeliveryClass, EntityRef, EventActor, EventAttestation, EventCategory,
-    EventCorrelation, EventEnvelope, EventEnvelopeDraft, EventIntegrity, EventOutcome,
-    EventSeverity, EventSource, FlowRefs,
+pub use entities::{
+    ActorType, DeliveryClass, EntityDeletedDto, EntityRef, EventActor, EventAttestation,
+    EventCategory, EventContext, EventCorrelation, EventEnvelope, EventEnvelopeDraft,
+    EventIntegrity, EventOutcome, EventPayloadTrait, EventSeverity, EventSource, FlowRefs,
+    OutboxRecord, OutboxStatus, ResourceAction, Topic, TopicPattern, WebhookDeliveryFormat,
 };
-pub use entities::event::{EventContext, EventPayload};
-pub use entities::outbox::{OutboxRecord, OutboxStatus};
-pub use entities::subscription::WebhookDeliveryFormat;
-pub use entities::topic::Topic;
-pub use entities::topic_pattern::TopicPattern;
 pub use services::event_bus::{
-    DeadLetterView, DeliveryView, EventBus, EventBusTrait, EventDispatcher, EventPublisherTrait,
-    EventView, RetryPolicy, RetryWorker, SubscriptionView,
+    DeadLetterView, DeliveryView, EventBus, EventDispatcher, EventView, RetryPolicy, RetryWorker,
+    SubscriptionView,
 };
 #[cfg(feature = "kafka")]
-pub use services::event_sink::{KafkaEventSink, KafkaOutboxWorker, RdkafkaProducerAdapter};
-pub use services::event_sink::async_telemetry::{AsyncTelemetrySink, TelemetryFlushWorker};
 pub use services::event_sink::{
-    BuiltEventPipeline, CompositeEventSink, EventPipelineBuilder, EventSinkTrait, KafkaMessage,
-    KafkaProducerPort, KafkaRouting, MockEventSinkTrait, MockKafkaProducerPort, NoopEventSink,
-    OtlpEventSink, RemoteBusSink, TracingJsonSink, TypedEventSink,
+    KafkaEventSink, KafkaMessage, KafkaOutboxWorker, KafkaProducerTrait, KafkaRouting,
+    MockKafkaProducerTrait, RdkafkaProducerAdapter,
+};
+pub use services::event_sink::{
+    AsyncTelemetrySink, BuiltEventPipeline, CompositeEventSink, EventPipelineBuilder,
+    EventSinkTrait, MockEventSinkTrait, NoopEventSink, OtlpEventSink, RemoteBusSink,
+    TelemetryFlushWorker, TracingJsonSink, TypedEventSink,
 };
 pub use setup::{EventsModule, StandaloneEventsModule};

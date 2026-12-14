@@ -21,14 +21,14 @@ use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
 use ymir_oauth::Owner;
-use ymir_core::secret::Secret;
+use ymir_core::types::Secret;
 use serde::{Deserialize, Serialize};
 
-use crate::data::repo::StoredEvent;
-use crate::entities::dead_letter::DeadLetterRecord;
-use crate::entities::delivery::EventDeliveryRecord;
-use crate::entities::envelope::EventEnvelope;
-use crate::entities::subscription::{SubscriptionRecord, WebhookDeliveryFormat};
+use crate::data::repo::traits::StoredEvent;
+use crate::entities::DeadLetterRecord;
+use crate::entities::EventDeliveryRecord;
+use crate::entities::EventEnvelope;
+use crate::entities::{SubscriptionRecord, WebhookDeliveryFormat};
 
 /// Event envelope flattened with per-reader UI read projection (`read_at`).
 #[derive(Debug, Clone, Serialize, Deserialize)]

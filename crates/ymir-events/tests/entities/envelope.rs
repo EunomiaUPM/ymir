@@ -15,24 +15,17 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Canonical v2 envelope invariants, RFC 8785 digest integrity, and domain payload mappings.
+//! Canonical v2 envelope invariants, RFC 8785 digest integrity and attestation.
 
 use std::sync::Arc;
 
 use ymir_config::types::{EventNodeIdentity, EventsConfig};
 use ymir_oauth::Owner;
-use ymir_core::types::participants::Visibility;
-use ymir_events::schemas::dataspace::{
-    DataAccessPayload, ObligationExecutionPayload, PolicyDecisionOutcome, PolicyDecisionPayload,
-    TransferTransitionPayload,
-};
-use ymir_events::schemas::identity::{
-    GrantAction, GrantDirection, IdentityGrantPayload, ParticipantAction,
-    ParticipantRegistryPayload, VerificationAction, VerificationDirection, VerificationPayload,
-};
+use ymir_core::types::access::Visibility;
+use crate::payloads::{VerificationAction, VerificationDirection, VerificationPayload};
 use ymir_events::{
-    DeliveryClass, EventAttestation, EventCategory, EventContext, EventEnvelope, EventOutcome,
-    EventPayload, EventSeverity, EventSource, WebhookDeliveryFormat,
+    EventAttestation, EventContext, EventEnvelope, EventPayloadTrait, EventSource,
+    WebhookDeliveryFormat,
 };
 
 fn test_owner() -> Owner {
@@ -72,170 +65,6 @@ fn payload_digest_is_deterministic_under_rfc8785_key_reordering() {
 
     let tampered = serde_json::json!({ "a": { "x": "tampered", "y": true }, "b": 2 });
     assert!(!env1.integrity.verify_payload(&tampered));
-}
-
-#[test]
-fn typed_payloads_populate_canonical_categories_outcomes_and_flow_refs() {
-    let ctx = EventContext::for_owner(test_owner())
-        .with_peer_id("did:web:peer.example")
-        .with_trace_context(Some(
-            "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01".to_string(),
-        ));
-
-    let grant = IdentityGrantPayload {
-        action: GrantAction::Rejected,
-        grant_id: "grant-99".to_string(),
-        direction: GrantDirection::Received,
-        kind: "consumer".to_string(),
-        status: "Rejected".to_string(),
-        previous_status: Some("Pending".to_string()),
-        peer_participant_id: None,
-        peer_participant_nick: Some("peer-1".to_string()),
-        vc_types: vec!["ParticipantVC".to_string()],
-        token_fingerprint: Some(IdentityGrantPayload::fingerprint_token("secret-token-value")),
-        expires_at: None,
-        reason: Some("signature invalid".to_string()),
-    };
-    let grant_json = serde_json::to_string(&grant).unwrap();
-    assert!(!grant_json.contains("secret-token-value"));
-    assert!(grant_json.contains("sha256:"));
-
-    let grant_env = grant
-        .into_envelope(&ctx, EventSource::for_crate("heimdall"))
-        .unwrap();
-    assert_eq!(grant_env.topic.as_str(), "grants:rejected");
-    assert_eq!(grant_env.event_type, EventCategory::AuditLifecycle);
-    assert_eq!(grant_env.severity, EventSeverity::Warn);
-    assert_eq!(grant_env.outcome, Some(EventOutcome::Denied));
-    assert_eq!(
-        grant_env.correlation.flow_refs.grant_id.as_deref(),
-        Some("grant-99")
-    );
-    assert_eq!(
-        grant_env.correlation.correlation_id.as_deref(),
-        Some("grant-99")
-    );
-    assert_eq!(grant_env.subject.as_ref().unwrap().kind, "grant");
-
-    let verification = VerificationPayload {
-        action: VerificationAction::Verified,
-        grant_id: "grant-99".to_string(),
-        verification_id: "ver-1".to_string(),
-        direction: VerificationDirection::Incoming,
-        holder_did: Some("did:web:holder".to_string()),
-        verifier_did: Some("did:web:verifier".to_string()),
-        vc_types: vec!["MembershipCredential".to_string()],
-        presented_vc_ids: vec!["vc-1".to_string()],
-        status: "Verified".to_string(),
-        failure_reason: None,
-    };
-    let ver_env = verification
-        .into_envelope(&ctx, EventSource::for_crate("heimdall"))
-        .unwrap();
-    assert_eq!(ver_env.event_type, EventCategory::Attestation);
-    assert_eq!(ver_env.topic.as_str(), "verifications:verified");
-
-    let access = DataAccessPayload {
-        allowed: true,
-        transfer_id: "tr-1".to_string(),
-        agreement_id: Some("ag-1".to_string()),
-        dataset_id: Some("ds-1".to_string()),
-        channel: "http_proxy".to_string(),
-        method: Some("GET".to_string()),
-        path: Some("/data".to_string()),
-        status_code: Some(200),
-        bytes_transferred: Some(1024),
-        duration_ms: Some(12),
-        peer_id: None,
-        denial_reason: None,
-    };
-    let access_env = access
-        .into_envelope(&ctx, EventSource::for_crate("dataplane"))
-        .unwrap();
-    assert_eq!(access_env.topic.as_str(), "dataplane:data:accessed");
-    assert_eq!(access_env.event_type, EventCategory::DataAccess);
-    assert_eq!(access_env.delivery_class, DeliveryClass::TelemetryStream);
-    assert_eq!(
-        access_env.correlation.flow_refs.transfer_id.as_deref(),
-        Some("tr-1")
-    );
-    assert_eq!(
-        access_env.correlation.flow_refs.agreement_id.as_deref(),
-        Some("ag-1")
-    );
-    assert_eq!(
-        access_env.correlation.flow_refs.dataset_id.as_deref(),
-        Some("ds-1")
-    );
-
-    let decision = PolicyDecisionPayload {
-        decision: PolicyDecisionOutcome::Deny,
-        enforcement_point: "dataplane_http".to_string(),
-        action: "odrl:use".to_string(),
-        agreement_id: Some("ag-1".to_string()),
-        transfer_id: Some("tr-1".to_string()),
-        dataset_id: Some("ds-1".to_string()),
-        policy_id: Some("pol-1".to_string()),
-        policy_digest: None,
-        peer_id: None,
-        obligations_triggered: vec![],
-        reason: Some("count limit exceeded".to_string()),
-    };
-    let decision_env = decision
-        .into_envelope(&ctx, EventSource::for_crate("usage-control"))
-        .unwrap();
-    assert_eq!(decision_env.event_type, EventCategory::UsageControl);
-    assert_eq!(decision_env.severity, EventSeverity::Warn);
-    assert_eq!(decision_env.outcome, Some(EventOutcome::Denied));
-
-    let obligation = ObligationExecutionPayload {
-        obligation_id: "ob-1".to_string(),
-        obligation_kind: "delete_after".to_string(),
-        enforcement_point: "dataplane_http".to_string(),
-        agreement_id: Some("ag-1".to_string()),
-        transfer_id: Some("tr-1".to_string()),
-        succeeded: false,
-        duration_ms: Some(30),
-        details: None,
-        error_reason: Some("storage error".to_string()),
-    };
-    let obligation_env = obligation
-        .into_envelope(&ctx, EventSource::for_crate("usage-control"))
-        .unwrap();
-    assert_eq!(obligation_env.severity, EventSeverity::Error);
-    assert_eq!(obligation_env.outcome, Some(EventOutcome::Failed));
-
-    let transfer = TransferTransitionPayload {
-        transition: "started".to_string(),
-        transfer_id: "tr-1".to_string(),
-        agreement_id: Some("ag-1".to_string()),
-        dataset_id: Some("ds-1".to_string()),
-        state: "Started".to_string(),
-        previous_state: Some("Requested".to_string()),
-        transfer_type: Some("HttpData-PULL".to_string()),
-        role: "provider".to_string(),
-        counter_party_id: None,
-        protocol_event: None,
-        error_reason: None,
-    };
-    let transfer_env = transfer
-        .into_envelope(&ctx, EventSource::for_crate("transfer-agent"))
-        .unwrap();
-    assert_eq!(transfer_env.topic.as_str(), "transfers:started");
-    assert_eq!(transfer_env.event_type, EventCategory::AuditLifecycle);
-
-    let participant = ParticipantRegistryPayload {
-        action: ParticipantAction::Registered,
-        participant_id: "did:web:alice".to_string(),
-        participant_nick: Some("Alice Org".to_string()),
-        participant_type: Some("LegalPerson".to_string()),
-        base_url: None,
-        trust_status: Some("trusted".to_string()),
-        reason: None,
-    };
-    let json = serde_json::to_string(&participant).unwrap();
-    assert!(!json.contains("private_key"));
-    assert!(json.contains("did:web:alice"));
 }
 
 #[test]

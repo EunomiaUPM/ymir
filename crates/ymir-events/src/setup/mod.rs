@@ -15,9 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! The bus as a module.
+//! The bus as a module, and the pipeline alone for agents without it.
 
-mod composition;
-pub mod context;
+mod events_module;
+mod standalone_events_module;
 
-pub use composition::{EventsModule, StandaloneEventsModule};
+pub use events_module::EventsModule;
+pub use standalone_events_module::StandaloneEventsModule;

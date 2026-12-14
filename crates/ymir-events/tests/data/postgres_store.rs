@@ -22,15 +22,15 @@ use sea_orm::{ConnectOptions, ConnectionTrait, Database, DatabaseConnection};
 use sea_orm_migration::{MigrationTrait, MigratorTrait};
 use ymir_oauth::OwnerScope;
 use ymir_data::paginated_spec::{Page, Sort};
-use ymir_core::types::oauth::UserInfo;
-use ymir_core::types::participants::Visibility;
+use ymir_core::types::access::{UserInfo, Visibility};
 use ymir_events::data::migrations::get_events_migrations;
-use ymir_events::data::sea_orm::SeaOrmDataFactory;
-use ymir_events::data::DataFactory;
-use ymir_events::entities::outbox::{OutboxRecord, OutboxStatus};
-use ymir_events::entities::queries::EventFilter;
-use ymir_events::schemas::dataspace::{KeystoreAuditPayload, ResourceAction};
-use ymir_events::{EventActor, EventContext, EventPayload, EventSource};
+use ymir_events::data::repo::sea_orm::SeaOrmDataFactory;
+use ymir_events::data::DataFactoryTrait;
+use ymir_events::entities::{OutboxRecord, OutboxStatus};
+use ymir_events::entities::EventFilter;
+use crate::support::payloads::KeystoreAuditPayload;
+use ymir_events::ResourceAction;
+use ymir_events::{EventActor, EventContext, EventPayloadTrait, EventSource};
 
 struct PgTestMigrator;
 

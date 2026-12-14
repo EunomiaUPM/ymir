@@ -19,12 +19,3 @@
 
 pub mod event_bus;
 pub mod event_sink;
-
-pub use event_bus::*;
-#[cfg(feature = "kafka")]
-pub use event_sink::{KafkaEventSink, KafkaOutboxWorker, RdkafkaProducerAdapter};
-pub use event_sink::{
-    BuiltEventPipeline, CompositeEventSink, EventPipelineBuilder, EventSinkTrait, KafkaMessage,
-    KafkaProducerPort, KafkaRouting, MockEventSinkTrait, MockKafkaProducerPort, NoopEventSink,
-    OtlpEventSink, RemoteBusSink, TracingJsonSink, TypedEventSink,
-};

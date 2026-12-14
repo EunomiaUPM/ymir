@@ -17,16 +17,8 @@
 
 //! Repositories, migrations and their SeaORM adapter.
 
-pub mod factory;
+mod data_factory_trait;
 pub mod migrations;
 pub mod repo;
-pub mod sea_orm;
 
-pub use factory::DataFactory;
-pub use migrations::get_events_migrations;
-pub use sea_orm::SeaOrmDataFactory;
-
-/// Old path to the ORM tables, kept for existing imports.
-pub mod entities {
-    pub use crate::data::sea_orm::orm::*;
-}
+pub use data_factory_trait::DataFactoryTrait;

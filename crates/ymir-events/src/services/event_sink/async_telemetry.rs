@@ -24,11 +24,11 @@ use async_trait::async_trait;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 use tracing::warn;
-use ymir_module_loader::workers::BackgroundWorker;
+use ymir_module_loader::BackgroundWorker;
 use ymir_core::errors::Outcome;
 
-use crate::entities::envelope::{DeliveryClass, EventEnvelope};
-use crate::services::event_sink::EventSinkTrait;
+use crate::entities::{DeliveryClass, EventEnvelope};
+use crate::services::event_sink::{BuiltEventPipeline, EventSinkTrait};
 
 /// Forwards durable audit events synchronously while queuing telemetry streams in memory.
 pub struct AsyncTelemetrySink {
@@ -42,16 +42,21 @@ impl AsyncTelemetrySink {
     pub const DEFAULT_QUEUE_CAPACITY: usize = 4096;
     pub const DEFAULT_BATCH_SIZE: usize = 128;
 
-    /// Creates a sink and its paired background flush worker.
-    pub fn open(inner: Arc<dyn EventSinkTrait>, capacity: usize) -> (Self, TelemetryFlushWorker) {
+    /// Puts the telemetry queue in front of `pipeline`'s sink and adds its flush worker.
+    pub fn wrap(mut pipeline: BuiltEventPipeline, capacity: usize) -> BuiltEventPipeline {
         let (tx, rx) = mpsc::channel(capacity.max(1));
-        let sink = Self {
-            inner: inner.clone(),
+        let inner = pipeline.sink;
+        pipeline.workers.push(Box::new(TelemetryFlushWorker::new(
+            inner.clone(),
+            rx,
+            Self::DEFAULT_BATCH_SIZE,
+        )));
+        pipeline.sink = Arc::new(Self {
+            inner,
             tx,
             dropped: AtomicU64::new(0),
-        };
-        let worker = TelemetryFlushWorker::new(inner, rx, Self::DEFAULT_BATCH_SIZE);
-        (sink, worker)
+        });
+        pipeline
     }
 
     fn enqueue_telemetry(&self, envelope: EventEnvelope) {

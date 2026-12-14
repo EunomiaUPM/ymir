@@ -1,166 +1,101 @@
-# events
+# ymir-events
 
-Event bus shared by the modules of a process. Every published event is stored, broadcast to
-in-process listeners and delivered to the webhooks of its tenant that subscribed to its topic.
-Failed deliveries are retried with backoff and end in a dead letter queue, from which they can
-be replayed.
+Events of a dataspace agent: one envelope for every event, typed payloads, a local bus that stores
+them and delivers them to webhooks, and a pipeline of sinks (local bus, OpenTelemetry logs, stdout,
+a remote bus, Kafka) that every module emits to.
 
-The crate has no binary. The `monolith` serves it and hands its bus to the other modules;
-standalone agents run without a bus, and their modules then publish nothing.
+**Depends on:** ymir-core, -config, -http, -data, -oauth, -module-loader · **Used by:**
+ymir-keystore, heimdall, ds-agent
 
-## Structure
+## Features
 
-```
-src/
-├── lib.rs           Re-exports the bus, envelope, topic types, views and the event traits
-├── entities/
-│   ├── topic.rs         Topic: a concrete name such as `transfers:started`
-│   ├── topic_pattern.rs TopicPattern: `*` and `**` wildcards, and its SQL regex
-│   ├── envelope.rs      EventEnvelope: metadata plus the JSON payload
-│   ├── event.rs         Event trait for typed payloads
-│   ├── mac.rs           event! and emit_action! macros
-│   ├── subscription.rs, delivery.rs, dead_letter.rs   Stored records
-│   └── commands.rs, queries.rs, dto.rs                API bodies and list filters
-├── services/event_sink/  EventSinkTrait (what services emit to), NoopEventSink
-├── services/event_bus/
-│   ├── service.rs       EventBus: publish, subscribe, dead letter replay
-│   ├── dispatcher.rs    EventDispatcher: one signed webhook POST
-│   ├── worker.rs        RetryWorker: redelivers due deliveries
-│   └── policy.rs        RetryPolicy: backoff, retryable statuses, timeouts
-├── data/            Repository traits, SeaORM repositories and migrations
-├── http/            Events feed and SSE stream, subscriptions, dead letters
-└── setup/           EventsModule and AppContext
-tests/
-├── entities/        Topics and topic patterns
-├── services/        Bus, dispatcher, retry policy and worker, against a local webhook
-└── support/         Fixtures, a local webhook server and its signals
-```
+| Feature | Enables | Default |
+|---|---|---|
+| `kafka` | The Kafka sink, its outbox relay and the rdkafka producer (`KafkaEventSink`, `KafkaOutboxWorker`, `KafkaRouting`, `KafkaProducerTrait`, `RdkafkaProducerAdapter`) | no |
 
-## Topics and envelopes
+Without `kafka`, `events.kafka.enabled: true` is a configuration error. The outbox table exists
+either way.
 
-A topic is a name of segments separated by `.` or `:`, without wildcards, such as
-`oauth:user:create`. A subscription or a filter uses a `TopicPattern`:
+## Contents
 
-| Pattern | Matches |
+| Module | What it holds |
 |---|---|
-| `*` | Every topic |
-| `transfers.*` | Every topic under `transfers` |
-| `transfers.*.started` | One segment in the middle |
-| `**` | Any number of segments, including none |
-| `transfers:started` | That topic only |
+| `entities` | `EventEnvelope` and its parts (`envelope`: taxonomy, actor, source, refs, integrity), `EventPayloadTrait` and `EventContext`, `Topic` and `TopicPattern` (`*`, `**`), stored records and API bodies |
+| `services::event_bus` | `EventBus` (store, broadcast, a delivery per matching subscription), `EventDispatcher` (one signed webhook POST), `RetryWorker`, `RetryPolicy` |
+| `services::event_sink` | `EventSinkTrait` / `TypedEventSink`, `EventPipelineBuilder`, `CompositeEventSink`, the sinks, `AsyncTelemetrySink` |
+| `data` | `repo::traits` (the repository traits), `repo::sea_orm` (tables, repositories, `SeaOrmDataFactory`), `migrations`, `DataFactoryTrait` |
+| `http`, `routes` | The API below |
+| `setup` | `EventsModule` (bus, pipeline, API, retry worker and migrations) and `StandaloneEventsModule` (the pipeline alone) |
 
-Each event travels in an `EventEnvelope`: `id` (`urn:uuid`), `tenant_id`, `topic`,
-`source_crate`, `schema_version`, `timestamp`, `correlation_id?`, `trace_context?` (the
-`traceparent` of the publishing span) and `payload`. The tenant is the one that owns the record
-the event is about.
+**Entry points:** a module gets an `Arc<dyn EventSinkTrait>` and calls `emit(&ctx, &payload)`;
+`EventsModule::compose(root)` builds it in the agent that serves the bus, and
+`StandaloneEventsModule::compose(root)` in agents without one; both hand it out with
+`event_sink()` and are registered as modules, so their workers run. `NoopEventSink` when
+there is nothing to emit to. In-process listeners call `EventBus::subscribe`.
 
-## Publishing
-
-Modules publish in one of two ways:
-
-```rust
-// A typed event: the struct carries `tenant_id` and the macro fixes its topic and source.
-events::event! {
-    #[derive(Serialize)]
-    pub struct TransferStarted { pub tenant_id: String, pub process_id: String }
-        => "transfers:started", "transfer-agent"
-}
-bus.publish_event(TransferStarted { tenant_id, process_id }).await?;
-
-// A CRUD action on a record, through the context's sink: topic `<prefix><entity>:<action>`.
-events::emit_action!(self.ctx.events, &owner, crate::EVENT_PREFIX, "user", "create", &view);
-```
-
-`emit_action!` takes any `EventSinkTrait`: the bus, `NoopEventSink` (agents without a bus, tests)
-or, for services not moved yet, an `Option<EventBus>`. `NoopEventSink::or_bus(bus)` picks one,
-so a context always has a sink. A failed publish is only logged, so a module works the same with
-or without a bus. In-process listeners call `EventBus::subscribe` and get a
-`broadcast::Receiver` of every envelope published after that.
-
-`publish` does three things, in order: it stores the envelope, broadcasts it, and creates a
-pending delivery for each active subscription of the tenant whose pattern matches the topic. A
-failure to store fails the publish before anything else happens.
+Every envelope goes through the pipeline: the local bus is critical (its failure fails the emit),
+the others only log and count. `TelemetryStream` events are queued and flushed in the background;
+`AuditDurable` ones are sent before `emit` returns. Kafka sends each event in its own task, so two
+events with the same key may arrive out of order.
 
 ## Webhook delivery
 
-Each delivery is first attempted right after the publish, in a background task. The dispatcher
-POSTs the event's `payload` (not the whole envelope) with these headers:
+The first attempt runs right after the publish. 2xx is delivered; 408, 429, 5xx or an unreachable
+webhook is retried with backoff (`RetryPolicy`: 5 attempts, 5 s ×2 up to an hour, 20 % jitter);
+any other status, or the last attempt, goes to the dead letter queue. `RetryWorker` takes 50 due
+deliveries every `poll_interval_secs`, including first attempts that never recorded a result
+(the process stopped). A delivery whose event or subscription is gone, or whose subscription is
+inactive, is closed without a dead letter. The body is the payload or the whole envelope
+(`delivery_format`), signed with `X-Hub-Signature-256` when the subscription has a `secret`.
 
-| Header | Value |
-|---|---|
-| `X-Event-Id`, `X-Event-Topic`, `X-Event-Timestamp` | From the envelope |
-| `X-Correlation-Id` | When the envelope has one |
-| `X-Hub-Signature-256` | `sha256=<hex>` HMAC-SHA256 of the body, when the subscription has a `secret` |
-| `traceparent` | The delivery span, linked to the publisher's trace |
-| The subscription's `headers` | As given |
+## Adding an event type
 
-A 2xx marks the delivery delivered. A 408, 429 or 5xx, or an unreachable webhook, schedules
-another attempt; any other status goes straight to the dead letter queue. `RetryWorker` polls
-for due deliveries, 50 at a time, and gives up after the subscription's `retry_limit`, or the
-policy's `max_attempts` when it has none.
+1. In the crate that emits it, a `Serialize` struct with `impl EventPayloadTrait`: `TOPIC`,
+   `PAYLOAD_TYPE` (`<domain>.<name>.v1`), `CATEGORY`, `CRATE_NAME`, and `delivery_class`,
+   `severity`, `subject` or `flow_refs` when the defaults do not fit.
+2. Emit it with `sink.emit(&EventContext::for_user(&user), &payload)` (or `for_owner`, `for_peer`).
+3. Add it to the table below, so whoever reads the bus, Kafka or the logs knows what arrives.
+4. Check it with a `MockEventSinkTrait`, or `GET /api/v1/events?topic=<topic>`.
 
-`RetryPolicy::default()`:
+## Event types
 
-| Field | Default |
-|---|---|
-| `max_attempts` | 5 |
-| `initial_backoff_secs`, `multiplier`, `max_backoff_secs` | 5 s, ×2, capped at 3600 s |
-| `jitter_factor` | 0.2, never under one second |
-| `timeout_secs` | 10, per webhook request |
-| `poll_interval_secs` | 5, between worker batches |
+Each payload lives in the crate that emits it. `<action>` is the payload's action field.
 
-A dead letter keeps the payload, the callback, the error and the attempt count. Replaying it
-sends the stored event again to the current subscription and marks it replayed on success.
-
-## Setup
-
-`EventsModule` implements `ServiceModuleTrait`:
-
-- `EventsModule::compose(root)` builds the bus and the retry worker on the shared database with
-  the default policy.
-- `event_bus()` returns the bus; the composition root passes it to every other module before
-  registering them.
-- `migrations()` creates `events`, `subscriptions`, `event_deliveries` and
-  `dead_letter_queue`.
-- `workers()` returns the `RetryWorker`, which the boot runs until shutdown.
-
-The routes are mounted under `/api/v1/events`, behind the process's token validator.
+| Crate | Payload | Topics | `payload_type` |
+|---|---|---|---|
+| ymir-keystore | `KeystoreAuditPayload` | `keystore_<entry_kind>s:<action>` | `security.keystore_audit.v1` |
+| ds-agent auth | `IdentityGrantPayload` | `grants:<action>` | `identity.grant.v1` |
+| ds-agent auth | `VerificationPayload` | `verifications:<action>` | `identity.verification.v1` |
+| ds-agent auth | `CredentialIssuancePayload` | `issuances:<action>` | `identity.credential_issuance.v1` |
+| ds-agent catalog-agent | `CatalogResourcePayload` | `<resource_kind>:<action>` | `dataspace.catalog_resource.v1` |
+| ds-agent catalog-agent | `PolicyDefinitionPayload` | `policies:<action>` | `dataspace.policy_definition.v1` |
+| ds-agent negotiation-agent | `NegotiationTransitionPayload` | `negotiations:<transition>` | `dataspace.negotiation_transition.v1` |
+| ds-agent negotiation-agent | `AgreementLifecyclePayload` | `agreements:<action>` | `dataspace.agreement_lifecycle.v1` |
+| ds-agent transfer-agent | `TransferTransitionPayload` | `transfers:<transition>` | `dataspace.transfer_transition.v1` |
+| ds-agent common | `ProtocolMessagePayload` | `<process_kind>_messages:<verb>` | `dataspace.protocol_message.v1` |
+| ds-agent connector | `ConnectorLifecyclePayload` | `connector_<kind>s:<action>` | `dataspace.connector.v1` |
+| ds-agent common | `PolicyDecisionPayload` | `usage_control:pdp:evaluated` | `usage_control.decision.v1` |
+| ds-agent dataplane | `DataplaneStatePayload` | `dataplane:transfer:state_changed` | `dataplane.transfer_state.v1` |
+| ds-agent dataplane | `DataAccessPayload` (telemetry) | `dataplane:data:accessed`, `dataplane:data:rejected` | `dataplane.data_access.v1` |
+| ds-agent dataplane | `ObligationExecutionPayload` | `usage_control:obligation:executed` | `usage_control.obligation.v1` |
 
 ## HTTP API
 
-Lists are paged with `limit` and `cursor`. Reads are limited to the caller's tenant; admins see
-every tenant unless they pin one with `x-tenant-id`. Writes need the `Owner` or `Admin` role,
-and what they create always belongs to the caller's tenant.
+Under `/api/v1/events`, behind the process's token validator; reads see what the caller's role
+sees, writes act on the caller's records.
 
-| Method | Path | Response |
+| Method | Path | |
 |---|---|---|
-| GET | `/` | 200, page of stored events; filter `topic` (a pattern) |
-| POST | `/` | 201, the published envelope. Body: `topic`, `payload`, `source_crate?`, `schema_version?`, `correlation_id?` |
-| GET | `/stream` | Server-sent events of the caller's tenants as they are published; `topic` narrows them, `tenant` stands in for `x-tenant-id` |
-| GET | `/{id}` | 200, the event; `id` is a UUID or `urn:uuid:…` |
-| GET | `/{id}/deliveries` | 200, its deliveries |
-| GET | `/subscriptions` | 200, page of subscriptions; filter `active` |
-| POST | `/subscriptions` | 201, the subscription. Body: `callback_address`, `topic_pattern`, `secret?`, `headers?`, `retry_limit?`, `expiration_time?` |
-| GET | `/subscriptions/{id}` | 200, the subscription; 404 if missing |
-| PUT | `/subscriptions/{id}` | 200, the subscription; absent fields stay as they are, `active` can be set |
-| DELETE | `/subscriptions/{id}` | 204 |
-| GET | `/dlq` | 200, page of dead letters; filter `status` (`Unresolved`, `Replayed`, `Purged`) |
-| GET | `/dlq/{id}` | 200, the dead letter |
-| POST | `/dlq/{id}/replay` | 200, the resulting delivery; an error if the webhook fails again |
-| POST | `/dlq/replay-all` | 200, `{ "replayed_count": n }` |
-| DELETE | `/dlq/{id}` | 204 |
-
-The SSE stream sends unnamed events, so a browser `EventSource` receives them in `onmessage`,
-and a keep-alive every 15 seconds. Events missed while a slow client lags are skipped.
+| GET, POST | `/` | Page of stored events (`topic` pattern); publish one. Only root may set `id`, `timestamp`, `sequence`, `actor` and `source` (a relayed envelope) |
+| GET | `/stream` | Server-sent events as they are published; lagging clients skip events |
+| GET, POST | `/unread-count`, `/read-all`, `/{id}/read` | Read state of the caller |
+| GET | `/{id}`, `/{id}/deliveries` | One event (UUID or `urn:uuid:…`) and its deliveries |
+| GET, POST, PUT, DELETE | `/subscriptions`, `/subscriptions/{id}` | Webhook subscriptions |
+| GET, DELETE, POST | `/dlq`, `/dlq/{id}`, `/dlq/{id}/replay`, `/dlq/replay-all` | Dead letters and their replay |
 
 ## Tests
 
-```
-cargo test -p events
-```
-
-`tests/entities` covers topic validation and pattern matching. `tests/services` covers the
-retry policy, the dispatcher's headers and signature, publishing and the first delivery with
-each outcome, dead letter replay, and the retry worker, with mocked repositories and a local
-webhook server from `tests/support`. No database is needed. The SeaORM repositories, including
-the SQL form of topic patterns, and the HTTP routers have no tests yet.
+`cargo test -p ymir-events --all-features` — no services needed; sample payloads live in
+`tests/support/payloads.rs`. The Postgres store tests are ignored; `YMIR_TEST_DATABASE_URL` and
+`--ignored` run them. The Kafka sink and relay are tested with a mocked producer only, never
+against a broker.

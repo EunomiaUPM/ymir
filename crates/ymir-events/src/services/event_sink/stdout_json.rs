@@ -22,7 +22,7 @@ use tracing::{debug, error, info, warn};
 use ymir_config::types::StdoutEventsConfig;
 use ymir_core::errors::Outcome;
 
-use crate::entities::envelope::{EventEnvelope, EventSeverity};
+use crate::entities::{EventEnvelope, EventSeverity};
 use crate::services::event_sink::EventSinkTrait;
 
 /// Writes canonical event fields and payload JSON to `tracing` for container log shippers.

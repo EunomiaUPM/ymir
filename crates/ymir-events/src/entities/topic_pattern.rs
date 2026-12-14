@@ -22,7 +22,7 @@ use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
 
-use crate::entities::topic::Topic;
+use crate::entities::Topic;
 
 /// Topic pattern: `*` alone is every topic, `transfers.*` everything under `transfers`,
 /// `transfers.*.started` one segment in the middle, and no wildcard an exact topic.

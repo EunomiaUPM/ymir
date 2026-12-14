@@ -19,5 +19,6 @@
 #![allow(dead_code)]
 
 pub mod fixtures;
+pub mod payloads;
 pub mod signals;
 pub mod webhook;

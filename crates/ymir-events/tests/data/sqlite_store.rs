@@ -23,17 +23,16 @@ use sea_orm::{Database, DatabaseConnection};
 use sea_orm_migration::{MigrationTrait, MigratorTrait};
 use ymir_oauth::{Owner, OwnerScope};
 use ymir_data::paginated_spec::{Page, Sort};
-use ymir_core::types::participants::Visibility;
+use ymir_core::types::access::Visibility;
 use ymir_events::data::migrations::get_events_migrations;
-use ymir_events::data::sea_orm::SeaOrmDataFactory;
-use ymir_events::data::DataFactory;
-use ymir_events::entities::commands::CreateSubscriptionDto;
-use ymir_events::entities::outbox::{OutboxRecord, OutboxStatus};
-use ymir_events::entities::queries::EventFilter;
-use ymir_events::entities::subscription::WebhookDeliveryFormat;
-use ymir_events::schemas::dataspace::DataAccessPayload;
-use ymir_events::schemas::identity::{GrantAction, GrantDirection, IdentityGrantPayload};
-use ymir_events::{EventContext, EventPayload, EventSource};
+use ymir_events::data::repo::sea_orm::SeaOrmDataFactory;
+use ymir_events::data::DataFactoryTrait;
+use ymir_events::entities::CreateSubscriptionDto;
+use ymir_events::entities::{OutboxRecord, OutboxStatus};
+use ymir_events::entities::EventFilter;
+use ymir_events::entities::WebhookDeliveryFormat;
+use crate::support::payloads::{DataAccessPayload, GrantAction, GrantDirection, IdentityGrantPayload};
+use ymir_events::{EventContext, EventPayloadTrait, EventSource};
 
 struct TestMigrator;
 

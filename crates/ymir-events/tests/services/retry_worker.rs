@@ -22,8 +22,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::http::StatusCode;
-use ymir_events::data::repo::{DeadLetterStatus, StoredEvent};
-use ymir_events::entities::envelope::EventEnvelope;
+use ymir_events::data::repo::traits::StoredEvent;
+use ymir_events::entities::DeadLetterStatus;
+use ymir_events::entities::EventEnvelope;
 use ymir_events::{EventDispatcher, RetryWorker};
 
 use crate::support::fixtures::{delivery, envelope, policy, subscription, Repos};

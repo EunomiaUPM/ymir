@@ -17,26 +17,34 @@
 
 //! Canonical event envelopes, typed payload traits, subscriptions, outbox and filters.
 
-pub mod commands;
-pub mod dead_letter;
-pub mod delivery;
-pub mod dto;
-pub mod envelope;
-pub mod event;
-pub mod outbox;
-pub mod queries;
-pub mod subscription;
-pub mod topic;
-pub mod topic_pattern;
+mod commands;
+mod dead_letter;
+mod delivery;
+mod dto;
+mod envelope;
+mod event_context;
+mod event_payload_trait;
+mod outbox;
+mod queries;
+mod resource_action;
+mod subscription;
+mod topic;
+mod topic_pattern;
 
-pub use commands::*;
-pub use dead_letter::*;
-pub use delivery::*;
-pub use dto::*;
-pub use envelope::*;
-pub use event::*;
-pub use outbox::*;
-pub use queries::*;
-pub use subscription::*;
-pub use topic::*;
-pub use topic_pattern::*;
+pub use commands::{CreateSubscriptionDto, PublishEventRequest, UpdateSubscriptionDto};
+pub use dead_letter::{DeadLetterRecord, DeadLetterStatus};
+pub use delivery::{DeliveryStatus, EventDeliveryRecord};
+pub use dto::EntityDeletedDto;
+pub use envelope::{
+    ActorType, DeliveryClass, EntityRef, EventActor, EventAttestation, EventCategory,
+    EventCorrelation, EventEnvelope, EventEnvelopeDraft, EventIntegrity, EventOutcome,
+    EventSeverity, EventSource, FlowRefs,
+};
+pub use event_context::EventContext;
+pub use event_payload_trait::EventPayloadTrait;
+pub use outbox::{OutboxRecord, OutboxStatus};
+pub use queries::{DeadLetterFilter, EventFilter, SubscriptionFilter};
+pub use resource_action::ResourceAction;
+pub use subscription::{SubscriptionRecord, WebhookDeliveryFormat};
+pub use topic::Topic;
+pub use topic_pattern::TopicPattern;

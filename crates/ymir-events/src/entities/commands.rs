@@ -22,14 +22,14 @@ use std::collections::HashMap;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use urn::Urn;
-use ymir_core::secret::Secret;
-use ymir_core::types::participants::Visibility;
+use ymir_core::types::Secret;
+use ymir_core::types::access::Visibility;
 
-use crate::entities::envelope::{
+use crate::entities::{
     DeliveryClass, EntityRef, EventActor, EventCategory, EventEnvelope, EventOutcome, EventSeverity,
     EventSource, FlowRefs,
 };
-use crate::entities::subscription::WebhookDeliveryFormat;
+use crate::entities::WebhookDeliveryFormat;
 
 /// New webhook subscription of the caller; private unless `visibility` says otherwise.
 #[derive(Debug, Clone, Serialize, Deserialize)]

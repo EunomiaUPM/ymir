@@ -17,54 +17,15 @@
 
 //! The event bus.
 
-pub mod dispatcher;
-pub mod policy;
-pub mod service;
-pub mod views;
-pub mod worker;
-
-use async_trait::async_trait;
-use tokio::sync::broadcast;
-use ymir_core::errors::Outcome;
+mod deliverer;
+mod dispatcher;
+mod policy;
+mod service;
+mod views;
+mod worker;
 
 pub use dispatcher::EventDispatcher;
 pub use policy::RetryPolicy;
 pub use service::EventBus;
 pub use views::{DeadLetterView, DeliveryView, EventView, SubscriptionView};
 pub use worker::RetryWorker;
-
-use crate::entities::envelope::EventEnvelope;
-use crate::entities::event::{EventContext, EventPayload};
-
-/// Publishing envelopes and listening to them in-process.
-#[async_trait]
-pub trait EventBusTrait: Send + Sync + 'static {
-    /// Stores the envelope, broadcasts it and starts a delivery per matching subscription.
-    async fn publish(&self, envelope: EventEnvelope) -> Outcome<EventEnvelope>;
-
-    /// Stores and broadcasts multiple envelopes as a single batch.
-    async fn publish_batch(&self, envelopes: Vec<EventEnvelope>) -> Outcome<Vec<EventEnvelope>> {
-        let mut out = Vec::with_capacity(envelopes.len());
-        for envelope in envelopes {
-            out.push(self.publish(envelope).await?);
-        }
-        Ok(out)
-    }
-
-    /// New receiver of every envelope published from now on.
-    fn subscribe(&self) -> broadcast::Receiver<EventEnvelope>;
-}
-
-/// Publishing canonical typed payloads and raw envelopes through the local event bus.
-#[async_trait]
-pub trait EventPublisherTrait: Send + Sync {
-    /// Materializes `payload` and `ctx` into an immutable envelope and publishes it.
-    async fn publish_typed<P: EventPayload>(
-        &self,
-        ctx: &EventContext,
-        payload: &P,
-    ) -> Outcome<EventEnvelope>;
-
-    /// Publishes an already constructed canonical [`EventEnvelope`].
-    async fn emit_raw(&self, envelope: EventEnvelope) -> Outcome<EventEnvelope>;
-}

@@ -15,23 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Repository ports and their errors.
+//! Repository traits and their SeaORM implementation.
 
-pub mod dead_letter;
-pub mod delivery;
-pub mod event;
-pub mod outbox;
-pub mod subscription;
-
-pub use dead_letter::*;
-pub use delivery::*;
-pub use event::*;
-pub use outbox::*;
-pub use subscription::*;
-
-// Re-exports of domain records for existing tests and modules.
-pub use crate::entities::commands::{CreateSubscriptionDto, UpdateSubscriptionDto};
-pub use crate::entities::dead_letter::{DeadLetterRecord, DeadLetterStatus};
-pub use crate::entities::delivery::{DeliveryStatus, EventDeliveryRecord};
-pub use crate::entities::outbox::{OutboxRecord, OutboxStatus};
-pub use crate::entities::subscription::{SubscriptionRecord, WebhookDeliveryFormat};
+pub mod sea_orm;
+pub mod traits;

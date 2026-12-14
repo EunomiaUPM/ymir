@@ -17,16 +17,16 @@
 
 //! Events, subscriptions and dead letter routes.
 
-pub mod dlq;
-pub mod events;
-pub mod subscriptions;
+mod dlq;
+mod events;
+mod subscriptions;
 
 use std::sync::Arc;
 
 use axum::Router;
-pub use dlq::DeadLetterRouter;
-pub use events::EventsRouter;
-pub use subscriptions::SubscriptionsRouter;
+pub use dlq::{DeadLetterRouter, DeadLettersQuery};
+pub use events::{EventCount, EventsHttpState, EventsQuery, EventsRouter, StreamQuery};
+pub use subscriptions::{SubscriptionsQuery, SubscriptionsRouter};
 use ymir_oauth::OauthHttpMiddleware;
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 
@@ -38,20 +38,14 @@ use crate::services::event_sink::EventSinkTrait;
 pub struct EventsHttpRouter;
 
 impl EventsHttpRouter {
-    /// All event routes publishing directly to the local bus behind the OAuth middleware.
-    pub fn build(bus: Arc<EventBus>, validator: Arc<dyn OauthTokenValidatorTrait>) -> Router {
-        let sink: Arc<dyn EventSinkTrait> = bus.clone();
-        Self::build_with_sink(bus, sink, validator)
-    }
-
     /// All event routes publishing through the full configured sink pipeline.
-    pub fn build_with_sink(
+    pub fn build(
         bus: Arc<EventBus>,
         sink: Arc<dyn EventSinkTrait>,
         validator: Arc<dyn OauthTokenValidatorTrait>,
     ) -> Router {
         Router::new()
-            .merge(EventsRouter::with_sink(bus.clone(), sink).router())
+            .merge(EventsRouter::new(bus.clone(), sink).router())
             .nest(
                 routes::subscriptions::PREFIX,
                 SubscriptionsRouter::new(bus.subscription_repo()).router(),

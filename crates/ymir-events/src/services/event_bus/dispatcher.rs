@@ -28,10 +28,10 @@ use hmac::{Hmac, Mac};
 use sha2::Sha256;
 use tracing::Instrument;
 use ymir_core::client::{ClientService, ClientTrait};
-use ymir_core::types::http::{Method, StreamBody};
+use ymir_core::client::{Method, StreamBody};
 
-use crate::entities::envelope::EventEnvelope;
-use crate::entities::subscription::WebhookDeliveryFormat;
+use crate::entities::EventEnvelope;
+use crate::entities::WebhookDeliveryFormat;
 
 type HmacSha256 = Hmac<Sha256>;
 

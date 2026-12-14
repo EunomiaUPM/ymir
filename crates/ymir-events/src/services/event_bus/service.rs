@@ -20,39 +20,36 @@
 use std::str::FromStr;
 use std::sync::Arc;
 
-use async_trait::async_trait;
 use chrono::Utc;
+use async_trait::async_trait;
 use tokio::sync::broadcast;
-use tracing::{Instrument, error, info, warn};
+use tracing::{Instrument, error, info};
 use urn::Urn;
 use uuid::Uuid;
 use ymir_config::types::EventNodeIdentity;
 use ymir_core::errors::{Errors, Outcome, PetitionFailure};
 use ymir_oauth::{Owner, OwnerScope};
 use ymir_data::paginated_spec::{Cursor, Page, Sort};
-use ymir_core::secret::Secret;
 
-use crate::data::repo::{
-    EventDeadLetterRepo, EventDeliveryRepo, EventStoreRepo, EventSubscriptionRepo,
+use crate::data::repo::traits::{
+    EventDeadLetterRepoTrait, EventDeliveryRepoTrait, EventStoreRepoTrait, EventSubscriptionRepoTrait,
 };
-use crate::entities::dead_letter::{DeadLetterRecord, DeadLetterStatus};
-use crate::entities::delivery::{DeliveryStatus, EventDeliveryRecord};
-use crate::entities::envelope::{EventEnvelope, EventSource};
-use crate::entities::event::{EventContext, EventPayload};
-use crate::entities::queries::DeadLetterFilter;
-use crate::entities::subscription::WebhookDeliveryFormat;
-use crate::services::event_bus::dispatcher::EventDispatcher;
-use crate::services::event_bus::policy::RetryPolicy;
-use crate::services::event_bus::{EventBusTrait, EventPublisherTrait};
+use crate::entities::{
+    DeadLetterFilter, DeadLetterStatus, DeliveryStatus, EventContext, EventDeliveryRecord,
+    EventEnvelope, EventPayloadTrait, EventSource, SubscriptionRecord, Topic,
+};
+use crate::services::event_bus::deliverer::Deliverer;
+use crate::services::event_bus::{EventDispatcher, RetryPolicy};
+use crate::services::event_sink::EventSinkTrait;
 
 /// The bus: stores every event, broadcasts it in-process and delivers it to matching webhooks.
 #[derive(Clone)]
 pub struct EventBus {
-    event_repo: Arc<dyn EventStoreRepo>,
-    subscription_repo: Arc<dyn EventSubscriptionRepo>,
-    delivery_repo: Arc<dyn EventDeliveryRepo>,
-    dlq_repo: Arc<dyn EventDeadLetterRepo>,
-    dispatcher: Arc<EventDispatcher>,
+    event_repo: Arc<dyn EventStoreRepoTrait>,
+    subscription_repo: Arc<dyn EventSubscriptionRepoTrait>,
+    delivery_repo: Arc<dyn EventDeliveryRepoTrait>,
+    dlq_repo: Arc<dyn EventDeadLetterRepoTrait>,
+    deliverer: Deliverer,
     policy: RetryPolicy,
     broadcast_tx: broadcast::Sender<EventEnvelope>,
     node_identity: Option<Arc<EventNodeIdentity>>,
@@ -60,14 +57,16 @@ pub struct EventBus {
 
 impl EventBus {
     pub fn new(
-        event_repo: Arc<dyn EventStoreRepo>,
-        subscription_repo: Arc<dyn EventSubscriptionRepo>,
-        delivery_repo: Arc<dyn EventDeliveryRepo>,
-        dlq_repo: Arc<dyn EventDeadLetterRepo>,
+        event_repo: Arc<dyn EventStoreRepoTrait>,
+        subscription_repo: Arc<dyn EventSubscriptionRepoTrait>,
+        delivery_repo: Arc<dyn EventDeliveryRepoTrait>,
+        dlq_repo: Arc<dyn EventDeadLetterRepoTrait>,
         policy: RetryPolicy,
         broadcast_capacity: usize,
     ) -> Self {
         let dispatcher = Arc::new(EventDispatcher::new(policy.timeout()));
+        let deliverer =
+            Deliverer::new(dispatcher, delivery_repo.clone(), dlq_repo.clone(), policy.clone());
         let (broadcast_tx, _) = broadcast::channel(broadcast_capacity.max(16));
 
         Self {
@@ -75,7 +74,7 @@ impl EventBus {
             subscription_repo,
             delivery_repo,
             dlq_repo,
-            dispatcher,
+            deliverer,
             policy,
             broadcast_tx,
             node_identity: None,
@@ -104,7 +103,7 @@ impl EventBus {
     }
 
     /// Builds a canonical envelope from `payload` and `ctx`, stamps identity, and publishes it.
-    pub async fn publish_typed<P: EventPayload>(
+    pub async fn publish_typed<P: EventPayloadTrait>(
         &self,
         ctx: &EventContext,
         payload: &P,
@@ -113,43 +112,28 @@ impl EventBus {
         self.publish(envelope).await
     }
 
-    /// Stores the envelope, broadcasts it and starts a delivery per matching subscription.
-    pub async fn publish(&self, envelope: EventEnvelope) -> Outcome<EventEnvelope> {
-        <Self as EventBusTrait>::publish(self, envelope).await
-    }
-
-    /// Stores and broadcasts multiple envelopes as one batch.
-    pub async fn publish_batch(&self, envelopes: Vec<EventEnvelope>) -> Outcome<Vec<EventEnvelope>> {
-        <Self as EventBusTrait>::publish_batch(self, envelopes).await
-    }
-
-    /// New receiver of every envelope published from now on.
-    pub fn subscribe(&self) -> broadcast::Receiver<EventEnvelope> {
-        <Self as EventBusTrait>::subscribe(self)
-    }
-
     pub fn policy(&self) -> &RetryPolicy {
         &self.policy
     }
 
-    pub fn event_repo(&self) -> Arc<dyn EventStoreRepo> {
+    pub fn event_repo(&self) -> Arc<dyn EventStoreRepoTrait> {
         self.event_repo.clone()
     }
 
-    pub fn subscription_repo(&self) -> Arc<dyn EventSubscriptionRepo> {
+    pub fn subscription_repo(&self) -> Arc<dyn EventSubscriptionRepoTrait> {
         self.subscription_repo.clone()
     }
 
-    pub fn delivery_repo(&self) -> Arc<dyn EventDeliveryRepo> {
+    pub fn delivery_repo(&self) -> Arc<dyn EventDeliveryRepoTrait> {
         self.delivery_repo.clone()
     }
 
-    pub fn dlq_repo(&self) -> Arc<dyn EventDeadLetterRepo> {
+    pub fn dlq_repo(&self) -> Arc<dyn EventDeadLetterRepoTrait> {
         self.dlq_repo.clone()
     }
 
     pub fn dispatcher(&self) -> Arc<EventDispatcher> {
-        self.dispatcher.clone()
+        self.deliverer.dispatcher()
     }
 
     /// Replay a single dead letter record in `scope` by ID.
@@ -184,7 +168,8 @@ impl EventBus {
             })?;
 
         match self
-            .dispatcher
+            .deliverer
+            .dispatcher()
             .dispatch(
                 &sub.callback_address,
                 &stored.envelope,
@@ -271,147 +256,37 @@ impl EventBus {
         Ok(success_count)
     }
 
-    // Spawn an immediate delivery attempt in a background task.
-    #[allow(clippy::too_many_arguments)]
-    fn spawn_immediate_dispatch(
-        &self,
-        delivery_id: String,
-        event: EventEnvelope,
-        sub_id: String,
-        sub_owner: Owner,
-        callback_address: String,
-        delivery_format: WebhookDeliveryFormat,
-        secret: Option<Secret<String>>,
-        headers: Option<std::collections::HashMap<String, String>>,
-        retry_limit: u32,
-    ) {
-        let dispatcher = self.dispatcher.clone();
-        let delivery_repo = self.delivery_repo.clone();
-        let dlq_repo = self.dlq_repo.clone();
-        let policy = self.policy.clone();
-
-        // Stays under the publisher's span, so the first attempt joins its trace.
+    /// First attempt of a new delivery, in the background under the publisher's span.
+    fn spawn_first_attempt(&self, delivery_id: String, event: EventEnvelope, sub: SubscriptionRecord) {
+        let deliverer = self.deliverer.clone();
         tokio::spawn(
-            async move {
-            match dispatcher
-                .dispatch(
-                    &callback_address,
-                    &event,
-                    delivery_format,
-                    secret.as_ref().map(|s| s.expose().as_str()),
-                    headers.as_ref(),
-                )
-                .await
-            {
-                Ok(status) if status.is_success() => {
-                    info!(delivery_id = %delivery_id, status = %status, "Immediate delivery succeeded");
-                    let _ = delivery_repo
-                        .mark_delivered(&delivery_id, 1, status.as_u16())
-                        .await;
-                }
-                Ok(status) => {
-                    let err_msg = format!("HTTP {status}");
-                    let is_retryable = RetryPolicy::is_retryable_status(status.as_u16());
-                    if is_retryable && 1 < retry_limit {
-                        let next_retry = policy.calculate_next_retry(1);
-                        warn!(
-                            delivery_id = %delivery_id,
-                            next_retry = %next_retry,
-                            "Initial delivery attempt failed, scheduling retry"
-                        );
-                        let _ = delivery_repo
-                            .record_failed_attempt(
-                                &delivery_id,
-                                1,
-                                Some(next_retry),
-                                &err_msg,
-                                Some(status.as_u16()),
-                            )
-                            .await;
-                    } else {
-                        error!(delivery_id = %delivery_id, "Delivery failed and non-retryable; sending to DLQ");
-                        let _ = delivery_repo
-                            .record_failed_attempt(
-                                &delivery_id,
-                                1,
-                                None,
-                                &err_msg,
-                                Some(status.as_u16()),
-                            )
-                            .await;
-                        let _ = delivery_repo.mark_dead_letter(&delivery_id).await;
-
-                        let dlq_record = DeadLetterRecord {
-                            id: format!("urn:uuid:{}", Uuid::new_v4()),
-                            owner: sub_owner.clone(),
-                            delivery_id: Some(delivery_id),
-                            event_id: event.id.to_string(),
-                            subscription_id: sub_id,
-                            topic: event.topic.to_string(),
-                            callback_address,
-                            payload: event.payload,
-                            error_message: err_msg,
-                            attempts: 1,
-                            status: DeadLetterStatus::Unresolved,
-                            failed_at: Utc::now(),
-                            replayed_at: None,
-                        };
-                        let _ = dlq_repo.create_dead_letter(&dlq_record).await;
-                    }
-                }
-                Err(err_msg) => {
-                    if 1 < retry_limit {
-                        let next_retry = policy.calculate_next_retry(1);
-                        warn!(
-                            delivery_id = %delivery_id,
-                            next_retry = %next_retry,
-                            error = %err_msg,
-                            "Initial dispatch error, scheduling retry"
-                        );
-                        let _ = delivery_repo
-                            .record_failed_attempt(
-                                &delivery_id,
-                                1,
-                                Some(next_retry),
-                                &err_msg,
-                                None,
-                            )
-                            .await;
-                    } else {
-                        let _ = delivery_repo
-                            .record_failed_attempt(&delivery_id, 1, None, &err_msg, None)
-                            .await;
-                        let _ = delivery_repo.mark_dead_letter(&delivery_id).await;
-
-                        let dlq_record = DeadLetterRecord {
-                            id: format!("urn:uuid:{}", Uuid::new_v4()),
-                            owner: sub_owner.clone(),
-                            delivery_id: Some(delivery_id),
-                            event_id: event.id.to_string(),
-                            subscription_id: sub_id,
-                            topic: event.topic.to_string(),
-                            callback_address,
-                            payload: event.payload,
-                            error_message: err_msg,
-                            attempts: 1,
-                            status: DeadLetterStatus::Unresolved,
-                            failed_at: Utc::now(),
-                            replayed_at: None,
-                        };
-                        let _ = dlq_repo.create_dead_letter(&dlq_record).await;
-                    }
-                }
-            }
-            }
-            .in_current_span(),
+            async move { deliverer.attempt(&delivery_id, 1, &event, &sub).await }.in_current_span(),
         );
     }
-}
 
-#[async_trait]
-impl EventBusTrait for EventBus {
+    /// A pending delivery; past `next_retry_at` the worker takes it over if the first attempt
+    /// never recorded a result (the process stopped meanwhile).
+    fn pending_delivery(&self, event: &EventEnvelope, sub: &SubscriptionRecord) -> EventDeliveryRecord {
+        let takeover = self.policy.timeout() + self.policy.poll_interval();
+        EventDeliveryRecord {
+            id: format!("urn:uuid:{}", Uuid::new_v4()),
+            owner: sub.owner.clone(),
+            event_id: event.id.to_string(),
+            subscription_id: sub.id.clone(),
+            status: DeliveryStatus::Pending,
+            attempts: 0,
+            last_attempt_at: None,
+            next_retry_at: Some(Utc::now() + chrono::Duration::from_std(takeover).unwrap_or_default()),
+            error_message: None,
+            response_status_code: None,
+            delivered_at: None,
+            created_at: Utc::now(),
+        }
+    }
+
+    /// Stores the envelope, broadcasts it and starts a delivery per matching subscription.
     #[tracing::instrument(level = "info", skip_all, err)]
-    async fn publish(&self, mut envelope: EventEnvelope) -> Outcome<EventEnvelope> {
+    pub async fn publish(&self, mut envelope: EventEnvelope) -> Outcome<EventEnvelope> {
         if let Some(identity) = &self.node_identity {
             envelope.apply_node_identity(&identity.snapshot());
         }
@@ -426,52 +301,26 @@ impl EventBusTrait for EventBus {
             .await?;
 
         for sub in matching_subs {
-            let delivery_id = format!("urn:uuid:{}", Uuid::new_v4());
-            let delivery = EventDeliveryRecord {
-                id: delivery_id.clone(),
-                owner: sub.owner.clone(),
-                event_id: envelope.id.to_string(),
-                subscription_id: sub.id.clone(),
-                status: DeliveryStatus::Pending,
-                attempts: 0,
-                last_attempt_at: None,
-                next_retry_at: None,
-                error_message: None,
-                response_status_code: None,
-                delivered_at: None,
-                created_at: Utc::now(),
-            };
-
+            let delivery = self.pending_delivery(&envelope, &sub);
             if let Err(e) = self.delivery_repo.create_delivery(&delivery).await {
                 error!(error = ?e, sub_id = %sub.id, "Failed to create delivery record");
                 continue;
             }
-
-            let retry_limit = sub.retry_limit.unwrap_or(self.policy.max_attempts);
-            self.spawn_immediate_dispatch(
-                delivery_id,
-                envelope.clone(),
-                sub.id,
-                sub.owner,
-                sub.callback_address,
-                sub.delivery_format,
-                sub.secret,
-                sub.headers,
-                retry_limit,
-            );
+            self.spawn_first_attempt(delivery.id, envelope.clone(), sub);
         }
 
         Ok(envelope)
     }
 
+    /// Stores and broadcasts multiple envelopes as one batch.
     #[tracing::instrument(level = "info", skip_all, err)]
-    async fn publish_batch(&self, mut envelopes: Vec<EventEnvelope>) -> Outcome<Vec<EventEnvelope>> {
-        if envelopes.is_empty() {
-            return Ok(envelopes);
-        }
-        if envelopes.len() == 1 {
-            let one = self.publish(envelopes.into_iter().next().unwrap()).await?;
-            return Ok(vec![one]);
+    pub async fn publish_batch(&self, mut envelopes: Vec<EventEnvelope>) -> Outcome<Vec<EventEnvelope>> {
+        if envelopes.len() <= 1 {
+            let mut published = Vec::with_capacity(envelopes.len());
+            for envelope in envelopes {
+                published.push(self.publish(envelope).await?);
+            }
+            return Ok(published);
         }
         if let Some(identity) = &self.node_identity {
             let snapshot = identity.snapshot();
@@ -481,91 +330,92 @@ impl EventBusTrait for EventBus {
         }
         self.event_repo.insert_events_batch(&envelopes).await?;
 
-        let mut pending_deliveries = Vec::new();
-        let mut sub_cache: Vec<((&Owner, &crate::entities::topic::Topic), Arc<Vec<_>>)> = Vec::new();
+        let mut known: Vec<Subscribers> = Vec::new();
+        let mut first_attempts: Vec<FirstAttempt> = Vec::new();
         for envelope in &envelopes {
             let _ = self.broadcast_tx.send(envelope.clone());
-            let matching_subs = match sub_cache
-                .iter()
-                .find(|((owner, topic), _)| *owner == &envelope.visibility_owner && *topic == &envelope.topic)
-            {
-                Some((_, cached)) => cached.clone(),
-                None => {
-                    let fetched = Arc::new(
-                        self.subscription_repo
-                            .get_matching_subscriptions(&envelope.visibility_owner, &envelope.topic)
-                            .await?,
-                    );
-                    sub_cache.push(((&envelope.visibility_owner, &envelope.topic), fetched.clone()));
-                    fetched
-                }
-            };
-            for sub in matching_subs.iter() {
-                let delivery = EventDeliveryRecord {
-                    id: format!("urn:uuid:{}", Uuid::new_v4()),
-                    owner: sub.owner.clone(),
-                    event_id: envelope.id.to_string(),
-                    subscription_id: sub.id.clone(),
-                    status: DeliveryStatus::Pending,
-                    attempts: 0,
-                    last_attempt_at: None,
-                    next_retry_at: None,
-                    error_message: None,
-                    response_status_code: None,
-                    delivered_at: None,
-                    created_at: Utc::now(),
-                };
-                pending_deliveries.push((delivery, envelope.clone(), sub.clone()));
+            let subs = self.subscribers(&mut known, envelope).await?;
+            for sub in subs.iter() {
+                first_attempts.push(FirstAttempt {
+                    delivery: self.pending_delivery(envelope, sub),
+                    event: envelope.clone(),
+                    sub: sub.clone(),
+                });
             }
         }
-
-        if !pending_deliveries.is_empty() {
-            let records: Vec<EventDeliveryRecord> =
-                pending_deliveries.iter().map(|(r, _, _)| r.clone()).collect();
-            match self.delivery_repo.create_deliveries_batch(&records).await {
-                Ok(()) => {
-                    for (delivery, envelope, sub) in pending_deliveries {
-                        let retry_limit = sub.retry_limit.unwrap_or(self.policy.max_attempts);
-                        self.spawn_immediate_dispatch(
-                            delivery.id,
-                            envelope,
-                            sub.id,
-                            sub.owner,
-                            sub.callback_address,
-                            sub.delivery_format,
-                            sub.secret,
-                            sub.headers,
-                            retry_limit,
-                        );
-                    }
-                }
-                Err(e) => {
-                    error!(error = ?e, count = records.len(), "Failed to batch create delivery records");
-                }
-            }
+        if first_attempts.is_empty() {
+            return Ok(envelopes);
         }
 
+        let records: Vec<EventDeliveryRecord> =
+            first_attempts.iter().map(|first| first.delivery.clone()).collect();
+        match self.delivery_repo.create_deliveries_batch(&records).await {
+            Ok(()) => {
+                for first in first_attempts {
+                    self.spawn_first_attempt(first.delivery.id, first.event, first.sub);
+                }
+            }
+            Err(e) => {
+                error!(error = ?e, count = records.len(), "Failed to batch create delivery records");
+            }
+        }
         Ok(envelopes)
     }
 
-    fn subscribe(&self) -> broadcast::Receiver<EventEnvelope> {
+    /// Subscriptions matching `envelope`, asked once per owner and topic within a batch.
+    async fn subscribers(
+        &self,
+        known: &mut Vec<Subscribers>,
+        envelope: &EventEnvelope,
+    ) -> Outcome<Arc<Vec<SubscriptionRecord>>> {
+        let seen = known
+            .iter()
+            .find(|k| k.owner == envelope.visibility_owner && k.topic == envelope.topic);
+        if let Some(seen) = seen {
+            return Ok(seen.subs.clone());
+        }
+        let subs = Arc::new(
+            self.subscription_repo
+                .get_matching_subscriptions(&envelope.visibility_owner, &envelope.topic)
+                .await?,
+        );
+        known.push(Subscribers {
+            owner: envelope.visibility_owner.clone(),
+            topic: envelope.topic.clone(),
+            subs: subs.clone(),
+        });
+        Ok(subs)
+    }
+
+    /// New receiver of every envelope published from now on.
+    pub fn subscribe(&self) -> broadcast::Receiver<EventEnvelope> {
         self.broadcast_tx.subscribe()
     }
 }
 
+/// Subscriptions matching one owner and topic, kept while a batch is published.
+struct Subscribers {
+    owner: Owner,
+    topic: Topic,
+    subs: Arc<Vec<SubscriptionRecord>>,
+}
+
+/// A delivery to create and attempt once the batch is stored.
+struct FirstAttempt {
+    delivery: EventDeliveryRecord,
+    event: EventEnvelope,
+    sub: SubscriptionRecord,
+}
+
 #[async_trait]
-impl EventPublisherTrait for EventBus {
-    #[tracing::instrument(level = "info", skip_all, err)]
-    async fn publish_typed<P: EventPayload>(
-        &self,
-        ctx: &EventContext,
-        payload: &P,
-    ) -> Outcome<EventEnvelope> {
-        EventBus::publish_typed(self, ctx, payload).await
+impl EventSinkTrait for EventBus {
+    async fn emit_envelope(&self, envelope: EventEnvelope) -> Outcome<()> {
+        self.publish(envelope).await?;
+        Ok(())
     }
 
-    #[tracing::instrument(level = "info", skip_all, err)]
-    async fn emit_raw(&self, envelope: EventEnvelope) -> Outcome<EventEnvelope> {
-        self.publish(envelope).await
+    async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
+        self.publish_batch(envelopes).await?;
+        Ok(())
     }
 }

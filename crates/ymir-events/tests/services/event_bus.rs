@@ -21,9 +21,10 @@
 use axum::http::StatusCode;
 use chrono::Utc;
 use ymir_oauth::OwnerScope;
-use ymir_events::data::repo::{DeadLetterRecord, DeadLetterStatus, DeliveryStatus, StoredEvent};
-use ymir_events::entities::envelope::EventEnvelope;
-use ymir_events::schemas::dataspace::DataAccessPayload;
+use ymir_events::data::repo::traits::StoredEvent;
+use ymir_events::entities::{DeadLetterRecord, DeadLetterStatus, DeliveryStatus, SubscriptionRecord};
+use ymir_events::entities::EventEnvelope;
+use crate::support::payloads::DataAccessPayload;
 use ymir_events::EventContext;
 use ymir_core::errors::Errors;
 
@@ -32,7 +33,7 @@ use crate::support::signals::Signals;
 use crate::support::webhook::Webhook;
 
 /// Repos that store any event and find `subs` for it.
-fn publishing(subs: Vec<ymir_events::data::repo::SubscriptionRecord>) -> Repos {
+fn publishing(subs: Vec<SubscriptionRecord>) -> Repos {
     let mut repos = Repos::default();
     repos
         .events
@@ -432,7 +433,6 @@ async fn replaying_an_unknown_dead_letter_is_not_found() {
 /// Batch publish inserts events and pending deliveries in bulk and fans out to webhooks.
 #[tokio::test]
 async fn publish_batch_inserts_events_and_deliveries_in_bulk() {
-    use ymir_events::EventBusTrait;
 
     let hook = Webhook::start(StatusCode::OK).await;
     let mut repos = Repos::default();

@@ -21,25 +21,23 @@ use std::str::FromStr;
 use std::sync::{Arc, LazyLock};
 
 use chrono::Utc;
-use ymir_module_loader::workers::BackgroundWorker;
-use ymir_oauth::OwnerScope;
+use futures_util::StreamExt;
+use futures_util::stream;
 use opentelemetry::global;
 use opentelemetry::metrics::Counter;
-use tokio::sync::Semaphore;
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, error, info, warn};
 use urn::Urn;
-use uuid::Uuid;
 use ymir_core::errors::Outcome;
+use ymir_module_loader::BackgroundWorker;
+use ymir_oauth::OwnerScope;
 
-use crate::data::repo::{
-    EventDeadLetterRepo, EventDeliveryRepo, EventStoreRepo, EventSubscriptionRepo,
+use crate::data::repo::traits::{
+    EventDeadLetterRepoTrait, EventDeliveryRepoTrait, EventStoreRepoTrait, EventSubscriptionRepoTrait,
 };
-use crate::entities::dead_letter::DeadLetterRecord;
-use crate::entities::dead_letter::DeadLetterStatus;
-use crate::entities::delivery::EventDeliveryRecord;
-use crate::services::event_bus::dispatcher::EventDispatcher;
-use crate::services::event_bus::policy::RetryPolicy;
+use crate::entities::{EventDeliveryRecord, EventEnvelope, SubscriptionRecord};
+use crate::services::event_bus::deliverer::Deliverer;
+use crate::services::event_bus::{EventDispatcher, RetryPolicy};
 
 /// Webhook deliveries picked up for another attempt; resolved after telemetry set-up.
 static REDELIVERIES: LazyLock<Counter<u64>> = LazyLock::new(|| {
@@ -48,267 +46,108 @@ static REDELIVERIES: LazyLock<Counter<u64>> = LazyLock::new(|| {
         .build()
 });
 
+/// Due deliveries taken per round.
+const BATCH: u64 = 50;
+/// Webhook requests in flight at once.
+const CONCURRENCY: usize = 10;
+
 /// Background worker that retries due deliveries and moves exhausted ones to the dead letter queue.
 #[derive(Clone)]
 pub struct RetryWorker {
-    event_repo: Arc<dyn EventStoreRepo>,
-    subscription_repo: Arc<dyn EventSubscriptionRepo>,
-    delivery_repo: Arc<dyn EventDeliveryRepo>,
-    dlq_repo: Arc<dyn EventDeadLetterRepo>,
-    dispatcher: Arc<EventDispatcher>,
+    event_repo: Arc<dyn EventStoreRepoTrait>,
+    subscription_repo: Arc<dyn EventSubscriptionRepoTrait>,
+    delivery_repo: Arc<dyn EventDeliveryRepoTrait>,
+    deliverer: Deliverer,
     policy: RetryPolicy,
-    concurrency_limit: usize,
 }
 
 impl RetryWorker {
     pub fn new(
-        event_repo: Arc<dyn EventStoreRepo>,
-        subscription_repo: Arc<dyn EventSubscriptionRepo>,
-        delivery_repo: Arc<dyn EventDeliveryRepo>,
-        dlq_repo: Arc<dyn EventDeadLetterRepo>,
+        event_repo: Arc<dyn EventStoreRepoTrait>,
+        subscription_repo: Arc<dyn EventSubscriptionRepoTrait>,
+        delivery_repo: Arc<dyn EventDeliveryRepoTrait>,
+        dlq_repo: Arc<dyn EventDeadLetterRepoTrait>,
         dispatcher: Arc<EventDispatcher>,
         policy: RetryPolicy,
     ) -> Self {
-        Self {
-            event_repo,
-            subscription_repo,
-            delivery_repo,
-            dlq_repo,
-            dispatcher,
-            policy,
-            concurrency_limit: 10,
-        }
-    }
-
-    /// Set maximum concurrent HTTP delivery tasks.
-    pub fn with_concurrency_limit(mut self, limit: usize) -> Self {
-        self.concurrency_limit = limit.max(1);
-        self
+        let deliverer = Deliverer::new(dispatcher, delivery_repo.clone(), dlq_repo, policy.clone());
+        Self { event_repo, subscription_repo, delivery_repo, deliverer, policy }
     }
 
     /// Retries up to 50 due deliveries and returns how many it processed.
     #[tracing::instrument(level = "info", skip_all, err)]
-    pub async fn process_batch(&self) -> Result<usize, String> {
-        let now = Utc::now();
-        let due_deliveries = self
-            .delivery_repo
-            .get_due_retries(now, 50)
-            .await
-            .map_err(|e| format!("failed to query due retries: {e:?}"))?;
-
-        if due_deliveries.is_empty() {
+    pub async fn process_batch(&self) -> Outcome<usize> {
+        let due = self.delivery_repo.get_due_retries(Utc::now(), BATCH).await?;
+        if due.is_empty() {
             return Ok(0);
         }
-
-        let count = due_deliveries.len();
+        let count = due.len();
         debug!(count, "Found due deliveries for retry processing");
         REDELIVERIES.add(count as u64, &[]);
-
-        let semaphore = Arc::new(Semaphore::new(self.concurrency_limit));
-        let mut handles = Vec::with_capacity(count);
-
-        for delivery in due_deliveries {
-            let sem = semaphore.clone();
-            let event_repo = self.event_repo.clone();
-            let sub_repo = self.subscription_repo.clone();
-            let delivery_repo = self.delivery_repo.clone();
-            let dlq_repo = self.dlq_repo.clone();
-            let dispatcher = self.dispatcher.clone();
-            let policy = self.policy.clone();
-
-            let handle = tokio::spawn(async move {
-                let _permit = sem.acquire().await.ok();
-                Self::retry_single_delivery(
-                    delivery,
-                    event_repo,
-                    sub_repo,
-                    delivery_repo,
-                    dlq_repo,
-                    dispatcher,
-                    policy,
-                )
-                .await;
-            });
-            handles.push(handle);
-        }
-
-        for h in handles {
-            let _ = h.await;
-        }
-
+        stream::iter(due)
+            .for_each_concurrent(CONCURRENCY, |delivery| self.retry(delivery))
+            .await;
         Ok(count)
     }
 
-    // Execute retry attempt for a single delivery record.
-    async fn retry_single_delivery(
-        delivery: EventDeliveryRecord,
-        event_repo: Arc<dyn EventStoreRepo>,
-        sub_repo: Arc<dyn EventSubscriptionRepo>,
-        delivery_repo: Arc<dyn EventDeliveryRepo>,
-        dlq_repo: Arc<dyn EventDeadLetterRepo>,
-        dispatcher: Arc<EventDispatcher>,
-        policy: RetryPolicy,
-    ) {
-        let event_urn = match Urn::from_str(&delivery.event_id)
-            .or_else(|_| Urn::from_str(&format!("urn:uuid:{}", delivery.event_id)))
-        {
-            Ok(u) => u,
-            Err(e) => {
-                error!(error = %e, event_id = %delivery.event_id, "Malformed event URN in delivery");
-                return;
-            }
+    /// Next attempt of `delivery`, or its end when its event or subscription is gone.
+    async fn retry(&self, delivery: EventDeliveryRecord) {
+        let Some(event) = self.event_of(&delivery).await else {
+            return;
         };
+        let Some(sub) = self.subscription_of(&delivery).await else {
+            return;
+        };
+        self.deliverer.attempt(&delivery.id, delivery.attempts + 1, &event, &sub).await;
+    }
 
-        let event = match event_repo
-            .get_event_by_id(&OwnerScope::All, &event_urn, None)
-            .await
-        {
-            Ok(Some(stored)) => stored.envelope,
+    /// The event to send; `None` if it cannot be loaded now or will never be.
+    async fn event_of(&self, delivery: &EventDeliveryRecord) -> Option<EventEnvelope> {
+        let urn = Urn::from_str(&delivery.event_id)
+            .or_else(|_| Urn::from_str(&format!("urn:uuid:{}", delivery.event_id)));
+        let Ok(urn) = urn else {
+            warn!(delivery_id = %delivery.id, event_id = %delivery.event_id, "Malformed event id; giving up");
+            self.give_up(delivery).await;
+            return None;
+        };
+        match self.event_repo.get_event_by_id(&OwnerScope::All, &urn, None).await {
+            Ok(Some(stored)) => Some(stored.envelope),
             Ok(None) => {
-                error!(event_id = %delivery.event_id, "Referenced event not found during retry");
-                return;
+                warn!(delivery_id = %delivery.id, event_id = %delivery.event_id, "Event gone; giving up");
+                self.give_up(delivery).await;
+                None
             }
             Err(e) => {
-                error!(error = ?e, "Failed to load event for retry");
-                return;
-            }
-        };
-
-        let sub = match sub_repo
-            .get_subscription(&OwnerScope::All, &delivery.subscription_id)
-            .await
-        {
-            Ok(Some(s)) => s,
-            Ok(None) => {
-                warn!(sub_id = %delivery.subscription_id, "Subscription not found; aborting retries");
-                let _ = delivery_repo.mark_dead_letter(&delivery.id).await;
-                return;
-            }
-            Err(e) => {
-                error!(error = ?e, "Failed to load subscription for retry");
-                return;
-            }
-        };
-
-        let attempt = delivery.attempts + 1;
-        let retry_limit = sub.retry_limit.unwrap_or(policy.max_attempts);
-
-        match dispatcher
-            .dispatch(
-                &sub.callback_address,
-                &event,
-                sub.delivery_format,
-                sub.secret.as_ref().map(|s| s.expose().as_str()),
-                sub.headers.as_ref(),
-            )
-            .await
-        {
-            Ok(status) if status.is_success() => {
-                info!(delivery_id = %delivery.id, attempt, status = %status, "Retry succeeded");
-                let _ = delivery_repo
-                    .mark_delivered(&delivery.id, attempt, status.as_u16())
-                    .await;
-            }
-            Ok(status) => {
-                let err_msg = format!("HTTP {status}");
-                let is_retryable = RetryPolicy::is_retryable_status(status.as_u16());
-                if is_retryable && attempt < retry_limit {
-                    let next_retry = policy.calculate_next_retry(attempt);
-                    warn!(
-                        delivery_id = %delivery.id,
-                        attempt,
-                        next_retry = %next_retry,
-                        "Delivery retry failed with retryable status, scheduling next attempt"
-                    );
-                    let _ = delivery_repo
-                        .record_failed_attempt(
-                            &delivery.id,
-                            attempt,
-                            Some(next_retry),
-                            &err_msg,
-                            Some(status.as_u16()),
-                        )
-                        .await;
-                } else {
-                    error!(
-                        delivery_id = %delivery.id,
-                        attempt,
-                        "Delivery exhausted retries or hit permanent failure; sending to DLQ"
-                    );
-                    let _ = delivery_repo
-                        .record_failed_attempt(
-                            &delivery.id,
-                            attempt,
-                            None,
-                            &err_msg,
-                            Some(status.as_u16()),
-                        )
-                        .await;
-                    let _ = delivery_repo.mark_dead_letter(&delivery.id).await;
-
-                    let dlq = DeadLetterRecord {
-                        id: format!("urn:uuid:{}", Uuid::new_v4()),
-                        owner: delivery.owner.clone(),
-                        delivery_id: Some(delivery.id.clone()),
-                        event_id: event.id.to_string(),
-                        subscription_id: sub.id.clone(),
-                        topic: event.topic.to_string(),
-                        callback_address: sub.callback_address.clone(),
-                        payload: event.payload.clone(),
-                        error_message: err_msg,
-                        attempts: attempt,
-                        status: DeadLetterStatus::Unresolved,
-                        failed_at: Utc::now(),
-                        replayed_at: None,
-                    };
-                    let _ = dlq_repo.create_dead_letter(&dlq).await;
-                }
-            }
-            Err(err_msg) => {
-                if attempt < retry_limit {
-                    let next_retry = policy.calculate_next_retry(attempt);
-                    warn!(
-                        delivery_id = %delivery.id,
-                        attempt,
-                        next_retry = %next_retry,
-                        error = %err_msg,
-                        "Network error during retry, scheduling next attempt"
-                    );
-                    let _ = delivery_repo
-                        .record_failed_attempt(
-                            &delivery.id,
-                            attempt,
-                            Some(next_retry),
-                            &err_msg,
-                            None,
-                        )
-                        .await;
-                } else {
-                    error!(delivery_id = %delivery.id, attempt, "Retry attempts exhausted; routing to DLQ");
-                    let _ = delivery_repo
-                        .record_failed_attempt(&delivery.id, attempt, None, &err_msg, None)
-                        .await;
-                    let _ = delivery_repo.mark_dead_letter(&delivery.id).await;
-
-                    let dlq = DeadLetterRecord {
-                        id: format!("urn:uuid:{}", Uuid::new_v4()),
-                        owner: delivery.owner.clone(),
-                        delivery_id: Some(delivery.id.clone()),
-                        event_id: event.id.to_string(),
-                        subscription_id: sub.id.clone(),
-                        topic: event.topic.to_string(),
-                        callback_address: sub.callback_address.clone(),
-                        payload: event.payload.clone(),
-                        error_message: err_msg,
-                        attempts: attempt,
-                        status: DeadLetterStatus::Unresolved,
-                        failed_at: Utc::now(),
-                        replayed_at: None,
-                    };
-                    let _ = dlq_repo.create_dead_letter(&dlq).await;
-                }
+                error!(error = ?e, delivery_id = %delivery.id, "Failed to load event for retry");
+                None
             }
         }
+    }
+
+    /// The active subscription to deliver to; `None` if it cannot be loaded now or will never be.
+    async fn subscription_of(&self, delivery: &EventDeliveryRecord) -> Option<SubscriptionRecord> {
+        match self.subscription_repo.get_subscription(&OwnerScope::All, &delivery.subscription_id).await {
+            Ok(Some(sub)) if sub.active => Some(sub),
+            Ok(Some(_)) => {
+                warn!(delivery_id = %delivery.id, sub_id = %delivery.subscription_id, "Subscription inactive; giving up");
+                self.give_up(delivery).await;
+                None
+            }
+            Ok(None) => {
+                warn!(delivery_id = %delivery.id, sub_id = %delivery.subscription_id, "Subscription gone; giving up");
+                self.give_up(delivery).await;
+                None
+            }
+            Err(e) => {
+                error!(error = ?e, delivery_id = %delivery.id, "Failed to load subscription for retry");
+                None
+            }
+        }
+    }
+
+    /// Ends a delivery that can never be sent, so it stops coming back every round.
+    async fn give_up(&self, delivery: &EventDeliveryRecord) {
+        let _ = self.delivery_repo.mark_dead_letter(&delivery.id).await;
     }
 }
 
@@ -325,10 +164,8 @@ impl BackgroundWorker for RetryWorker {
             interval_secs = interval_duration.as_secs(),
             "Starting event bus retry worker loop"
         );
-
         let mut ticker = tokio::time::interval(interval_duration);
         ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-
         loop {
             tokio::select! {
                 _ = cancel_token.cancelled() => {
@@ -337,7 +174,7 @@ impl BackgroundWorker for RetryWorker {
                 }
                 _ = ticker.tick() => {
                     if let Err(e) = self.process_batch().await {
-                        error!(error = %e, "Error during retry worker batch execution");
+                        error!(error = ?e, "Error during retry worker batch execution");
                     }
                 }
             }

@@ -21,13 +21,13 @@ use std::sync::Arc;
 
 use chrono::Utc;
 use ymir_oauth::Owner;
-use ymir_core::types::participants::Visibility;
-use ymir_core::secret::Secret;
-use ymir_events::data::repo::{
-    MockEventDeadLetterRepo, MockEventDeliveryRepo, MockEventStoreRepo, MockEventSubscriptionRepo,
+use ymir_core::types::access::Visibility;
+use ymir_core::types::Secret;
+use ymir_events::data::repo::traits::{
+    MockEventDeadLetterRepoTrait, MockEventDeliveryRepoTrait, MockEventStoreRepoTrait, MockEventSubscriptionRepoTrait,
 };
-use ymir_events::entities::delivery::{DeliveryStatus, EventDeliveryRecord};
-use ymir_events::entities::subscription::{SubscriptionRecord, WebhookDeliveryFormat};
+use ymir_events::entities::{DeliveryStatus, EventDeliveryRecord};
+use ymir_events::entities::{SubscriptionRecord, WebhookDeliveryFormat};
 use ymir_events::{EventBus, EventEnvelope, RetryPolicy, Topic, TopicPattern};
 use serde_json::json;
 
@@ -124,10 +124,10 @@ pub fn policy() -> RetryPolicy {
 /// Mocked repositories of the bus, configured by each test before building it.
 #[derive(Default)]
 pub struct Repos {
-    pub events: MockEventStoreRepo,
-    pub subscriptions: MockEventSubscriptionRepo,
-    pub deliveries: MockEventDeliveryRepo,
-    pub dead_letters: MockEventDeadLetterRepo,
+    pub events: MockEventStoreRepoTrait,
+    pub subscriptions: MockEventSubscriptionRepoTrait,
+    pub deliveries: MockEventDeliveryRepoTrait,
+    pub dead_letters: MockEventDeadLetterRepoTrait,
 }
 
 impl Repos {
