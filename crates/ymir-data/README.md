@@ -27,7 +27,7 @@ repositories and the listings remain.
 |---|---|
 | `entities` | One module per table, by area (`received`, `sent`, `shared`, `wallet`): the `Model`, its `Plan`, `From<Plan> for Model` with the values made when a row is created, and the `ListFilter` of the tables that are listed |
 | `repo::traits` | One repository trait per table, with no engine: `CrudRepoTrait` plus the table's own queries, and `PagedRepoTrait` for the listed tables |
-| `repo::sea_orm` | `SeaOrmRepo<E>`: the CRUD written once for every table, and each table's queries in `impl XRepoTrait for SeaOrmRepo<x::Entity>`; `KeysetPager`, `Like` and, with `oauth`, `OwnerScopeExt` |
+| `repo::sea_orm` | `SeaOrmRepo<E>`: the CRUD written once for every table, and each table's queries in `impl XRepoTrait for SeaOrmRepo<x::Entity>`; `KeysetPager`, `Like` (`contains`, `starts_with`, `below`, escaped) and, with `oauth`, `OwnerScopeExt` |
 | `migrations` | By area: `received::migrations()`, `sent::migrations()`, `wallet::migrations()`, and in `shared` one function per table |
 | `paginated_spec` | `Page`, `Sort`, `Cursor`, `Paginated`: what a list endpoint takes and returns |
 | `query` | `QuerySpec`, `QueryFilter` and `FilterApplier`: a list endpoint's query string, split into filter, page and sort |

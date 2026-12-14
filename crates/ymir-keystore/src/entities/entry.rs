@@ -17,8 +17,8 @@
 
 //! Stored value with its metadata.
 
-use crate::entities::metadata::Metadata;
-use crate::entities::secret_value::SecretValue;
+use crate::entities::Metadata;
+use crate::entities::SecretValue;
 use serde::Serialize;
 
 /// A stored value with its metadata.

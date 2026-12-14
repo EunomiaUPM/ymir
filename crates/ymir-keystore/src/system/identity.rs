@@ -16,29 +16,26 @@
  */
 
 //! The agent's own certificate and key, under `{api}/keystore/identity` (root only). They live
-//! where the boot loads them (`VAULT_APP_CERT`, `VAULT_APP_PRIV_KEY`); a change is recorded as the
+//! at `vault.paths.identity` of the config; a change is recorded as the
 //! system parameter [`IDENTITY_KEY`], whose audit event tells the wallet to take the new key.
 
 use std::sync::Arc;
 
-use axum::extract::State;
-use axum::routing::{get, post};
-use axum::{Json, Router};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use ymir_core::errors::{AppResult, BadFormat, Errors, Outcome};
-use ymir_core::types::oauth::{RoleTrait, SYSTEM_USER_ID, UserInfo};
-use ymir_core::types::secrets::StringHelper;
-use ymir_core::utils::expect_from_env;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::access::{RoleTrait, UserInfo};
+use ymir_vault::TextSecret;
 use ymir_trust::CertTrust;
-use ymir_crypto::keys::{Certificate, PrivateKey, oid};
-use ymir_crypto::PemHelper;
-use ymir_vault::{VaultService, VaultTrait};
+use ymir_crypto::certs::{Certificate, oid};
+use ymir_crypto::keys::PrivateKey;
+use ymir_crypto::keys::KeyPem;
+use ymir_vault::VaultTrait;
 
-use crate::entities::commands::{EditParameterCommand, NewParameterCommand};
-use crate::entities::key::Key;
-use crate::services::parameters::ParameterStore;
+use crate::system::system_user;
+use crate::entities::Key;
+use crate::services::parameters::ParameterStoreTrait;
 
 /// System parameter that records each change of the certificate (its fingerprint and subject).
 pub const IDENTITY_KEY: &str = "/identity/certificate";
@@ -90,8 +87,8 @@ pub struct CertificateUpload {
 /// The certificate routes, over the boot's vault paths.
 #[derive(Clone)]
 pub struct IdentityStore {
-    vault: Arc<VaultService>,
-    params: Arc<dyn ParameterStore<Value>>,
+    vault: Arc<dyn VaultTrait>,
+    params: Arc<dyn ParameterStoreTrait>,
     /// Fingerprints of the example certificates, to tell a test one.
     test_fingerprints: Arc<Vec<String>>,
     /// Checks the chain, to say whether it reaches a trust anchor; never refuses.
@@ -100,8 +97,8 @@ pub struct IdentityStore {
 
 impl IdentityStore {
     pub fn new(
-        vault: Arc<VaultService>,
-        params: Arc<dyn ParameterStore<Value>>,
+        vault: Arc<dyn VaultTrait>,
+        params: Arc<dyn ParameterStoreTrait>,
         test_fingerprints: Vec<String>,
     ) -> Self {
         Self { vault, params, test_fingerprints: Arc::new(test_fingerprints), trust: None }
@@ -123,34 +120,23 @@ impl IdentityStore {
 
     pub async fn info(&self, user: &UserInfo) -> Outcome<CertificateInfo> {
         user.require_root()?;
-        let path = expect_from_env("VAULT_APP_CERT");
-        let pem: StringHelper = self.vault.read(None, &path).await?;
-        let cert = Certificate::try_from_pem(pem.data())?;
-        let (not_before, not_after) = cert.validity();
+        let pem: TextSecret = self.vault.read(&self.vault.config().paths.identity.cert).await?;
+        let cert = Certificate::try_from_pem(pem.text())?;
         let fingerprint = cert.thumbprint_sha256();
-        let test_kept = !self.params.batch(&system(), &[Key::new(KEEP_TEST_KEY)?]).await?.is_empty();
-        let (trusted_by, untrusted) = match &self.trust {
-            None => (None, None),
-            Some(trust) => match trust.check(&Certificate::chain_from_pem(pem.data())?).await {
-                Ok(decision) => match decision.require_not_revoked() {
-                    Ok(()) => (Some(decision.anchor), None),
-                    Err(e) => (None, Some(e.reason().to_string())),
-                },
-                Err(e) => (None, Some(e.reason().to_string())),
-            },
-        };
+        let test_kept = !self.params.batch(&system_user(), &[Key::new(KEEP_TEST_KEY)?]).await?.is_empty();
+        let trust = self.trust_of(pem.text()).await?;
         Ok(CertificateInfo {
             subject: cert.subject(),
             issuer: cert.issuer(),
-            not_before: DateTime::from_timestamp(not_before, 0),
-            not_after: DateTime::from_timestamp(not_after, 0),
+            not_before: DateTime::from_timestamp(cert.not_before(), 0),
+            not_after: DateTime::from_timestamp(cert.not_after(), 0),
             is_test: self.test_fingerprints.contains(&fingerprint),
             fingerprint,
             organization_identifier: cert.subject_attr(oid::ORGANIZATION_IDENTIFIER),
             self_signed: cert.is_self_signed(),
             test_kept,
-            trusted_by,
-            untrusted,
+            trusted_by: trust.trusted_by,
+            untrusted: trust.untrusted,
         })
     }
 
@@ -161,15 +147,16 @@ impl IdentityStore {
         let bad = |why: &str| Errors::format(BadFormat::Received, why.to_string());
         let cert = Certificate::try_from_pem(&upload.certificate)?;
         cert.check_validity()?;
-        let key_pem = PemHelper::priv_from_pem(upload.private_key.trim())?;
+        let key_pem = KeyPem::priv_from_pem(upload.private_key.trim())?;
         let key = PrivateKey::from_safe_pem(key_pem.pem(), key_pem.kty(), key_pem.crv())?;
         if key.public_key().jwk_thumbprint()? != cert.public_key()?.jwk_thumbprint()? {
             return Err(bad("The certificate is not of this private key"));
         }
 
         let cert_pem = upload.certificate.trim().to_string();
-        self.vault.write(None, &expect_from_env("VAULT_APP_PRIV_KEY"), &key_pem).await?;
-        self.vault.write(None, &expect_from_env("VAULT_APP_CERT"), &StringHelper::new(cert_pem)).await?;
+        let paths = &self.vault.config().paths.identity;
+        self.vault.write(&paths.private_key, &key_pem).await?;
+        self.vault.write(&paths.cert, &TextSecret::new(cert_pem)).await?;
 
         let record = json!({
             "fingerprint": cert.thumbprint_sha256(),
@@ -177,7 +164,7 @@ impl IdentityStore {
             "changedAt": Utc::now(),
             "changedBy": user.id(),
         });
-        self.record(IDENTITY_KEY, record, "Certificate in use").await?;
+        self.record(IDENTITY_KEY, record, "Certificate in use", user).await?;
         tracing::info!(subject = %cert.subject(), by = %user.id(), "Certificate replaced");
         self.info(user).await
     }
@@ -185,57 +172,37 @@ impl IdentityStore {
     /// The root keeps the test certificate: the console stops asking.
     pub async fn keep_test(&self, user: &UserInfo) -> Outcome<CertificateInfo> {
         user.require_root()?;
-        self.record(KEEP_TEST_KEY, json!({ "keptAt": Utc::now(), "by": user.id() }), "Test certificate kept")
-            .await?;
+        let kept = json!({ "keptAt": Utc::now(), "by": user.id() });
+        self.record(KEEP_TEST_KEY, kept, "Test certificate kept", user).await?;
         self.info(user).await
     }
 
-    /// Creates or updates a system parameter (audited either way).
-    async fn record(&self, key: &str, value: Value, description: &str) -> Outcome<()> {
+    /// Whether the chain of `pem` reaches a trust anchor, when the agent checks trust.
+    async fn trust_of(&self, pem: &str) -> Outcome<TrustNotice> {
+        let Some(trust) = &self.trust else {
+            return Ok(TrustNotice::default());
+        };
+        let notice = match trust.check(&Certificate::chain_from_pem(pem)?).await {
+            Ok(decision) => match decision.require_not_revoked() {
+                Ok(()) => TrustNotice { trusted_by: Some(decision.anchor), untrusted: None },
+                Err(e) => TrustNotice { trusted_by: None, untrusted: Some(e.reason().to_string()) },
+            },
+            Err(e) => TrustNotice { trusted_by: None, untrusted: Some(e.reason().to_string()) },
+        };
+        Ok(notice)
+    }
+
+    /// Creates or updates a system parameter on behalf of `user` (audited either way).
+    async fn record(&self, key: &str, value: Value, description: &str, user: &UserInfo) -> Outcome<()> {
         let key = Key::new(key)?;
-        let found = self.params.batch(&system(), &[key.clone()]).await?;
-        match found.into_iter().next() {
-            None => {
-                let cmd = NewParameterCommand { key, value, description: Some(description.into()) };
-                self.params.create(&system(), &cmd).await?;
-            }
-            Some(entry) => {
-                let cmd = EditParameterCommand {
-                    value,
-                    expected_version: entry.metadata.version,
-                    description: Some(description.into()),
-                };
-                self.params.update(&system(), &key, &cmd, SYSTEM_USER_ID).await?;
-            }
-        }
+        self.params.upsert(&system_user(), &key, value, description, user.id()).await?;
         Ok(())
-    }
-
-    pub fn router(self) -> Router {
-        Router::new()
-            .route("/certificate", get(Self::get_cert).put(Self::put_cert))
-            .route("/certificate/keep-test", post(Self::keep))
-            .with_state(self)
-    }
-
-    async fn get_cert(State(s): State<IdentityStore>, user: UserInfo) -> AppResult<Json<CertificateInfo>> {
-        Ok(Json(s.info(&user).await?))
-    }
-
-    async fn put_cert(
-        State(s): State<IdentityStore>,
-        user: UserInfo,
-        Json(upload): Json<CertificateUpload>,
-    ) -> AppResult<Json<CertificateInfo>> {
-        Ok(Json(s.replace(&user, upload).await?))
-    }
-
-    async fn keep(State(s): State<IdentityStore>, user: UserInfo) -> AppResult<Json<CertificateInfo>> {
-        Ok(Json(s.keep_test(&user).await?))
     }
 }
 
-/// The agent itself, owner of the system parameters.
-fn system() -> UserInfo {
-    ymir_oauth::acting_as(SYSTEM_USER_ID)
+/// Whether a certificate's chain reaches a trust anchor: which one, or why not.
+#[derive(Default)]
+struct TrustNotice {
+    trusted_by: Option<String>,
+    untrusted: Option<String>,
 }

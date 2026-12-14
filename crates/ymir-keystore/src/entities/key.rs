@@ -41,7 +41,8 @@ impl Key {
         &self.0
     }
 
-    /// Starts with `/`, has no empty segments, no trailing `/`, and only `a-z A-Z 0-9 _ - .`.
+    /// Starts with `/`, has no empty segments, no trailing `/`, no `.` or `..` segments, and only
+    /// `a-z A-Z 0-9 _ - .`.
     pub fn validate(key: &str) -> Outcome<()> {
         if !key.starts_with('/') {
             return Err(Errors::validation(
@@ -63,6 +64,11 @@ impl Key {
                 return Err(Errors::validation(
                     format!("invalid key '{key}': empty segment (double slash)"),
                 ));
+            }
+            if segment == "." || segment == ".." {
+                return Err(Errors::validation(format!(
+                    "invalid key '{key}': segment '{segment}' is not allowed"
+                )));
             }
             if !segment
                 .chars()

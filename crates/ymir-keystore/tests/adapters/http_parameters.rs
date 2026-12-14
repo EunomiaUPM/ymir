@@ -23,21 +23,21 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use axum::Router;
 use ymir_keystore::EUNOMIA_KEYSTORE_CONTEXT_URL;
-use ymir_keystore::data::repo::parameters::MockParameterRepoTrait;
-use ymir_keystore::entities::entry::Entry;
-use ymir_keystore::http::parameters::ParameterRouter;
-use ymir_keystore::services::parameters::service::ParameterStoreImpl;
+use ymir_keystore::data::repo::traits::MockParameterRepoTrait;
+use ymir_keystore::entities::Entry;
+use ymir_keystore::http::ParameterRouter;
+use ymir_keystore::services::parameters::ParameterStore;
 use serde_json::{json, Value};
 use tower::ServiceExt;
 use ymir_oauth::token_validator::{FixedUserValidator, OauthTokenValidatorTrait};
-use ymir_core::types::oauth::UserInfo;
+use ymir_core::types::access::UserInfo;
 
 use crate::support::fixtures::metadata;
 
 fn app(repo: MockParameterRepoTrait) -> Router {
     let validator: Arc<dyn OauthTokenValidatorTrait> =
         Arc::new(FixedUserValidator::new(UserInfo::system()));
-    ParameterRouter::new(Arc::new(ParameterStoreImpl::new(Arc::new(repo))))
+    ParameterRouter::new(Arc::new(ParameterStore::new(Arc::new(repo))))
         .router()
         .route_layer(axum::middleware::from_fn_with_state(
             validator,

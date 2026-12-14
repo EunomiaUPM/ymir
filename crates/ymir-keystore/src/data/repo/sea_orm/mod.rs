@@ -15,11 +15,11 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::data::repo::parameters::ParameterRepoTrait;
-use crate::data::repo::secrets::SecretRepoTrait;
-use std::sync::Arc;
+//! SeaORM implementation: the tables and their repositories.
 
-pub trait DataFactory: Send + Sync {
-    fn keystore_secrets_repo(&self) -> Arc<dyn SecretRepoTrait>;
-    fn keystore_parameters_repo(&self) -> Arc<dyn ParameterRepoTrait<Value = serde_json::Value>>;
-}
+pub mod orm;
+mod parameter;
+mod secret;
+
+pub use parameter::SeaOrmParameterRepo;
+pub use secret::SeaOrmSecretRepo;

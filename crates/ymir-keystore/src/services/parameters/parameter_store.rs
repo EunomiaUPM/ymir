@@ -19,29 +19,31 @@
 
 use std::sync::Arc;
 
-use ymir_events::schemas::dataspace::{KeystoreAuditPayload, ResourceAction};
-use ymir_events::{EventContext, EventSinkTrait, NoopEventSink, TypedEventSink};
-use ymir_core::errors::{NotFoundExt, Outcome};
-use ymir_data::query::QueryFilter;
-use ymir_core::types::oauth::UserInfo;
-use ymir_core::types::participants::Visibility;
+use ymir_events::ResourceAction;
 
-use crate::data::repo::parameters::ParameterRepoTrait;
-use crate::entities::commands::{EditParameterCommand, NewParameterCommand};
-use crate::entities::entry::Entry;
-use crate::entities::filters::PrefixFilter;
-use crate::entities::key::Key;
-use crate::entities::version::Version;
-use crate::services::parameters::ParameterStore;
+use crate::entities::KeystoreAuditPayload;
+use ymir_events::{EventContext, EventSinkTrait, NoopEventSink, TypedEventSink};
+use ymir_core::errors::{Errors, Outcome};
+use ymir_data::query::QueryFilter;
+use ymir_core::types::access::{UserInfo, Visibility};
+
+use crate::data::repo::traits::ParameterRepoTrait;
+use crate::entities::{EditParameterCommand, NewParameterCommand};
+use crate::entities::Entry;
+use crate::entities::PrefixFilter;
+use crate::entities::Key;
+use crate::entities::Version;
+use crate::errors::{EntryKind, KeystoreErrors};
+use crate::services::parameters::ParameterStoreTrait;
 
 /// Parameter store over a repository, emitting redacted `KeystoreAuditPayload` events.
-pub struct ParameterStoreImpl {
-    repo: Arc<dyn ParameterRepoTrait<Value = serde_json::Value>>,
+pub struct ParameterStore {
+    repo: Arc<dyn ParameterRepoTrait>,
     events: Arc<dyn EventSinkTrait>,
 }
 
-impl ParameterStoreImpl {
-    pub fn new(repo: Arc<dyn ParameterRepoTrait<Value = serde_json::Value>>) -> Self {
+impl ParameterStore {
+    pub fn new(repo: Arc<dyn ParameterRepoTrait>) -> Self {
         Self {
             repo,
             events: Arc::new(NoopEventSink),
@@ -71,7 +73,7 @@ impl ParameterStoreImpl {
 }
 
 #[async_trait::async_trait]
-impl ParameterStore<serde_json::Value> for ParameterStoreImpl {
+impl ParameterStoreTrait for ParameterStore {
     #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id()))]
     async fn create(
         &self,
@@ -94,7 +96,7 @@ impl ParameterStore<serde_json::Value> for ParameterStoreImpl {
         self.repo
             .get_parameter_by_key(user.id(), key)
             .await?
-            .or_not_found(key, "parameter")
+            .ok_or_else(|| Errors::entry_not_found(EntryKind::Parameter, key))
     }
 
     #[tracing::instrument(
@@ -110,10 +112,9 @@ impl ParameterStore<serde_json::Value> for ParameterStoreImpl {
         cmd: &EditParameterCommand<serde_json::Value>,
         actor: &str,
     ) -> Outcome<Version> {
-        let _ = actor;
         let entry = self
             .repo
-            .put_parameter(user.id(), key, cmd)
+            .put_parameter(user.id(), key, cmd, actor)
             .await?;
         self.emit_audit(user, ResourceAction::Updated, &entry.metadata.key)
             .await;

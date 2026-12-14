@@ -15,21 +15,22 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! SecretStoreImpl with a mocked repository: tenant isolation and role checks.
+//! SecretStore with a mocked repository: tenant isolation and role checks.
 
 use std::sync::Arc;
 
 use crate::support::scopes::TestUsers;
-use ymir_keystore::data::repo::secrets::{MockSecretRepoTrait, SecretRepoErrors};
-use ymir_keystore::entities::commands::{EditSecretCommand, NewSecretCommand};
-use ymir_keystore::entities::entry::SecretEntry;
-use ymir_keystore::entities::filters::PrefixFilter;
-use ymir_keystore::entities::key::Key;
-use ymir_keystore::entities::secret_value::SecretValue;
-use ymir_keystore::entities::version::Version;
+use ymir_keystore::data::repo::traits::MockSecretRepoTrait;
+use ymir_core::errors::Errors;
+use ymir_keystore::{EntryKind, KeystoreErrors};
+use ymir_keystore::entities::{EditSecretCommand, NewSecretCommand};
+use ymir_keystore::entities::SecretEntry;
+use ymir_keystore::entities::PrefixFilter;
+use ymir_keystore::entities::Key;
+use ymir_keystore::entities::SecretValue;
+use ymir_keystore::entities::Version;
+use ymir_keystore::services::secrets::SecretStoreTrait;
 use ymir_keystore::services::secrets::SecretStore;
-use ymir_keystore::services::secrets::service::SecretStoreImpl;
-use ymir_core::errors::RepoIntoErrors;
 
 use crate::support::fixtures::metadata;
 
@@ -37,8 +38,8 @@ fn test_key(suffix: &str) -> Key {
     Key::new(format!("/secrets/secret-{suffix}")).unwrap()
 }
 
-fn make_service(repo: MockSecretRepoTrait) -> SecretStoreImpl {
-    SecretStoreImpl::new(Arc::new(repo))
+fn make_service(repo: MockSecretRepoTrait) -> SecretStore {
+    SecretStore::new(Arc::new(repo))
 }
 
 fn make_secret_entry(tenant: &str, key: Key, value: SecretValue) -> SecretEntry {
@@ -104,7 +105,7 @@ async fn edit_foreign_tenant_returns_not_found_without_mutating() {
     let key = test_key("1");
     repo.expect_put_secret()
         .withf(move |tenant, k, _| tenant == "tenant-2" && k == &test_key("1"))
-        .returning(|_, _, _| Err(SecretRepoErrors::SecretNotFound.into_errors()));
+        .returning(|_, k, _| Err(Errors::entry_not_found(EntryKind::Secret, k)));
 
     let svc = make_service(repo);
     assert!(
@@ -121,7 +122,7 @@ async fn delete_foreign_tenant_returns_not_found() {
     let key = test_key("1");
     repo.expect_delete_secret()
         .withf(move |tenant, k| tenant == "tenant-2" && k == &test_key("1"))
-        .returning(|_, _| Err(SecretRepoErrors::SecretNotFound.into_errors()));
+        .returning(|_, k| Err(Errors::entry_not_found(EntryKind::Secret, k)));
 
     let svc = make_service(repo);
     assert!(

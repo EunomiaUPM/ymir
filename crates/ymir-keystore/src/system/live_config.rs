@@ -20,20 +20,17 @@
 
 use std::sync::Arc;
 
-use axum::extract::State;
-use axum::routing::get;
-use axum::{Json, Router};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use ymir_config::live::Live;
-use ymir_core::errors::{AppResult, BadFormat, Errors, Outcome};
-use ymir_core::types::oauth::{RoleTrait, SYSTEM_USER_ID, UserInfo};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::access::{RoleTrait, UserInfo};
 
-use crate::entities::commands::{EditParameterCommand, NewParameterCommand};
-use crate::entities::key::Key;
-use crate::entities::version::Version;
-use crate::services::parameters::ParameterStore;
+use crate::system::system_user;
+use crate::entities::{EditParameterCommand, NewParameterCommand};
+use crate::entities::Key;
+use crate::entities::Version;
+use crate::services::parameters::ParameterStoreTrait;
 
 /// Key of the runtime config among the system parameters.
 pub const LIVE_KEY: &str = "/config/live";
@@ -59,7 +56,7 @@ pub struct LiveConfigEdit<T> {
 /// Reads and writes `T` as the system parameter [`LIVE_KEY`], keeping `live` in step.
 pub struct LiveConfig<T: 'static> {
     live: Live<T>,
-    params: Arc<dyn ParameterStore<Value>>,
+    params: Arc<dyn ParameterStoreTrait>,
     validate: fn(&T) -> Outcome<()>,
 }
 
@@ -79,7 +76,7 @@ where
 {
     pub fn new(
         live: Live<T>,
-        params: Arc<dyn ParameterStore<Value>>,
+        params: Arc<dyn ParameterStoreTrait>,
         validate: fn(&T) -> Outcome<()>,
     ) -> Self {
         Self { live, params, validate }
@@ -87,13 +84,13 @@ where
 
     /// At boot: the saved value when there is one that reads and validates, else `fallback`.
     pub async fn saved_or(
-        params: &dyn ParameterStore<Value>,
+        params: &dyn ParameterStoreTrait,
         validate: fn(&T) -> Outcome<()>,
         fallback: T,
     ) -> T {
         match Self::saved(params).await {
-            Ok(Some((value, _))) => match validate(&value) {
-                Ok(()) => value,
+            Ok(Some(saved)) => match validate(&saved.value) {
+                Ok(()) => saved.value,
                 Err(e) => {
                     tracing::warn!(error = %e, "Saved runtime config is not valid; using the config file");
                     fallback
@@ -107,92 +104,64 @@ where
         }
     }
 
-    async fn saved(params: &dyn ParameterStore<Value>) -> Outcome<Option<(T, Version)>> {
+    async fn saved(params: &dyn ParameterStoreTrait) -> Outcome<Option<Saved<T>>> {
         let key = Key::new(LIVE_KEY)?;
-        let found = params.batch(&system(), &[key]).await?;
+        let found = params.batch(&system_user(), &[key]).await?;
         let Some(entry) = found.into_iter().next() else {
             return Ok(None);
         };
         let value = serde_json::from_value(entry.value).map_err(|e| {
             Errors::format(BadFormat::Received, "Saved runtime config does not read").with_source(e)
         })?;
-        Ok(Some((value, entry.metadata.version)))
+        Ok(Some(Saved { value, version: entry.metadata.version }))
     }
 
     pub async fn view(&self, user: &UserInfo) -> Outcome<LiveConfigView<T>> {
         user.require_root()?;
-        let version = Self::saved(&*self.params).await?.map(|(_, v)| v.value());
+        let version = Self::saved(&*self.params).await?.map(|saved| saved.version.value());
         Ok(LiveConfigView {
             value: (*self.live.load()).clone(),
             version,
         })
     }
 
-    /// Validates, saves and puts the new value in use; answers its version.
+    /// Validates, puts the new value in use and saves it; answers its version. In use first, so
+    /// whoever reacts to the save's audit event reads the new value; back to the old one when the
+    /// save fails (a stale `expected_version` among them).
     pub async fn edit(&self, user: &UserInfo, edit: LiveConfigEdit<T>) -> Outcome<u64> {
         user.require_root()?;
         (self.validate)(&edit.value)?;
-        // Checked here so a stale edit reads as such (the store answers a generic database error).
-        let saved = Self::saved(&*self.params).await?.map(|(_, v)| v.value());
-        if saved != edit.expected_version {
-            return Err(Errors::format(
-                BadFormat::Received,
-                format!(
-                    "The runtime config changed meanwhile (saved version {saved:?}, expected {:?}); reload it",
-                    edit.expected_version
-                ),
-            ));
-        }
         let key = Key::new(LIVE_KEY)?;
         let value = serde_json::to_value(&edit.value)?;
-        let version = match edit.expected_version {
+        let previous = (*self.live.load()).clone();
+        self.live.store(edit.value);
+        let description = Some("Runtime config".to_string());
+        let saved = match edit.expected_version {
             None => {
-                let cmd = NewParameterCommand { key, value, description: Some("Runtime config".into()) };
-                self.params.create(&system(), &cmd).await?.metadata.version
+                let cmd = NewParameterCommand { key, value, description };
+                self.params.create(&system_user(), &cmd).await.map(|entry| entry.metadata.version)
             }
             Some(expected) => {
-                let cmd = EditParameterCommand {
-                    value,
-                    expected_version: Version::new(expected),
-                    description: Some("Runtime config".into()),
-                };
-                self.params.update(&system(), &key, &cmd, user.id()).await?
+                let cmd = EditParameterCommand { value, expected_version: Version::new(expected), description };
+                self.params.update(&system_user(), &key, &cmd, user.id()).await
+            }
+        };
+        let version = match saved {
+            Ok(version) => version,
+            Err(e) => {
+                self.live.store(previous);
+                return Err(e);
             }
         };
         // TODO (phase 6): only this process changes; with several processes the others keep the old
         // value until they restart. They should get the audit event across processes and reload.
-        self.live.store(edit.value);
         tracing::info!(version = version.value(), by = %user.id(), "Runtime config changed");
         Ok(version.value())
     }
-
-    pub fn router(self) -> Router {
-        Router::new()
-            .route("/", get(Self::get_live).put(Self::put_live))
-            .with_state(self)
-    }
-
-    async fn get_live(
-        State(state): State<LiveConfig<T>>,
-        user: UserInfo,
-    ) -> AppResult<Json<LiveConfigView<T>>> {
-        Ok(Json(state.view(&user).await?))
-    }
-
-    async fn put_live(
-        State(state): State<LiveConfig<T>>,
-        user: UserInfo,
-        Json(edit): Json<LiveConfigEdit<T>>,
-    ) -> AppResult<Json<LiveConfigView<T>>> {
-        let version = state.edit(&user, edit).await?;
-        Ok(Json(LiveConfigView {
-            value: (*state.live.load()).clone(),
-            version: Some(version),
-        }))
-    }
 }
 
-/// The agent itself, owner of the system parameters.
-fn system() -> UserInfo {
-    ymir_oauth::acting_as(SYSTEM_USER_ID)
+/// The runtime config as saved, with its version.
+struct Saved<T> {
+    value: T,
+    version: Version,
 }

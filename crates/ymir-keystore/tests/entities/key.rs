@@ -18,7 +18,7 @@
 //! Key and KeyPrefix: which key paths are valid.
 
 use ymir_keystore::KeyPrefix;
-use ymir_keystore::entities::key::Key;
+use ymir_keystore::entities::Key;
 
 /// A rooted path of segments made of letters, digits, `_`, `-` and `.` is a valid key.
 #[test]

@@ -21,7 +21,7 @@ use ymir_data::query::{QueryFilter, QuerySpec};
 
 use ymir_data::paginated_spec::Sort;
 use ymir_keystore::KeyPrefix;
-use ymir_keystore::entities::filters::PrefixFilter;
+use ymir_keystore::entities::PrefixFilter;
 
 /// A filter is empty only with neither prefix nor tenant, and either alone is valid.
 #[test]

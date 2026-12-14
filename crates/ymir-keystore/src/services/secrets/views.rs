@@ -19,13 +19,13 @@
 
 use chrono::{DateTime, Utc};
 use crate::EUNOMIA_KEYSTORE_CONTEXT_URL;
-use ymir_core::types::jsonld::JsonLdType;
+use ymir_core::types::JsonLdType;
 use serde::Serialize;
 
-use crate::entities::entry::SecretEntry;
-use crate::entities::metadata::Metadata;
-use crate::entities::secret_value::SecretValue;
-use crate::entities::version::Version;
+use crate::entities::SecretEntry;
+use crate::entities::Metadata;
+use crate::entities::SecretValue;
+use crate::entities::Version;
 
 /// Secret as returned by the API; the value serializes as `*****`.
 #[derive(Serialize)]
@@ -96,6 +96,11 @@ impl From<Version> for VersionResponse {
 }
 
 impl JsonLdType for SecretView {
+    const CONTEXT: &'static str = EUNOMIA_KEYSTORE_CONTEXT_URL;
+    const TYPE: &'static str = "Secret";
+}
+
+impl JsonLdType for SecretMetadataView {
     const CONTEXT: &'static str = EUNOMIA_KEYSTORE_CONTEXT_URL;
     const TYPE: &'static str = "Secret";
 }

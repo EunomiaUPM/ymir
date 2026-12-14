@@ -77,6 +77,14 @@ impl VaultTrait for HashiCorpVault {
         Ok(())
     }
 
+    /// Removes every version of the secret and its metadata.
+    async fn delete_value(&self, path: &str) -> Outcome<()> {
+        let mount = &self.config.mount;
+        kv2::delete_metadata(&self.client, mount, path).await.map_err(|e| {
+            Errors::vault(format!("Error deleting from vault at {mount}/{path}")).with_source(e)
+        })
+    }
+
     /// Creates the KV v2 mount when it is not there.
     async fn prepare(&self) -> Outcome<()> {
         let mount = &self.config.mount;

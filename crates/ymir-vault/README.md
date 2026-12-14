@@ -10,9 +10,9 @@ certificate for HTTPS. Kept in HashiCorp Vault or, in development and on edge de
 
 | Module | What it holds |
 |---|---|
-| `vault_trait` | `VaultTrait`: `read_value`/`write_value` (JSON, so it can be `dyn`), `prepare`, `seed_all`/`seed_missing`; typed `read<T>`/`write<T>` on `dyn VaultTrait` |
+| `vault_trait` | `VaultTrait`: `read_value`/`write_value`/`delete_value` (JSON, so it can be `dyn`), `prepare`, `seed_all`/`seed_missing`; typed `read<T>`/`write<T>` on `dyn VaultTrait` |
 | `hashicorp` | `HashiCorpVault`: a KV v2 mount; the connection comes from HashiCorp's own variables (`VAULT_ADDR`, `VAULT_TOKEN`, `VAULT_CACERT`…) |
-| `file` | `FileVault`: JSON files in `<seed_dir>/store`, in clear |
+| `file` | `FileVault`: JSON files in `<seed_dir>/store`, in clear; a path with `.` or `..` segments is refused |
 | `selector` | `VaultSelector::select`: HashiCorp when `is_vault_real`, files otherwise (production on files only warns) |
 | `seed` | `SeedFile`: a file of `seed_dir` and the vault path it goes to; `SeedFile::common` lists what ymir's crates read |
 | `text_secret` | `TextSecret`: a PEM as the object KV v2 needs |

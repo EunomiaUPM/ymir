@@ -21,27 +21,25 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
-use ymir_core::types::oauth::UserInfo;
+use ymir_core::types::access::UserInfo;
 use ymir_core::errors::AppResult;
 
-use crate::entities::commands::{EditSecretCommand, NewSecretCommand};
-use crate::entities::filters::PrefixFilter;
-use crate::entities::key::Key;
-use crate::services::secrets::SecretStore;
-use crate::services::secrets::views::{SecretView, VersionResponse};
-use ymir_core::types::jsonld::JsonLd;
-use ymir_data::query::QuerySpec;
+use crate::entities::{EditSecretCommand, NewSecretCommand};
+use crate::entities::Key;
+use crate::services::secrets::SecretStoreTrait;
+use crate::services::secrets::{SecretMetadataView, SecretView, VersionResponse};
+use ymir_core::types::JsonLd;
+use crate::http::PrefixQuery;
 use crate::routes;
 
 #[derive(Clone)]
 pub struct SecretRouter {
-    service: Arc<dyn SecretStore>,
+    service: Arc<dyn SecretStoreTrait>,
 }
 
-pub type PrefixQuery = QuerySpec<PrefixFilter>;
 
 impl SecretRouter {
-    pub fn new(service: Arc<dyn SecretStore>) -> Self {
+    pub fn new(service: Arc<dyn SecretStoreTrait>) -> Self {
         Self { service }
     }
 
@@ -59,9 +57,9 @@ impl SecretRouter {
         State(state): State<SecretRouter>,
         user: UserInfo,
         Query(params): Query<PrefixQuery>,
-    ) -> AppResult<Json<Vec<JsonLd<SecretView>>>> {
+    ) -> AppResult<Json<Vec<JsonLd<SecretMetadataView>>>> {
         let items = state.service.list(&user, &params.filter).await?;
-        Ok(Json(items.into_iter().map(|item| JsonLd(SecretView::from(item))).collect()))
+        Ok(Json(items.into_iter().map(|item| JsonLd(SecretMetadataView::from(item))).collect()))
     }
 
     async fn create(

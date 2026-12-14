@@ -4,13 +4,19 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[features]
+default = []
+# mockall doubles of the repository traits, for tests.
+mock = ["dep:mockall"]
+
 [dependencies]
+ymir-cache = { workspace = true }
 ymir-core = { workspace = true, features = ["axum", "client", "sea-orm"] }
 ymir-config = { workspace = true }
-ymir-data = { workspace = true }
+ymir-data = { workspace = true, features = ["api", "sea-orm"] }
 ymir-vault = { workspace = true }
 ymir-oauth = { workspace = true }
-ymir-module-loader = { workspace = true }
+ymir-module-loader = { workspace = true, features = ["sea-orm"] }
 ymir-events = { workspace = true }
 ymir-crypto = { workspace = true }
 ymir-trust = { workspace = true }
@@ -18,15 +24,24 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 tracing = { workspace = true }
 axum = { workspace = true }
-thiserror = { workspace = true }
 chrono = { workspace = true }
 sea-orm = { workspace = true }
 sea-orm-migration = { workspace = true }
 tokio = { workspace = true }
 futures-util = { workspace = true }
 async-trait = { workspace = true }
-mockall = { workspace = true }
+mockall = { workspace = true, optional = true }
 tokio-util = { workspace = true }
 
 [dev-dependencies]
 tower = { workspace = true, features = ["util"] }
+
+[[test]]
+name = "services"
+path = "tests/services/main.rs"
+required-features = ["mock"]
+
+[[test]]
+name = "adapters"
+path = "tests/adapters/main.rs"
+required-features = ["mock"]

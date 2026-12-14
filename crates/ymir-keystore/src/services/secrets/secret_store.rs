@@ -17,34 +17,36 @@
 
 //! Store implementation over the repository.
 
-use std::collections::HashMap;
-use std::sync::{Arc, RwLock};
-use std::time::{Duration, Instant};
+use std::sync::Arc;
+use std::time::Duration;
 
-use ymir_events::schemas::dataspace::{KeystoreAuditPayload, ResourceAction};
+use ymir_events::ResourceAction;
+
+use crate::entities::KeystoreAuditPayload;
 use ymir_events::{EventContext, EventSinkTrait, NoopEventSink, TypedEventSink};
-use ymir_core::errors::{NotFoundExt, Outcome};
+use ymir_cache::TtlMap;
+use ymir_core::errors::{Errors, Outcome};
 use ymir_data::query::QueryFilter;
-use ymir_core::types::oauth::UserInfo;
-use ymir_core::types::participants::Visibility;
+use ymir_core::types::access::{UserInfo, Visibility};
 
-use crate::data::repo::secrets::SecretRepoTrait;
-use crate::entities::commands::{EditSecretCommand, NewSecretCommand};
-use crate::entities::entry::SecretEntry;
-use crate::entities::filters::PrefixFilter;
-use crate::entities::key::Key;
-use crate::entities::secret_value::SecretValue;
-use crate::entities::version::Version;
-use crate::services::secrets::SecretStore;
+use crate::data::repo::traits::SecretRepoTrait;
+use crate::entities::{EditSecretCommand, NewSecretCommand};
+use crate::entities::{Metadata, SecretEntry};
+use crate::entities::PrefixFilter;
+use crate::entities::Key;
+use crate::entities::SecretValue;
+use crate::entities::Version;
+use crate::errors::{EntryKind, KeystoreErrors};
+use crate::services::secrets::SecretStoreTrait;
 
 /// Secret store over a repository, emitting redacted `KeystoreAuditPayload` events.
-pub struct SecretStoreImpl {
+pub struct SecretStore {
     repo: Arc<dyn SecretRepoTrait>,
     events: Arc<dyn EventSinkTrait>,
-    l1: RwLock<HashMap<(String, String), (Instant, SecretEntry)>>,
+    l1: TtlMap<(String, String), SecretEntry>,
 }
 
-impl SecretStoreImpl {
+impl SecretStore {
     const L1_TTL: Duration = Duration::from_secs(5);
     const L1_MAX_ENTRIES: usize = 2048;
 
@@ -52,31 +54,7 @@ impl SecretStoreImpl {
         Self {
             repo,
             events: Arc::new(NoopEventSink),
-            l1: RwLock::new(HashMap::new()),
-        }
-    }
-
-    fn read_l1(&self, user_id: &str, key: &Key) -> Option<SecretEntry> {
-        let guard = self.l1.read().ok()?;
-        let (ts, entry) = guard.get(&(user_id.to_string(), key.as_str().to_string()))?;
-        (ts.elapsed() < Self::L1_TTL).then(|| entry.clone())
-    }
-
-    fn write_l1(&self, user_id: &str, entry: &SecretEntry) {
-        if let Ok(mut guard) = self.l1.write() {
-            if guard.len() >= Self::L1_MAX_ENTRIES {
-                guard.retain(|_, (ts, _)| ts.elapsed() < Self::L1_TTL);
-            }
-            guard.insert(
-                (user_id.to_string(), entry.metadata.key.as_str().to_string()),
-                (Instant::now(), entry.clone()),
-            );
-        }
-    }
-
-    fn evict_l1(&self, user_id: &str, key: &Key) {
-        if let Ok(mut guard) = self.l1.write() {
-            guard.remove(&(user_id.to_string(), key.as_str().to_string()));
+            l1: TtlMap::new(Self::L1_TTL, Self::L1_MAX_ENTRIES),
         }
     }
 
@@ -103,11 +81,11 @@ impl SecretStoreImpl {
 }
 
 #[async_trait::async_trait]
-impl SecretStore for SecretStoreImpl {
+impl SecretStoreTrait for SecretStore {
     #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id()))]
     async fn create(&self, user: &UserInfo, cmd: &NewSecretCommand) -> Outcome<SecretEntry> {
         let entry = self.repo.create_secret(user.id(), cmd).await?;
-        self.write_l1(user.id(), &entry);
+        self.l1.insert(l1_key(user.id(), &entry.metadata.key), entry.clone());
         self.emit_audit(user, ResourceAction::Created, &entry.metadata.key)
             .await;
         Ok(entry)
@@ -120,15 +98,15 @@ impl SecretStore for SecretStoreImpl {
         fields(user = %user.id(), key = %key)
     )]
     async fn read(&self, user: &UserInfo, key: &Key) -> Outcome<SecretEntry> {
-        if let Some(cached) = self.read_l1(user.id(), key) {
+        if let Some(cached) = self.l1.get(&l1_key(user.id(), key)) {
             return Ok(cached);
         }
         let entry = self
             .repo
             .get_secret_by_key(user.id(), key)
             .await?
-            .or_not_found(key, "secret")?;
-        self.write_l1(user.id(), &entry);
+            .ok_or_else(|| Errors::entry_not_found(EntryKind::Secret, key))?;
+        self.l1.insert(l1_key(user.id(), &entry.metadata.key), entry.clone());
         Ok(entry)
     }
 
@@ -148,7 +126,7 @@ impl SecretStore for SecretStoreImpl {
             .repo
             .put_secret(user.id(), key, cmd)
             .await?;
-        self.write_l1(user.id(), &entry);
+        self.l1.insert(l1_key(user.id(), &entry.metadata.key), entry.clone());
         self.emit_audit(user, ResourceAction::Updated, &entry.metadata.key)
             .await;
         Ok(entry.metadata.version)
@@ -162,13 +140,13 @@ impl SecretStore for SecretStoreImpl {
     )]
     async fn delete(&self, user: &UserInfo, key: &Key) -> Outcome<()> {
         self.repo.delete_secret(user.id(), key).await?;
-        self.evict_l1(user.id(), key);
+        self.l1.remove(&l1_key(user.id(), key));
         self.emit_audit(user, ResourceAction::Deleted, key).await;
         Ok(())
     }
 
     #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id()))]
-    async fn list(&self, user: &UserInfo, filter: &PrefixFilter) -> Outcome<Vec<SecretEntry>> {
+    async fn list(&self, user: &UserInfo, filter: &PrefixFilter) -> Outcome<Vec<Metadata>> {
         filter.validate()?;
         let mut filter = filter.clone();
         filter.user_id = crate::services::owner_for_list(user, filter.user_id.as_deref())?;
@@ -220,4 +198,9 @@ impl SecretStore for SecretStoreImpl {
         }
         Ok(())
     }
+}
+
+/// The L1 entry of a user's secret.
+fn l1_key(user_id: &str, key: &Key) -> (String, String) {
+    (user_id.to_string(), key.as_str().to_string())
 }

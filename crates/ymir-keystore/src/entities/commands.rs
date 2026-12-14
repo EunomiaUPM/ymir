@@ -17,11 +17,11 @@
 
 //! Create and update commands.
 
-use crate::entities::key::Key;
-use crate::entities::secret_value::SecretValue;
-use crate::entities::version::Version;
+use crate::entities::Key;
+use crate::entities::SecretValue;
+use crate::entities::Version;
 use crate::EUNOMIA_KEYSTORE_CONTEXT_URL;
-use ymir_core::types::jsonld::JsonLdType;
+use ymir_core::types::JsonLdType;
 use serde::{Deserialize, Serialize};
 
 /// New parameter of the caller.

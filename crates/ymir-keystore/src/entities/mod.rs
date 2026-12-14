@@ -15,12 +15,23 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Keys, entries, versions and commands.
+//! Keys, entries, versions, commands and the audit payload.
 
-pub mod commands;
-pub mod entry;
-pub mod filters;
-pub mod key;
-pub mod metadata;
-pub mod secret_value;
-pub mod version;
+mod audit_payload;
+mod commands;
+mod entry;
+mod filters;
+mod key;
+mod metadata;
+mod secret_value;
+mod version;
+
+pub use audit_payload::KeystoreAuditPayload;
+pub(crate) use audit_payload::PARAMETER_TOPICS;
+pub use commands::{EditParameterCommand, EditSecretCommand, NewParameterCommand, NewSecretCommand};
+pub use entry::{Entry, SecretEntry};
+pub use filters::PrefixFilter;
+pub use key::{Key, KeyPrefix};
+pub use metadata::Metadata;
+pub use secret_value::SecretValue;
+pub use version::Version;

@@ -29,6 +29,11 @@ impl Like {
         LikeExpr::new(format!("%{}%", Self::escape(text))).escape('\\')
     }
 
+    /// Matches what starts with `prefix`.
+    pub fn starts_with(prefix: &str) -> LikeExpr {
+        LikeExpr::new(format!("{}%", Self::escape(prefix))).escape('\\')
+    }
+
     /// Matches every role path strictly below `role`; never `role` itself.
     pub fn below(role: &RolePath) -> LikeExpr {
         LikeExpr::new(format!("{}/%", Self::escape(role.as_str()))).escape('\\')

@@ -19,6 +19,7 @@
 
 pub mod m20260519_000001_parameters;
 pub mod m20260519_000002_secrets;
+pub mod m20261214_000003_secrets_without_value;
 
 use sea_orm_migration::{MigrationTrait, MigratorTrait};
 
@@ -37,5 +38,6 @@ pub fn get_keystore_migrations() -> Vec<Box<dyn MigrationTrait>> {
     vec![
         Box::new(m20260519_000001_parameters::Migration),
         Box::new(m20260519_000002_secrets::Migration),
+        Box::new(m20261214_000003_secrets_without_value::Migration),
     ]
 }

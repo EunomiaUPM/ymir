@@ -26,25 +26,25 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use tokio::sync::broadcast::error::RecvError;
 use tokio_util::sync::CancellationToken;
 use ymir_config::live::LiveView;
 use ymir_config::types::TrustListConfig;
 use ymir_core::client::ClientTrait;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_core::types::oauth::{SYSTEM_USER_ID, UserInfo};
-use ymir_core::utils::http_client;
-use ymir_events::{EventBus, EventBusTrait};
-use ymir_module_loader::workers::BackgroundWorker;
+use ymir_core::types::access::SYSTEM_USER_ID;
+use ymir_core::client::http_client;
+use ymir_events::EventBus;
+use ymir_module_loader::BackgroundWorker;
 use ymir_trust::AnchorEntry;
 use ymir_trust::trustlist::{self, TrustList};
 
-use crate::anchors::EU_LIST_KEY;
-use crate::entities::commands::{EditParameterCommand, NewParameterCommand};
-use crate::entities::key::Key;
-use crate::live::LIVE_KEY;
-use crate::services::parameters::ParameterStore;
+use crate::system::EU_LIST_KEY;
+use crate::system::listener::writes;
+use crate::system::system_user;
+use crate::entities::Key;
+use crate::system::LIVE_KEY;
+use crate::services::parameters::ParameterStoreTrait;
 
 const DAY: Duration = Duration::from_secs(24 * 60 * 60);
 
@@ -71,15 +71,21 @@ pub struct ListInfo {
     pub anchors: usize,
 }
 
+/// One national list as just read, with the anchors it gives.
+struct CountryList {
+    info: ListInfo,
+    anchors: Vec<AnchorEntry>,
+}
+
 #[derive(Clone)]
 pub struct TrustListWorker {
     bus: EventBus,
-    params: Arc<dyn ParameterStore<Value>>,
+    params: Arc<dyn ParameterStoreTrait>,
     filter: LiveView<TrustListConfig>,
 }
 
 impl TrustListWorker {
-    pub fn new(bus: EventBus, params: Arc<dyn ParameterStore<Value>>, filter: LiveView<TrustListConfig>) -> Self {
+    pub fn new(bus: EventBus, params: Arc<dyn ParameterStoreTrait>, filter: LiveView<TrustListConfig>) -> Self {
         Self { bus, params, filter }
     }
 
@@ -129,9 +135,9 @@ impl TrustListWorker {
                 None => Err(Errors::missing_resource(country.clone(), format!("The LOTL has no list for {country}"))),
             };
             match read {
-                Ok((info, found)) => {
-                    lists.push(info);
-                    anchors.extend(found);
+                Ok(country_list) => {
+                    lists.push(country_list.info);
+                    anchors.extend(country_list.anchors);
                 }
                 Err(e) => {
                     tracing::warn!(error = %e, country = %country, "Trusted list not read; keeping the previous one");
@@ -145,7 +151,7 @@ impl TrustListWorker {
         Ok(StoredTrustList { source: filter.lotl_url.clone(), fetched_at: Utc::now(), filter: filter.clone(), lists, anchors })
     }
 
-    async fn read_country(&self, url: String, filter: &TrustListConfig) -> Outcome<(ListInfo, Vec<AnchorEntry>)> {
+    async fn read_country(&self, url: String, filter: &TrustListConfig) -> Outcome<CountryList> {
         let list: TrustList = trustlist::parse(&fetch(&url).await?)?;
         let anchors = list.anchors(&filter.service_types, &filter.providers);
         let info = ListInfo {
@@ -156,11 +162,11 @@ impl TrustListWorker {
             next_update: list.next_update.clone(),
             anchors: anchors.len(),
         };
-        Ok((info, anchors))
+        Ok(CountryList { info, anchors })
     }
 
     async fn stored(&self) -> Outcome<Option<StoredTrustList>> {
-        let found = self.params.batch(&system(), &[Key::new(EU_LIST_KEY)?]).await?;
+        let found = self.params.batch(&system_user(), &[Key::new(EU_LIST_KEY)?]).await?;
         match found.into_iter().next() {
             None => Ok(None),
             Some(entry) => Ok(serde_json::from_value(entry.value).ok()),
@@ -171,17 +177,8 @@ impl TrustListWorker {
     async fn save(&self, list: &StoredTrustList) -> Outcome<()> {
         let key = Key::new(EU_LIST_KEY)?;
         let value = serde_json::to_value(list)?;
-        let description = Some("Anchors from the EU trusted lists".to_string());
-        let found = self.params.batch(&system(), &[key.clone()]).await?;
-        match found.into_iter().next() {
-            None => {
-                self.params.create(&system(), &NewParameterCommand { key, value, description }).await?;
-            }
-            Some(entry) => {
-                let cmd = EditParameterCommand { value, expected_version: entry.metadata.version, description };
-                self.params.update(&system(), &key, &cmd, SYSTEM_USER_ID).await?;
-            }
-        }
+        let description = "Anchors from the EU trusted lists";
+        self.params.upsert(&system_user(), &key, value, description, SYSTEM_USER_ID).await?;
         Ok(())
     }
 }
@@ -193,7 +190,7 @@ impl BackgroundWorker for TrustListWorker {
     }
 
     async fn run(self: Box<Self>, token: CancellationToken) -> Outcome<()> {
-        let mut receiver = EventBusTrait::subscribe(&self.bus);
+        let mut receiver = self.bus.subscribe();
         self.refresh(false).await;
         let mut daily = tokio::time::interval(DAY);
         daily.tick().await;
@@ -202,15 +199,9 @@ impl BackgroundWorker for TrustListWorker {
                 _ = token.cancelled() => return Ok(()),
                 _ = daily.tick() => self.refresh(true).await,
                 received = receiver.recv() => match received {
-                    Ok(envelope) => {
-                        let topic = envelope.topic.to_string();
-                        let ours = envelope.payload.get("name").and_then(|n| n.as_str()) == Some(LIVE_KEY);
-                        if ours && (topic == "keystore_parameters:created" || topic == "keystore_parameters:updated") {
-                            // The event leaves before the new runtime config is in memory.
-                            tokio::time::sleep(Duration::from_secs(2)).await;
-                            self.refresh(false).await;
-                        }
-                    }
+                    // The runtime config is in use before its event leaves (`LiveConfig::edit`).
+                    Ok(envelope) if writes(&envelope, LIVE_KEY, false) => self.refresh(false).await,
+                    Ok(_) => {}
                     Err(RecvError::Lagged(_)) => continue,
                     Err(RecvError::Closed) => {
                         token.cancelled().await;
@@ -232,9 +223,4 @@ async fn fetch(url: &str) -> Outcome<Vec<u8>> {
         .await
         .map_err(|e| Errors::read(url, format!("{url} not read")).with_source(e))?;
     Ok(bytes.to_vec())
-}
-
-/// The agent itself, owner of the system parameters.
-fn system() -> UserInfo {
-    ymir_oauth::acting_as(SYSTEM_USER_ID)
 }

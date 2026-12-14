@@ -15,9 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! The keystore as a module.
+//! Keystore as a module.
 
-mod composition;
-pub mod context;
+mod keystore_module;
 
-pub use composition::KeystoreModule;
+pub use keystore_module::{KeystoreModule, KeystoreStores};

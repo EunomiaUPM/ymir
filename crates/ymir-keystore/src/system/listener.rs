@@ -26,8 +26,11 @@ use std::sync::Arc;
 use tokio::sync::broadcast::error::RecvError;
 use tokio_util::sync::CancellationToken;
 use ymir_core::errors::Outcome;
-use ymir_events::{EventBus, EventBusTrait};
-use ymir_module_loader::workers::BackgroundWorker;
+use serde_json::Value;
+use ymir_events::{EventBus, EventEnvelope};
+
+use crate::entities::PARAMETER_TOPICS;
+use ymir_module_loader::BackgroundWorker;
 
 type Action = Arc<dyn Fn() -> Pin<Box<dyn Future<Output = Outcome<()>> + Send>> + Send + Sync>;
 
@@ -63,6 +66,15 @@ impl KeystoreListener {
     }
 }
 
+/// Whether `envelope` audits a write of the system parameter `key` (or, with `on_delete`, its
+/// deletion). The event names the key, never the value.
+pub(crate) fn writes(envelope: &EventEnvelope, key: &str, on_delete: bool) -> bool {
+    let ours = envelope.payload.get("name").and_then(Value::as_str) == Some(key);
+    let action = envelope.topic.as_str().strip_prefix(PARAMETER_TOPICS);
+    let written = matches!(action, Some("created" | "updated"));
+    ours && (written || (on_delete && action == Some("deleted")))
+}
+
 #[async_trait::async_trait]
 impl BackgroundWorker for KeystoreListener {
     fn name(&self) -> &'static str {
@@ -71,7 +83,7 @@ impl BackgroundWorker for KeystoreListener {
 
     async fn run(self: Box<Self>, token: CancellationToken) -> Outcome<()> {
         // TODO (phase 6): the bus is this process's; changes made in another process never get here.
-        let mut receiver = EventBusTrait::subscribe(&self.bus);
+        let mut receiver = self.bus.subscribe();
         loop {
             let received = tokio::select! {
                 _ = token.cancelled() => return Ok(()),
@@ -86,12 +98,7 @@ impl BackgroundWorker for KeystoreListener {
                     return Ok(());
                 }
             };
-            let topic = envelope.topic.to_string();
-            let written = topic == "keystore_parameters:created"
-                || topic == "keystore_parameters:updated"
-                || (self.on_delete && topic == "keystore_parameters:deleted");
-            let ours = envelope.payload.get("name").and_then(|n| n.as_str()) == Some(self.key.as_str());
-            if written && ours {
+            if writes(&envelope, &self.key, self.on_delete) {
                 tracing::info!(key = %self.key, worker = self.name, "Keystore change, reacting");
                 if let Err(e) = (self.action)().await {
                     tracing::warn!(error = %e, key = %self.key, worker = self.name, "Reaction failed");

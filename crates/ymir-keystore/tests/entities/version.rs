@@ -17,7 +17,7 @@
 
 //! Version: entry versions for optimistic concurrency.
 
-use ymir_keystore::entities::version::Version;
+use ymir_keystore::entities::Version;
 
 /// Versions start at 1 and each update bumps them by one.
 #[test]

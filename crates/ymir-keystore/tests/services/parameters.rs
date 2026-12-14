@@ -15,20 +15,21 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! ParameterStoreImpl with a mocked repository: tenant isolation and role checks.
+//! ParameterStore with a mocked repository: tenant isolation and role checks.
 
 use std::sync::Arc;
 
 use crate::support::scopes::TestUsers;
-use ymir_keystore::data::repo::parameters::{MockParameterRepoTrait, ParameterRepoErrors};
-use ymir_keystore::entities::commands::{EditParameterCommand, NewParameterCommand};
-use ymir_keystore::entities::entry::Entry;
-use ymir_keystore::entities::filters::PrefixFilter;
-use ymir_keystore::entities::key::Key;
-use ymir_keystore::entities::version::Version;
+use ymir_keystore::data::repo::traits::MockParameterRepoTrait;
+use ymir_core::errors::Errors;
+use ymir_keystore::{EntryKind, KeystoreErrors};
+use ymir_keystore::entities::{EditParameterCommand, NewParameterCommand};
+use ymir_keystore::entities::Entry;
+use ymir_keystore::entities::PrefixFilter;
+use ymir_keystore::entities::Key;
+use ymir_keystore::entities::Version;
+use ymir_keystore::services::parameters::ParameterStoreTrait;
 use ymir_keystore::services::parameters::ParameterStore;
-use ymir_keystore::services::parameters::service::ParameterStoreImpl;
-use ymir_core::errors::RepoIntoErrors;
 
 use crate::support::fixtures::metadata;
 
@@ -36,8 +37,8 @@ fn test_key(suffix: &str) -> Key {
     Key::new(format!("/config/param-{suffix}")).unwrap()
 }
 
-fn make_service(repo: MockParameterRepoTrait) -> ParameterStoreImpl {
-    ParameterStoreImpl::new(Arc::new(repo))
+fn make_service(repo: MockParameterRepoTrait) -> ParameterStore {
+    ParameterStore::new(Arc::new(repo))
 }
 
 fn make_entry(tenant: &str, key: Key, value: serde_json::Value) -> Entry<serde_json::Value> {
@@ -101,8 +102,8 @@ async fn edit_foreign_tenant_returns_not_found_without_mutating() {
     let mut repo = MockParameterRepoTrait::new();
     let key = test_key("1");
     repo.expect_put_parameter()
-        .withf(move |tenant, k, _| tenant == "tenant-2" && k == &test_key("1"))
-        .returning(|_, _, _| Err(ParameterRepoErrors::ParameterNotFound.into_errors()));
+        .withf(move |tenant, k, _, _| tenant == "tenant-2" && k == &test_key("1"))
+        .returning(|_, k, _, _| Err(Errors::entry_not_found(EntryKind::Parameter, k)));
 
     let svc = make_service(repo);
     assert!(
@@ -124,7 +125,7 @@ async fn delete_foreign_tenant_returns_not_found() {
     let key = test_key("1");
     repo.expect_delete_parameter()
         .withf(move |tenant, k| tenant == "tenant-2" && k == &test_key("1"))
-        .returning(|_, _| Err(ParameterRepoErrors::ParameterNotFound.into_errors()));
+        .returning(|_, k| Err(Errors::entry_not_found(EntryKind::Parameter, k)));
 
     let svc = make_service(repo);
     assert!(

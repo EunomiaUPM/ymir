@@ -14,25 +14,41 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-pub mod parameters;
-pub mod secrets;
+//! The keystore API: parameters and secrets per user and of the system, and the routers the host
+//! nests under it.
+
+mod identity;
+mod live;
+mod parameters;
+mod secrets;
+
+pub use identity::IdentityRouter;
+pub use live::LiveConfigRouter;
+pub use parameters::ParameterRouter;
+pub use secrets::SecretRouter;
+
+/// Query string of a listing: a key prefix and, for the root, a user.
+pub type PrefixQuery = QuerySpec<PrefixFilter>;
 
 use std::sync::Arc;
 
 use crate::routes;
-use crate::services::parameters::ParameterStore;
-use crate::services::secrets::SecretStore;
+use crate::services::parameters::ParameterStoreTrait;
+use crate::services::secrets::SecretStoreTrait;
 use axum::Router;
 use axum::extract::Request;
 use axum::middleware::{Next, from_fn};
 use axum::response::Response;
 use ymir_core::errors::{AppResult, Errors};
-use ymir_core::types::oauth::{RoleTrait, SYSTEM_USER_ID, UserInfo};
+use ymir_core::types::access::{RoleTrait, SYSTEM_USER_ID, UserInfo};
+use ymir_data::query::QuerySpec;
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 
+use crate::entities::PrefixFilter;
+
 pub struct KeystoreRouter {
-    parameters: Arc<dyn ParameterStore<serde_json::Value>>,
-    secrets: Arc<dyn SecretStore>,
+    parameters: Arc<dyn ParameterStoreTrait>,
+    secrets: Arc<dyn SecretStoreTrait>,
     validator: Arc<dyn OauthTokenValidatorTrait>,
     extra: Vec<(String, Router)>,
     per_user: bool,
@@ -40,8 +56,8 @@ pub struct KeystoreRouter {
 
 impl KeystoreRouter {
     pub fn new(
-        parameters: Arc<dyn ParameterStore<serde_json::Value>>,
-        secrets: Arc<dyn SecretStore>,
+        parameters: Arc<dyn ParameterStoreTrait>,
+        secrets: Arc<dyn SecretStoreTrait>,
         validator: Arc<dyn OauthTokenValidatorTrait>,
     ) -> Self {
         Self {
@@ -66,8 +82,8 @@ impl KeystoreRouter {
     }
 
     pub fn router(self) -> Router {
-        let parameters_router = parameters::ParameterRouter::new(self.parameters).router();
-        let secrets_router = secrets::SecretRouter::new(self.secrets).router();
+        let parameters_router = ParameterRouter::new(self.parameters).router();
+        let secrets_router = SecretRouter::new(self.secrets).router();
 
         let system = Router::new()
             .nest(routes::parameters::PREFIX, parameters_router.clone())
@@ -79,7 +95,6 @@ impl KeystoreRouter {
             Router::new()
                 .nest(routes::parameters::PREFIX, parameters_router)
                 .nest(routes::secrets::PREFIX, secrets_router)
-            // .route_layer(from_fn(not_system))
         } else {
             Router::new()
         };
@@ -108,13 +123,3 @@ async fn as_system(mut req: Request, next: Next) -> AppResult<Response> {
     req.extensions_mut().insert(ymir_oauth::acting_as(SYSTEM_USER_ID));
     Ok(next.run(req).await)
 }
-
-/// The system entries are only reached through the system scope.
-#[allow(dead_code)]
-async fn not_system(req: Request, next: Next) -> AppResult<Response> {
-    if caller(&req)?.id() == SYSTEM_USER_ID {
-        return Err(Errors::forbidden("the system entries are under /system"));
-    }
-    Ok(next.run(req).await)
-}
-

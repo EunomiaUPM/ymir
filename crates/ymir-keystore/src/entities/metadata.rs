@@ -17,8 +17,8 @@
 
 //! Audit and version data of an entry.
 
-use crate::entities::key::Key;
-use crate::entities::version::Version;
+use crate::entities::Key;
+use crate::entities::Version;
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 

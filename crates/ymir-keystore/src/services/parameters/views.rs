@@ -19,12 +19,12 @@
 
 use chrono::{DateTime, Utc};
 use crate::EUNOMIA_KEYSTORE_CONTEXT_URL;
-use ymir_core::types::jsonld::JsonLdType;
+use ymir_core::types::JsonLdType;
 use serde::Serialize;
 
-use crate::entities::entry::Entry;
-use crate::entities::metadata::Metadata;
-use crate::entities::version::Version;
+use crate::entities::Entry;
+use crate::entities::Metadata;
+use crate::entities::Version;
 
 /// Parameter as returned by the API, value included.
 #[derive(Serialize)]

@@ -21,27 +21,25 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
-use ymir_core::types::oauth::UserInfo;
+use ymir_core::types::access::UserInfo;
 use ymir_core::errors::AppResult;
 
-use crate::entities::commands::{EditParameterCommand, NewParameterCommand};
-use crate::entities::filters::PrefixFilter;
-use crate::entities::key::Key;
-use crate::services::parameters::ParameterStore;
-use crate::services::parameters::views::{ParameterView, VersionResponse};
-use ymir_core::types::jsonld::JsonLd;
-use ymir_data::query::QuerySpec;
+use crate::entities::{EditParameterCommand, NewParameterCommand};
+use crate::entities::Key;
+use crate::services::parameters::ParameterStoreTrait;
+use crate::services::parameters::{ParameterView, VersionResponse};
+use ymir_core::types::JsonLd;
+use crate::http::PrefixQuery;
 use crate::routes;
 
 #[derive(Clone)]
 pub struct ParameterRouter {
-    service: Arc<dyn ParameterStore<serde_json::Value>>,
+    service: Arc<dyn ParameterStoreTrait>,
 }
 
-pub type PrefixQuery = QuerySpec<PrefixFilter>;
 
 impl ParameterRouter {
-    pub fn new(service: Arc<dyn ParameterStore<serde_json::Value>>) -> Self {
+    pub fn new(service: Arc<dyn ParameterStoreTrait>) -> Self {
         Self { service }
     }
 

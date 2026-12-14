@@ -18,9 +18,9 @@
 //! Entry metadata. Access scopes come from `scopes`.
 
 use chrono::Utc;
-use ymir_keystore::entities::key::Key;
-use ymir_keystore::entities::metadata::Metadata;
-use ymir_keystore::entities::version::Version;
+use ymir_keystore::entities::Key;
+use ymir_keystore::entities::Metadata;
+use ymir_keystore::entities::Version;
 
 /// Metadata of a fresh entry at the initial version, created by `tester`.
 pub fn metadata(tenant: &str, key: Key) -> Metadata {

@@ -15,5 +15,19 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-pub mod parameter;
-pub mod secret;
+//! Repository traits.
+
+mod parameter_repo_trait;
+mod secret_metadata_repo_trait;
+mod secret_repo_trait;
+
+pub use parameter_repo_trait::ParameterRepoTrait;
+pub use secret_metadata_repo_trait::SecretMetadataRepoTrait;
+pub use secret_repo_trait::SecretRepoTrait;
+
+#[cfg(feature = "mock")]
+pub use parameter_repo_trait::MockParameterRepoTrait;
+#[cfg(feature = "mock")]
+pub use secret_metadata_repo_trait::MockSecretMetadataRepoTrait;
+#[cfg(feature = "mock")]
+pub use secret_repo_trait::MockSecretRepoTrait;

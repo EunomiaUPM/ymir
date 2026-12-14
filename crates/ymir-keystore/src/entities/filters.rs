@@ -17,7 +17,7 @@
 
 //! Domain filters for keystore queries.
 
-use crate::entities::key::KeyPrefix;
+use crate::entities::KeyPrefix;
 use serde::{Deserialize, Serialize};
 use ymir_data::query::QueryFilter;
 

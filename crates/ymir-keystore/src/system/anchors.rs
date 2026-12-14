@@ -21,15 +21,14 @@
 
 use std::sync::Arc;
 
-use serde_json::Value;
 use ymir_core::errors::Outcome;
-use ymir_core::types::oauth::SYSTEM_USER_ID;
+use ymir_core::types::access::SYSTEM_USER_ID;
 use ymir_events::EventBus;
 use ymir_trust::{LiveAnchors, TrustAnchor};
 
-use crate::entities::key::Key;
-use crate::listener::KeystoreListener;
-use crate::services::parameters::ParameterStore;
+use crate::entities::Key;
+use crate::system::KeystoreListener;
+use crate::services::parameters::ParameterStoreTrait;
 
 /// Key of the trust anchors set by hand among the system parameters.
 pub const ANCHORS_KEY: &str = "/trust/anchors";
@@ -38,7 +37,7 @@ pub const ANCHORS_KEY: &str = "/trust/anchors";
 pub const EU_LIST_KEY: &str = "/trust/eu-list";
 
 /// Reads both parameters into `anchors` (none without them) and says how many there are.
-pub async fn load_anchors(params: &dyn ParameterStore<Value>, anchors: &LiveAnchors) -> Outcome<usize> {
+pub async fn load_anchors(params: &dyn ParameterStoreTrait, anchors: &LiveAnchors) -> Outcome<usize> {
     let keys = [Key::new(ANCHORS_KEY)?, Key::new(EU_LIST_KEY)?];
     let found = params.batch(&ymir_oauth::acting_as(SYSTEM_USER_ID), &keys).await?;
     let mut list = Vec::new();
@@ -58,7 +57,7 @@ pub async fn load_anchors(params: &dyn ParameterStore<Value>, anchors: &LiveAnch
 /// Reload `anchors` each time either parameter is written or deleted.
 pub fn anchors_listeners(
     bus: EventBus,
-    params: Arc<dyn ParameterStore<Value>>,
+    params: Arc<dyn ParameterStoreTrait>,
     anchors: Arc<LiveAnchors>,
 ) -> Vec<KeystoreListener> {
     [("trust-anchors", ANCHORS_KEY), ("trust-eu-list", EU_LIST_KEY)]

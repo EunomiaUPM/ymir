@@ -15,7 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Repository ports and their errors.
+//! Repository traits and their implementations: SeaORM, and Vault for the secret values.
 
-pub mod parameters;
-pub mod secrets;
+pub mod sea_orm;
+pub mod traits;
+mod vault;
+
+pub use vault::VaultSecretRepo;

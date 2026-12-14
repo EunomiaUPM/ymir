@@ -22,11 +22,13 @@ use sea_orm::{
     EnumIter, PrimaryKeyTrait,
 };
 
-use crate::entities::commands::{EditParameterCommand, NewParameterCommand};
-use crate::entities::entry::Entry;
-use crate::entities::key::Key;
-use crate::entities::metadata::Metadata;
-use crate::entities::version::Version;
+use ymir_core::errors::Outcome;
+
+use crate::entities::NewParameterCommand;
+use crate::entities::Entry;
+use crate::entities::Key;
+use crate::entities::Metadata;
+use crate::entities::Version;
 
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
 #[sea_orm(table_name = "keystore_parameters")]
@@ -61,31 +63,17 @@ impl ActiveModel {
             description: ActiveValue::Set(cmd.description.clone()),
             created_at: ActiveValue::Set(now),
             updated_at: ActiveValue::Set(now),
-            created_by: ActiveValue::Set(String::new()),
-            updated_by: ActiveValue::Set(String::new()),
+            created_by: ActiveValue::Set(user_id.to_string()),
+            updated_by: ActiveValue::Set(user_id.to_string()),
             deleted_at: ActiveValue::Set(None),
         }
-    }
-
-    pub fn apply_edit_cmd(
-        mut self,
-        cmd: &EditParameterCommand<serde_json::Value>,
-        next_version: i64,
-    ) -> Self {
-        self.value = ActiveValue::Set(cmd.value.clone());
-        self.version = ActiveValue::Set(next_version);
-        self.updated_at = ActiveValue::Set(Utc::now().into());
-        self.updated_by = ActiveValue::Set(String::new());
-        if let Some(desc) = &cmd.description {
-            self.description = ActiveValue::Set(Some(desc.clone()));
-        }
-        self
     }
 }
 
 impl Model {
-    pub fn into_entry(self) -> Result<Entry<serde_json::Value>, String> {
-        let key = Key::new(self.key).map_err(|e| e.to_string())?;
+    /// The row as an entry; fails when the stored key is no longer valid.
+    pub fn into_entry(self) -> Outcome<Entry<serde_json::Value>> {
+        let key = Key::new(self.key)?;
         Ok(Entry {
             metadata: Metadata {
                 user_id: self.user_id,

@@ -1,0 +1,63 @@
+# ymir-keystore
+
+Versioned parameters and secrets of each user and of the agent itself, read in-process by other
+crates and served under `{api}/keystore`; and, on top of the agent's own parameters, its
+certificate, its runtime config and its trust anchors.
+
+**Depends on:** ymir-core, -config, -data, -vault, -oauth, -module-loader, -events, -crypto, -trust,
+-cache · **Used by:** heimdall, ds-agent (its `keystore` crate)
+
+## Features
+
+| Feature | Enables | Default |
+|---|---|---|
+| `mock` | mockall doubles of the repository traits | no |
+
+## Contents
+
+| Module | What it holds |
+|---|---|
+| `entities` | `Key` (`/a/b`, no `.` or `..` segments), `Entry`, `Metadata`, `Version`, commands, `PrefixFilter`, `KeystoreAuditPayload` |
+| `services` | `ParameterStoreTrait` / `ParameterStore` and `SecretStoreTrait` / `SecretStore`, and their response views |
+| `system` | The agent's own parameters: `IdentityStore`, `LiveConfig`, the trust anchors (`load_anchors`, `anchors_listeners`), `TrustListWorker`, `KeystoreListener` |
+| `data` | `repo::traits`, `repo::sea_orm` (tables and repositories), `VaultSecretRepo`, and the migrations |
+| `http`, `routes` | The API below, and the routers of `system` (`IdentityRouter`, `LiveConfigRouter`) |
+| `setup` | `KeystoreModule` (stores, API, workers, migrations) and `KeystoreStores` (the stores alone) |
+
+**Entry points:** `KeystoreModule::compose(config, root, events)` in the agent that serves it,
+`KeystoreStores::build(root, events)` where the stores are read in-process. Every write is audited
+as a `KeystoreAuditPayload` (`keystore_<parameter|secret>s:<action>`), never with the value.
+
+**Where things are:** a parameter is a row with its value. A secret is a row with its metadata
+(version, description, who and when) and its value in the vault, whichever the agent has (files
+or HashiCorp), at `<user>/<key>`. Every update says the version it read, and fails (409) when the
+entry changed meanwhile.
+
+**Who sees what:** each entry belongs to one user, who reads and writes it; only the root lists
+everyone's (`user_id` filter). This is not the role tree of ymir-oauth: a role above does not see
+the secrets of the ones below. The agent's own entries belong to `system` and are reached by the
+root under `/system`.
+
+**System parameters:** `/identity/certificate` (record of the certificate in use; the wallet
+listens for it), `/identity/keep-test-certificate`, `/config/live` (the runtime config),
+`/trust/anchors` (anchors set by hand) and `/trust/eu-list` (anchors from the EU trusted lists,
+refreshed daily and when the runtime config changes).
+
+## HTTP API
+
+Under `{api}/keystore`, behind the process's token validator.
+
+| Method | Path | |
+|---|---|---|
+| GET, POST | `/parameters`, `/secrets` | The caller's entries (`prefix`, and `user_id` for the root; secrets without values); create one |
+| GET, PUT, DELETE | `/parameters/{*key}`, `/secrets/{*key}` | One entry; the update takes `expectedVersion` |
+| | `/system/parameters/…`, `/system/secrets/…` | The same over the agent's own entries; root only |
+| GET, PUT | `/live` | The runtime config and its version; root only |
+| GET, PUT, POST | `/identity/certificate`, `/identity/certificate/keep-test` | The certificate in use, its replacement, keeping the test one; root only |
+
+Secret values answer as `*****`; only in-process readers get them.
+
+## Tests
+
+`cargo test -p ymir-keystore --all-features` — no services needed (the `services` and `adapters`
+tests need `mock`).

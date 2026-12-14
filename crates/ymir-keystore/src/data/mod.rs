@@ -15,9 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Repositories and their SeaORM adapter.
+//! Repositories and migrations.
 
-pub mod factory;
+pub mod migrations;
 pub mod repo;
-pub mod sea_orm;
-pub mod vault;

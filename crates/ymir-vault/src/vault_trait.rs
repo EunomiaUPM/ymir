@@ -39,6 +39,9 @@ pub trait VaultTrait: Send + Sync {
 
     async fn write_value(&self, path: &str, secret: Value) -> Outcome<()>;
 
+    /// Removes the secret at `path`; nothing when there is none.
+    async fn delete_value(&self, path: &str) -> Outcome<()>;
+
     /// Gets the store ready to be written; nothing by default.
     async fn prepare(&self) -> Outcome<()> {
         Ok(())

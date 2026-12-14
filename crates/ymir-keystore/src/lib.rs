@@ -18,37 +18,32 @@
 //! Keystore: versioned parameters and secrets used by connectors and services.
 //!
 //! Secrets live in the database, or in Vault when a real Vault is configured. Other crates read
-//! them in-process through [`SecretStore`] and [`ParameterStore`]; [`KeystoreModule`] also serves
+//! them in-process through [`SecretStoreTrait`] and [`ParameterStoreTrait`]; [`KeystoreModule`] also serves
 //! them under `{api}/keystore`, with whatever the host nests there. Entries belong to a user, or
 //! to the agent itself (owner `system`, root only, under `/system`; in dev the static user is `system`).
 //!
-//! Modules: [`entities`] (keys, entries, versions, secret values), [`services`], [`data`],
-//! [`http`], [`routes`], [`setup`].
+//! Modules: [`entities`] (keys, entries, versions, secret values), [`services`] (the stores),
+//! [`system`] (the agent's own parameters), [`data`], [`http`], [`routes`], [`setup`].
 
-pub mod anchors;
 pub mod data;
+mod errors;
 pub mod entities;
 pub mod http;
-pub mod identity;
-pub mod listener;
-pub mod live;
 pub mod routes;
 pub mod services;
 pub mod setup;
-pub mod trust_list;
+pub mod system;
 
 /// Context of the keystore API.
 pub const EUNOMIA_KEYSTORE_CONTEXT_URL: &str = "https://w3id.org/eunomia/v1/keystore-context.jsonld";
 
-pub use data::sea_orm::migrations::get_keystore_migrations;
-pub use entities::entry::{Entry, SecretEntry};
-pub use entities::key::{Key, KeyPrefix};
-pub use entities::secret_value::SecretValue;
-pub use services::parameters::ParameterStore;
-pub use services::secrets::SecretStore;
-pub use identity::{CertificateInfo, IDENTITY_KEY, IdentityStore};
-pub use anchors::{ANCHORS_KEY, EU_LIST_KEY, anchors_listeners, load_anchors};
-pub use trust_list::TrustListWorker;
-pub use listener::KeystoreListener;
-pub use live::{LiveConfig, LiveConfigEdit, LiveConfigView};
-pub use setup::KeystoreModule;
+pub use data::migrations::get_keystore_migrations;
+pub use errors::{EntryKind, KeystoreError, KeystoreErrors};
+pub use entities::{Entry, Key, KeyPrefix, KeystoreAuditPayload, SecretEntry, SecretValue};
+pub use services::parameters::ParameterStoreTrait;
+pub use services::secrets::SecretStoreTrait;
+pub use setup::{KeystoreModule, KeystoreStores};
+pub use system::{
+    ANCHORS_KEY, CertificateInfo, EU_LIST_KEY, IDENTITY_KEY, IdentityStore, KeystoreListener,
+    LiveConfig, LiveConfigEdit, LiveConfigView, TrustListWorker, anchors_listeners, load_anchors,
+};

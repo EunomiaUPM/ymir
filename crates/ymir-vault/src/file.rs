@@ -24,6 +24,8 @@ use ymir_config::types::VaultConfig;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_core::utils::{read_json, write_json};
 
+use crate::errors::VaultErrors;
+
 use crate::vault_trait::VaultTrait;
 
 /// Secrets as JSON files in `<seed_dir>/store`, in clear: development or edge devices.
@@ -40,8 +42,13 @@ impl FileVault {
         }
     }
 
-    fn file(&self, path: &str) -> PathBuf {
-        self.dir.join(format!("{path}.json"))
+    /// The file of `path`, which must stay inside the store: no `.` or `..` segments.
+    fn file(&self, path: &str) -> Outcome<PathBuf> {
+        let leaves = path.split(['/', '\\']).any(|segment| segment == "." || segment == "..");
+        if leaves {
+            return Err(Errors::vault(format!("Vault path {path} leaves the store")));
+        }
+        Ok(self.dir.join(format!("{path}.json")))
     }
 }
 
@@ -56,11 +63,11 @@ impl VaultTrait for FileVault {
     }
 
     async fn read_value(&self, path: &str) -> Outcome<Value> {
-        read_json(self.file(path))
+        read_json(self.file(path)?)
     }
 
     async fn write_value(&self, path: &str, secret: Value) -> Outcome<()> {
-        let file = self.file(path);
+        let file = self.file(path)?;
         if let Some(parent) = file.parent() {
             std::fs::create_dir_all(parent).map_err(|e| {
                 Errors::write(parent.display().to_string(), "Unable to create the vault folder")
@@ -68,5 +75,17 @@ impl VaultTrait for FileVault {
             })?;
         }
         write_json(file, &secret)
+    }
+
+    async fn delete_value(&self, path: &str) -> Outcome<()> {
+        let file = self.file(path)?;
+        match std::fs::remove_file(&file) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(Errors::write(
+                file.display().to_string(),
+                "Unable to delete the vault file",
+            )
+            .with_source(e)),
+            _ => Ok(()),
+        }
     }
 }
