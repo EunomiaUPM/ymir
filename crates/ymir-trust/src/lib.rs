@@ -15,14 +15,19 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Trust: whether a certificate chain reaches a trust anchor, and the trusted lists anchors come
-//! from. Layer services and their sources.
+//! Trust: whether a certificate chain reaches a trust anchor and whether its links are revoked,
+//! and the EU trusted lists anchors come from. No database, bus or workers: the keystore keeps the
+//! anchors and refreshes the lists.
 
 pub mod anchors;
 pub mod cert;
+mod errors;
+mod fetch;
 pub mod revocation;
 pub mod trustlist;
 
-pub use anchors::{AnchorEntry, AnchorSource, FixedAnchors, LiveAnchors, TrustAnchor};
-pub use cert::{CertDecision, CertTrust, ChainValidator};
+pub use anchors::{AnchorEntry, AnchorSourceTrait, LiveAnchors, TrustAnchor};
+pub use cert::{CertDecision, CertTrustTrait, CertificateInfo, ChainValidator, TrustNotice};
+pub use errors::{TrustError, TrustErrors};
 pub use revocation::{RevocationChecker, RevocationStatus};
+pub use trustlist::{ListInfo, RefreshStep, StoredTrustList, TrustList, TrustListConfig};

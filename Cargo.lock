@@ -5829,6 +5829,7 @@ version = "0.11.0"
 dependencies = [
  "arc-swap",
  "async-trait",
+ "chrono",
  "http",
  "quick-xml",
  "serde",

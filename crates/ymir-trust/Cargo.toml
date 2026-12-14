@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+ymir-cache = { workspace = true }
 ymir-core = { workspace = true, features = ["client"] }
 ymir-crypto = { workspace = true }
 async-trait = { workspace = true }
@@ -12,6 +13,7 @@ tracing = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 arc-swap = { workspace = true }
+chrono = { workspace = true }
 quick-xml = { workspace = true }
 x509-parser = { workspace = true, features = ["verify"] }
 sha1 = { workspace = true }

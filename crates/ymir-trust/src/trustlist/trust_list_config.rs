@@ -18,10 +18,12 @@
 //! Which services of the EU trusted lists count as trust anchors.
 
 use serde::{Deserialize, Serialize};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 /// The EU List of Trusted Lists (LOTL).
 pub const EU_LOTL_URL: &str = "https://ec.europa.eu/tools/lotl/eu-lotl.xml";
 
+/// Runtime config of the EU trusted lists.
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct TrustListConfig {
@@ -44,5 +46,29 @@ impl Default for TrustListConfig {
             providers: Vec::new(),
             service_types: vec!["CA/QC".to_string()],
         }
+    }
+}
+
+impl TrustListConfig {
+    /// Refuses lists turned on without an https LOTL, a country or a service type.
+    pub fn validate(&self) -> Outcome<()> {
+        let bad = |why: &str| Err(Errors::format(BadFormat::Received, why.to_string()));
+        if !self.enabled {
+            return Ok(());
+        }
+        if !self.lotl_url.starts_with("https://") || self.countries.is_empty() {
+            return bad("trust_list needs an https LOTL URL and at least one country");
+        }
+        if self.service_types.is_empty() {
+            return bad("trust_list needs at least one service type");
+        }
+        Ok(())
+    }
+
+    /// Whether `other` takes the same services of a country's list (same LOTL, providers and types).
+    pub fn selects_like(&self, other: &Self) -> bool {
+        self.lotl_url == other.lotl_url
+            && self.providers == other.providers
+            && self.service_types == other.service_types
     }
 }

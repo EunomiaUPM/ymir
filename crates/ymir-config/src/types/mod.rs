@@ -24,7 +24,6 @@ mod events;
 mod hosts;
 mod oauth;
 mod verify_req;
-mod trust_list;
 mod vault;
 mod wallet;
 
@@ -37,6 +36,5 @@ pub use events::*;
 pub use hosts::*;
 pub use oauth::*;
 pub use verify_req::*;
-pub use trust_list::*;
 pub use vault::*;
 pub use wallet::*;

@@ -15,30 +15,32 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! [`CertTrust`] against the anchors of an [`AnchorSource`]: names, signatures, dates and CA flags,
-//! and, with a [`RevocationChecker`], the revocation of each link below the anchor (said in the
-//! decision: the caller refuses a revoked one, see [`CertDecision::require_not_revoked`]).
+//! [`CertTrustTrait`] against the anchors of an [`AnchorSourceTrait`]: names, signatures, dates
+//! and CA flags, and, with a [`RevocationChecker`], the revocation of each link below the anchor
+//! (said in the decision: the caller refuses a revoked one, see
+//! [`CertDecision::require_not_revoked`]).
 
 use std::sync::Arc;
 
 use tracing::info;
-use ymir_core::errors::{Errors, Outcome};
-use ymir_crypto::keys::{Certificate, oid};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_crypto::certs::{Certificate, oid};
 
-use super::{CertDecision, CertTrust};
-use crate::anchors::{AnchorSource, TrustAnchor};
+use super::{CertDecision, CertTrustTrait};
+use crate::anchors::{AnchorSourceTrait, TrustAnchor};
+use crate::errors::TrustErrors;
 use crate::revocation::{RevocationChecker, RevocationStatus};
 
 /// Longest chain followed, anchor excluded.
 const MAX_DEPTH: usize = 5;
 
 pub struct ChainValidator {
-    anchors: Arc<dyn AnchorSource>,
+    anchors: Arc<dyn AnchorSourceTrait>,
     revocation: Option<Arc<RevocationChecker>>,
 }
 
 impl ChainValidator {
-    pub fn new(anchors: Arc<dyn AnchorSource>) -> Self {
+    pub fn new(anchors: Arc<dyn AnchorSourceTrait>) -> Self {
         Self { anchors, revocation: None }
     }
 
@@ -71,15 +73,15 @@ impl ChainValidator {
 }
 
 #[async_trait::async_trait]
-impl CertTrust for ChainValidator {
+impl CertTrustTrait for ChainValidator {
     async fn check(&self, chain: &[Certificate]) -> Outcome<CertDecision> {
         let leaf = chain
             .first()
-            .ok_or_else(|| Errors::security("No certificate to check"))?;
+            .ok_or_else(|| Errors::format(BadFormat::Received, "No certificate to check"))?;
         let anchors = self.anchors.anchors();
         // A participant is never an authority: a self-signed certificate set as anchor does not pass.
         if anchors.iter().any(|a| a.cert.der() == leaf.der()) {
-            return Err(Errors::security(
+            return Err(Errors::untrusted(
                 format!("{} is a trust anchor itself, not a certificate one issued", leaf.subject()),
             ));
         }
@@ -88,9 +90,9 @@ impl CertTrust for ChainValidator {
         let mut links = vec![leaf.clone()];
         let mut current = leaf.clone();
         for _ in 0..MAX_DEPTH {
-            current.check_validity()?;
+            current.check_validity().map_err(untrusted)?;
             if let Some(anchor) = signed_by(&current, anchors.iter().map(|a| (&a.cert, a)))? {
-                anchor.cert.check_validity()?;
+                anchor.cert.check_validity().map_err(untrusted)?;
                 path.push(anchor.cert.subject());
                 links.push(anchor.cert.clone());
                 let revocation = self.revocation(&links).await;
@@ -100,15 +102,15 @@ impl CertTrust for ChainValidator {
                 return Ok(decision);
             }
             let up = signed_by(&current, chain[1..].iter().map(|c| (c, c)))?.ok_or_else(|| {
-                Errors::security(format!("{} does not reach a trust anchor", current.subject()))
+                Errors::untrusted(format!("{} does not reach a trust anchor", current.subject()))
             })?;
             if up.der() == current.der() {
-                return Err(Errors::security(
+                return Err(Errors::untrusted(
                     format!("{} is self-signed and not a trust anchor", current.subject()),
                 ));
             }
             if !up.is_ca() || !up.can_sign_certs() {
-                return Err(Errors::security(
+                return Err(Errors::untrusted(
                     format!("{} is not a certification authority", up.subject()),
                 ));
             }
@@ -116,7 +118,7 @@ impl CertTrust for ChainValidator {
             links.push(up.clone());
             current = up.clone();
         }
-        Err(Errors::security("Certificate chain too long"))
+        Err(Errors::untrusted(format!("{}: certificate chain too long", leaf.subject())))
     }
 }
 
@@ -137,7 +139,7 @@ fn signed_by<'a, T>(
     }
     // Named but no signature verified: a forged or broken chain, not just an unknown issuer.
     match named {
-        Some(e) => Err(e),
+        Some(e) => Err(untrusted(e)),
         None => Ok(None),
     }
 }
@@ -150,8 +152,13 @@ fn decision(leaf: &Certificate, anchor: &TrustAnchor, path: Vec<String>) -> Cert
         subject: leaf.subject(),
         organization_identifier: leaf.subject_attr(oid::ORGANIZATION_IDENTIFIER),
         country: leaf.subject_attr(oid::COUNTRY),
-        not_after: leaf.validity().1,
+        not_after: leaf.not_after(),
         profile: leaf.profile(),
         revocation: None,
     }
+}
+
+/// A failure on the way up (a date, a signature) as [`TrustError::Untrusted`](crate::TrustError).
+fn untrusted(e: Errors) -> Errors {
+    Errors::untrusted(e.reason().to_string()).with_source(e)
 }

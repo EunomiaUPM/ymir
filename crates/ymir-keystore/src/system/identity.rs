@@ -21,21 +21,19 @@
 
 use std::sync::Arc;
 
-use chrono::{DateTime, Utc};
+use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::errors::Outcome;
 use ymir_core::types::access::{RoleTrait, UserInfo};
-use ymir_vault::TextSecret;
-use ymir_trust::CertTrust;
-use ymir_crypto::certs::{Certificate, oid};
-use ymir_crypto::keys::PrivateKey;
-use ymir_crypto::keys::KeyPem;
-use ymir_vault::VaultTrait;
+use ymir_crypto::certs::Certificate;
+use ymir_crypto::keys::{KeyPem, PrivateKey};
+use ymir_trust::{CertTrustTrait, CertificateInfo, TrustNotice};
+use ymir_vault::{TextSecret, VaultTrait};
 
-use crate::system::system_user;
 use crate::entities::Key;
 use crate::services::parameters::ParameterStoreTrait;
+use crate::system::system_user;
 
 /// System parameter that records each change of the certificate (its fingerprint and subject).
 pub const IDENTITY_KEY: &str = "/identity/certificate";
@@ -51,29 +49,20 @@ pub const EXAMPLE_FINGERPRINTS: [&str; 3] = [
 /// System parameter set when the root keeps the test certificate.
 pub const KEEP_TEST_KEY: &str = "/identity/keep-test-certificate";
 
-/// What `GET /identity/certificate` answers.
+/// What `GET /identity/certificate` answers: the certificate, whether it is a test one, and
+/// whether its chain reaches a trust anchor.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
-pub struct CertificateInfo {
-    pub subject: String,
-    pub issuer: String,
-    pub not_before: Option<DateTime<Utc>>,
-    pub not_after: Option<DateTime<Utc>>,
-    /// SHA-256 of the DER, base64url.
-    pub fingerprint: String,
-    /// ETSI EN 319 412-1 legal person identifier (`VATES-…`), when it has one.
-    pub organization_identifier: Option<String>,
-    pub self_signed: bool,
+pub struct IdentityInfo {
+    #[serde(flatten)]
+    pub certificate: CertificateInfo,
     /// It is one of the example certificates that come with the repo.
     pub is_test: bool,
     /// The root chose to keep the test certificate.
     pub test_kept: bool,
-    /// The trust anchor its chain reaches, when the agent checks trust.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub trusted_by: Option<String>,
-    /// Why its chain reaches no trust anchor, when the agent checks trust.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub untrusted: Option<String>,
+    /// Said only when the agent checks trust.
+    #[serde(flatten)]
+    pub trust: TrustNotice,
 }
 
 /// What `PUT /identity/certificate` takes: PEM certificate and its PEM private key.
@@ -92,7 +81,7 @@ pub struct IdentityStore {
     /// Fingerprints of the example certificates, to tell a test one.
     test_fingerprints: Arc<Vec<String>>,
     /// Checks the chain, to say whether it reaches a trust anchor; never refuses.
-    trust: Option<Arc<dyn CertTrust>>,
+    trust: Option<Arc<dyn CertTrustTrait>>,
 }
 
 impl IdentityStore {
@@ -104,8 +93,8 @@ impl IdentityStore {
         Self { vault, params, test_fingerprints: Arc::new(test_fingerprints), trust: None }
     }
 
-    /// Says, in [`CertificateInfo`], whether the certificate's chain reaches a trust anchor.
-    pub fn with_trust(mut self, trust: Arc<dyn CertTrust>) -> Self {
+    /// Says, in [`IdentityInfo`], whether the certificate's chain reaches a trust anchor.
+    pub fn with_trust(mut self, trust: Arc<dyn CertTrustTrait>) -> Self {
         self.trust = Some(trust);
         self
     }
@@ -118,45 +107,33 @@ impl IdentityStore {
             .collect()
     }
 
-    pub async fn info(&self, user: &UserInfo) -> Outcome<CertificateInfo> {
+    pub async fn info(&self, user: &UserInfo) -> Outcome<IdentityInfo> {
         user.require_root()?;
         let pem: TextSecret = self.vault.read(&self.vault.config().paths.identity.cert).await?;
-        let cert = Certificate::try_from_pem(pem.text())?;
-        let fingerprint = cert.thumbprint_sha256();
+        let certificate = CertificateInfo::describe(&Certificate::try_from_pem(pem.text())?);
         let test_kept = !self.params.batch(&system_user(), &[Key::new(KEEP_TEST_KEY)?]).await?.is_empty();
-        let trust = self.trust_of(pem.text()).await?;
-        Ok(CertificateInfo {
-            subject: cert.subject(),
-            issuer: cert.issuer(),
-            not_before: DateTime::from_timestamp(cert.not_before(), 0),
-            not_after: DateTime::from_timestamp(cert.not_after(), 0),
-            is_test: self.test_fingerprints.contains(&fingerprint),
-            fingerprint,
-            organization_identifier: cert.subject_attr(oid::ORGANIZATION_IDENTIFIER),
-            self_signed: cert.is_self_signed(),
+        let trust = match &self.trust {
+            Some(trust) => TrustNotice::check(&**trust, &Certificate::chain_from_pem(pem.text())?).await,
+            None => TrustNotice::default(),
+        };
+        Ok(IdentityInfo {
+            is_test: self.test_fingerprints.contains(&certificate.fingerprint),
+            certificate,
             test_kept,
-            trusted_by: trust.trusted_by,
-            untrusted: trust.untrusted,
+            trust,
         })
     }
 
     /// Checks the pair (the certificate holds this key, and is valid now), writes it where the
     /// boot put the old one and records the change, which the wallet listens for.
-    pub async fn replace(&self, user: &UserInfo, upload: CertificateUpload) -> Outcome<CertificateInfo> {
+    pub async fn replace(&self, user: &UserInfo, upload: CertificateUpload) -> Outcome<IdentityInfo> {
         user.require_root()?;
-        let bad = |why: &str| Errors::format(BadFormat::Received, why.to_string());
         let cert = Certificate::try_from_pem(&upload.certificate)?;
-        cert.check_validity()?;
         let key_pem = KeyPem::priv_from_pem(upload.private_key.trim())?;
-        let key = PrivateKey::from_safe_pem(key_pem.pem(), key_pem.kty(), key_pem.crv())?;
-        if key.public_key().jwk_thumbprint()? != cert.public_key()?.jwk_thumbprint()? {
-            return Err(bad("The certificate is not of this private key"));
-        }
+        cert.check_validity()?;
+        cert.check_key(&PrivateKey::from_safe_pem(key_pem.pem(), key_pem.kty(), key_pem.crv())?)?;
 
-        let cert_pem = upload.certificate.trim().to_string();
-        let paths = &self.vault.config().paths.identity;
-        self.vault.write(&paths.private_key, &key_pem).await?;
-        self.vault.write(&paths.cert, &TextSecret::new(cert_pem)).await?;
+        self.write_pair(&key_pem, upload.certificate.trim()).await?;
 
         let record = json!({
             "fingerprint": cert.thumbprint_sha256(),
@@ -170,26 +147,28 @@ impl IdentityStore {
     }
 
     /// The root keeps the test certificate: the console stops asking.
-    pub async fn keep_test(&self, user: &UserInfo) -> Outcome<CertificateInfo> {
+    pub async fn keep_test(&self, user: &UserInfo) -> Outcome<IdentityInfo> {
         user.require_root()?;
         let kept = json!({ "keptAt": Utc::now(), "by": user.id() });
         self.record(KEEP_TEST_KEY, kept, "Test certificate kept", user).await?;
         self.info(user).await
     }
 
-    /// Whether the chain of `pem` reaches a trust anchor, when the agent checks trust.
-    async fn trust_of(&self, pem: &str) -> Outcome<TrustNotice> {
-        let Some(trust) = &self.trust else {
-            return Ok(TrustNotice::default());
+    /// Writes the key, then the certificate; if the certificate fails, puts the old key back, so
+    /// the vault never holds a key and a certificate that are not a pair.
+    async fn write_pair(&self, key_pem: &KeyPem, cert_pem: &str) -> Outcome<()> {
+        let paths = &self.vault.config().paths.identity;
+        let old_key = self.vault.read_value(&paths.private_key).await.ok();
+        self.vault.write(&paths.private_key, key_pem).await?;
+        let Err(e) = self.vault.write(&paths.cert, &TextSecret::new(cert_pem.to_string())).await else {
+            return Ok(());
         };
-        let notice = match trust.check(&Certificate::chain_from_pem(pem)?).await {
-            Ok(decision) => match decision.require_not_revoked() {
-                Ok(()) => TrustNotice { trusted_by: Some(decision.anchor), untrusted: None },
-                Err(e) => TrustNotice { trusted_by: None, untrusted: Some(e.reason().to_string()) },
-            },
-            Err(e) => TrustNotice { trusted_by: None, untrusted: Some(e.reason().to_string()) },
-        };
-        Ok(notice)
+        if let Some(old_key) = old_key {
+            if let Err(undo) = self.vault.write_value(&paths.private_key, old_key).await {
+                tracing::error!(error = %undo, "Certificate not written and the old key not put back: they do not match");
+            }
+        }
+        Err(e)
     }
 
     /// Creates or updates a system parameter on behalf of `user` (audited either way).
@@ -198,11 +177,4 @@ impl IdentityStore {
         self.params.upsert(&system_user(), &key, value, description, user.id()).await?;
         Ok(())
     }
-}
-
-/// Whether a certificate's chain reaches a trust anchor: which one, or why not.
-#[derive(Default)]
-struct TrustNotice {
-    trusted_by: Option<String>,
-    untrusted: Option<String>,
 }

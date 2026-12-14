@@ -40,8 +40,10 @@ root under `/system`.
 
 **System parameters:** `/identity/certificate` (record of the certificate in use; the wallet
 listens for it), `/identity/keep-test-certificate`, `/config/live` (the runtime config),
-`/trust/anchors` (anchors set by hand) and `/trust/eu-list` (anchors from the EU trusted lists,
-refreshed daily and when the runtime config changes).
+`/trust/anchors` (anchors set by hand) and `/trust/eu-list` (a `StoredTrustList` of ymir-trust:
+anchors from the EU trusted lists, refreshed daily and when the runtime config changes, cleared
+when the lists are turned off). What is checked and read lives in ymir-trust; the keystore keeps
+it, decides when, and reacts.
 
 ## HTTP API
 

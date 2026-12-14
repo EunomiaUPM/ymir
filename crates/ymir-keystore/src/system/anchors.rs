@@ -22,13 +22,13 @@
 use std::sync::Arc;
 
 use ymir_core::errors::Outcome;
-use ymir_core::types::access::SYSTEM_USER_ID;
 use ymir_events::EventBus;
-use ymir_trust::{LiveAnchors, TrustAnchor};
+use ymir_trust::LiveAnchors;
+use ymir_trust::anchors::assemble;
 
 use crate::entities::Key;
-use crate::system::KeystoreListener;
 use crate::services::parameters::ParameterStoreTrait;
+use crate::system::{KeystoreListener, system_user};
 
 /// Key of the trust anchors set by hand among the system parameters.
 pub const ANCHORS_KEY: &str = "/trust/anchors";
@@ -39,15 +39,9 @@ pub const EU_LIST_KEY: &str = "/trust/eu-list";
 /// Reads both parameters into `anchors` (none without them) and says how many there are.
 pub async fn load_anchors(params: &dyn ParameterStoreTrait, anchors: &LiveAnchors) -> Outcome<usize> {
     let keys = [Key::new(ANCHORS_KEY)?, Key::new(EU_LIST_KEY)?];
-    let found = params.batch(&ymir_oauth::acting_as(SYSTEM_USER_ID), &keys).await?;
-    let mut list = Vec::new();
-    for entry in found {
-        if entry.metadata.key.as_str() == EU_LIST_KEY {
-            list.extend(TrustAnchor::from_value(&entry.value["anchors"]));
-        } else {
-            list.extend(TrustAnchor::from_value(&entry.value));
-        }
-    }
+    let found = params.batch(&system_user(), &keys).await?;
+    let value_of = |key: &str| found.iter().find(|e| e.metadata.key.as_str() == key).map(|e| &e.value);
+    let list = assemble(value_of(ANCHORS_KEY), value_of(EU_LIST_KEY));
     let count = list.len();
     anchors.set(list);
     tracing::info!(count, "Trust anchors loaded");

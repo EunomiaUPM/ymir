@@ -23,7 +23,7 @@ use axum::{Json, Router};
 use ymir_core::errors::AppResult;
 use ymir_core::types::access::UserInfo;
 
-use crate::system::{CertificateInfo, CertificateUpload, IdentityStore};
+use crate::system::{CertificateUpload, IdentityInfo, IdentityStore};
 
 /// The certificate routes over an [`IdentityStore`].
 #[derive(Clone)]
@@ -43,7 +43,7 @@ impl IdentityRouter {
             .with_state(self)
     }
 
-    async fn get_cert(State(s): State<Self>, user: UserInfo) -> AppResult<Json<CertificateInfo>> {
+    async fn get_cert(State(s): State<Self>, user: UserInfo) -> AppResult<Json<IdentityInfo>> {
         Ok(Json(s.store.info(&user).await?))
     }
 
@@ -51,11 +51,11 @@ impl IdentityRouter {
         State(s): State<Self>,
         user: UserInfo,
         Json(upload): Json<CertificateUpload>,
-    ) -> AppResult<Json<CertificateInfo>> {
+    ) -> AppResult<Json<IdentityInfo>> {
         Ok(Json(s.store.replace(&user, upload).await?))
     }
 
-    async fn keep(State(s): State<Self>, user: UserInfo) -> AppResult<Json<CertificateInfo>> {
+    async fn keep(State(s): State<Self>, user: UserInfo) -> AppResult<Json<IdentityInfo>> {
         Ok(Json(s.store.keep_test(&user).await?))
     }
 }

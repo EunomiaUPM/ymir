@@ -15,67 +15,29 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! The anchors of the EU trusted lists: a worker that reads the LOTL and the lists of the countries
-//! of the filter (`TrustListConfig`, runtime config) and keeps the granted services of the chosen
-//! types as the system parameter [`EU_LIST_KEY`], which reloads the anchors in use. It runs at
-//! boot (when what is kept is older than a day or of another filter), every day and when the
-//! runtime config changes.
+//! The anchors of the EU trusted lists: a worker that keeps what [`StoredTrustList::read`] gives
+//! for the filter of the runtime config (`TrustListConfig`) as the system parameter
+//! [`EU_LIST_KEY`], which reloads the anchors in use. It runs at boot, every day and when the
+//! runtime config changes; [`StoredTrustList::next_step`] says whether to read, clear or keep.
 
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast::error::RecvError;
 use tokio_util::sync::CancellationToken;
 use ymir_config::live::LiveView;
-use ymir_config::types::TrustListConfig;
-use ymir_core::client::ClientTrait;
-use ymir_core::errors::{Errors, Outcome};
+use ymir_core::errors::Outcome;
 use ymir_core::types::access::SYSTEM_USER_ID;
-use ymir_core::client::http_client;
 use ymir_events::EventBus;
 use ymir_module_loader::BackgroundWorker;
-use ymir_trust::AnchorEntry;
-use ymir_trust::trustlist::{self, TrustList};
+use ymir_trust::{RefreshStep, StoredTrustList, TrustListConfig};
 
-use crate::system::EU_LIST_KEY;
-use crate::system::listener::writes;
-use crate::system::system_user;
 use crate::entities::Key;
-use crate::system::LIVE_KEY;
 use crate::services::parameters::ParameterStoreTrait;
+use crate::system::listener::writes;
+use crate::system::{EU_LIST_KEY, LIVE_KEY, system_user};
 
 const DAY: Duration = Duration::from_secs(24 * 60 * 60);
-
-/// What [`EU_LIST_KEY`] keeps.
-#[derive(Serialize, Deserialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct StoredTrustList {
-    pub source: String,
-    pub fetched_at: DateTime<Utc>,
-    pub filter: TrustListConfig,
-    pub lists: Vec<ListInfo>,
-    pub anchors: Vec<AnchorEntry>,
-}
-
-/// One national list as last read.
-#[derive(Serialize, Deserialize, Clone, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct ListInfo {
-    pub country: String,
-    pub url: String,
-    pub sequence: Option<u64>,
-    pub issued: Option<String>,
-    pub next_update: Option<String>,
-    pub anchors: usize,
-}
-
-/// One national list as just read, with the anchors it gives.
-struct CountryList {
-    info: ListInfo,
-    anchors: Vec<AnchorEntry>,
-}
 
 #[derive(Clone)]
 pub struct TrustListWorker {
@@ -89,13 +51,10 @@ impl TrustListWorker {
         Self { bus, params, filter }
     }
 
-    /// Reads the lists again unless what is kept is of this filter and younger than a day (`force`
-    /// ignores the age). Logs instead of failing: the anchors kept stay in use.
+    /// Reads, clears or keeps the lists (`force` ignores the age of what is kept). Logs instead of
+    /// failing: the anchors kept stay in use.
     async fn refresh(&self, force: bool) {
         let filter = self.filter.get();
-        if !filter.enabled {
-            return;
-        }
         let stored = match self.stored().await {
             Ok(stored) => stored,
             Err(e) => {
@@ -103,66 +62,25 @@ impl TrustListWorker {
                 None
             }
         };
-        if let Some(s) = &stored {
-            let young = Utc::now().signed_duration_since(s.fetched_at).to_std().map(|age| age < DAY).unwrap_or(false);
-            if s.filter == filter && (young && !force) {
-                return;
-            }
-        }
-        match self.read_lists(&filter, stored.as_ref()).await {
-            Ok(list) => {
-                let count = list.anchors.len();
-                if count == 0 {
-                    tracing::warn!("EU trusted lists: no service matches the filter; no anchors from them");
-                }
-                match self.save(&list).await {
-                    Ok(()) => tracing::info!(count, countries = ?filter.countries, "EU trusted lists read"),
-                    Err(e) => tracing::warn!(error = %e, "EU trusted lists not saved; the anchors kept stay"),
-                }
-            }
-            Err(e) => tracing::warn!(error = %e, "EU trusted lists not read; the anchors kept stay"),
-        }
-    }
-
-    /// The LOTL, then each country's list; a country that fails keeps what it had.
-    async fn read_lists(&self, filter: &TrustListConfig, stored: Option<&StoredTrustList>) -> Outcome<StoredTrustList> {
-        let lotl = trustlist::parse(&fetch(&filter.lotl_url).await?)?;
-        let mut lists = Vec::new();
-        let mut anchors = Vec::new();
-        for country in &filter.countries {
-            let read = match lotl.pointer(country) {
-                Some(pointer) => self.read_country(pointer.url.clone(), filter).await,
-                None => Err(Errors::missing_resource(country.clone(), format!("The LOTL has no list for {country}"))),
-            };
-            match read {
-                Ok(country_list) => {
-                    lists.push(country_list.info);
-                    anchors.extend(country_list.anchors);
-                }
+        let list = match StoredTrustList::next_step(stored.as_ref(), &filter, force) {
+            RefreshStep::Keep => return,
+            RefreshStep::Clear => StoredTrustList::cleared(&filter),
+            RefreshStep::Read => match StoredTrustList::read(&filter, stored.as_ref()).await {
+                Ok(list) => list,
                 Err(e) => {
-                    tracing::warn!(error = %e, country = %country, "Trusted list not read; keeping the previous one");
-                    if let Some(s) = stored {
-                        lists.extend(s.lists.iter().filter(|l| l.country == *country).cloned());
-                        anchors.extend(s.anchors.iter().filter(|a| a.country.as_deref() == Some(country)).cloned());
-                    }
+                    tracing::warn!(error = %e, "EU trusted lists not read; the anchors kept stay");
+                    return;
                 }
-            }
-        }
-        Ok(StoredTrustList { source: filter.lotl_url.clone(), fetched_at: Utc::now(), filter: filter.clone(), lists, anchors })
-    }
-
-    async fn read_country(&self, url: String, filter: &TrustListConfig) -> Outcome<CountryList> {
-        let list: TrustList = trustlist::parse(&fetch(&url).await?)?;
-        let anchors = list.anchors(&filter.service_types, &filter.providers);
-        let info = ListInfo {
-            country: list.country.clone(),
-            url,
-            sequence: list.sequence,
-            issued: list.issued.clone(),
-            next_update: list.next_update.clone(),
-            anchors: anchors.len(),
+            },
         };
-        Ok(CountryList { info, anchors })
+        let count = list.anchors.len();
+        if count == 0 && filter.enabled {
+            tracing::warn!("EU trusted lists: no service matches the filter; no anchors from them");
+        }
+        match self.save(&list).await {
+            Ok(()) => tracing::info!(count, countries = ?filter.countries, "EU trusted lists kept"),
+            Err(e) => tracing::warn!(error = %e, "EU trusted lists not saved; the anchors kept stay"),
+        }
     }
 
     async fn stored(&self) -> Outcome<Option<StoredTrustList>> {
@@ -211,16 +129,4 @@ impl BackgroundWorker for TrustListWorker {
             }
         }
     }
-}
-
-async fn fetch(url: &str) -> Outcome<Vec<u8>> {
-    let response = http_client().get(url, None).await?;
-    if !response.status().is_success() {
-        return Err(Errors::read(url, format!("{url} answered {}", response.status())));
-    }
-    let bytes = response
-        .bytes()
-        .await
-        .map_err(|e| Errors::read(url, format!("{url} not read")).with_source(e))?;
-    Ok(bytes.to_vec())
 }

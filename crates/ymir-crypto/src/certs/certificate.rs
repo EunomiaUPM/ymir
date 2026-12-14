@@ -24,7 +24,7 @@ use x509_parser::prelude::*;
 
 use super::profile::read_qc_statements;
 use super::{CertProfile, oid};
-use crate::keys::PublicKey;
+use crate::keys::{PrivateKey, PublicKey};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 /// An X.509 certificate, kept as DER.
@@ -201,6 +201,14 @@ impl Certificate {
 
     pub fn public_key(&self) -> Outcome<PublicKey> {
         PublicKey::try_from_pkcs8_der(self.x509()?.public_key().raw)
+    }
+
+    /// Refuses `key` unless this certificate holds its public half.
+    pub fn check_key(&self, key: &PrivateKey) -> Outcome<()> {
+        if key.public_key().jwk_thumbprint()? != self.public_key()?.jwk_thumbprint()? {
+            return Err(Errors::format(BadFormat::Received, "The certificate is not of this private key"));
+        }
+        Ok(())
     }
 }
 

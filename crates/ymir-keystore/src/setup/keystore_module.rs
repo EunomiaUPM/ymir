@@ -25,7 +25,7 @@ use ymir_config::traits::{ApiConfigTrait, CommonConfigTrait};
 use ymir_events::EventSinkTrait;
 use ymir_module_loader::{AgentModuleTrait, BackgroundWorker, RootContext};
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
-use ymir_trust::CertTrust;
+use ymir_trust::CertTrustTrait;
 use ymir_vault::VaultTrait;
 
 use crate::data::migrations::get_keystore_migrations;
@@ -100,7 +100,7 @@ impl KeystoreModule {
 
     /// [`with_identity`](Self::with_identity), also saying whether the certificate's chain reaches
     /// a trust anchor of `trust` (as a notice: an untrusted certificate is still accepted).
-    pub fn with_identity_trust(self, trust: Arc<dyn CertTrust>) -> Self {
+    pub fn with_identity_trust(self, trust: Arc<dyn CertTrustTrait>) -> Self {
         let identity = self.identity_store().with_trust(trust);
         self.with_identity_routes(identity)
     }

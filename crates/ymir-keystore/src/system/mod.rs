@@ -28,12 +28,11 @@ use ymir_core::types::access::{SYSTEM_USER_ID, UserInfo};
 
 pub use anchors::{ANCHORS_KEY, EU_LIST_KEY, anchors_listeners, load_anchors};
 pub use identity::{
-    CertificateInfo, CertificateUpload, EXAMPLE_FINGERPRINTS, IDENTITY_KEY, IdentityStore,
-    KEEP_TEST_KEY,
+    CertificateUpload, EXAMPLE_FINGERPRINTS, IDENTITY_KEY, IdentityInfo, IdentityStore, KEEP_TEST_KEY,
 };
 pub use listener::KeystoreListener;
 pub use live_config::{LIVE_KEY, LiveConfig, LiveConfigEdit, LiveConfigView};
-pub use trust_list::{ListInfo, StoredTrustList, TrustListWorker};
+pub use trust_list::TrustListWorker;
 
 /// The agent itself, owner of the system parameters.
 pub(crate) fn system_user() -> UserInfo {

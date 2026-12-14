@@ -18,7 +18,7 @@ that put them together. Everything that signs or checks a signature in ymir goes
 | Module | What it holds |
 |---|---|
 | `keys` | `PrivateKey` (signs: RSA, Ed25519), `PublicKey` (verifies: RSA, Ed25519, P-256), `Alg`, `Kty`, `Crv`, `KeyPem` (a key as the vault stores it), `KeyRef`, `KeySource`, `SigningCtx` |
-| `certs` | `Certificate` (X.509: parsing, chain links, validity, thumbprint) and `CertProfile` (what it declares under eIDAS) |
+| `certs` | `Certificate` (X.509: parsing, chain links, validity, thumbprint, whether it holds a private key) and `CertProfile` (what it declares under eIDAS) |
 | `dids` | `Did` (`did:jwk`, `did:web`), `DidDocument` and its verification methods, `Kid` (a DID URL to a key), `DidBuilder` |
 | `jwt` | `Jwt<T>` (compact JWS), `JwtClaims<T>` (registered claims + body `T`), `JwtHeader`, `JwtKey`, `JwtType`, `JwtCheck` (where the key may come from: a DID, or an issuer's JWKS through `JwksSource`) |
 | `integrity` | `Proofed<T>` (a document with its proofs), `Proof`, `ProofPurpose`, `Canon` (JCS form), `HashAlg` |
