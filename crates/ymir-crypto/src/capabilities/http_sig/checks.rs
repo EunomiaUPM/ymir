@@ -15,12 +15,13 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::collections::HashMap;
 use std::str::FromStr;
-use std::sync::{Mutex, OnceLock};
+use std::sync::LazyLock;
+use std::time::Duration;
 
 use chrono::Utc;
 
+use ymir_cache::TtlMap;
 use ymir_core::errors::{Errors, Outcome};
 use crate::certs::Certificate;
 use crate::keys::{Alg, KeyMaterial, PublicKey};
@@ -30,7 +31,9 @@ use super::HttpSigKey;
 /// How far `created` may be from our clock, either way.
 const MAX_CLOCK_SKEW_SECS: i64 = 30;
 /// How long a used `nonce` is remembered.
-const NONCE_TTL_SECS: i64 = 300;
+const NONCE_TTL: Duration = Duration::from_secs(300);
+/// Most nonces remembered; when full, the oldest go first.
+const MAX_SEEN: usize = 100_000;
 
 /// The `keyid`: the JWK's `kid`, or the base64url SHA-256 of the certificate's DER (GNAP4DS §7.1).
 pub(super) fn keyid(material: &KeyMaterial) -> Outcome<String> {
@@ -81,14 +84,12 @@ pub(super) fn check_clock_skew(created: i64) -> Outcome<()> {
     Ok(())
 }
 
-/// Fails if this key already used `nonce` in the last [`NONCE_TTL_SECS`]. Kept in this
+/// Fails if this key already used `nonce` in the last [`NONCE_TTL`]. Kept in this
 /// process's memory: instances behind a balancer do not share it.
 pub(super) fn check_nonce(keyid: &str, nonce: &str) -> Outcome<()> {
-    static SEEN: OnceLock<Mutex<HashMap<String, i64>>> = OnceLock::new();
-    let now = unix_now();
-    let mut seen = SEEN.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
-    seen.retain(|_, at| now - *at <= NONCE_TTL_SECS);
-    if seen.insert(format!("{keyid} {nonce}"), now).is_some() {
+    static SEEN: LazyLock<TtlMap<String, ()>> =
+        LazyLock::new(|| TtlMap::new(NONCE_TTL, MAX_SEEN));
+    if SEEN.insert(format!("{keyid} {nonce}"), ()).is_some() {
         return Err(Errors::security("Signature `nonce` already used"));
     }
     Ok(())

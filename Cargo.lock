@@ -5504,7 +5504,6 @@ dependencies = [
  "axum",
  "axum-server",
  "clap",
- "redis",
  "rustls",
  "sea-orm",
  "sea-orm-migration",
@@ -5518,9 +5517,22 @@ dependencies = [
  "urn",
  "ymir-config",
  "ymir-core",
+ "ymir-data",
  "ymir-http",
  "ymir-module-loader",
  "ymir-vault",
+]
+
+[[package]]
+name = "ymir-cache"
+version = "0.11.0"
+dependencies = [
+ "async-trait",
+ "redis",
+ "serde",
+ "serde_json",
+ "urn",
+ "ymir-core",
 ]
 
 [[package]]
@@ -5591,6 +5603,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "x509-parser",
+ "ymir-cache",
  "ymir-core",
 ]
 
@@ -5717,6 +5730,7 @@ dependencies = [
  "tokio",
  "tracing",
  "urlencoding",
+ "ymir-cache",
  "ymir-config",
  "ymir-core",
  "ymir-crypto",
@@ -5746,6 +5760,7 @@ dependencies = [
  "tokio-util",
  "tower",
  "tracing",
+ "ymir-cache",
  "ymir-config",
  "ymir-core",
  "ymir-crypto",
@@ -5772,6 +5787,7 @@ dependencies = [
  "tracing",
  "ymir-config",
  "ymir-core",
+ "ymir-data",
  "ymir-http",
  "ymir-oauth",
  "ymir-vault",
@@ -5792,6 +5808,7 @@ dependencies = [
  "tokio",
  "tonic",
  "tower",
+ "tracing",
  "ymir-config",
  "ymir-core",
  "ymir-crypto",
@@ -5825,6 +5842,7 @@ dependencies = [
  "sha1",
  "tracing",
  "x509-parser",
+ "ymir-cache",
  "ymir-core",
  "ymir-crypto",
 ]
@@ -5834,7 +5852,6 @@ name = "ymir-vault"
 version = "0.11.0"
 dependencies = [
  "async-trait",
- "sea-orm",
  "serde",
  "serde_json",
  "tracing",

@@ -1,0 +1,20 @@
+[package]
+name = "ymir-cache"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Cache of entities in memory or nowhere, chosen by config.
+entity = ["dep:async-trait", "dep:serde", "dep:serde_json", "dep:urn"]
+# The Redis backend of the entity cache (needs the RedisJSON module).
+redis = ["entity", "dep:redis"]
+
+[dependencies]
+ymir-core = { workspace = true }
+async-trait = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+urn = { workspace = true, optional = true }
+redis = { workspace = true, optional = true }

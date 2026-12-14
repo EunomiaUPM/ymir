@@ -10,6 +10,7 @@ sea-orm = ["dep:sea-orm", "ymir-core/sea-orm"]
 client = ["ymir-core/client"]
 
 [dependencies]
+ymir-cache = { workspace = true }
 ymir-core = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

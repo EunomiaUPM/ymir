@@ -12,6 +12,7 @@ members = [
     "crates/ymir-config",
     "crates/ymir-http",
     "crates/ymir-vault",
+    "crates/ymir-cache",
     "crates/ymir-oauth",
     "crates/ymir-module-loader",
     "crates/ymir-boot",
@@ -42,6 +43,7 @@ ymir-wallet-client = { path = "crates/ymir-wallet-client" }
 ymir-config = { path = "crates/ymir-config" }
 ymir-http = { path = "crates/ymir-http" }
 ymir-vault = { path = "crates/ymir-vault" }
+ymir-cache = { path = "crates/ymir-cache" }
 ymir-oauth = { path = "crates/ymir-oauth" }
 ymir-module-loader = { path = "crates/ymir-module-loader" }
 ymir-boot = { path = "crates/ymir-boot" }
