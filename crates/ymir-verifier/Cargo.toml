@@ -8,22 +8,21 @@ license.workspace = true
 default = []
 # mockall doubles of the traits, for the tests of dependent crates.
 mock = ["dep:mockall"]
+# Gaia-X links: legal persons, registration numbers and labels tied to the holder.
+gaiax = ["dep:ymir-gaiax"]
 
 [dependencies]
 ymir-core = { workspace = true, features = ["client"] }
 ymir-crypto = { workspace = true, features = ["client"] }
 ymir-vc = { workspace = true, features = ["client"] }
 ymir-oid4vc = { workspace = true }
-ymir-gaiax = { workspace = true }
+ymir-gaiax = { workspace = true, optional = true }
 ymir-data = { workspace = true }
-ymir-wallet-client = { workspace = true }
 ymir-config = { workspace = true }
 ymir-http = { workspace = true }
 ymir-vault = { workspace = true }
 async-trait = { workspace = true }
 tokio = { workspace = true }
-urlencoding = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }
-tracing = { workspace = true }
 mockall = { workspace = true, optional = true }

@@ -16,7 +16,7 @@
  */
 
 //! Helpers for route templates. Each crate keeps the routes of its own routers, relative to where
-//! they are mounted (`ymir_verifier::routes`, `ymir_wallet_client::http::WalletRoutes`,
+//! they are mounted (`ymir_verifier::http::VerifierRoutes`, `ymir_wallet_client::http::WalletRoutes`,
 //! `OpenapiRouter::JSON`).
 //! Paths with a parameter are axum templates (`/pd/{state}`): routers use them as they are, and
 //! whoever builds a URL fills them with [`fill`], or takes the part before the parameter with

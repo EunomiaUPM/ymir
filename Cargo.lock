@@ -5721,7 +5721,6 @@ name = "ymir-issuer"
 version = "0.11.0"
 dependencies = [
  "async-trait",
- "chrono",
  "mockall",
  "serde_json",
  "tokio",
@@ -5732,7 +5731,6 @@ dependencies = [
  "ymir-core",
  "ymir-crypto",
  "ymir-data",
- "ymir-gnap",
  "ymir-oid4vc",
  "ymir-vault",
  "ymir-vc",
@@ -5879,8 +5877,6 @@ dependencies = [
  "mockall",
  "serde_json",
  "tokio",
- "tracing",
- "urlencoding",
  "ymir-config",
  "ymir-core",
  "ymir-crypto",

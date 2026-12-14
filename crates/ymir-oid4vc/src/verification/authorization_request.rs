@@ -22,7 +22,7 @@ use ymir_core::utils::get_query_param;
 use ymir_crypto::Verified;
 use ymir_crypto::jwt::Jwt;
 
-use super::{DcqlQuery, RequestObjectPayload};
+use super::{DcqlQuery, RequestObjectPayload, client_metadata};
 
 /// Client Identifier Prefix of an unsigned request, whose client is its response URI (§5.9.3).
 pub const REDIRECT_URI_PREFIX: &str = "redirect_uri:";
@@ -92,6 +92,16 @@ impl RequestReference {
         }))
     }
 
+    /// The `openid4vp://` URI of the reference, fetched with a POST (`request_uri_method=post`) when
+    /// [`post`](Self::post).
+    pub fn to_uri(&self) -> Outcome<String> {
+        let mut params = vec![("client_id", self.client_id.as_str()), ("request_uri", self.request_uri.as_str())];
+        if self.post {
+            params.push(("request_uri_method", "post"));
+        }
+        openid4vp_uri(&params)
+    }
+
     /// The Verifier's DID, from the Client Identifier.
     pub fn did(&self) -> &str {
         self.client_id
@@ -126,6 +136,26 @@ impl AuthorizationRequest {
             state: body.state.clone(),
             dcql_query: body.dcql_query.clone(),
         })
+    }
+
+    /// The `openid4vp://` URI of the request by value: `vp_token` over `direct_post`, with the
+    /// Verifier's [`client_metadata`].
+    pub fn to_uri(&self) -> Outcome<String> {
+        let dcql_query = serde_json::to_string(&self.dcql_query)?;
+        let metadata = client_metadata().to_string();
+        let mut params = vec![
+            ("response_type", "vp_token"),
+            ("client_id", self.client_id.as_str()),
+            ("response_mode", DIRECT_POST),
+            ("response_uri", self.response_uri.as_str()),
+            ("nonce", self.nonce.as_str()),
+        ];
+        if let Some(state) = &self.state {
+            params.push(("state", state.as_str()));
+        }
+        params.push(("dcql_query", &dcql_query));
+        params.push(("client_metadata", &metadata));
+        openid4vp_uri(&params)
     }
 
     /// A request by value: only `vp_token` over `direct_post` from a `redirect_uri:` client.
@@ -177,6 +207,13 @@ impl AuthorizationRequest {
             dcql_query,
         })
     }
+}
+
+fn openid4vp_uri(params: &[(&str, &str)]) -> Outcome<String> {
+    let uri = Url::parse_with_params("openid4vp://authorize", params).map_err(|e| {
+        Errors::format(BadFormat::Sent, "Invalid OpenID4VP request URI").with_source(e)
+    })?;
+    Ok(uri.to_string())
 }
 
 fn parse_uri(uri: &str) -> Outcome<Url> {

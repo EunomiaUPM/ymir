@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use ymir_oid4vc::errors::{AuthorizationError, AuthorizationErrorCode};
 use ymir_oid4vc::verification::{DirectPostPayload, DirectPostResponse};
 
 /// Both answers of a wallet arrive as a form; the variant comes from the fields.
@@ -30,9 +31,14 @@ fn reads_a_presentation_or_a_refusal_from_the_form() {
             .unwrap();
     assert_eq!(refused.vp_token(), None);
     assert!(refused.refusal().is_some());
+    assert!(matches!(
+        refused,
+        DirectPostPayload::Refusal { error: AuthorizationErrorCode::AccessDenied, .. }
+    ));
 
     let bare: DirectPostPayload = serde_urlencoded::from_str("error=access_denied").unwrap();
-    assert!(bare.refusal().is_some());
+    let error = bare.refusal().unwrap();
+    assert_eq!(error.downcast::<AuthorizationError>().unwrap().code, AuthorizationErrorCode::AccessDenied);
 }
 
 /// Without a redirect the body is an empty object, as the spec allows.

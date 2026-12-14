@@ -15,20 +15,20 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod gaiax;
-pub mod oid4vp_1_0;
-mod verifier_trait;
-pub mod validators;
+//! Presentation verifier of the agents: [`VerifierTrait`] and its OpenID4VP 1.0 implementation, the
+//! checks of a presentation and its credentials and, with `gaiax`, the Gaia-X links between them.
+
+pub mod http;
+pub mod services;
+pub mod validations;
+
+use std::sync::Arc;
 
 #[cfg(feature = "mock")]
-pub use verifier_trait::MockVerifierTrait;
-pub use verifier_trait::VerifierTrait;
+pub use services::MockVerifierTrait;
+pub use services::VerifierTrait;
 
-/// Capability provider for the OpenID4VP Presentation Verification service.
-///
-/// Used by verification-enabled endpoints to validate presentation exchanges
-/// without directly binding the router to concrete architecture engines.
+/// Gives a module access to the verifier.
 pub trait HasVerifier {
-    /// Returns a reference-counted pointer to the active Verifier service trait object.
-    fn verifier(&self) -> std::sync::Arc<dyn VerifierTrait>;
+    fn verifier(&self) -> Arc<dyn VerifierTrait>;
 }

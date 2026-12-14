@@ -19,6 +19,7 @@ use ymir_config::traits::HostsConfigTrait;
 use ymir_config::types::CommonHostsConfig;
 use ymir_oid4vc::verification::RequestPassing;
 
+/// Where the verifier is served, and how it passes its requests.
 pub struct VerifierConfig {
     hosts: CommonHostsConfig,
     api_path: String,

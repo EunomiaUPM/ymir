@@ -19,42 +19,43 @@
 //! legal person (registration numbers, labels) and how that link is checked.
 
 use serde_json::Value;
-
-use super::validators::{Binding, PresentedVc};
 use ymir_core::errors::{Errors, Outcome};
-use ymir_gaiax::gx_label::CompliantCredential;
-
-// The rules on their own live in ymir-gaiax; here, what needs the verifier's types.
-pub(super) use ymir_gaiax::rules::{LINKED_TYPES, SELF_ISSUED_TYPES, with_legal_person};
+use ymir_crypto::Verified;
+use ymir_crypto::dids::Did;
+use ymir_crypto::jwt::{Jwt, JwtHeaderTrait};
+use ymir_gaiax::label::CompliantCredential;
+use ymir_gaiax::rules::{LINKED_TYPES, SELF_ISSUED_TYPES};
 use ymir_gaiax::vc_types as gx;
-// /// Registration numbers and labels are their own nodes, as in Gaia-X.
-// pub(super) const LINKED_TYPES: [VcType; 9] = [
-//     VcType::VatId,
-//     VcType::CountryCompanyNumber,
-//     VcType::TaxId,
-//     VcType::LeiCode,
-//     VcType::Eori,
-//     VcType::Euid,
-//     VcType::LocalRegistrationNumber,
-//     VcType::GxLabel,
-//     VcType::ParticipantCompliance,
-// ];
-//
-// /// What a participant issues about itself (CD 4.0.0 PA1.1): its legal person and the Gaia-X terms.
-// pub(super) const SELF_ISSUED_TYPES: [VcType; 2] = [VcType::LegalPerson, VcType::GxIssuer];
-//
-// /// `requirements` plus `gx:LegalPerson` when a linked type is asked for and it is not on its own.
-// pub(super) fn with_legal_person(requirements: &[VcRequirement]) -> Vec<VcRequirement> {
-//     let needed = requirements
-//         .iter()
-//         .any(|r| r.options().iter().flatten().any(|t| LINKED_TYPES.contains(t)));
-//     let asked = requirements.iter().any(|r| r.single() == Some(&VcType::LegalPerson));
-//     let mut all = requirements.to_vec();
-//     if needed && !asked {
-//         all.push(VcType::LegalPerson.into());
-//     }
-//     all
-// }
+use ymir_vc::vcs::VcPayload;
+
+use super::vc::check_eq_opt;
+use super::{Binding, PresentedVc};
+
+/// A credential whose subject is not the holder: one the holder issued about itself (only a legal
+/// person or the Gaia-X terms, CD 4.0.0 PA1.1), or a registration number or label whose own subject
+/// a legal person of the holder has to link ([`check_bindings`]).
+pub(super) fn bind_to_holder(
+    jwt: Verified<Jwt<VcPayload>>,
+    subject: String,
+    holder_did: &Did,
+) -> Outcome<PresentedVc> {
+    check_eq_opt(jwt.claims().sub(), &subject, "VCT sub & credentialSubject")?;
+    let binding = if jwt.kid()?.did().id() == holder_did.id() {
+        Binding::Issuer
+    } else {
+        Binding::Linked(subject)
+    };
+    let vc = PresentedVc { vc: jwt, binding };
+    if matches!(vc.binding, Binding::Issuer) && !vc.is(&SELF_ISSUED_TYPES) {
+        return Err(Errors::security(
+            "VC issued by its own holder: only a legal person or the Gaia-X terms may be",
+        ));
+    }
+    if matches!(vc.binding, Binding::Linked(_)) && !vc.is(&LINKED_TYPES) {
+        return Err(Errors::security("VC credentialSubject does not match holder"));
+    }
+    Ok(vc)
+}
 
 /// Every linked credential, tied to the holder by one of the holder's legal persons: a number by
 /// its `gx:registrationNumber`, a label by the digest of the legal person it lists.

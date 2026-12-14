@@ -22,7 +22,5 @@
 mod config;
 mod service;
 
-pub use config::{VerifierConfig};
+pub use config::VerifierConfig;
 pub use service::VerifierService;
-
-

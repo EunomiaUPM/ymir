@@ -15,10 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! OpenID4VCI rejections, answered with the code and body the spec gives.
+//! OpenID4VCI rejections, answered with the code and body the spec gives, and a wallet's refusal
+//! in OpenID4VP, with its code.
 
+mod authorization;
 mod credential;
 mod token;
 
+pub use authorization::{AuthorizationError, AuthorizationErrorCode, AuthorizationErrors};
 pub use credential::{CredentialError, CredentialErrorCode, CredentialErrors};
 pub use token::{TokenError, TokenErrorCode, TokenErrors};

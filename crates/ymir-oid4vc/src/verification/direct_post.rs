@@ -18,6 +18,8 @@
 use serde::{Deserialize, Serialize};
 use ymir_core::errors::Errors;
 
+use crate::errors::{AuthorizationErrorCode, AuthorizationErrors};
+
 /// The wallet's `direct_post` (OpenID4VP 1.0 §8.2): a presentation or a refusal, by its fields.
 #[derive(Deserialize, Debug)]
 #[serde(untagged)]
@@ -26,7 +28,7 @@ pub enum DirectPostPayload {
         vp_token: String,
     },
     Refusal {
-        error: String,
+        error: AuthorizationErrorCode,
         #[serde(default)]
         error_description: Option<String>,
     },
@@ -41,20 +43,13 @@ impl DirectPostPayload {
         }
     }
 
-    /// The wallet's refusal as an error; `None` when it presented.
+    /// The wallet's refusal as an error (an [`AuthorizationError`](crate::errors::AuthorizationError));
+    /// `None` when it presented.
     pub fn refusal(&self) -> Option<Errors> {
-        let Self::Refusal {
-            error,
-            error_description,
-        } = self
-        else {
+        let Self::Refusal { error, error_description } = self else {
             return None;
         };
-        let reason = match error_description {
-            Some(description) => format!("wallet refused to present ({error}): {description}"),
-            None => format!("wallet refused to present ({error})"),
-        };
-        Some(Errors::forbidden(reason))
+        Some(Errors::wallet_refusal(error.clone(), error_description.clone()))
     }
 }
 
