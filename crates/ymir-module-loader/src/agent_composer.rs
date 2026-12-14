@@ -22,6 +22,7 @@ use crate::agent_module_trait::AgentModuleTrait;
 use crate::module_group::ModuleGroup;
 use crate::seeders::BootSeeder;
 use crate::workers::BackgroundWorker;
+#[cfg(feature = "sea-orm")]
 use sea_orm_migration::MigrationTrait;
 #[cfg(feature = "grpc")]
 use tonic::service::{Routes, RoutesBuilder};
@@ -47,6 +48,7 @@ impl AgentComposer {
     }
 
     /// All modules' migrations, concatenated in registration order.
+    #[cfg(feature = "sea-orm")]
     pub fn migrations(&self) -> Vec<Box<dyn MigrationTrait>> {
         self.root.migrations()
     }

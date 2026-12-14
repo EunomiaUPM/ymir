@@ -27,7 +27,7 @@ use ymir_data::paginated_spec::{Page, Sort};
 
 
 /// Persistence of deliveries that gave up, until they are replayed or purged.
-#[mockall::automock]
+#[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait EventDeadLetterRepoTrait: Send + Sync + 'static {
     async fn create_dead_letter(&self, record: &DeadLetterRecord) -> Outcome<DeadLetterRecord>;

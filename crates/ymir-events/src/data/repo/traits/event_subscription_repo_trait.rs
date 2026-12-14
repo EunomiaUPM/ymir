@@ -29,7 +29,7 @@ use ymir_data::paginated_spec::{Page, Sort};
 
 
 /// Persistence of webhook subscriptions and topic matching.
-#[mockall::automock]
+#[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait EventSubscriptionRepoTrait: Send + Sync + 'static {
     /// Stores a subscription of `owner`.

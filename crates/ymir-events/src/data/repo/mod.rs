@@ -15,7 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Repository traits and their SeaORM implementation.
+//! Repository traits and (`sea-orm`) their SeaORM implementation.
 
+#[cfg(feature = "sea-orm")]
 pub mod sea_orm;
 pub mod traits;

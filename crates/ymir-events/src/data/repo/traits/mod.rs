@@ -23,8 +23,19 @@ mod event_outbox_repo_trait;
 mod event_store_repo_trait;
 mod event_subscription_repo_trait;
 
-pub use event_dead_letter_repo_trait::{EventDeadLetterRepoTrait, MockEventDeadLetterRepoTrait};
-pub use event_delivery_repo_trait::{EventDeliveryRepoTrait, MockEventDeliveryRepoTrait};
-pub use event_outbox_repo_trait::{EventOutboxRepoTrait, MockEventOutboxRepoTrait};
-pub use event_store_repo_trait::{EventStoreRepoTrait, MockEventStoreRepoTrait, StoredEvent};
-pub use event_subscription_repo_trait::{EventSubscriptionRepoTrait, MockEventSubscriptionRepoTrait};
+pub use event_dead_letter_repo_trait::EventDeadLetterRepoTrait;
+pub use event_delivery_repo_trait::EventDeliveryRepoTrait;
+pub use event_outbox_repo_trait::EventOutboxRepoTrait;
+pub use event_store_repo_trait::{EventStoreRepoTrait, StoredEvent};
+pub use event_subscription_repo_trait::EventSubscriptionRepoTrait;
+
+#[cfg(feature = "mock")]
+pub use event_dead_letter_repo_trait::MockEventDeadLetterRepoTrait;
+#[cfg(feature = "mock")]
+pub use event_delivery_repo_trait::MockEventDeliveryRepoTrait;
+#[cfg(feature = "mock")]
+pub use event_outbox_repo_trait::MockEventOutboxRepoTrait;
+#[cfg(feature = "mock")]
+pub use event_store_repo_trait::MockEventStoreRepoTrait;
+#[cfg(feature = "mock")]
+pub use event_subscription_repo_trait::MockEventSubscriptionRepoTrait;

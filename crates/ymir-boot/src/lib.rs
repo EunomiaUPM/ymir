@@ -17,11 +17,13 @@
 
 //! What every agent binary shares: its `main` is `AgentCli::<Boot>::run(name, big_name)`, where
 //! `Boot` implements [`BootstrapServiceTrait`] (config, migrations, the modules it composes, vault
-//! seeds, boot tasks). `start` serves until SIGINT or SIGTERM; `setup` seeds the vault and migrates.
+//! seeds, boot tasks). `start` serves until SIGINT or SIGTERM; `setup` seeds the vault and, with
+//! `sea-orm`, migrates.
 
 mod bootstrap_service_trait;
 mod bootstrapper;
 mod cli;
+#[cfg(feature = "sea-orm")]
 mod migrations;
 mod seeders;
 mod servers;
@@ -29,6 +31,7 @@ mod shutdown;
 
 pub use bootstrap_service_trait::BootstrapServiceTrait;
 pub use cli::AgentCli;
+#[cfg(feature = "sea-orm")]
 pub use migrations::SetupMigrator;
 
 #[cfg(test)]

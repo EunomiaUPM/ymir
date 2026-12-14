@@ -27,7 +27,7 @@ use crate::entities::{EventEnvelope, EventSource};
 use crate::entities::{EventContext, EventPayloadTrait};
 
 /// Destination receiving canonical v2 [`EventEnvelope`] records.
-#[mockall::automock]
+#[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait EventSinkTrait: Send + Sync {
     /// Emits a canonical immutable event envelope through this sink.

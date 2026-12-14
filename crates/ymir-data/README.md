@@ -4,7 +4,7 @@ Persistence: the stored types of each table, their repository traits, and their 
 sea-orm with its migrations; also the listing, query and pagination types of the list endpoints,
 and JSON Schema helpers.
 
-**Depends on:** ymir-core, ymir-crypto, ymir-vc, ymir-oid4vc, ymir-gnap · **Used by:** ymir-events,
+**Depends on:** ymir-core, ymir-crypto, ymir-vc, ymir-oid4vc, ymir-gnap, ymir-oauth (`oauth`) · **Used by:** ymir-events,
 -http (`grpc`), -issuer, -keystore, -oauth, -verifier, -wallet-client; heimdall, ds-agent, fafnir
 
 ## Features
@@ -14,6 +14,7 @@ and JSON Schema helpers.
 | `sea-orm` | The tables on the entities, the migrations, `repo::sea_orm` and, with `api`, `SelectCursorExt` | no |
 | `api` | The list contract of the HTTP endpoints: `paginated_spec`, `query` and `BatchRequests` | no |
 | `json-schema` | `json_schema` | no |
+| `oauth` | The ymir-oauth types; with `sea-orm`, `repo::sea_orm::OwnerScopeExt`: an `OwnerScope` as a `WHERE` condition over a table's owner columns. Alone it adds nothing | no |
 | `mock` | mockall doubles of the repository traits | no |
 
 No feature is on by default: each consumer asks for what it uses. Without `sea-orm` the entities
@@ -26,7 +27,7 @@ repositories and the listings remain.
 |---|---|
 | `entities` | One module per table, by area (`received`, `sent`, `shared`, `wallet`): the `Model`, its `Plan`, `From<Plan> for Model` with the values made when a row is created, and the `ListFilter` of the tables that are listed |
 | `repo::traits` | One repository trait per table, with no engine: `CrudRepoTrait` plus the table's own queries, and `PagedRepoTrait` for the listed tables |
-| `repo::sea_orm` | `SeaOrmRepo<E>`: the CRUD written once for every table, and each table's queries in `impl XRepoTrait for SeaOrmRepo<x::Entity>`; `KeysetPager` and `Like` |
+| `repo::sea_orm` | `SeaOrmRepo<E>`: the CRUD written once for every table, and each table's queries in `impl XRepoTrait for SeaOrmRepo<x::Entity>`; `KeysetPager`, `Like` and, with `oauth`, `OwnerScopeExt` |
 | `migrations` | By area: `received::migrations()`, `sent::migrations()`, `wallet::migrations()`, and in `shared` one function per table |
 | `paginated_spec` | `Page`, `Sort`, `Cursor`, `Paginated`: what a list endpoint takes and returns |
 | `query` | `QuerySpec`, `QueryFilter` and `FilterApplier`: a list endpoint's query string, split into filter, page and sort |

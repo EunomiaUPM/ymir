@@ -4,13 +4,14 @@ How an agent is put together from modules: each module brings its HTTP and gRPC 
 background workers and boot seeders; the composer joins them for the boot, and the root context
 holds what all of them share.
 
-**Depends on:** ymir-core, ymir-config, ymir-http, ymir-oauth, ymir-vault, ymir-data (`sea-orm`) ·
+**Depends on:** ymir-core, ymir-config, ymir-http, ymir-oauth, ymir-vault, ymir-data (with `sea-orm`) ·
 **Used by:** ymir-boot, -events, -keystore; heimdall, ds-agent
 
 ## Features
 
 | Feature | Enables | Default |
 |---|---|---|
+| `sea-orm` | The process has a database: `RootContext::db` and `RootContext::open_database` (the pool, with the credentials in the vault) and the `migrations()` of modules, groups and `AgentComposer` | no |
 | `grpc` | The `grpc` and `grpc_descriptors` hooks and `AgentComposer::grpc_routes` | no |
 | `redis` | `RedisCacheFlush`, a seeder that empties Redis at boot | no |
 
@@ -21,7 +22,7 @@ holds what all of them share.
 | `agent_module_trait` | `AgentModuleTrait`: one slice of an agent (OAuth, the keystore, a protocol surface); every hook defaults to nothing |
 | `module_group` | `ModuleGroup`: modules that are one module together, optionally under one HTTP prefix; groups nest |
 | `agent_composer` | `AgentComposer`: the whole agent, read by the boot as one router, gRPC routes, workers and seeders |
-| `root_context` | `RootContext`: the vault, the database pool, the token validator and the event settings, built once per process |
+| `root_context` | `RootContext`: the vault, the token validator, the event settings and (`sea-orm`) the database pool, built once per process |
 | `workers` | `BackgroundWorker` and `WorkerSet`: tasks that run until cancelled, waited on together and stopped with a grace period |
 | `seeders` | `BootSeeder` and `BootPhase`: one-off boot tasks, before or after the servers listen |
 

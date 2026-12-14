@@ -4,13 +4,14 @@ What every agent binary shares: the command line, the start-up sequence, the HTT
 and graceful shutdown. An agent's `main` is one call; the agent only fills in
 `BootstrapServiceTrait`.
 
-**Depends on:** ymir-core, ymir-config, ymir-http, ymir-data (`sea-orm`), ymir-vault,
+**Depends on:** ymir-core, ymir-config, ymir-http, ymir-vault,
 ymir-module-loader · **Used by:** heimdall, ds-agent (every binary)
 
 ## Features
 
 | Feature | Enables | Default |
 |---|---|---|
+| `sea-orm` | The agent has a database: `migrations()`, `SetupMigrator`, `setup` migrating (`--reset`), and `RootContext::db` | no |
 | `grpc` | The gRPC server, with reflection | no |
 | `redis` | `RedisCacheFlush` of ymir-module-loader | no |
 
@@ -18,9 +19,9 @@ ymir-module-loader · **Used by:** heimdall, ds-agent (every binary)
 
 | Item | What it is |
 |---|---|
-| `BootstrapServiceTrait` | What an agent fills in: `type Config`, `migrations()` (static, in foreign-key order), `compose()` (its modules), `seeds()` (vault files; by default `SeedFile::common`), `seeders()`, `banner()` |
-| `AgentCli` | The command line: `start [-e config.yaml]`, `setup [-e config.yaml] [--reset] [--overwrite-secrets]`; without `-e`, the config is the defaults and the environment |
-| `SetupMigrator` | The sea-orm migrator over the agent's migrations, for tests that build a database |
+| `BootstrapServiceTrait` | What an agent fills in: `type Config`, `migrations()` (`sea-orm`; static, in foreign-key order), `compose()` (its modules), `seeds()` (vault files; by default `SeedFile::common`), `seeders()`, `banner()` |
+| `AgentCli` | The command line: `start [-e config.yaml]`, `setup [-e config.yaml] [--reset] [--overwrite-secrets]` (`--reset` with `sea-orm`); without `-e`, the config is the defaults and the environment |
+| `SetupMigrator` | (`sea-orm`) The sea-orm migrator over the agent's migrations, for tests that build a database |
 
 ```rust,ignore
 #[tokio::main]
@@ -39,8 +40,8 @@ version) and a 404 fallback, with the security headers on every response
 (`with_security_headers`), wrapped by `HttpTracing::wrap` (request id, span, duration). It
 listens on `0.0.0.0`; TLS comes from the vault (`paths.tls`) in production without a proxy.
 
-**`setup`:** seeds the vault (`seed_missing`, or `seed_all` with `--overwrite-secrets`) and applies
-the migrations (`--reset` rolls everything back first, destroying data). Secrets are only written
+**`setup`:** seeds the vault (`seed_missing`, or `seed_all` with `--overwrite-secrets`) and, with `sea-orm`,
+applies the migrations (`--reset` rolls everything back first, destroying data). Secrets are only written
 here, never at `start`.
 
 ## Tests

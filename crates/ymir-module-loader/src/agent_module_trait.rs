@@ -16,6 +16,7 @@
  */
 
 use axum::Router;
+#[cfg(feature = "sea-orm")]
 use sea_orm_migration::MigrationTrait;
 #[cfg(feature = "grpc")]
 use tonic::service::RoutesBuilder;
@@ -31,6 +32,7 @@ pub trait AgentModuleTrait: Send + Sync {
 
     /// The DB migrations this module owns. Order within the module is
     /// preserved.
+    #[cfg(feature = "sea-orm")]
     fn migrations(&self) -> Vec<Box<dyn MigrationTrait>> {
         vec![]
     }

@@ -27,6 +27,7 @@ use sea_orm::{
     EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, Select,
 };
 use urn::Urn;
+use ymir_data::repo::sea_orm::OwnerScopeExt;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_oauth::OwnerScope;
 use ymir_data::paginated_spec::{Cursor, Page, Sort};

@@ -23,9 +23,9 @@ axum = { workspace = true }
 chrono = { workspace = true }
 urn = { workspace = true }
 log = { workspace = true }
-mockall = { workspace = true }
-sea-orm = { workspace = true }
-sea-orm-migration = { workspace = true }
+mockall = { workspace = true, optional = true }
+sea-orm = { workspace = true, optional = true }
+sea-orm-migration = { workspace = true, optional = true }
 async-trait = { workspace = true }
 tokio = { workspace = true }
 tokio-util = { workspace = true }
@@ -42,7 +42,27 @@ rdkafka = { workspace = true, optional = true }
 [features]
 default = []
 kafka = ["dep:rdkafka"]
+# The SeaORM repositories and migrations, and `EventsModule`, which builds the bus on them.
+sea-orm = [
+    "dep:sea-orm",
+    "dep:sea-orm-migration",
+    "ymir-data/sea-orm",
+    "ymir-data/oauth",
+    "ymir-module-loader/sea-orm",
+]
+# mockall doubles of the traits (repositories, sinks, Kafka producer), for tests.
+mock = ["dep:mockall"]
 
 [dev-dependencies]
 regex = { workspace = true }
 opentelemetry_sdk = { workspace = true, features = ["testing"] }
+
+[[test]]
+name = "services"
+path = "tests/services/main.rs"
+required-features = ["mock"]
+
+[[test]]
+name = "data"
+path = "tests/data/main.rs"
+required-features = ["mock", "sea-orm"]

@@ -4,7 +4,7 @@ Who the caller is and what it may touch: the token validators, the HTTP middlewa
 caller's `UserInfo` in the request, record ownership over the role tree and, with `grpc`, the same
 for gRPC calls. The `built_in` provider (an OAuth server of our own) is not operational.
 
-**Depends on:** ymir-core, ymir-crypto, ymir-data (`sea-orm`), ymir-config · **Used by:**
+**Depends on:** ymir-core, ymir-crypto, ymir-config · **Used by:**
 ymir-module-loader, -events, -keystore; heimdall, ds-agent
 
 ## Features
@@ -21,7 +21,7 @@ ymir-module-loader, -events, -keystore; heimdall, ds-agent
 | `token_validator` | `OauthTokenValidatorTrait` and its providers: `FixedUserValidator` (`static`), `ProxiedTokenValidator` (`keycloak`, decodes what oauth2-proxy verified), `VerifiedTokenValidator` (`keycloak` with `strict`: signature against the realm's JWKS, issuer, expiry, audience) |
 | `config_validator` | `OauthConfigValidator`: the validator an `oauth` config block describes |
 | `middleware` | `OauthHttpMiddleware::run` (route layer) and `bearer` |
-| `ownership` | `Owner`, `OwnerScope` (a query's `WHERE` over the owner columns), `OwnershipTrait`, `acting_as`, `impl_owned!` |
+| `ownership` | `Owner`, `OwnerScope` (who may read or act on what; its `WHERE` is `OwnerScopeExt` in ymir-data), `OwnershipTrait`, `acting_as`, `impl_owned!` |
 | `grpc` | `GrpcAuth` |
 
 **Entry points:** the boot builds the validator once with `config.oauth().validator(is_prod)` and

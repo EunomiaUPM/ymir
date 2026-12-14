@@ -16,6 +16,8 @@ sea-orm = [
     "ymir-oid4vc/sea-orm",
     "ymir-gnap/sea-orm",
 ]
+# ymir-oauth types; with `sea-orm`, `repo::sea_orm::OwnerScopeExt` (an owner scope as a `WHERE`).
+oauth = ["dep:ymir-oauth"]
 # HTTP list contract: pagination, query specs and batch lookups.
 api = ["dep:base64", "dep:urn"]
 # JSON Schema inference and checks.
@@ -29,6 +31,7 @@ ymir-crypto = { workspace = true }
 ymir-vc = { workspace = true }
 ymir-oid4vc = { workspace = true }
 ymir-gnap = { workspace = true }
+ymir-oauth = { workspace = true, optional = true }
 sea-orm = { workspace = true, optional = true }
 async-trait = { workspace = true }
 sea-orm-migration = { workspace = true, optional = true }

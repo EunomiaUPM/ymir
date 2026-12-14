@@ -5515,7 +5515,6 @@ dependencies = [
  "tracing",
  "ymir-config",
  "ymir-core",
- "ymir-data",
  "ymir-http",
  "ymir-module-loader",
  "ymir-vault",
@@ -5625,6 +5624,7 @@ dependencies = [
  "ymir-core",
  "ymir-crypto",
  "ymir-gnap",
+ "ymir-oauth",
  "ymir-oid4vc",
  "ymir-vc",
 ]
@@ -5799,7 +5799,6 @@ dependencies = [
  "chrono",
  "http",
  "mockall",
- "sea-orm",
  "serde",
  "serde_json",
  "tokio",
@@ -5809,7 +5808,6 @@ dependencies = [
  "ymir-config",
  "ymir-core",
  "ymir-crypto",
- "ymir-data",
 ]
 
 [[package]]

@@ -12,9 +12,12 @@ ymir-keystore, heimdall, ds-agent
 | Feature | Enables | Default |
 |---|---|---|
 | `kafka` | The Kafka sink, its outbox relay and the rdkafka producer (`KafkaEventSink`, `KafkaOutboxWorker`, `KafkaRouting`, `KafkaProducerTrait`, `RdkafkaProducerAdapter`) | no |
+| `mock` | mockall doubles of the repository traits, `EventSinkTrait` and `KafkaProducerTrait` | no |
+| `sea-orm` | The SeaORM repositories (`data::repo::sea_orm`), the migrations and `EventsModule`, which builds the bus on them | no |
 
 Without `kafka`, `events.kafka.enabled: true` is a configuration error. The outbox table exists
-either way.
+either way. Without `sea-orm` the crate needs no database: an agent that only emits uses
+`StandaloneEventsModule`.
 
 ## Contents
 
@@ -23,9 +26,9 @@ either way.
 | `entities` | `EventEnvelope` and its parts (`envelope`: taxonomy, actor, source, refs, integrity), `EventPayloadTrait` and `EventContext`, `Topic` and `TopicPattern` (`*`, `**`), stored records and API bodies |
 | `services::event_bus` | `EventBus` (store, broadcast, a delivery per matching subscription), `EventDispatcher` (one signed webhook POST), `RetryWorker`, `RetryPolicy` |
 | `services::event_sink` | `EventSinkTrait` / `TypedEventSink`, `EventPipelineBuilder`, `CompositeEventSink`, the sinks, `AsyncTelemetrySink` |
-| `data` | `repo::traits` (the repository traits), `repo::sea_orm` (tables, repositories, `SeaOrmDataFactory`), `migrations`, `DataFactoryTrait` |
+| `data` | `repo::traits` (the repository traits), and with `sea-orm` `repo::sea_orm` (tables, repositories, `SeaOrmDataFactory`) and `migrations`; `DataFactoryTrait` |
 | `http`, `routes` | The API below |
-| `setup` | `EventsModule` (bus, pipeline, API, retry worker and migrations) and `StandaloneEventsModule` (the pipeline alone) |
+| `setup` | `EventsModule` (`sea-orm`: bus, pipeline, API, retry worker and migrations) and `StandaloneEventsModule` (the pipeline alone) |
 
 **Entry points:** a module gets an `Arc<dyn EventSinkTrait>` and calls `emit(&ctx, &payload)`;
 `EventsModule::compose(root)` builds it in the agent that serves the bus, and
@@ -95,7 +98,8 @@ sees, writes act on the caller's records.
 
 ## Tests
 
-`cargo test -p ymir-events --all-features` — no services needed; sample payloads live in
+`cargo test -p ymir-events --all-features` — no services needed (the `services` tests need `mock`,
+the `data` ones `mock` and `sea-orm`); sample payloads live in
 `tests/support/payloads.rs`. The Postgres store tests are ignored; `YMIR_TEST_DATABASE_URL` and
 `--ignored` run them. The Kafka sink and relay are tested with a mocked producer only, never
 against a broker.

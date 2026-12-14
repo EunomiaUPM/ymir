@@ -18,6 +18,7 @@
 //! Dead letter repository.
 
 use async_trait::async_trait;
+use ymir_data::repo::sea_orm::OwnerScopeExt;
 use ymir_oauth::OwnerScope;
 use chrono::Utc;
 use ymir_data::paginated_spec::{Page, Sort};

@@ -21,19 +21,19 @@ use std::time::Duration;
 
 use tokio_util::sync::CancellationToken;
 use ymir_config::traits::{
-    ApiConfigTrait, CommonConfigTrait, ConfigLoader, ConnectionConfigTrait, DatabaseConfigTrait,
-    HostsConfigTrait,
+    ApiConfigTrait, CommonConfigTrait, ConfigLoader, ConnectionConfigTrait, HostsConfigTrait,
 };
-use ymir_config::types::{DbSecrets, HostType};
+use ymir_config::types::HostType;
 use ymir_config::values::show_table;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_data::repo::sea_orm::connect_pool;
 use ymir_http::routers::{HealthRouter, not_found, with_security_headers};
 use ymir_http::telemetry::HttpTracing;
 use ymir_module_loader::{AgentComposer, RootContext, WorkerExit, WorkerSet};
 use ymir_vault::{VaultSelector, VaultTrait};
 
 use crate::BootstrapServiceTrait;
+use crate::cli::SetupArgs;
+#[cfg(feature = "sea-orm")]
 use crate::migrations::SetupMigrator;
 use crate::seeders::Seeders;
 #[cfg(feature = "grpc")]
@@ -67,27 +67,42 @@ pub(crate) async fn start<S: BootstrapServiceTrait>(env_file: Option<&str>) -> O
     serve(workers).await
 }
 
-/// Seeds the vault (every file again with `overwrite_secrets`, else only the missing ones) and
-/// applies the migrations of the agent `S`.
-pub(crate) async fn setup<S: BootstrapServiceTrait>(
-    env_file: Option<&str>,
-    reset: bool,
-    overwrite_secrets: bool,
-) -> Outcome<()> {
-    let config = load::<S>(env_file)?;
+/// Seeds the vault and, with `sea-orm`, applies the migrations of the agent `S`.
+pub(crate) async fn setup<S: BootstrapServiceTrait>(args: &SetupArgs) -> Outcome<()> {
+    let config = load::<S>(args.env.env_file.as_deref())?;
     let vault = VaultSelector::select(config.common())?;
-    let seeds = S::seeds(&config);
-    if overwrite_secrets {
-        vault.seed_all(&seeds).await?;
+    seed::<S>(&config, &*vault, args.overwrite_secrets).await?;
+    #[cfg(feature = "sea-orm")]
+    migrate::<S>(&config, &*vault, args.reset).await?;
+    Ok(())
+}
+
+/// Every seed file again with `overwrite`, else only the missing ones.
+async fn seed<S: BootstrapServiceTrait>(
+    config: &S::Config,
+    vault: &dyn VaultTrait,
+    overwrite: bool,
+) -> Outcome<()> {
+    let seeds = S::seeds(config);
+    if overwrite {
+        vault.seed_all(&seeds).await
     } else {
-        vault.seed_missing(&seeds).await?;
+        vault.seed_missing(&seeds).await
     }
+}
+
+/// The agent's migrations; `reset` first rolls back every applied one (destroys data).
+#[cfg(feature = "sea-orm")]
+async fn migrate<S: BootstrapServiceTrait>(
+    config: &S::Config,
+    vault: &dyn VaultTrait,
+    reset: bool,
+) -> Outcome<()> {
     if S::migrations().is_empty() {
         tracing::info!("Agent owns no migrations, nothing to migrate");
         return Ok(());
     }
-    let secrets: DbSecrets = vault.read(&vault.config().paths.db).await?;
-    let db = connect_pool(config.common().get_full_db_url(&secrets)).await?;
+    let db = RootContext::open_database(config.common(), vault).await?;
     SetupMigrator::<S>::run(&db, reset).await
 }
 

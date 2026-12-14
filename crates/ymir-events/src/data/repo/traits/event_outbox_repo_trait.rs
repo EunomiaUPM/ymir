@@ -25,7 +25,7 @@ use crate::entities::OutboxRecord;
 
 
 /// Durable spool for events awaiting delivery to external message backbones such as Kafka.
-#[mockall::automock]
+#[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait EventOutboxRepoTrait: Send + Sync + 'static {
     async fn enqueue(&self, record: &OutboxRecord) -> Outcome<()>;

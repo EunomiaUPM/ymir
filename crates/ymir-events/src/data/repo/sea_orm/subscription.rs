@@ -21,6 +21,7 @@ use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
+use ymir_data::repo::sea_orm::OwnerScopeExt;
 use ymir_oauth::{Owner, OwnerScope};
 use chrono::Utc;
 use ymir_data::paginated_spec::{Page, Sort};

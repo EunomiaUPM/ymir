@@ -30,7 +30,7 @@ pub struct KafkaMessage {
 }
 
 /// Sends one Kafka message; mocked in tests, `RdkafkaProducerAdapter` in production.
-#[mockall::automock]
+#[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait KafkaProducerTrait: Send + Sync + 'static {
     async fn produce(&self, msg: KafkaMessage) -> Outcome<()>;

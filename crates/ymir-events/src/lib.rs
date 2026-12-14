@@ -46,11 +46,17 @@ pub use services::event_bus::{
 #[cfg(feature = "kafka")]
 pub use services::event_sink::{
     KafkaEventSink, KafkaMessage, KafkaOutboxWorker, KafkaProducerTrait, KafkaRouting,
-    MockKafkaProducerTrait, RdkafkaProducerAdapter,
+    RdkafkaProducerAdapter,
 };
+#[cfg(all(feature = "kafka", feature = "mock"))]
+pub use services::event_sink::MockKafkaProducerTrait;
 pub use services::event_sink::{
     AsyncTelemetrySink, BuiltEventPipeline, CompositeEventSink, EventPipelineBuilder,
-    EventSinkTrait, MockEventSinkTrait, NoopEventSink, OtlpEventSink, RemoteBusSink,
+    EventSinkTrait, NoopEventSink, OtlpEventSink, RemoteBusSink,
     TelemetryFlushWorker, TracingJsonSink, TypedEventSink,
 };
-pub use setup::{EventsModule, StandaloneEventsModule};
+#[cfg(feature = "mock")]
+pub use services::event_sink::MockEventSinkTrait;
+#[cfg(feature = "sea-orm")]
+pub use setup::EventsModule;
+pub use setup::StandaloneEventsModule;

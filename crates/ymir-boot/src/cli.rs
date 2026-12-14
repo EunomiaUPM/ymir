@@ -36,28 +36,29 @@ struct CliArgs {
 enum CliCommand {
     /// Boot the agent and serve until SIGINT/SIGTERM.
     Start(EnvArgs),
-    /// Write vault secrets and apply database migrations.
+    /// Write vault secrets and, with `sea-orm`, apply database migrations.
     Setup(SetupArgs),
 }
 
 #[derive(Args, Debug)]
-struct EnvArgs {
+pub(crate) struct EnvArgs {
     /// YAML config file; without it, the defaults and the environment.
     #[arg(short, long)]
-    env_file: Option<String>,
+    pub(crate) env_file: Option<String>,
 }
 
 #[derive(Args, Debug)]
-struct SetupArgs {
+pub(crate) struct SetupArgs {
     #[command(flatten)]
-    env: EnvArgs,
+    pub(crate) env: EnvArgs,
     /// Roll back every applied migration before migrating (destroys data).
+    #[cfg(feature = "sea-orm")]
     #[arg(long)]
-    reset: bool,
+    pub(crate) reset: bool,
     /// Write every vault secret again from its file, over what is there (changes made at runtime,
     /// such as a replaced certificate, are lost).
     #[arg(long)]
-    overwrite_secrets: bool,
+    pub(crate) overwrite_secrets: bool,
 }
 
 /// Command line of the agent described by `S`.
@@ -75,10 +76,7 @@ impl<S: BootstrapServiceTrait> AgentCli<S> {
         let args = CliArgs::from_arg_matches(&matches).unwrap_or_else(|e| e.exit());
         let outcome = match args.command {
             CliCommand::Start(env) => bootstrapper::start::<S>(env.env_file.as_deref()).await,
-            CliCommand::Setup(setup) => {
-                bootstrapper::setup::<S>(setup.env.env_file.as_deref(), setup.reset, setup.overwrite_secrets)
-                    .await
-            }
+            CliCommand::Setup(setup) => bootstrapper::setup::<S>(&setup).await,
         };
         telemetry.shutdown();
         outcome

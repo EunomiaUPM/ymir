@@ -46,7 +46,7 @@ impl StoredEvent {
 
 
 /// Append-only store of canonical v2 events with separated reader state.
-#[mockall::automock]
+#[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait EventStoreRepoTrait: Send + Sync + 'static {
     async fn insert_event(&self, event: &EventEnvelope) -> Outcome<()>;

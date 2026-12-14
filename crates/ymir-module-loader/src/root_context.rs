@@ -21,21 +21,25 @@ use std::sync::Arc;
 
 use ymir_core::errors::Outcome;
 use ymir_vault::VaultTrait;
-use sea_orm::DatabaseConnection;
-use ymir_data::repo::sea_orm::connect_pool;
+#[cfg(feature = "sea-orm")]
+use {sea_orm::DatabaseConnection, ymir_data::repo::sea_orm::connect_pool};
 
-use ymir_config::traits::{
-    ConnectionConfigTrait, DatabaseConfigTrait, EventsConfigTrait, OauthConfigTrait,
-};
-use ymir_config::types::{CommonConfig, DbSecrets, EventNodeIdentity, EventsConfig};
+#[cfg(feature = "sea-orm")]
+use ymir_config::traits::DatabaseConfigTrait;
+use ymir_config::traits::{ConnectionConfigTrait, EventsConfigTrait, OauthConfigTrait};
+#[cfg(feature = "sea-orm")]
+use ymir_config::types::DbSecrets;
+use ymir_config::types::{CommonConfig, EventNodeIdentity, EventsConfig};
 use ymir_oauth::OauthConfigValidator;
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 use ymir_http::telemetry::Telemetry;
 
-/// One vault, one DB pool, one token validator and event pipeline settings for the whole process.
+/// One vault, one token validator, event pipeline settings and, with `sea-orm`, one DB pool for
+/// the whole process.
 #[derive(Clone)]
 pub struct RootContext {
     pub vault: Arc<dyn VaultTrait>,
+    #[cfg(feature = "sea-orm")]
     pub db: DatabaseConnection,
     pub validator: Arc<dyn OauthTokenValidatorTrait>,
     pub events_config: EventsConfig,
@@ -43,20 +47,32 @@ pub struct RootContext {
 }
 
 impl RootContext {
-    /// Opens the database through the vault, validates event config and builds the validator.
+    /// Validates the event config, builds the validator and, with `sea-orm`, opens the database
+    /// with the credentials in the vault.
     pub async fn connect(common: &CommonConfig, vault: Arc<dyn VaultTrait>) -> Outcome<Self> {
         common.events().validate()?;
-        let secrets: DbSecrets = vault.read(&vault.config().paths.db).await?;
-        let db = connect_pool(common.get_full_db_url(&secrets)).await?;
+        #[cfg(feature = "sea-orm")]
+        let db = Self::open_database(common, &*vault).await?;
         let events_config = common.events().clone();
         let default_service = Telemetry::service_name().unwrap_or_else(|| "ymir-agent".to_string());
         let node_identity = Arc::new(EventNodeIdentity::from_config(&events_config, &default_service));
         Ok(Self {
             validator: common.oauth().validator(common.connection().is_prod)?,
             vault,
+            #[cfg(feature = "sea-orm")]
             db,
             events_config,
             node_identity,
         })
+    }
+
+    /// The database pool, with the credentials in the vault.
+    #[cfg(feature = "sea-orm")]
+    pub async fn open_database(
+        common: &CommonConfig,
+        vault: &dyn VaultTrait,
+    ) -> Outcome<DatabaseConnection> {
+        let secrets: DbSecrets = vault.read(&vault.config().paths.db).await?;
+        connect_pool(common.get_full_db_url(&secrets)).await
     }
 }

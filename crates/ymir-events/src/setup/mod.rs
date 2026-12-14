@@ -17,8 +17,10 @@
 
 //! The bus as a module, and the pipeline alone for agents without it.
 
+#[cfg(feature = "sea-orm")]
 mod events_module;
 mod standalone_events_module;
 
+#[cfg(feature = "sea-orm")]
 pub use events_module::EventsModule;
 pub use standalone_events_module::StandaloneEventsModule;

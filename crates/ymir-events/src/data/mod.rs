@@ -18,6 +18,7 @@
 //! Repositories, migrations and their SeaORM adapter.
 
 mod data_factory_trait;
+#[cfg(feature = "sea-orm")]
 pub mod migrations;
 pub mod repo;
 

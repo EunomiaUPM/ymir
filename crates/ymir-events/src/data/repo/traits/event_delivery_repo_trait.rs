@@ -26,7 +26,7 @@ use crate::entities::EventDeliveryRecord;
 
 
 /// Persistence of webhook delivery attempts and their retry schedule.
-#[mockall::automock]
+#[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait EventDeliveryRepoTrait: Send + Sync + 'static {
     async fn create_delivery(&self, delivery: &EventDeliveryRecord)

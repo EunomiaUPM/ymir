@@ -21,6 +21,7 @@ use ymir_http::routes::mount;
 use crate::agent_module_trait::AgentModuleTrait;
 use crate::seeders::BootSeeder;
 use crate::workers::BackgroundWorker;
+#[cfg(feature = "sea-orm")]
 use sea_orm_migration::MigrationTrait;
 #[cfg(feature = "grpc")]
 use tonic::service::RoutesBuilder;
@@ -61,6 +62,7 @@ impl AgentModuleTrait for ModuleGroup {
         self.name
     }
 
+    #[cfg(feature = "sea-orm")]
     fn migrations(&self) -> Vec<Box<dyn MigrationTrait>> {
         self.modules.iter().flat_map(|m| m.migrations()).collect()
     }

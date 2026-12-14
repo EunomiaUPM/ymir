@@ -15,6 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#[cfg(feature = "sea-orm")]
 use sea_orm_migration::MigrationTrait;
 use serde::Serialize;
 use ymir_core::errors::Outcome;
@@ -30,10 +31,14 @@ pub trait BootstrapServiceTrait: Send + Sync + 'static {
     type Config: ConfigLoader + CommonConfigTrait + Serialize + Clone + Send + Sync + 'static;
 
     /// Table recording applied migrations.
+    #[cfg(feature = "sea-orm")]
     const MIGRATION_TABLE: &'static str = "seaql_migrations";
 
     /// Every migration the agent owns, in FK order; static because `MigratorTrait` is.
-    fn migrations() -> Vec<Box<dyn MigrationTrait>>;
+    #[cfg(feature = "sea-orm")]
+    fn migrations() -> Vec<Box<dyn MigrationTrait>> {
+        vec![]
+    }
 
     /// Wires every module the process hosts; workers and planes are read from the result.
     async fn compose(config: &Self::Config, root: &RootContext) -> Outcome<AgentComposer>;

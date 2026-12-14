@@ -20,6 +20,8 @@
 
 mod like;
 mod listing;
+#[cfg(feature = "oauth")]
+mod owner_scope_ext;
 mod pool;
 mod received;
 mod repo;
@@ -31,6 +33,8 @@ pub use like::Like;
 #[cfg(feature = "api")]
 pub(crate) use listing::keyset_condition;
 pub use listing::KeysetPager;
+#[cfg(feature = "oauth")]
+pub use owner_scope_ext::OwnerScopeExt;
 pub use pool::connect_pool;
 pub(crate) use repo::overwrite;
 pub use repo::SeaOrmRepo;
