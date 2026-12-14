@@ -20,7 +20,7 @@ use std::time::{Duration, Instant};
 
 use crate::errors::{Errors, Outcome, PetitionFailure};
 use super::metrics::METRICS;
-use super::resilience::{Backoff, BreakerConfig, HostGuards};
+use super::resilience::{Backoff, BreakerConfig, HostGuard, HostGuards};
 use super::{BreakerState, ClientTrait, HttpBody, StreamBody, TraceContext};
 use async_trait::async_trait;
 use http::HeaderMap;
@@ -304,6 +304,8 @@ impl ClientService {
         )
     }
 
+    /// Sends the request, retrying what can be retried within the deadline, through the host's
+    /// circuit breaker.
     async fn execute_with_retries(
         &self,
         method: Method,
@@ -318,76 +320,94 @@ impl ClientService {
         TraceContext::inject(&mut headers);
         let span = tracing::Span::current();
         let mut attempt = 1;
-
         loop {
             if attempt > 1 {
                 span.record("http.request.resend_count", attempt - 1);
             }
-            if let Some(breaker) = &guard.breaker
-                && !breaker.try_acquire()
-            {
-                span.record("circuit.state", BreakerState::Open.as_str());
-                span.record("otel.status_code", "ERROR");
-                return Err(Self::circuit_open(&method, url));
-            }
-
-            let remaining = self.remaining(started);
-            let attempt_future = async {
-                // Host bulkhead first, so a saturated host never holds a global permit.
-                let _host = guard
-                    .permits
-                    .acquire()
-                    .await
-                    .map_err(|_| Self::semaphore_closed(&method, url))?;
-                let _global = self.permit(&method, url).await?;
-                self.send_request(method.clone(), url, headers.clone(), body.clone())
-                    .await
-            };
-            let outcome = match remaining {
-                Some(remaining) => tokio::time::timeout(remaining, attempt_future)
-                    .await
-                    .unwrap_or_else(|_| Err(Self::deadline_exceeded(&method, url).into())),
-                None => attempt_future.await,
-            };
-
-            let err = match outcome {
-                Ok(response) => {
-                    if let Some(breaker) = &guard.breaker {
-                        breaker.on_success();
-                    }
-                    span.record("http.response.status_code", response.status().as_u16());
-                    return Ok(response);
-                }
+            Self::check_circuit(&guard, &span, &method, url)?;
+            let err = match self.attempt(&guard, started, &method, url, &headers, &body).await {
+                Ok(response) => return Ok(Self::succeeded(&guard, &span, response)),
                 Err(err) => err,
             };
-            if let Some(breaker) = &guard.breaker {
-                if Self::counts_against_host(&err.error) {
-                    breaker.on_failure();
-                } else {
-                    breaker.on_success();
-                }
-                span.record("circuit.state", breaker.state().as_str());
-            }
-
-            let delay = err
-                .retry_after
-                .unwrap_or_else(|| self.backoff.delay(attempt));
+            Self::count_failure(&guard, &span, &err.error);
+            let delay = err.retry_after.unwrap_or_else(|| self.backoff.delay(attempt));
             let fits = self.remaining(started).is_none_or(|left| delay < left);
-            if !self.should_retry(&method, &err.error, attempt) || !fits {
-                if let Errors::PetitionError {
-                    failure: PetitionFailure::HttpStatus(status),
-                    ..
-                } = &err.error
-                {
-                    span.record("http.response.status_code", status.as_u16());
-                }
-                span.record("otel.status_code", "ERROR");
-                return Err(err.error);
+            if !fits || !self.should_retry(&method, &err.error, attempt) {
+                return Err(Self::give_up(&span, err.error));
             }
             METRICS.retries.add(1, &[]);
             tokio::time::sleep(delay).await;
             attempt += 1;
         }
+    }
+
+    /// Fails at once while the host's circuit is open.
+    fn check_circuit(guard: &HostGuard, span: &tracing::Span, method: &Method, url: &str) -> Outcome<()> {
+        match &guard.breaker {
+            Some(breaker) if !breaker.try_acquire() => {
+                span.record("circuit.state", BreakerState::Open.as_str());
+                span.record("otel.status_code", "ERROR");
+                Err(Self::circuit_open(method, url))
+            }
+            _ => Ok(()),
+        }
+    }
+
+    /// One try: the host's permit first (a saturated host never holds a global one), then the
+    /// global one and the request, all within what is left of the deadline.
+    async fn attempt(
+        &self,
+        guard: &HostGuard,
+        started: Instant,
+        method: &Method,
+        url: &str,
+        headers: &HeaderMap,
+        body: &HttpBody,
+    ) -> Result<Response, AttemptError> {
+        let attempt = async {
+            let _host = guard
+                .permits
+                .acquire()
+                .await
+                .map_err(|_| Self::semaphore_closed(method, url))?;
+            let _global = self.permit(method, url).await?;
+            self.send_request(method.clone(), url, headers.clone(), body.clone()).await
+        };
+        match self.remaining(started) {
+            Some(remaining) => tokio::time::timeout(remaining, attempt)
+                .await
+                .unwrap_or_else(|_| Err(Self::deadline_exceeded(method, url).into())),
+            None => attempt.await,
+        }
+    }
+
+    fn succeeded(guard: &HostGuard, span: &tracing::Span, response: Response) -> Response {
+        if let Some(breaker) = &guard.breaker {
+            breaker.on_success();
+        }
+        span.record("http.response.status_code", response.status().as_u16());
+        response
+    }
+
+    /// The host's breaker counts the failure only when the host itself is failing.
+    fn count_failure(guard: &HostGuard, span: &tracing::Span, err: &Errors) {
+        if let Some(breaker) = &guard.breaker {
+            if Self::counts_against_host(err) {
+                breaker.on_failure();
+            } else {
+                breaker.on_success();
+            }
+            span.record("circuit.state", breaker.state().as_str());
+        }
+    }
+
+    /// The error that ends the retries, with the span marked as failed.
+    fn give_up(span: &tracing::Span, error: Errors) -> Errors {
+        if let Errors::PetitionError { failure: PetitionFailure::HttpStatus(status), .. } = &error {
+            span.record("http.response.status_code", status.as_u16());
+        }
+        span.record("otel.status_code", "ERROR");
+        error
     }
 
     fn remaining(&self, started: Instant) -> Option<Duration> {

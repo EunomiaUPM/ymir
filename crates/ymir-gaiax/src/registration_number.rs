@@ -21,7 +21,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::cert_numbers;
+use crate::cert_numbers::{CertNumber, registration_number};
 use crate::vc_types as gx;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_crypto::certs::Certificate;
@@ -109,7 +109,7 @@ pub struct Euid {
 /// The subject of a registration number credential of `vc_type`, with its number read from `cert`.
 /// EORI and EUID are not in certificates.
 pub fn subject_from_certificate(vc_type: &VcType, subject_id: &str, cert: &Certificate) -> Outcome<Value> {
-    let (code, country) = cert_numbers::registration_number(cert, vc_type)?;
+    let CertNumber { code, country } = registration_number(cert, vc_type)?;
     let id = subject_id.to_string();
     let subject = if *vc_type == gx::VAT_ID {
         serde_json::to_value(VatId { id, vat_id: code, country_code: Some(country) })?

@@ -65,9 +65,21 @@ impl HttpBody {
     pub fn str(value: &str) -> Outcome<HttpBody> {
         Ok(HttpBody::Raw(value.to_string()))
     }
-    pub fn from_json_bytes<T: Serialize>(value: &T) -> Outcome<(HttpBody, Vec<u8>)> {
+
+    /// The JSON of `value`, serialized once: what goes on the wire, byte for byte.
+    pub fn json_bytes<T: Serialize>(value: &T) -> Outcome<HttpBody> {
         let bytes = serde_json::to_vec(value)
             .map_err(|e| Errors::parse("Failed to serialize body to bytes").with_source(e))?;
-        Ok((HttpBody::Bytes(bytes.clone()), bytes))
+        Ok(HttpBody::Bytes(bytes))
+    }
+
+    /// The bytes it sends, for bodies that are bytes or text; `None` for JSON values and forms,
+    /// which are serialized when sent.
+    pub fn as_bytes(&self) -> Option<&[u8]> {
+        match self {
+            HttpBody::Bytes(bytes) => Some(bytes),
+            HttpBody::Raw(text) => Some(text.as_bytes()),
+            HttpBody::Json(_) | HttpBody::Form(_) | HttpBody::None => None,
+        }
     }
 }

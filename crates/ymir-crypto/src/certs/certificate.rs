@@ -108,11 +108,14 @@ impl Certificate {
         self.x509().map(|c| c.issuer().to_string()).unwrap_or_default()
     }
 
-    /// Validity as Unix timestamps: `(not_before, not_after)`.
-    pub fn validity(&self) -> (i64, i64) {
-        self.x509()
-            .map(|c| (c.validity().not_before.timestamp(), c.validity().not_after.timestamp()))
-            .unwrap_or((0, 0))
+    /// Start of its validity, Unix time; 0 if unreadable.
+    pub fn not_before(&self) -> i64 {
+        self.x509().map(|c| c.validity().not_before.timestamp()).unwrap_or(0)
+    }
+
+    /// End of its validity, Unix time; 0 if unreadable.
+    pub fn not_after(&self) -> i64 {
+        self.x509().map(|c| c.validity().not_after.timestamp()).unwrap_or(0)
     }
 
     /// Whether subject and issuer are the same (no CA behind it). Compares names, not signatures.

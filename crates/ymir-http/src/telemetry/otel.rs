@@ -29,6 +29,7 @@
 //! | `OTEL_TRACES_EXPORTER=none`, `OTEL_METRICS_EXPORTER=none`, `OTEL_LOGS_EXPORTER=none` | switch one signal off |
 //! | `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` | override the resource |
 
+use std::fmt::Display;
 use std::sync::{OnceLock, RwLock};
 
 use opentelemetry::propagation::TextMapCompositePropagator;
@@ -166,63 +167,56 @@ impl Telemetry {
             Box::new(BaggagePropagator::new()),
         ]));
         let resource = Self::resource(service_name);
-
-        let tracer = match Self::signal_enabled("OTEL_TRACES_EXPORTER")
-            .then(|| SpanExporter::builder().with_tonic().build())
-        {
-            None => None,
-            Some(Ok(exporter)) => {
-                let provider = SdkTracerProvider::builder()
-                    .with_batch_exporter(exporter)
-                    .with_resource(resource.clone())
-                    .build();
-                global::set_tracer_provider(provider.clone());
-                Some(provider)
-            }
-            Some(Err(e)) => {
-                eprintln!("OTLP span exporter disabled: {e}");
-                None
-            }
-        };
-        let meter = match Self::signal_enabled("OTEL_METRICS_EXPORTER")
-            .then(|| MetricExporter::builder().with_tonic().build())
-        {
-            None => None,
-            Some(Ok(exporter)) => {
-                let provider = SdkMeterProvider::builder()
-                    .with_periodic_exporter(exporter)
-                    .with_resource(resource.clone())
-                    .build();
-                global::set_meter_provider(provider.clone());
-                Some(provider)
-            }
-            Some(Err(e)) => {
-                eprintln!("OTLP metric exporter disabled: {e}");
-                None
-            }
-        };
-        let logger = match Self::signal_enabled("OTEL_LOGS_EXPORTER")
-            .then(|| LogExporter::builder().with_tonic().build())
-        {
-            None => None,
-            Some(Ok(exporter)) => {
-                let provider = SdkLoggerProvider::builder()
-                    .with_batch_exporter(exporter)
-                    .with_resource(resource)
-                    .build();
-                Self::set_logger_provider(Some(provider.clone()));
-                Some(provider)
-            }
-            Some(Err(e)) => {
-                eprintln!("OTLP log exporter disabled: {e}");
-                None
-            }
-        };
         Self {
-            tracer,
-            meter,
-            logger,
+            tracer: Self::tracer(&resource),
+            meter: Self::meter(&resource),
+            logger: Self::logger(resource),
         }
+    }
+
+    fn tracer(resource: &Resource) -> Option<SdkTracerProvider> {
+        let exporter = Self::exporter("OTEL_TRACES_EXPORTER", "span", || {
+            SpanExporter::builder().with_tonic().build()
+        })?;
+        let provider = SdkTracerProvider::builder()
+            .with_batch_exporter(exporter)
+            .with_resource(resource.clone())
+            .build();
+        global::set_tracer_provider(provider.clone());
+        Some(provider)
+    }
+
+    fn meter(resource: &Resource) -> Option<SdkMeterProvider> {
+        let exporter = Self::exporter("OTEL_METRICS_EXPORTER", "metric", || {
+            MetricExporter::builder().with_tonic().build()
+        })?;
+        let provider = SdkMeterProvider::builder()
+            .with_periodic_exporter(exporter)
+            .with_resource(resource.clone())
+            .build();
+        global::set_meter_provider(provider.clone());
+        Some(provider)
+    }
+
+    fn logger(resource: Resource) -> Option<SdkLoggerProvider> {
+        let exporter = Self::exporter("OTEL_LOGS_EXPORTER", "log", || {
+            LogExporter::builder().with_tonic().build()
+        })?;
+        let provider = SdkLoggerProvider::builder()
+            .with_batch_exporter(exporter)
+            .with_resource(resource)
+            .build();
+        Self::set_logger_provider(Some(provider.clone()));
+        Some(provider)
+    }
+
+    /// The exporter of a signal: `None` when `env` switches it off, or when it cannot be built
+    /// (written to stderr, as logging is not set up yet).
+    fn exporter<E, Err: Display>(env: &str, signal: &str, build: impl FnOnce() -> Result<E, Err>) -> Option<E> {
+        if !Self::signal_enabled(env) {
+            return None;
+        }
+        build().map_err(|e| eprintln!("OTLP {signal} exporter disabled: {e}")).ok()
     }
 
     /// `OTEL_<SIGNAL>_EXPORTER=none` switches that signal off.

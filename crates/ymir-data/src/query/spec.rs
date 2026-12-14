@@ -49,10 +49,6 @@ impl<F, S> QuerySpec<F, S> {
         Self { filter, page, sort }
     }
 
-    /// Decomposes the specification into constituent filter, page, and sort.
-    pub fn into_parts(self) -> (F, Page, S) {
-        (self.filter, self.page, self.sort)
-    }
 
     /// Replaces the pagination configuration.
     pub fn with_page(mut self, page: Page) -> Self {

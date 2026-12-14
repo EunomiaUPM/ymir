@@ -23,6 +23,13 @@ use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_crypto::certs::{Certificate, oid};
 use ymir_vc::types::VcType;
 
+/// A registration number read from a certificate, and the country of its subject.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CertNumber {
+    pub code: String,
+    pub country: String,
+}
+
 /// The types a certificate can give, in the order they are offered.
 pub const FROM_CERTIFICATE: [VcType; 5] = [
     gx::VAT_ID,
@@ -39,7 +46,7 @@ pub const FROM_CERTIFICATE: [VcType; 5] = [
 /// - `TaxId`: `<country><number>` (accepts TIN or VAT in the cert).
 /// - `LocalRegistrationNumber`: `<country><number>`.
 /// - `CountryCompanyNumber`: `<number>` (NTR, the country apart).
-pub fn registration_number(cert: &Certificate, vc_type: &VcType) -> Outcome<(String, String)> {
+pub fn registration_number(cert: &Certificate, vc_type: &VcType) -> Outcome<CertNumber> {
     let cert_country = subject_attr(cert, oid::COUNTRY)?;
     let org_id_raw = subject_attr(cert, oid::ORGANIZATION_IDENTIFIER)?;
 
@@ -95,14 +102,14 @@ pub fn registration_number(cert: &Certificate, vc_type: &VcType) -> Outcome<(Str
         format!("{prefix_country}{identifier}")
     };
 
-    Ok((code, cert_country))
+    Ok(CertNumber { code, country: cert_country })
 }
 
 /// Every number `cert` gives, with its type ([`FROM_CERTIFICATE`] order).
 pub fn registration_numbers(cert: &Certificate) -> Vec<(VcType, String)> {
     FROM_CERTIFICATE
         .into_iter()
-        .filter_map(|t| registration_number(cert, &t).ok().map(|(code, _)| (t, code)))
+        .filter_map(|t| registration_number(cert, &t).ok().map(|number| (t, number.code)))
         .collect()
 }
 

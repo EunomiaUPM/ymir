@@ -97,7 +97,7 @@ fn into_parts_returns_filter_page_and_sort() {
         Sort::CreatedAtDesc,
     );
 
-    let (filter, page, sort) = spec.into_parts();
+    let QuerySpec { filter, page, sort } = spec;
     assert_eq!(filter.tenant_id, Some("t1".into()));
     assert_eq!(page.limit, 10);
     assert_eq!(sort, Sort::CreatedAtDesc);
