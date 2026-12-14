@@ -8,17 +8,22 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod identity_trait;
-mod service;
+use serde::{Deserialize, Serialize};
+use ymir_data::entities::wallet::did;
 
-pub use identity_trait::IdentityTrait;
-#[cfg(feature = "mock")]
-pub use identity_trait::MockIdentityTrait;
-pub use service::IdentityManager;
+/// What `GET /info` answers: where the wallet is, the DID in use and every DID it holds.
+#[derive(Deserialize, Serialize, PartialEq, Clone, Debug)]
+pub struct WalletInfo {
+    /// The wallet's API.
+    pub url: String,
+    /// The DID the agent signs with now.
+    pub did: String,
+    pub dids: Vec<did::Model>,
+}

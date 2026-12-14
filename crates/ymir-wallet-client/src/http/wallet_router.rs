@@ -17,15 +17,6 @@
 
 use std::sync::Arc;
 
-use ymir_data::entities::wallet::vc::Model;
-use ymir_data::entities::wallet::{did, key};
-use ymir_core::errors::AppResult;
-use ymir_http::routes::wallet;
-use crate::WalletModuleTrait;
-use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
-use crate::types::{DidSearch, OidcUri};
-use crate::WalletInfo;
-use ymir_http::extract::extract_payload;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
@@ -33,92 +24,75 @@ use axum::response::IntoResponse;
 use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use serde::Deserialize;
+use ymir_core::errors::AppResult;
+use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
+use ymir_data::entities::wallet::{did, key, vc};
+use ymir_http::extract::Extract;
 
-/// Internal operational payload to register and pair raw asymmetric private keys.
+use super::WalletRoutes;
+use crate::WalletModuleTrait;
+use crate::types::{DidSearch, Oid4vcUri, WalletInfo};
+
+/// Body of `POST /key`.
 #[derive(Deserialize)]
 struct RegisterKeyReq {
-    /// Raw private key in PEM format. `kty`/`crv` are derived from it on the wallet side.
+    /// Private key, PEM; the wallet reads its type and curve from it.
     pem: String,
-    /// Human-readable custom alias tag to index and reference the cryptographic keypair.
     alias: Option<String>,
 }
 
-/// Internal operational payload to execute local Decentralized Identifier (DID) initialization routines.
+/// Body of `POST /did`.
 #[derive(Deserialize)]
 struct RegisterDidReq {
-    /// Strategy parameters and target DID method constructor layout settings.
     builder: DidBuilder,
-    /// Associated list of pre-provisioned relational key IDs to bind into the DID verification methods.
+    /// Ids of stored keys.
     keys_id: Vec<String>,
-    /// Human-readable identity identifier alias.
     alias: Option<String>,
-    /// Optional DID Document service entries.
     #[serde(default)]
     service: Option<Vec<DidService>>,
 }
 
-/// HTTP API Gateway Router governing the Wallet Module ecosystem.
-///
-/// Exposes administrative endpoints for key and DID lifecycle tracking, Verifiable Credentials inventories,
-/// and standard out-of-band execution entry points for dynamic OID4VCI / OID4VP protocol exchanges.
+/// Serves the wallet module's API ([`WalletRoutes`]).
 pub struct WalletRouter {
     holder: Arc<dyn WalletModuleTrait>,
 }
 
 impl WalletRouter {
-    /// Instantiates a new HTTP network boundary instance wrapping the target functional business module.
     pub fn new(holder: Arc<dyn WalletModuleTrait>) -> Self {
         Self { holder }
     }
 
-    /// Composes and provisions the foundational operational API routing tree bound to its shared module state context.
-    ///
-    /// # Exposed Map
-    /// * `GET  /is-linked`      - Asserts linking execution parameters.
-    /// * `POST /link`           - Enforces external ecosystem directory linkages.
-    /// * `POST /key`            - Imports raw asymmetric cryptographic key material.
-    /// * `DELETE /key/{id}`     - Purges custom key references.
-    /// * `GET/POST /did`        - Fetches primary identity string or spawns custom local DIDs.
-    /// * `DELETE /did/{id}`     - Drops target DID structural mappings.
-    /// * `DELETE /credential/{id}` - Un-links and purges specific credential records.
-    /// * `GET  /info`           - Resolves runtime telemetry indicators.
-    /// * `GET  /vcs`            - Collects full relational credential arrays.
-    /// * `POST /oidc4vci`       - Dispatches inbound OpenID4VCI credential offers.
-    /// * `POST /oidc4vp`        - Resolves outbound presentation request validation targets.
+    /// The API of the wallet, for the agent's own console.
     pub fn internal(self) -> Router {
         Router::new()
-            .route(wallet::IS_LINKED, get(Self::is_linked))
-            .route(wallet::LINK, post(Self::link))
-            .route(wallet::KEY, post(Self::register_key))
-            .route(wallet::KEYS, get(Self::get_wallet_keys))
-            .route(wallet::KEY_BY_ID, delete(Self::delete_key))
-            .route(wallet::DID, get(Self::get_wallet_did).post(Self::register_did))
-            .route(wallet::DID_BY_ID, delete(Self::delete_did))
-            .route(wallet::DID_DEFAULT, post(Self::set_default_did))
+            .route(WalletRoutes::IS_LINKED, get(Self::is_linked))
+            .route(WalletRoutes::LINK, post(Self::link))
+            .route(WalletRoutes::KEY, post(Self::register_key))
+            .route(WalletRoutes::KEYS, get(Self::get_wallet_keys))
+            .route(WalletRoutes::KEY_BY_ID, delete(Self::delete_key))
+            .route(WalletRoutes::DID, get(Self::get_wallet_did).post(Self::register_did))
+            .route(WalletRoutes::DID_BY_ID, delete(Self::delete_did))
+            .route(WalletRoutes::DID_DEFAULT, post(Self::set_default_did))
             .route(
-                wallet::DID_KEY,
+                WalletRoutes::DID_KEY,
                 post(Self::add_key_to_did).delete(Self::remove_key_from_did),
             )
-            .route(wallet::DID_DEFAULT_KEY, post(Self::set_default_key))
-            .route(wallet::CREDENTIAL_BY_ID, delete(Self::delete_credential))
-            .route(wallet::INFO, get(Self::get_wallet_info))
-            .route(wallet::VCS, get(Self::get_wallet_credentials))
-            .route(wallet::OID4VCI, post(Self::process_oidc4vci))
-            .route(wallet::OID4VP, post(Self::process_oidc4vp))
+            .route(WalletRoutes::DID_DEFAULT_KEY, post(Self::set_default_key))
+            .route(WalletRoutes::CREDENTIAL_BY_ID, delete(Self::delete_credential))
+            .route(WalletRoutes::INFO, get(Self::get_wallet_info))
+            .route(WalletRoutes::VCS, get(Self::get_wallet_credentials))
+            .route(WalletRoutes::OID4VCI, post(Self::process_oid4vci))
+            .route(WalletRoutes::OID4VP, post(Self::process_oid4vp))
             .with_state(self.holder)
     }
 
-    /// Mounts an isolated routing context specifically configured to answer public `did:web` resolution challenges.
-    ///
-    /// Extracted separately to ensure public resolution hooks can be binded to public network domains (`/.well-known/did.json`)
-    /// without coupling corporate administrative boundaries into the open discovery web.
+    /// The public `did:web` document (`/.well-known/did.json`), apart so it can be served on the
+    /// public host.
     pub fn well_known(&self) -> Router {
         Router::new()
-            .route(wallet::DID_DOC, get(Self::get_did_doc))
+            .route(WalletRoutes::DID_DOC, get(Self::get_did_doc))
             .with_state(self.holder.clone())
     }
-
-    // ===== HTTP HANDLER INNER LOGIC REPRESENTATIONS ==============================================
 
     async fn link(State(holder): State<Arc<dyn WalletModuleTrait>>) -> AppResult<()> {
         holder.link().await
@@ -135,7 +109,7 @@ impl WalletRouter {
         State(holder): State<Arc<dyn WalletModuleTrait>>,
         payload: Result<Json<RegisterKeyReq>, JsonRejection>,
     ) -> AppResult<StatusCode> {
-        let req = extract_payload(payload)?;
+        let req = Extract::payload(payload)?;
         holder.register_key(req.pem, req.alias).await?;
         Ok(StatusCode::CREATED)
     }
@@ -144,7 +118,7 @@ impl WalletRouter {
         State(holder): State<Arc<dyn WalletModuleTrait>>,
         payload: Result<Json<RegisterDidReq>, JsonRejection>,
     ) -> AppResult<StatusCode> {
-        let req = extract_payload(payload)?;
+        let req = Extract::payload(payload)?;
         holder
             .register_did(req.builder, req.keys_id, req.alias, req.service)
             .await?;
@@ -206,20 +180,20 @@ impl WalletRouter {
         holder.delete_credential(&id).await
     }
 
-    async fn process_oidc4vci(
+    async fn process_oid4vci(
         State(holder): State<Arc<dyn WalletModuleTrait>>,
-        payload: Result<Json<OidcUri>, JsonRejection>,
+        payload: Result<Json<Oid4vcUri>, JsonRejection>,
     ) -> AppResult<()> {
-        let payload = extract_payload(payload)?;
-        holder.process_oidc4vci(payload).await
+        let payload = Extract::payload(payload)?;
+        holder.process_oid4vci(payload).await
     }
 
-    async fn process_oidc4vp(
+    async fn process_oid4vp(
         State(holder): State<Arc<dyn WalletModuleTrait>>,
-        payload: Result<Json<OidcUri>, JsonRejection>,
+        payload: Result<Json<Oid4vcUri>, JsonRejection>,
     ) -> AppResult<()> {
-        let payload = extract_payload(payload)?;
-        holder.process_oidc4vp(payload).await
+        let payload = Extract::payload(payload)?;
+        holder.process_oid4vp(payload).await
     }
 
     async fn get_wallet_did(State(holder): State<Arc<dyn WalletModuleTrait>>) -> AppResult<String> {
@@ -240,7 +214,7 @@ impl WalletRouter {
 
     async fn get_wallet_credentials(
         State(holder): State<Arc<dyn WalletModuleTrait>>,
-    ) -> AppResult<Json<Vec<Model>>> {
+    ) -> AppResult<Json<Vec<vc::Model>>> {
         Ok(Json(holder.get_wallet_credentials().await?))
     }
 

@@ -29,8 +29,7 @@ use crate::entities::Key;
 use crate::services::parameters::ParameterStoreTrait;
 use crate::services::parameters::{ParameterView, VersionResponse};
 use ymir_core::types::JsonLd;
-use crate::http::PrefixQuery;
-use crate::routes;
+use crate::http::{ParameterRoutes, PrefixQuery};
 
 #[derive(Clone)]
 pub struct ParameterRouter {
@@ -45,9 +44,9 @@ impl ParameterRouter {
 
     pub fn router(self) -> Router {
         Router::new()
-            .route(routes::parameters::ROOT, get(Self::list).post(Self::create))
+            .route(ParameterRoutes::ROOT, get(Self::list).post(Self::create))
             .route(
-                routes::parameters::BY_KEY,
+                ParameterRoutes::BY_KEY,
                 get(Self::read).put(Self::update).delete(Self::delete),
             )
             .with_state(self)

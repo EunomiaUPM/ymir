@@ -31,8 +31,7 @@ use ymir_vault::VaultTrait;
 use crate::data::migrations::get_keystore_migrations;
 use crate::data::repo::VaultSecretRepo;
 use crate::data::repo::sea_orm::{SeaOrmParameterRepo, SeaOrmSecretRepo};
-use crate::http::{IdentityRouter, KeystoreRouter};
-use crate::routes;
+use crate::http::{IdentityRouter, IdentityRoutes, KeystoreRouter};
 use crate::services::parameters::{ParameterStore, ParameterStoreTrait};
 use crate::services::secrets::{SecretStore, SecretStoreTrait};
 use crate::system::{EXAMPLE_FINGERPRINTS, IdentityStore, KeystoreListener, TrustListWorker};
@@ -145,7 +144,7 @@ impl KeystoreModule {
     }
 
     fn with_identity_routes(self, identity: IdentityStore) -> Self {
-        self.with_routes(routes::identity::PREFIX, IdentityRouter::new(identity).router())
+        self.with_routes(IdentityRoutes::PREFIX, IdentityRouter::new(identity).router())
     }
 }
 

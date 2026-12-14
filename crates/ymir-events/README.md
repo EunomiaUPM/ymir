@@ -27,7 +27,7 @@ either way. Without `sea-orm` the crate needs no database: an agent that only em
 | `services::event_bus` | `EventBus` (store, broadcast, a delivery per matching subscription), `EventDispatcher` (one signed webhook POST), `RetryWorker`, `RetryPolicy` |
 | `services::event_sink` | `EventSinkTrait` / `TypedEventSink`, `EventPipelineBuilder`, `CompositeEventSink`, the sinks, `AsyncTelemetrySink` |
 | `data` | `repo::traits` (the repository traits), and with `sea-orm` `repo::sea_orm` (tables, repositories, `SeaOrmDataFactory`) and `migrations`; `DataFactoryTrait` |
-| `http`, `routes` | The API below |
+| `http` | The API below: its paths (`EventRoutes`, `SubscriptionRoutes`, `DlqRoutes`) and routers |
 | `setup` | `EventsModule` (`sea-orm`: bus, pipeline, API, retry worker and migrations) and `StandaloneEventsModule` (the pipeline alone) |
 
 **Entry points:** a module gets an `Arc<dyn EventSinkTrait>` and calls `emit(&ctx, &payload)`;

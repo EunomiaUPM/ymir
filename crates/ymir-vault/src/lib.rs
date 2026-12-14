@@ -21,6 +21,7 @@
 
 mod errors;
 mod file;
+mod has_vault;
 mod hashicorp;
 mod seed;
 mod selector;
@@ -29,6 +30,7 @@ mod vault_trait;
 
 pub use errors::{VaultError, VaultErrors};
 pub use file::FileVault;
+pub use has_vault::HasVault;
 pub use hashicorp::HashiCorpVault;
 pub use seed::SeedFile;
 pub use selector::VaultSelector;

@@ -18,7 +18,8 @@
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
-use ymir_crypto::dids::{DidBuilder, DidDocument, DidService, DidType};
+use ymir_core::errors::Outcome;
+use ymir_crypto::dids::{Did, DidBuilder, DidDocument, DidService, DidType, Identity};
 use ymir_crypto::keys::KeyRef;
 
 /// A DID of the wallet.
@@ -37,6 +38,13 @@ pub struct Model {
     pub did_document: DidDocument,
     #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
     pub service: Option<Vec<DidService>>,
+}
+
+impl Model {
+    /// The identity this DID gives: the DID, its document and its default key.
+    pub fn identity(&self) -> Outcome<Identity> {
+        Ok(Identity::new(Did::parse(&self.did)?, self.did_document.clone(), self.default_key.clone()))
+    }
 }
 
 /// What a client sends to create a DID.

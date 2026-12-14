@@ -29,8 +29,7 @@ use crate::entities::Key;
 use crate::services::secrets::SecretStoreTrait;
 use crate::services::secrets::{SecretMetadataView, SecretView, VersionResponse};
 use ymir_core::types::JsonLd;
-use crate::http::PrefixQuery;
-use crate::routes;
+use crate::http::{PrefixQuery, SecretRoutes};
 
 #[derive(Clone)]
 pub struct SecretRouter {
@@ -45,9 +44,9 @@ impl SecretRouter {
 
     pub fn router(self) -> Router {
         Router::new()
-            .route(routes::secrets::ROOT, get(Self::list).post(Self::create))
+            .route(SecretRoutes::ROOT, get(Self::list).post(Self::create))
             .route(
-                routes::secrets::BY_KEY,
+                SecretRoutes::BY_KEY,
                 get(Self::read).put(Self::update).delete(Self::delete),
             )
             .with_state(self)

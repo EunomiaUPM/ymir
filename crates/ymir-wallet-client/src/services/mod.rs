@@ -8,26 +8,18 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
+//! What talks to the wallet: [`WalletTrait`] and its implementations.
 
-#[derive(Deserialize, Serialize)]
-pub struct WalletCredentials {
-    pub id: String,
-    pub format: String,
-    pub pending: bool,
-    pub wallet: String,
-    #[serde(rename = "addedOn")]
-    pub added_on: String,
-    pub disclosures: String,
-    pub document: String,
-    #[serde(rename = "parsedDocument")]
-    pub parsed_document: Value,
-}
+pub mod fafnir;
+mod wallet_trait;
+
+#[cfg(feature = "mock")]
+pub use wallet_trait::MockWalletTrait;
+pub use wallet_trait::WalletTrait;

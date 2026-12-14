@@ -5736,7 +5736,6 @@ dependencies = [
  "ymir-oid4vc",
  "ymir-vault",
  "ymir-vc",
- "ymir-wallet-client",
 ]
 
 [[package]]
@@ -5891,7 +5890,6 @@ dependencies = [
  "ymir-oid4vc",
  "ymir-vault",
  "ymir-vc",
- "ymir-wallet-client",
 ]
 
 [[package]]
@@ -5900,11 +5898,8 @@ version = "0.11.0"
 dependencies = [
  "async-trait",
  "axum",
- "chrono",
- "http",
  "mockall",
  "reqwest 0.13.3",
- "sea-orm",
  "serde",
  "serde_json",
  "tokio",
@@ -5919,7 +5914,6 @@ dependencies = [
  "ymir-http",
  "ymir-oid4vc",
  "ymir-vault",
- "ymir-vc",
 ]
 
 [[package]]

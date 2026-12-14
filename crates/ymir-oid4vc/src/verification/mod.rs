@@ -23,11 +23,12 @@ mod dcql;
 mod direct_post;
 mod request_object;
 mod request_passing;
+mod resolved_request;
 mod status;
 
 pub use authorization_request::{
     AuthorizationRequest, DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, REDIRECT_URI_PREFIX,
-    RequestReference, UNTRUSTED_REQUEST, VerifierProof,
+    RequestReference, UNTRUSTED_REQUEST,
 };
 pub use dcql::{CredentialQuery, CredentialQueryMeta, CredentialSetQuery, DcqlQuery};
 pub use direct_post::{DirectPostPayload, DirectPostResponse};
@@ -35,4 +36,5 @@ pub use request_object::{
     REQUEST_OBJECT_MEDIA_TYPE, RequestObjectPayload, RequestUriPost, SELF_ISSUED_AUDIENCE,
 };
 pub use request_passing::RequestPassing;
+pub use resolved_request::{ResolvedRequest, VerifierProof};
 pub use status::VerificationStatus;

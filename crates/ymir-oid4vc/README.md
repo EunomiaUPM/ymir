@@ -19,7 +19,7 @@ verifying and running the flows is done by the issuer, the verifier and the wall
 |---|---|
 | `issuance` | The credential offer (`CredentialOffer`, by reference or by value), the token and nonce exchange (`TokenRequest`, `TokenResponse`, `NonceResponse`), the credential request and response, the proof of possession (`DidPossession`) and the issuer's `BuildCtx` |
 | `issuance::metadata` | What the issuer publishes: `IssuerMetadata` with one `CredentialConfiguration` per credential, and `AuthServerMetadata` |
-| `verification` | The Authorization Request (`AuthorizationRequest`, `RequestReference`, the signed `RequestObjectPayload`), the DCQL query, what the wallet posts back (`DirectPostPayload`, `DirectPostResponse`), `RequestPassing` and `VerificationStatus` |
+| `verification` | The Authorization Request (`AuthorizationRequest`, `RequestReference`, the signed `RequestObjectPayload`; `ResolvedRequest` with the wallet's `VerifierProof`), the DCQL query, what the wallet posts back (`DirectPostPayload`, `DirectPostResponse`), `RequestPassing` and `VerificationStatus` |
 | `errors` | `CredentialError` (Credential Endpoint) and `TokenError` (Token Endpoint), each with the codes of its spec |
 
 Only the Pre-Authorized Code flow, `jwt_vc_json` credentials with JWT proofs, and OpenID4VP
@@ -27,7 +27,7 @@ requests with `vp_token` over `direct_post` are typed in full; the rest travels 
 
 **Entry points:** `IssuerMetadata::new` and `CredentialOffer::pre_authorized` on the issuer side;
 `DcqlQuery::for_types` on the verifier side; `RequestReference::parse` and
-`AuthorizationRequest::parse` / `from_request_object` on the wallet side.
+`ResolvedRequest::by_value` / `signed` on the wallet side.
 
 ## Errors
 

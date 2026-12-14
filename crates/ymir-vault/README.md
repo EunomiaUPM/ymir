@@ -16,6 +16,7 @@ certificate for HTTPS. Kept in HashiCorp Vault or, in development and on edge de
 | `selector` | `VaultSelector::select`: HashiCorp when `is_vault_real`, files otherwise (production on files only warns) |
 | `seed` | `SeedFile`: a file of `seed_dir` and the vault path it goes to; `SeedFile::common` lists what ymir's crates read |
 | `text_secret` | `TextSecret`: a PEM as the object KV v2 needs |
+| `has_vault` | `HasVault`: the vault for modules written as traits (fafnir's) |
 | `errors` | `VaultError` and `Errors::vault(...)` |
 
 **Entry points:** the boot calls `VaultSelector::select(config.common())` once and shares the

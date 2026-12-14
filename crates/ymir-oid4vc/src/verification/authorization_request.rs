@@ -36,7 +36,7 @@ pub const DIRECT_POST: &str = "direct_post";
 /// Code of the error a wallet answers when the Request Object is not authentic.
 pub const UNTRUSTED_REQUEST: u32 = 4401;
 
-/// An OpenID4VP 1.0 Authorization Request, as the wallet read and checked it.
+/// An OpenID4VP 1.0 Authorization Request, as the wallet read it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuthorizationRequest {
     /// Full Client Identifier, prefix included: the `aud` of every presentation.
@@ -47,19 +47,6 @@ pub struct AuthorizationRequest {
     /// Echoed back with the answer when present.
     pub state: Option<String>,
     pub dcql_query: DcqlQuery,
-    #[serde(default)]
-    pub verifier: VerifierProof,
-}
-
-/// Who signed the request, as far as the wallet could check.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum VerifierProof {
-    SignedBy {
-        did: String,
-    },
-    #[default]
-    Unsigned,
 }
 
 /// A request passed by reference (§5.10): who asks, and where its signed Request Object is.
@@ -138,9 +125,6 @@ impl AuthorizationRequest {
             nonce: nonce.to_string(),
             state: body.state.clone(),
             dcql_query: body.dcql_query.clone(),
-            verifier: VerifierProof::SignedBy {
-                did: reference.did().to_string(),
-            },
         })
     }
 
@@ -191,7 +175,6 @@ impl AuthorizationRequest {
             nonce: param("nonce")?,
             state: optional("state"),
             dcql_query,
-            verifier: VerifierProof::Unsigned,
         })
     }
 }

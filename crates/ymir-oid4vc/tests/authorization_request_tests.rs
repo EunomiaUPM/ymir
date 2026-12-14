@@ -16,7 +16,7 @@
  */
 
 use url::Url;
-use ymir_oid4vc::verification::{AuthorizationRequest, RequestReference, VerifierProof};
+use ymir_oid4vc::verification::{AuthorizationRequest, RequestReference, ResolvedRequest, VerifierProof};
 
 fn uri(client_id: &str, response_uri: &str) -> String {
     let query =
@@ -41,12 +41,13 @@ fn uri(client_id: &str, response_uri: &str) -> String {
 #[test]
 fn reads_a_redirect_uri_request() {
     let target = "http://verifier/api/v1/verifier/verify/s-1";
-    let request =
-        AuthorizationRequest::parse(&uri(&format!("redirect_uri:{target}"), target)).unwrap();
+    let resolved =
+        ResolvedRequest::by_value(&uri(&format!("redirect_uri:{target}"), target)).unwrap();
+    let request = &resolved.request;
     assert_eq!(request.response_uri, target);
     assert_eq!(request.state.as_deref(), Some("s-1"));
     assert_eq!(request.dcql_query.credentials[0].id, "q");
-    assert_eq!(request.verifier, VerifierProof::Unsigned);
+    assert_eq!(resolved.verifier, VerifierProof::Unsigned);
 }
 
 /// A request by reference names a DID client and where to fetch its Request Object.

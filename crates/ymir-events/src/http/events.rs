@@ -47,7 +47,7 @@ use crate::entities::{
 use crate::entities::EventFilter;
 use crate::entities::Topic;
 use crate::entities::TopicPattern;
-use crate::routes as routes;
+use crate::http::EventRoutes;
 use crate::services::event_bus::{EventBus, EventView};
 use crate::services::event_sink::EventSinkTrait;
 
@@ -91,15 +91,15 @@ impl EventsRouter {
     pub fn router(self) -> Router {
         Router::new()
             .route(
-                routes::entries::ROOT,
+                EventRoutes::ROOT,
                 get(Self::handle_list_events).post(Self::handle_publish),
             )
-            .route(routes::entries::STREAM, get(Self::handle_stream))
-            .route(routes::entries::UNREAD_COUNT, get(Self::handle_unread_count))
-            .route(routes::entries::READ_ALL, post(Self::handle_read_all))
-            .route(routes::entries::BY_ID, get(Self::handle_get_event))
-            .route(routes::entries::READ, post(Self::handle_read))
-            .route(routes::entries::DELIVERIES, get(Self::handle_get_deliveries))
+            .route(EventRoutes::STREAM, get(Self::handle_stream))
+            .route(EventRoutes::UNREAD_COUNT, get(Self::handle_unread_count))
+            .route(EventRoutes::READ_ALL, post(Self::handle_read_all))
+            .route(EventRoutes::BY_ID, get(Self::handle_get_event))
+            .route(EventRoutes::READ, post(Self::handle_read))
+            .route(EventRoutes::DELIVERIES, get(Self::handle_get_deliveries))
             .with_state(self.state)
     }
 

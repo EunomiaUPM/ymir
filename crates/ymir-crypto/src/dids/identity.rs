@@ -15,13 +15,31 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::WalletInfo;
-use serde::{Deserialize, Serialize};
+use super::{Did, DidDocument};
+use crate::keys::KeyRef;
 
-#[derive(Serialize, Deserialize, Debug)]
-pub struct WalletSession {
-    pub account_id: Option<String>,
-    pub token: Option<String>,
-    pub token_exp: Option<u64>,
-    pub wallets: Vec<WalletInfo>,
+/// Who the agent is when it signs: its DID, the DID document and the key it signs with.
+#[derive(Debug, Clone)]
+pub struct Identity {
+    did: Did,
+    did_doc: DidDocument,
+    key_ref: KeyRef,
+}
+
+impl Identity {
+    pub fn new(did: Did, did_doc: DidDocument, key_ref: KeyRef) -> Self {
+        Self { did, did_doc, key_ref }
+    }
+
+    pub fn did(&self) -> &Did {
+        &self.did
+    }
+
+    pub fn did_doc(&self) -> &DidDocument {
+        &self.did_doc
+    }
+
+    pub fn key_ref(&self) -> &KeyRef {
+        &self.key_ref
+    }
 }

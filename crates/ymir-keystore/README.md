@@ -21,7 +21,7 @@ certificate, its runtime config and its trust anchors.
 | `services` | `ParameterStoreTrait` / `ParameterStore` and `SecretStoreTrait` / `SecretStore`, and their response views |
 | `system` | The agent's own parameters: `IdentityStore`, `LiveConfig`, the trust anchors (`load_anchors`, `anchors_listeners`), `TrustListWorker`, `KeystoreListener` |
 | `data` | `repo::traits`, `repo::sea_orm` (tables and repositories), `VaultSecretRepo`, and the migrations |
-| `http`, `routes` | The API below, and the routers of `system` (`IdentityRouter`, `LiveConfigRouter`) |
+| `http` | The API below: its paths (`ParameterRoutes`, `SecretRoutes`, `SystemRoutes`, `LiveRoutes`, `IdentityRoutes`) and routers, those of `system` included (`IdentityRouter`, `LiveConfigRouter`) |
 | `setup` | `KeystoreModule` (stores, API, workers, migrations) and `KeystoreStores` (the stores alone) |
 
 **Entry points:** `KeystoreModule::compose(config, root, events)` in the agent that serves it,

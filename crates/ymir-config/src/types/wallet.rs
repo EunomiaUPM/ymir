@@ -25,7 +25,6 @@ use crate::types::{CommonHostsConfig, HostConfig};
 pub enum WalletInstance {
     #[default]
     Fafnir,
-    WaltId,
 }
 
 /// Technical exposure matrix defining wallet instance characteristics and gateway endpoints.

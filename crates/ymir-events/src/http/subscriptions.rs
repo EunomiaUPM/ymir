@@ -33,7 +33,7 @@ use crate::data::repo::traits::EventSubscriptionRepoTrait;
 use crate::entities::{CreateSubscriptionDto, UpdateSubscriptionDto};
 use crate::entities::SubscriptionFilter;
 use crate::services::event_bus::SubscriptionView;
-use crate::routes as routes;
+use crate::http::SubscriptionRoutes;
 
 /// Query string of the subscription listing.
 pub type SubscriptionsQuery = QuerySpec<SubscriptionFilter>;
@@ -51,9 +51,9 @@ impl SubscriptionsRouter {
 
     pub fn router(self) -> Router {
         Router::new()
-            .route(routes::subscriptions::ROOT, get(Self::handle_list).post(Self::handle_create))
+            .route(SubscriptionRoutes::ROOT, get(Self::handle_list).post(Self::handle_create))
             .route(
-                routes::subscriptions::BY_ID,
+                SubscriptionRoutes::BY_ID,
                 get(Self::handle_get)
                     .put(Self::handle_update)
                     .delete(Self::handle_delete),

@@ -8,17 +8,19 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod config;
-mod service;
-mod wallet_session;
+use std::sync::Arc;
 
-pub use config::WaltIdConfig;
-pub use service::WaltIdService;
-pub use wallet_session::WalletSession;
+use crate::VaultTrait;
+
+/// Gives a module access to the vault, when the module is a trait and not a service that receives
+/// it when built.
+pub trait HasVault {
+    fn vault(&self) -> Arc<dyn VaultTrait>;
+}

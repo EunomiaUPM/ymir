@@ -20,11 +20,13 @@
 mod identity;
 mod live;
 mod parameters;
+mod routes;
 mod secrets;
 
 pub use identity::IdentityRouter;
 pub use live::LiveConfigRouter;
 pub use parameters::ParameterRouter;
+pub use routes::{IdentityRoutes, LiveRoutes, ParameterRoutes, SecretRoutes, SystemRoutes};
 pub use secrets::SecretRouter;
 
 /// Query string of a listing: a key prefix and, for the root, a user.
@@ -32,7 +34,6 @@ pub type PrefixQuery = QuerySpec<PrefixFilter>;
 
 use std::sync::Arc;
 
-use crate::routes;
 use crate::services::parameters::ParameterStoreTrait;
 use crate::services::secrets::SecretStoreTrait;
 use axum::Router;
@@ -86,20 +87,20 @@ impl KeystoreRouter {
         let secrets_router = SecretRouter::new(self.secrets).router();
 
         let system = Router::new()
-            .nest(routes::parameters::PREFIX, parameters_router.clone())
-            .nest(routes::secrets::PREFIX, secrets_router.clone())
+            .nest(ParameterRoutes::PREFIX, parameters_router.clone())
+            .nest(SecretRoutes::PREFIX, secrets_router.clone())
             .route_layer(from_fn(as_system));
         let per_user = if self.per_user {
             // In dev the static user is `system` itself, the owner of the system entries: refusing it
             // here left the console without its own parameters and secrets.
             Router::new()
-                .nest(routes::parameters::PREFIX, parameters_router)
-                .nest(routes::secrets::PREFIX, secrets_router)
+                .nest(ParameterRoutes::PREFIX, parameters_router)
+                .nest(SecretRoutes::PREFIX, secrets_router)
         } else {
             Router::new()
         };
 
-        let mut router = per_user.nest(routes::system::PREFIX, system);
+        let mut router = per_user.nest(SystemRoutes::PREFIX, system);
         for (prefix, extra) in self.extra {
             router = router.nest(&prefix, extra);
         }

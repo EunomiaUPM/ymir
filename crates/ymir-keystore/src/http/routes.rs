@@ -8,38 +8,48 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 //! Paths of the keystore API, under `{api}/keystore`.
 
-pub mod parameters {
-    pub const PREFIX: &str = "/parameters";
-    pub const ROOT: &str = "/";
-    pub const BY_KEY: &str = "/{*key}";
+pub struct ParameterRoutes;
+
+impl ParameterRoutes {
+    pub const PREFIX: &'static str = "/parameters";
+    pub const ROOT: &'static str = "/";
+    pub const BY_KEY: &'static str = "/{*key}";
 }
 
-pub mod secrets {
-    pub const PREFIX: &str = "/secrets";
-    pub const ROOT: &str = "/";
-    pub const BY_KEY: &str = "/{*key}";
+pub struct SecretRoutes;
+
+impl SecretRoutes {
+    pub const PREFIX: &'static str = "/secrets";
+    pub const ROOT: &'static str = "/";
+    pub const BY_KEY: &'static str = "/{*key}";
 }
 
 /// The agent's own parameters and secrets (owner `system`): root only.
-pub mod system {
-    pub const PREFIX: &str = "/system";
+pub struct SystemRoutes;
+
+impl SystemRoutes {
+    pub const PREFIX: &'static str = "/system";
 }
 
 /// The agent's runtime config: root only.
-pub mod live {
-    pub const PREFIX: &str = "/live";
+pub struct LiveRoutes;
+
+impl LiveRoutes {
+    pub const PREFIX: &'static str = "/live";
 }
 
 /// The agent's certificate and key: root only.
-pub mod identity {
-    pub const PREFIX: &str = "/identity";
+pub struct IdentityRoutes;
+
+impl IdentityRoutes {
+    pub const PREFIX: &'static str = "/identity";
 }

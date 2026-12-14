@@ -16,44 +16,46 @@
  */
 
 use ymir_config::traits::{DidConfigTrait, HostsConfigTrait, WalletConfigTrait};
-use ymir_config::types::DidConfig;
-use ymir_config::types::{CommonHostsConfig, WalletConfig};
+use ymir_config::types::{CommonHostsConfig, DidConfig, HostType, WalletConfig};
 
-pub struct WaltIdConfig {
+/// Where the fafnir wallet is and which DID the agent registers in it.
+pub struct FafnirConfig {
     hosts: CommonHostsConfig,
-    ssi_wallet_config: WalletConfig,
-
-    did_config: DidConfig,
+    wallet: WalletConfig,
+    did: DidConfig,
 }
 
-impl WaltIdConfig {
-    pub fn new(
-        hosts: CommonHostsConfig,
-        ssi_wallet_config: WalletConfig,
-        did_config: DidConfig,
-    ) -> Self {
-        Self {
-            hosts,
-            ssi_wallet_config,
-            did_config,
-        }
+impl FafnirConfig {
+    pub fn new(hosts: CommonHostsConfig, wallet: WalletConfig, did: DidConfig) -> Self {
+        Self { hosts, wallet, did }
+    }
+
+    /// The wallet's API.
+    pub(crate) fn api_url(&self) -> String {
+        self.get_wallet_api_url(HostType::Http)
+    }
+
+    /// The URL of `segments` in the wallet's API, each one percent-encoded (an id may hold `/`).
+    pub(crate) fn endpoint(&self, segments: &[&str]) -> String {
+        let path: Vec<String> = segments.iter().map(|s| urlencoding::encode(s).into_owned()).collect();
+        format!("{}/{}", self.api_url(), path.join("/"))
     }
 }
 
-impl HostsConfigTrait for WaltIdConfig {
+impl HostsConfigTrait for FafnirConfig {
     fn hosts(&self) -> &CommonHostsConfig {
         &self.hosts
     }
 }
 
-impl WalletConfigTrait for WaltIdConfig {
+impl WalletConfigTrait for FafnirConfig {
     fn wallet_config(&self) -> &WalletConfig {
-        &self.ssi_wallet_config
+        &self.wallet
     }
 }
 
-impl DidConfigTrait for WaltIdConfig {
+impl DidConfigTrait for FafnirConfig {
     fn did_config(&self) -> &DidConfig {
-        &self.did_config
+        &self.did
     }
 }

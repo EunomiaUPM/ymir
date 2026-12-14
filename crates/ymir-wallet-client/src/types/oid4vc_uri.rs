@@ -17,21 +17,8 @@
 
 use serde::{Deserialize, Serialize};
 
+/// The body of the wallet's protocol endpoints: an OID4VCI offer or an OID4VP request, as a URI.
 #[derive(Serialize, Deserialize, Debug)]
-pub struct CredentialOfferResponse {
-    pub credential_configuration_ids: Vec<String>,
-    pub credential_issuer: String,
-    pub grants: Grants,
-}
-
-#[derive(Serialize, Deserialize, Debug)]
-pub struct Grants {
-    #[serde(rename = "urn:ietf:params:oauth:grant-type:pre-authorized_code")]
-    pub pre_authorized_code: PreAuthorizedGrant,
-}
-
-#[derive(Serialize, Deserialize, Debug)]
-pub struct PreAuthorizedGrant {
-    #[serde(rename = "pre-authorized_code")]
-    pub pre_authorized_code: String,
+pub struct Oid4vcUri {
+    pub uri: String,
 }

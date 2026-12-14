@@ -16,19 +16,11 @@
  */
 
 mod did_search;
-mod identity;
-mod oidc_uri;
+mod oid4vc_uri;
 mod presentation_choice;
-pub mod waltid;
+mod wallet_info;
 
 pub use did_search::DidSearch;
-pub use identity::Identity;
-// KeyRef is a reference to a key: it lives in ymir-crypto (ymir-data stores it).
-pub use ymir_crypto::keys::KeyRef;
-pub use oidc_uri::OidcUri;
-pub use presentation_choice::{
-    HeldCredential, PresentRequest, PresentationChoice, PresentationPreview,
-};
-
-// WalletInstance is configuration: it lives in ymir-config (which sits below this crate).
-pub use ymir_config::types::WalletInstance;
+pub use oid4vc_uri::Oid4vcUri;
+pub use presentation_choice::{HeldCredential, PresentRequest, PresentationChoice, PresentationPreview};
+pub use wallet_info::WalletInfo;

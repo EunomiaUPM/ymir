@@ -39,7 +39,7 @@ impl DomainError for WalletError {
         ErrorClass::Upstream
     }
     fn code(&self) -> u16 {
-        1200
+        2100
     }
     fn message(&self) -> &'static str {
         "Wallet Error"
@@ -69,7 +69,7 @@ impl WalletErrors for Errors {
         reason: impl Into<String>,
     ) -> Errors {
         let error = WalletError {
-            ctx: Errors::build_ctx(None, url, method),
+            ctx: HttpContext::new(None, url, method),
             reason: reason.into(),
         };
         Errors::domain(error)

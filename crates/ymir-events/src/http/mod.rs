@@ -19,6 +19,7 @@
 
 mod dlq;
 mod events;
+mod routes;
 mod subscriptions;
 
 use std::sync::Arc;
@@ -26,11 +27,11 @@ use std::sync::Arc;
 use axum::Router;
 pub use dlq::{DeadLetterRouter, DeadLettersQuery};
 pub use events::{EventCount, EventsHttpState, EventsQuery, EventsRouter, StreamQuery};
+pub use routes::{DlqRoutes, EventRoutes, SubscriptionRoutes};
 pub use subscriptions::{SubscriptionsQuery, SubscriptionsRouter};
 use ymir_oauth::OauthHttpMiddleware;
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 
-use crate::routes as routes;
 use crate::services::event_bus::EventBus;
 use crate::services::event_sink::EventSinkTrait;
 
@@ -47,10 +48,10 @@ impl EventsHttpRouter {
         Router::new()
             .merge(EventsRouter::new(bus.clone(), sink).router())
             .nest(
-                routes::subscriptions::PREFIX,
+                SubscriptionRoutes::PREFIX,
                 SubscriptionsRouter::new(bus.subscription_repo()).router(),
             )
-            .nest(routes::dlq::PREFIX, DeadLetterRouter::new(bus).router())
+            .nest(DlqRoutes::PREFIX, DeadLetterRouter::new(bus).router())
             .route_layer(axum::middleware::from_fn_with_state(
                 validator,
                 OauthHttpMiddleware::run,

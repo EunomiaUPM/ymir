@@ -34,7 +34,7 @@ use crate::entities::DeadLetterRecord;
 use crate::entities::EventDeliveryRecord;
 use crate::entities::DeadLetterFilter;
 use crate::services::event_bus::EventBus;
-use crate::routes as routes;
+use crate::http::DlqRoutes;
 
 /// Query string of the dead letter listing.
 pub type DeadLettersQuery = QuerySpec<DeadLetterFilter>;
@@ -52,10 +52,10 @@ impl DeadLetterRouter {
 
     pub fn router(self) -> Router {
         Router::new()
-            .route(routes::dlq::ROOT, get(Self::handle_list))
-            .route(routes::dlq::REPLAY_ALL, post(Self::handle_replay_all))
-            .route(routes::dlq::BY_ID, get(Self::handle_get).delete(Self::handle_delete))
-            .route(routes::dlq::REPLAY, post(Self::handle_replay))
+            .route(DlqRoutes::ROOT, get(Self::handle_list))
+            .route(DlqRoutes::REPLAY_ALL, post(Self::handle_replay_all))
+            .route(DlqRoutes::BY_ID, get(Self::handle_get).delete(Self::handle_delete))
+            .route(DlqRoutes::REPLAY, post(Self::handle_replay))
             .with_state(self.bus)
     }
 

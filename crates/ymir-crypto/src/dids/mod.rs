@@ -15,12 +15,13 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! DIDs (`did:jwk`, `did:web`), their documents and key ids.
+//! DIDs (`did:jwk`, `did:web`), their documents and key ids, and the agent's signing [`Identity`].
 
 mod builder;
 mod did;
 mod did_type;
 mod document;
+mod identity;
 mod jwk;
 mod kid;
 mod service;
@@ -31,6 +32,7 @@ pub use builder::DidBuilder;
 pub use did::Did;
 pub use did_type::DidType;
 pub use document::DidDocument;
+pub use identity::Identity;
 pub use jwk::{JwkDid, JwkDidConfig};
 pub use kid::Kid;
 pub use service::{DidService, DidServiceType};

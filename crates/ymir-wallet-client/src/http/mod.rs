@@ -15,22 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-mod cred_offer_resp;
-mod dids_info;
-mod jwt;
-mod key_definition;
-mod matching_vcs;
-mod other;
-mod wallet_info_response;
-mod wallet_login_response;
-mod wallet_vc;
+//! The wallet module's HTTP layer: its paths, always, and the router that serves them (`axum`).
 
-pub use cred_offer_resp::*;
-pub use dids_info::WaltIdDidsInfo;
-pub use jwt::AuthJwtClaims;
-pub use key_definition::{KeyDefinition, KeyInfo};
-pub use matching_vcs::*;
-pub use other::*;
-pub use wallet_info_response::WalletInfoResponse;
-pub use wallet_login_response::WalletLoginResponse;
-pub use wallet_vc::*;
+mod routes;
+#[cfg(feature = "axum")]
+mod wallet_router;
+
+pub use routes::WalletRoutes;
+#[cfg(feature = "axum")]
+pub use wallet_router::WalletRouter;
