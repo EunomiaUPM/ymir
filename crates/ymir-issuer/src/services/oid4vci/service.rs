@@ -15,17 +15,16 @@
 * along with this program. If not, see <https://www.gnu.org/licenses/>.
 */
 
-use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use std::time::Duration;
 use tokio::sync::RwLock;
 
-use chrono::{DateTime, Duration, Utc};
-
 use async_trait::async_trait;
-use tracing::info;
+use tracing::{info, warn};
 use urlencoding;
 
-use super::super::IssuerTrait;
+use crate::IssuerTrait;
+use crate::http::IssuerRoutes;
 use super::IssuerConfig;
 use ymir_crypto::capabilities::{Signer, Verifier};
 use ymir_config::traits::HostsConfigTrait;
@@ -34,62 +33,56 @@ use ymir_data::entities::shared::issuance;
 use ymir_oid4vc::errors::CredentialErrorCode::{
     InvalidCredentialRequest, InvalidNonce, InvalidProof, UnknownCredentialConfiguration,
 };
+use ymir_cache::TtlMap;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_oid4vc::errors::CredentialErrors;
-use ymir_vault::{VaultService, VaultTrait};
-use ymir_crypto::dids::Did;
-use ymir_gnap::grant_request::GrantRequestKind;
-use ymir_gnap::grant_request::client::Client;
+use ymir_vault::VaultTrait;
 use ymir_oid4vc::issuance::metadata::{AuthServerMetadata, IssuerMetadata};
 use ymir_oid4vc::issuance::{
     CredentialOffer, CredentialOfferPassing, CredentialRequest, DidPossession, TokenResponse,
 };
 use ymir_crypto::jwt::{Jwt, JwtCheck, JwtClaims, JwtHeaderTrait};
-use ymir_crypto::keys::{PrivateKey, SigningCtx};
-use ymir_crypto::keys::KeyPem;
+use ymir_crypto::keys::SigningCtx;
 use ymir_core::types::access::RolePath;
-use ymir_oid4vc::issuance::BuildCtx;
+use ymir_oid4vc::issuance::{BuildCtx, ValidatedCredentialRequest};
 use ymir_vc::vcs::VcPayload;
 use ymir_vc::types::{VcType, VcTypeConfig};
-use ymir_wallet_client::types::Identity;
+use ymir_crypto::dids::Identity;
 use ymir_core::utils::{create_opaque_token, ensure_active};
 use ymir_crypto::Verified;
 
 /// How long a nonce of the Nonce Endpoint is good for.
-const NONCE_LIFETIME: Duration = Duration::minutes(5);
+const NONCE_LIFETIME: Duration = Duration::from_secs(300);
+/// Most nonces kept; when full, the ones that expire first go.
+const MAX_NONCES: usize = 10_000;
 
-/// Core Implementation of the OpenID4VCI (v1.0) Credential Issuer Service.
-///
-/// Implements the OpenID for Verifiable Credential Issuance v1.0 specification.
-/// Backed by a configured server environment, an active decentralized Identity reference (DID/Keys),
-/// and an abstraction over an unsealed secret storage Vault.
+/// [`IssuerTrait`] over OpenID4VCI 1.0, signing with the agent's identity.
 pub struct IssuerService {
     config: IssuerConfig,
     identity: Arc<RwLock<Identity>>,
-    vault: Arc<VaultService>,
+    vault: Arc<dyn VaultTrait>,
     /// Nonces of the Nonce Endpoint and when they expire. In memory: lost on restart, and one
     /// instance only (the wallet then asks for another).
-    nonces: Mutex<HashMap<String, DateTime<Utc>>>,
+    nonces: TtlMap<String, ()>,
 }
 
 impl IssuerService {
     pub fn new(
         config: IssuerConfig,
-        vault: Arc<VaultService>,
+        vault: Arc<dyn VaultTrait>,
         identity: Arc<RwLock<Identity>>,
     ) -> Self {
         Self {
             config,
             vault,
             identity,
-            nonces: Mutex::new(HashMap::new()),
+            nonces: TtlMap::new(NONCE_LIFETIME, MAX_NONCES),
         }
     }
 
     /// Whether `nonce` came from the Nonce Endpoint and is still good; it is spent either way.
     fn take_nonce(&self, nonce: &str) -> bool {
-        let mut nonces = self.nonces.lock().unwrap_or_else(|e| e.into_inner());
-        nonces.remove(nonce).is_some_and(|expiry| expiry > Utc::now())
+        self.nonces.remove(nonce).is_some()
     }
 }
 
@@ -99,46 +92,40 @@ impl IssuerTrait for IssuerService {
         &self,
         role: &RolePath,
         id: &str,
-        grant_request_kind: GrantRequestKind,
-        client: Client,
+        build_ctx: BuildCtx,
+        requested: Vec<VcTypeConfig>,
         available_vcs: &[VcType],
     ) -> Outcome<issuance::Plan> {
-        let vc_req = match grant_request_kind {
-            GrantRequestKind::AccessToken { .. } => {
-                return Err(Errors::format(
-                    BadFormat::Received,
-                    "Unable to issue tokens, just credentials",
-                ));
+        let mut vc_configs: Vec<VcTypeConfig> = Vec::new();
+        let mut left_out: Vec<String> = Vec::new();
+        for vc in requested {
+            if !vc.is_supported() {
+                left_out.push(format!("{vc} (format not supported)"));
+            } else if !available_vcs.contains(vc.vc_type()) {
+                left_out.push(format!("{vc} (not issued here)"));
+            } else {
+                vc_configs.push(vc);
             }
-            GrantRequestKind::CredentialRequest { credential_request } => credential_request,
-        };
+        }
+        if vc_configs.is_empty() {
+            let reason = match left_out.is_empty() {
+                true => "No credential requested".to_string(),
+                false => format!("None of the requested credentials can be issued: {}", left_out.join(", ")),
+            };
+            return Err(Errors::format(BadFormat::Received, reason));
+        }
+        if !left_out.is_empty() {
+            warn!("Requested credentials left out: {}", left_out.join(", "));
+        }
 
-        let participant_nick = client.class_id.as_deref().ok_or_else(|| {
-            Errors::format(
-                BadFormat::Received,
-                "Missing field class_id in the petition",
-            )
-        })?;
-
-        let vc_configs: Vec<VcTypeConfig> = vc_req
-            .credential_configurations
-            .into_iter()
-            .filter(|vc| vc.is_supported())
-            .filter(|vc| available_vcs.contains(vc.vc_type()))
-            .collect();
-
-        let cert = client.key.material.cert_pem().map(str::to_string);
         let aud = self.config.get_host(HostType::Http);
-
-        let build_ctx = BuildCtx::base(participant_nick, cert);
-
         let lock = self.identity.read().await;
         let issuer_did = lock.did().id().to_string();
 
         let issuance = issuance::Plan {
             role: role.clone(),
             id: id.to_string(),
-            subject_name: participant_nick.to_string(),
+            subject_name: build_ctx.subject_name.clone(),
             vc_type_config: vc_configs,
             build_ctx,
             aud,
@@ -159,16 +146,11 @@ impl IssuerTrait for IssuerService {
     }
 
     fn generate_issuing_uri(&self, offer_type: CredentialOfferPassing) -> Outcome<String> {
-        let api_path = self.config.get_api_path();
-        let host = format!(
-            "{}{}/issuer",
-            self.config.get_host(HostType::Http),
-            api_path,
-        );
+        let issuer_url = self.issuer_url();
 
         match offer_type {
             CredentialOfferPassing::ByReference(id) => {
-                let credential_offer_endpoint = format!("{}/credentialOffer?id={}", host, id);
+                let credential_offer_endpoint = format!("{issuer_url}{}?id={id}", IssuerRoutes::CREDENTIAL_OFFER);
                 let encoded = urlencoding::encode(&credential_offer_endpoint);
 
                 let uri = format!(
@@ -194,13 +176,17 @@ impl IssuerTrait for IssuerService {
     }
 
     fn get_issuer_metadata(&self, vcs: &[VcType]) -> IssuerMetadata {
-        let (host, api_path) = self.metadata_hosts();
-        IssuerMetadata::new(&host, &api_path, vcs)
+        let host = self.config.get_host(HostType::Http);
+        let issuer_url = self.issuer_url();
+        let credential = format!("{issuer_url}{}", IssuerRoutes::CREDENTIAL);
+        let nonce = format!("{issuer_url}{}", IssuerRoutes::NONCE);
+        IssuerMetadata::new(&host, &credential, &nonce, vcs)
     }
 
     fn get_oauth_server_data(&self) -> AuthServerMetadata {
-        let (host, api_path) = self.metadata_hosts();
-        AuthServerMetadata::new(&host, &api_path)
+        let host = self.config.get_host(HostType::Http);
+        let token = format!("{}{}", self.issuer_url(), IssuerRoutes::TOKEN);
+        AuthServerMetadata::new(&host, &token)
     }
 
     // TODO: the pre-authorized code is not single use (OpenID4VCI 1.0 §4.1.1); acceptable only
@@ -212,10 +198,7 @@ impl IssuerTrait for IssuerService {
 
     fn new_nonce(&self) -> String {
         let nonce = create_opaque_token();
-        let now = Utc::now();
-        let mut nonces = self.nonces.lock().unwrap_or_else(|e| e.into_inner());
-        nonces.retain(|_, expiry| *expiry > now);
-        nonces.insert(nonce.clone(), now + NONCE_LIFETIME);
+        self.nonces.insert(nonce.clone(), ());
         nonce
     }
     async fn validate_cred_req(
@@ -223,7 +206,7 @@ impl IssuerTrait for IssuerService {
         issuance: &issuance::Model,
         cred_req: CredentialRequest,
         token: &str,
-    ) -> Outcome<(Did, VcTypeConfig)> {
+    ) -> Outcome<ValidatedCredentialRequest> {
         info!("Validating credential request");
 
         if issuance.token != token {
@@ -237,7 +220,7 @@ impl IssuerTrait for IssuerService {
             .map_err(|e| invalid_proof(e.reason()))?;
         validate_did_possession(&proof, |nonce| self.take_nonce(nonce))?;
 
-        Ok((proof.kid()?.did().clone(), vc_config))
+        Ok(ValidatedCredentialRequest { holder: proof.kid()?.did().clone(), config: vc_config })
     }
 
     async fn sign_claims(&self, claims: &JwtClaims<VcPayload>) -> Outcome<Jwt<VcPayload>> {
@@ -247,8 +230,8 @@ impl IssuerTrait for IssuerService {
             let identity = self.identity.read().await;
             (identity.did().clone(), identity.key_ref().clone())
         };
-        let pem_helper: KeyPem = self.vault.read(None, key_ref.internal()).await?;
-        let key = PrivateKey::try_from(pem_helper)?;
+        // The agent always signs with its identity key; the key ref only names it in the wallet.
+        let key = self.vault.identity_key().await?;
         let sig_ctx = SigningCtx::new(did, key, key_ref.fragment().to_string());
 
         Signer::sign_enveloped(&sig_ctx, claims)
@@ -258,10 +241,14 @@ impl IssuerTrait for IssuerService {
 // ===== Internal helpers ======================================================
 
 impl IssuerService {
-    fn metadata_hosts(&self) -> (String, String) {
-        let host = self.config.get_host(HostType::Http);
-        let api_path = format!("{}/issuer", self.config.get_api_path());
-        (host, api_path)
+    /// `<host><api path>/issuer`, where the issuer's routes hang.
+    fn issuer_url(&self) -> String {
+        format!(
+            "{}{}{}",
+            self.config.get_host(HostType::Http),
+            self.config.get_api_path(),
+            IssuerRoutes::PREFIX
+        )
     }
 }
 

@@ -22,6 +22,7 @@ use serde_json::Value;
 
 use ymir_config::types::VaultConfig;
 use ymir_core::errors::Outcome;
+use ymir_crypto::keys::{KeyPem, PrivateKey};
 
 use crate::seed::{self, SeedFile};
 
@@ -66,5 +67,11 @@ impl dyn VaultTrait + '_ {
     pub async fn write<T: Serialize>(&self, path: &str, secret: &T) -> Outcome<()> {
         let value = serde_json::to_value(secret)?;
         self.write_value(path, value).await
+    }
+
+    /// The agent's identity key, which its issuer and verifier sign with.
+    pub async fn identity_key(&self) -> Outcome<PrivateKey> {
+        let pem: KeyPem = self.read(&self.config().paths.identity.private_key).await?;
+        PrivateKey::try_from(pem)
     }
 }

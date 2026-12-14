@@ -76,11 +76,12 @@ pub struct AuthServerMetadata {
 }
 
 impl AuthServerMetadata {
-    /// Metadata for the Pre-Authorized Code flow alone, where the wallet does not authenticate.
-    pub fn new(issuer: &str, api_path: &str) -> Self {
+    /// Metadata for the Pre-Authorized Code flow alone, where the wallet does not authenticate;
+    /// `token_endpoint` is a full URL.
+    pub fn new(issuer: &str, token_endpoint: &str) -> Self {
         Self {
             issuer: issuer.to_string(),
-            token_endpoint: format!("{issuer}{api_path}/token"),
+            token_endpoint: token_endpoint.to_string(),
             grant_types_supported: Some(vec![OidcGrantType::PreAuthorizedCode]),
             token_endpoint_auth_methods_supported: Some(vec![TokenEndpointAuthMethod::None]),
             authorization_endpoint: None,

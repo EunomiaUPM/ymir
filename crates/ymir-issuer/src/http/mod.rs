@@ -15,25 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_config::traits::HostsConfigTrait;
-use ymir_config::types::CommonHostsConfig;
+//! The issuer's paths, for the routers of the agents and the URLs of the service.
 
-pub struct IssuerConfig {
-    hosts: CommonHostsConfig,
-    api_path: String,
-}
+mod routes;
 
-impl IssuerConfig {
-    pub fn new(hosts: CommonHostsConfig, api_path: String) -> IssuerConfig {
-        IssuerConfig { hosts, api_path }
-    }
-    pub fn get_api_path(&self) -> &str {
-        &self.api_path
-    }
-}
-
-impl HostsConfigTrait for IssuerConfig {
-    fn hosts(&self) -> &CommonHostsConfig {
-        &self.hosts
-    }
-}
+pub use routes::IssuerRoutes;

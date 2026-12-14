@@ -25,6 +25,7 @@ mod credential;
 mod did_possession;
 mod offer;
 mod token;
+mod validated_credential_request;
 
 pub use build_ctx::BuildCtx;
 pub use credential::{
@@ -36,3 +37,4 @@ pub use offer::{
     PreAuthorizedCodeGrant, TxCodeConfig, TxCodeInputMode,
 };
 pub use token::{NonceResponse, TokenRequest, TokenResponse};
+pub use validated_credential_request::ValidatedCredentialRequest;
