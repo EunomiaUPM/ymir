@@ -115,6 +115,9 @@ pub enum Errors {
     ParseError { base: ErrorBase },
     /// Unexpected error, for the cases no other variant covers.
     CrazyError { base: ErrorBase },
+    /// A third party behind the call failed (it answered 5xx): code 1600, 502, and who it was in
+    /// the reason (see [`Errors::third_party_failed`]).
+    RelayedError { base: ErrorBase },
     /// Error of another crate, carried as a [`DomainError`].
     Domain {
         base: ErrorBase,
@@ -139,6 +142,7 @@ impl Errors {
             | Errors::FeatureNotImplError { base, .. }
             | Errors::ParseError { base, .. }
             | Errors::CrazyError { base, .. }
+            | Errors::RelayedError { base }
             | Errors::Domain { base, .. } => base,
         }
     }
@@ -158,6 +162,7 @@ impl Errors {
             | Errors::FeatureNotImplError { base, .. }
             | Errors::ParseError { base, .. }
             | Errors::CrazyError { base, .. }
+            | Errors::RelayedError { base }
             | Errors::Domain { base, .. } => base,
         }
     }

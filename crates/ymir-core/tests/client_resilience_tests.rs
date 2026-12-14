@@ -55,6 +55,13 @@ async fn counting_server(status: StatusCode) -> (String, Arc<AtomicUsize>) {
 fn failure(err: &Errors) -> &PetitionFailure {
     match err {
         Errors::PetitionError { failure, .. } => failure,
+        // A 5xx comes as a third party's failure (1600), the petition error as its source.
+        Errors::RelayedError { .. } => {
+            match err.base().source().and_then(|source| source.downcast_ref::<Errors>()) {
+                Some(Errors::PetitionError { failure, .. }) => failure,
+                other => panic!("unexpected source {other:?}"),
+            }
+        }
         other => panic!("unexpected error {other:?}"),
     }
 }

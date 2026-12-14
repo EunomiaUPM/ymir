@@ -18,7 +18,7 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use crate::errors::{Errors, Outcome, PetitionFailure};
+use crate::errors::{ErrorInfo, Errors, Outcome, PetitionFailure};
 use super::metrics::METRICS;
 use super::resilience::{Backoff, BreakerConfig, HostGuard, HostGuards};
 use super::{BreakerState, ClientTrait, HttpBody, StreamBody, TraceContext};
@@ -274,6 +274,7 @@ impl ClientService {
             Err(Errors::PetitionError { failure, .. }) => {
                 KeyValue::new("error.type", failure.to_string())
             }
+            Err(Errors::RelayedError { .. }) => KeyValue::new("error.type", "Third party failed"),
             Err(_) => KeyValue::new("error.type", "other"),
         });
         METRICS
@@ -407,7 +408,37 @@ impl ClientService {
             span.record("http.response.status_code", status.as_u16());
         }
         span.record("otel.status_code", "ERROR");
-        error
+        Self::relay_server_error(error)
+    }
+
+    /// A 5xx of the callee, as a third party's failure (code 1600): passed on as it came if the
+    /// callee was already passing one on; otherwise named after the callee's host, with the status
+    /// and what it said (its `details` if it answered in our format, else the start of its body).
+    fn relay_server_error(error: Errors) -> Errors {
+        let Errors::PetitionError { failure: PetitionFailure::HttpStatus(status), ctx, .. } = &error else {
+            return error;
+        };
+        let status = *status;
+        if !status.is_server_error() {
+            return error;
+        }
+        let who = match ParsedTarget::parse(&ctx.url) {
+            Some(ParsedTarget { host, port: Some(port), .. }) => format!("{host}:{port}"),
+            Some(target) => target.host,
+            None => ctx.url.clone(),
+        };
+        let info: Option<ErrorInfo> = serde_json::from_str(error.reason()).ok();
+        match info {
+            Some(info) if info.is_third_party_failure() => Errors::third_party_relayed(info, error),
+            Some(info) => {
+                let said = info.details.unwrap_or(info.message);
+                Errors::third_party_failed(&who, status, &said, error)
+            }
+            None => {
+                let said: String = error.reason().trim().chars().take(BODY_PREVIEW).collect();
+                Errors::third_party_failed(&who, status, &said, error)
+            }
+        }
     }
 
     fn remaining(&self, started: Instant) -> Option<Duration> {
@@ -608,3 +639,6 @@ impl ClientTrait for ClientService {
         .await
     }
 }
+
+/// Most characters of a body that is not ours carried in a third party's failure.
+const BODY_PREVIEW: usize = 512;

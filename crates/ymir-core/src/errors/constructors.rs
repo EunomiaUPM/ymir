@@ -18,7 +18,7 @@
 use http::StatusCode;
 
 use super::{
-    BadFormat, ErrorBase, ErrorReason, Errors, HttpContext, MissingAction, PetitionFailure,
+    BadFormat, ErrorBase, ErrorInfo, ErrorReason, Errors, HttpContext, MissingAction, PetitionFailure,
 };
 
 impl Errors {
@@ -183,4 +183,31 @@ impl Errors {
             ),
         }
     }
+
+    /// A third party failed: `who` (its host) answered `status` (5xx) saying `said`. Status 502
+    /// and code 1600, so whoever gets it up the chain passes it on as it is; `source` is the
+    /// original error.
+    pub fn third_party_failed(who: &str, status: StatusCode, said: &str, source: Errors) -> Self {
+        let reason = format!("{who} failed ({}): {said}", status.as_u16());
+        Errors::RelayedError { base: third_party_base(reason) }.with_source(source)
+    }
+
+    /// A third party's failure that came already named (code 1600), passed on as it came.
+    pub fn third_party_relayed(info: ErrorInfo, source: Errors) -> Self {
+        let mut base = third_party_base(info.details.clone().unwrap_or_else(|| info.message.clone()));
+        base.info.details = info.details;
+        base.info.reasons = info.reasons;
+        Errors::RelayedError { base }.with_source(source)
+    }
+}
+
+impl ErrorInfo {
+    /// Whether it is a third party's failure (code 1600), already named by whoever passed it on.
+    pub fn is_third_party_failure(&self) -> bool {
+        self.error_code == 1600
+    }
+}
+
+fn third_party_base(reason: String) -> ErrorBase {
+    ErrorBase::new("Third Party Error", 1600, StatusCode::BAD_GATEWAY, reason)
 }

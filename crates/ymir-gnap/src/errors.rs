@@ -80,7 +80,7 @@ impl From<&Errors> for ErrorCode {
             | Errors::ReadError { .. }
             | Errors::WriteError { .. }
             | Errors::CrazyError { .. } => Self::ServerError,
-            Errors::PetitionError { .. } => Self::UpstreamError,
+            Errors::PetitionError { .. } | Errors::RelayedError { .. } => Self::UpstreamError,
             Errors::Domain { error, .. } => match e.downcast::<GnapError>() {
                 Some(gnap) => gnap.code.clone(),
                 None => error.class().into(),
