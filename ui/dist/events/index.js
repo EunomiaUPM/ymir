@@ -8,10 +8,10 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle
-} from "../chunk-TY3OPZH5.js";
+} from "../chunk-Y2NNL2WS.js";
 import {
   JsonTable
-} from "../chunk-TVCAA7OF.js";
+} from "../chunk-YZY2VOVC.js";
 import {
   Badge,
   Button,
@@ -33,11 +33,11 @@ import {
   Skeleton,
   customInstance,
   useTableQueryParams
-} from "../chunk-VYPBO6ED.js";
+} from "../chunk-L3A3C7ZF.js";
 import {
   Identifier,
   cn
-} from "../chunk-C6ULAQ5R.js";
+} from "../chunk-IJM3OV4E.js";
 
 // src/events/api.ts
 var ROOT = "/events";

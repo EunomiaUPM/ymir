@@ -885,7 +885,14 @@ export function DataTable<T extends Record<string, any> = any>({
             paginatedData.map((item, itemIndex) => (
               <TableRow
                 key={keyExtractor ? (keyExtractor(item) || `row_${itemIndex}`) : `row_${itemIndex}`}
-                onClick={() => onRowClick && onRowClick(item)}
+                onClick={(event) => {
+                  if (!onRowClick || event.defaultPrevented) return;
+                  const target = event.target;
+                  // Controls and portalled menus handle their own clicks.
+                  if (!(target instanceof Element) || !event.currentTarget.contains(target)) return;
+                  if (target.closest('a,button,input,select,textarea,label,details,[role="button"],[role="link"],[contenteditable="true"]')) return;
+                  onRowClick(item);
+                }}
                 className={cn(
                   onRowClick &&
                     "cursor-pointer hover:bg-surface-2 transition-colors",

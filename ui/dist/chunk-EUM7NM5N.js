@@ -25,11 +25,13 @@ import {
   Skeleton,
   customInstance,
   useLink
-} from "./chunk-VYPBO6ED.js";
+} from "./chunk-L3A3C7ZF.js";
 import {
+  DisclosureArrow,
+  DisclosurePanel,
   Identifier,
   cn
-} from "./chunk-C6ULAQ5R.js";
+} from "./chunk-IJM3OV4E.js";
 
 // src/wallet/WalletLayout.tsx
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -194,11 +196,10 @@ function WalletInfoView({ didTabHref = "/wallet/did" }) {
 }
 
 // src/wallet/WalletDidView.tsx
-import { useState as useState3 } from "react";
+import React6, { useState as useState3 } from "react";
 import { useMutation as useMutation3, useQuery as useQuery4, useQueryClient as useQueryClient3 } from "@tanstack/react-query";
 import {
   Check as Check2,
-  ChevronRight,
   Copy,
   FileJson,
   Key,
@@ -549,6 +550,7 @@ var DidPanel = ({
   isSettingDefault,
   onChanged
 }) => {
+  const panelId = React6.useId();
   const [isOpen, setIsOpen] = useState3(false);
   const [newKeyId, setNewKeyId] = useState3("");
   const [copied, setCopied] = useState3(false);
@@ -606,19 +608,12 @@ var DidPanel = ({
         "button",
         {
           type: "button",
-          onClick: () => setIsOpen(!isOpen),
-          className: "flex items-center gap-3 flex-1 min-w-0 text-left",
+          "aria-expanded": isOpen,
+          "aria-controls": panelId,
+          onClick: () => setIsOpen((current) => !current),
+          className: "flex min-h-8 items-center gap-3 flex-1 min-w-0 text-left",
           children: [
-            /* @__PURE__ */ jsx8(
-              "div",
-              {
-                className: cn(
-                  "transition-transform duration-200 shrink-0",
-                  isOpen ? "rotate-90 text-primary" : "text-muted-foreground"
-                ),
-                children: /* @__PURE__ */ jsx8(ChevronRight, { className: "h-5 w-5" })
-              }
-            ),
+            /* @__PURE__ */ jsx8(DisclosureArrow, { open: isOpen }),
             /* @__PURE__ */ jsx8("span", { className: "text-sm font-semibold", children: did.alias }),
             did.default && /* @__PURE__ */ jsx8(Badge, { variant: "default", children: "PRIMARY" }),
             /* @__PURE__ */ jsx8(Badge, { variant: "info", className: "font-mono text-xs", children: did.type }),
@@ -651,7 +646,7 @@ var DidPanel = ({
         )
       ] })
     ] }),
-    isOpen && /* @__PURE__ */ jsxs5("div", { className: "p-4 pt-0 space-y-6", children: [
+    /* @__PURE__ */ jsx8(DisclosurePanel, { id: panelId, open: isOpen, children: /* @__PURE__ */ jsxs5("div", { className: "p-4 pt-0 space-y-6", children: [
       /* @__PURE__ */ jsxs5("div", { children: [
         /* @__PURE__ */ jsxs5("div", { className: "flex items-center gap-2 mb-3", children: [
           /* @__PURE__ */ jsx8(Key, { className: "h-4 w-4 text-primary" }),
@@ -751,7 +746,7 @@ var DidPanel = ({
         ] }),
         /* @__PURE__ */ jsx8("div", { className: "p-4 overflow-x-auto", children: /* @__PURE__ */ jsx8("pre", { className: "font-mono text-xs text-foreground-300 whitespace-pre-wrap break-all leading-relaxed", children: formattedDoc }) })
       ] }) })
-    ] })
+    ] }) })
   ] });
 };
 var KeyPicker = ({
@@ -1042,15 +1037,13 @@ var NewDidDialog = ({ onCreated }) => {
 };
 
 // src/wallet/WalletCredentialsView.tsx
-import { useState as useState4 } from "react";
+import React7, { useState as useState4 } from "react";
 import { useQuery as useQuery5, useQueryClient as useQueryClient4 } from "@tanstack/react-query";
 import {
   ArrowRight,
   Building2,
   Calendar,
   Check as Check3,
-  ChevronDown,
-  ChevronUp,
   FileJson as FileJson2,
   Fingerprint,
   Loader2 as Loader24,
@@ -1156,13 +1149,14 @@ function WalletCredentialsView({
       /* @__PURE__ */ jsx9(ShieldAlert, { className: "h-12 w-12 opacity-10 mb-4" }),
       /* @__PURE__ */ jsx9("p", { className: "text-sm font-medium", children: "No credentials found in this wallet." }),
       /* @__PURE__ */ jsx9("p", { className: "text-xs opacity-60", children: "Your claimed credentials will appear here." })
-    ] }) : /* @__PURE__ */ jsx9("div", { className: "grid grid-cols-1 gap-6", children: credentials.map((vc, idx) => /* @__PURE__ */ jsx9(CredentialCard, { vc, onDelete: handleDeleteVc }, vc.id || idx)) }) })
+    ] }) : /* @__PURE__ */ jsx9("div", { className: "grid grid-cols-1 gap-2", children: credentials.map((vc, idx) => /* @__PURE__ */ jsx9(CredentialCard, { vc, onDelete: handleDeleteVc }, vc.id || idx)) }) })
   ] });
 }
 var CredentialCard = ({
   vc,
   onDelete
 }) => {
+  const panelId = React7.useId();
   const [isExpanded, setIsExpanded] = useState4(false);
   const [isDeleting, setIsDeleting] = useState4(false);
   const parsed = vc.parsed_document || {};
@@ -1183,118 +1177,112 @@ var CredentialCard = ({
     "div",
     {
       className: cn(
-        "group relative overflow-hidden bg-surface-2 border border-line rounded-2xl transition-all duration-300",
+        "group relative overflow-hidden bg-surface-2 border border-line rounded-xl transition-colors duration-150",
         isExpanded ? "border-primary/40 bg-surface-2 ring-1 ring-primary/20" : "hover:border-line-strong hover:bg-surface-2"
       ),
       children: [
         /* @__PURE__ */ jsxs6(
-          "div",
+          "button",
           {
-            onClick: () => setIsExpanded(!isExpanded),
-            className: "cursor-pointer p-6 flex flex-col md:flex-row md:items-center justify-between gap-4",
+            type: "button",
+            "aria-expanded": isExpanded,
+            "aria-controls": panelId,
+            onClick: () => setIsExpanded((current) => !current),
+            className: "flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-surface-1",
             children: [
-              /* @__PURE__ */ jsxs6("div", { className: "flex items-start gap-4", children: [
-                /* @__PURE__ */ jsx9(
-                  "div",
-                  {
-                    className: cn(
-                      "p-3 rounded-xl transition-colors duration-300",
-                      isExpanded ? "bg-primary/20 text-primary" : "bg-surface-2 text-muted-foreground group-hover:bg-surface-2"
-                    ),
-                    children: /* @__PURE__ */ jsx9(Fingerprint, { className: "h-6 w-6" })
-                  }
-                ),
-                /* @__PURE__ */ jsxs6("div", { className: "space-y-1", children: [
-                  /* @__PURE__ */ jsxs6("div", { className: "flex items-center gap-2", children: [
-                    /* @__PURE__ */ jsx9("h4", { className: "font-bold text-lg tracking-tight", children: displayType }),
-                    types.length > 1 && /* @__PURE__ */ jsxs6(Badge, { variant: "info", className: "text-xs h-4 py-0 font-mono opacity-60", children: [
-                      "+",
-                      types.length - 1,
-                      " more"
-                    ] })
-                  ] }),
-                  /* @__PURE__ */ jsxs6("div", { className: "flex flex-wrap items-center gap-y-1 gap-x-4 text-sm text-foreground-300", children: [
-                    /* @__PURE__ */ jsxs6("span", { className: "flex items-center gap-1.5", children: [
-                      /* @__PURE__ */ jsx9(Building2, { className: "h-3.5 w-3.5 opacity-60" }),
-                      issuerName
+              /* @__PURE__ */ jsx9(DisclosureArrow, { open: isExpanded }),
+              /* @__PURE__ */ jsxs6("span", { className: "flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2", children: [
+                /* @__PURE__ */ jsxs6("span", { className: "flex min-w-0 flex-[1_1_280px] items-center gap-3", children: [
+                  /* @__PURE__ */ jsx9(
+                    "span",
+                    {
+                      className: cn(
+                        "p-2 rounded-xl transition-colors duration-300",
+                        isExpanded ? "bg-primary/20 text-primary" : "bg-surface-2 text-muted-foreground group-hover:bg-surface-2"
+                      ),
+                      children: /* @__PURE__ */ jsx9(Fingerprint, { className: "h-5 w-5" })
+                    }
+                  ),
+                  /* @__PURE__ */ jsxs6("span", { className: "min-w-0 break-all space-y-1", children: [
+                    /* @__PURE__ */ jsxs6("span", { className: "flex items-center gap-2", children: [
+                      /* @__PURE__ */ jsx9("span", { className: "font-semibold text-sm tracking-tight", children: displayType }),
+                      types.length > 1 && /* @__PURE__ */ jsxs6(Badge, { variant: "info", className: "text-xs h-4 py-0 font-mono opacity-60", children: [
+                        "+",
+                        types.length - 1,
+                        " more"
+                      ] })
                     ] }),
-                    /* @__PURE__ */ jsxs6("span", { className: "flex items-center gap-1.5 font-mono text-xs opacity-60", children: [
-                      "ID: ",
-                      vc.id?.substring(0, 16),
-                      "..."
+                    /* @__PURE__ */ jsxs6("span", { className: "flex flex-wrap items-center gap-y-1 gap-x-4 text-sm text-foreground-300", children: [
+                      /* @__PURE__ */ jsxs6("span", { className: "flex items-center gap-1.5", children: [
+                        /* @__PURE__ */ jsx9(Building2, { className: "h-3.5 w-3.5 opacity-60" }),
+                        issuerName
+                      ] }),
+                      /* @__PURE__ */ jsxs6("span", { className: "flex items-center gap-1.5 font-mono text-xs opacity-60", children: [
+                        "ID: ",
+                        vc.id?.substring(0, 16),
+                        "..."
+                      ] })
                     ] })
                   ] })
-                ] })
-              ] }),
-              /* @__PURE__ */ jsxs6("div", { className: "flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 pt-4 md:pt-0 border-line", children: [
-                /* @__PURE__ */ jsxs6("div", { className: "flex items-center gap-4 text-xs text-muted-foreground", children: [
-                  /* @__PURE__ */ jsxs6("div", { className: "flex flex-col items-end", children: [
-                    /* @__PURE__ */ jsx9("span", { className: "uppercase text-xs font-bold tracking-widest opacity-40", children: "Added" }),
+                ] }),
+                /* @__PURE__ */ jsx9("span", { className: "flex shrink-0 items-center", children: /* @__PURE__ */ jsxs6("span", { className: "flex items-center gap-4 text-xs text-muted-foreground", children: [
+                  /* @__PURE__ */ jsxs6("span", { className: "flex flex-col items-end", children: [
+                    /* @__PURE__ */ jsx9("span", { className: "uppercase text-2xs font-medium tracking-wide", children: "Added" }),
                     /* @__PURE__ */ jsxs6("span", { className: "flex items-center gap-1 mt-0.5", children: [
                       /* @__PURE__ */ jsx9(Calendar, { className: "h-3 w-3" }),
                       addedDate
                     ] })
                   ] }),
-                  /* @__PURE__ */ jsxs6("div", { className: "flex flex-col items-end", children: [
-                    /* @__PURE__ */ jsx9("span", { className: "uppercase text-xs font-bold tracking-widest opacity-40", children: "Expires" }),
+                  /* @__PURE__ */ jsxs6("span", { className: "flex flex-col items-end", children: [
+                    /* @__PURE__ */ jsx9("span", { className: "uppercase text-2xs font-medium tracking-wide", children: "Expires" }),
                     /* @__PURE__ */ jsxs6("span", { className: "flex items-center gap-1 mt-0.5", children: [
                       /* @__PURE__ */ jsx9(ShieldCheck, { className: "h-3 w-3" }),
                       validUntil
                     ] })
                   ] })
-                ] }),
-                /* @__PURE__ */ jsx9("div", { className: "text-muted-foreground group-hover:text-primary/60 transition-colors", children: isExpanded ? /* @__PURE__ */ jsx9(ChevronUp, { className: "h-5 w-5" }) : /* @__PURE__ */ jsx9(ChevronDown, { className: "h-5 w-5" }) })
+                ] }) })
               ] })
             ]
           }
         ),
-        /* @__PURE__ */ jsx9(
-          "div",
-          {
-            className: cn(
-              "grid transition-all duration-500 ease-in-out",
-              isExpanded ? "grid-rows-[1fr] border-t border-line" : "grid-rows-[0fr]"
-            ),
-            children: /* @__PURE__ */ jsx9("div", { className: "overflow-hidden", children: /* @__PURE__ */ jsxs6("div", { className: "p-6 space-y-4", children: [
-              /* @__PURE__ */ jsxs6("div", { className: "flex items-center justify-between", children: [
-                /* @__PURE__ */ jsxs6("span", { className: "text-xs font-bold uppercase tracking-widest text-primary/60 flex items-center gap-2", children: [
-                  /* @__PURE__ */ jsx9(FileJson2, { className: "h-3 w-3" }),
-                  "Raw Credential Document"
-                ] }),
-                /* @__PURE__ */ jsxs6("div", { className: "flex items-center gap-2", children: [
-                  /* @__PURE__ */ jsxs6(
-                    Button,
-                    {
-                      variant: "ghost",
-                      size: "sm",
-                      className: "h-7 text-xs font-mono hover:bg-destructive/10 hover:text-destructive",
-                      onClick: handleDelete,
-                      disabled: isDeleting,
-                      children: [
-                        isDeleting ? /* @__PURE__ */ jsx9(Loader24, { className: "h-3 w-3 mr-1 animate-spin" }) : /* @__PURE__ */ jsx9(Trash23, { className: "h-3 w-3 mr-1" }),
-                        "Delete"
-                      ]
-                    }
-                  ),
-                  /* @__PURE__ */ jsx9(
-                    Button,
-                    {
-                      variant: "ghost",
-                      size: "sm",
-                      className: "h-7 text-xs font-mono hover:bg-primary/10 hover:text-primary",
-                      onClick: (e) => {
-                        e.stopPropagation();
-                        navigator.clipboard.writeText(JSON.stringify(vc, null, 2));
-                      },
-                      children: "Copy JSON"
-                    }
-                  )
-                ] })
-              ] }),
-              /* @__PURE__ */ jsx9("div", { className: "relative rounded-xl bg-surface-2 border border-line p-4 font-mono text-xs leading-relaxed text-foreground-300 overflow-x-auto shadow-inner", children: /* @__PURE__ */ jsx9("pre", { className: "whitespace-pre-wrap break-all", children: JSON.stringify(vc, null, 2) }) })
-            ] }) })
-          }
-        )
+        /* @__PURE__ */ jsx9(DisclosurePanel, { id: panelId, open: isExpanded, children: /* @__PURE__ */ jsxs6("div", { className: "border-t border-line p-4 space-y-4", children: [
+          /* @__PURE__ */ jsxs6("div", { className: "flex items-center justify-between", children: [
+            /* @__PURE__ */ jsxs6("span", { className: "text-xs font-bold uppercase tracking-widest text-primary/60 flex items-center gap-2", children: [
+              /* @__PURE__ */ jsx9(FileJson2, { className: "h-3 w-3" }),
+              "Raw Credential Document"
+            ] }),
+            /* @__PURE__ */ jsxs6("div", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ jsxs6(
+                Button,
+                {
+                  variant: "ghost",
+                  size: "sm",
+                  className: "h-7 text-xs font-mono hover:bg-destructive/10 hover:text-destructive",
+                  onClick: handleDelete,
+                  disabled: isDeleting,
+                  children: [
+                    isDeleting ? /* @__PURE__ */ jsx9(Loader24, { className: "h-3 w-3 mr-1 animate-spin" }) : /* @__PURE__ */ jsx9(Trash23, { className: "h-3 w-3 mr-1" }),
+                    "Delete"
+                  ]
+                }
+              ),
+              /* @__PURE__ */ jsx9(
+                Button,
+                {
+                  variant: "ghost",
+                  size: "sm",
+                  className: "h-7 text-xs font-mono hover:bg-primary/10 hover:text-primary",
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    navigator.clipboard.writeText(JSON.stringify(vc, null, 2));
+                  },
+                  children: "Copy JSON"
+                }
+              )
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx9("div", { className: "relative rounded-xl bg-surface-2 border border-line p-4 font-mono text-xs leading-relaxed text-foreground-300 overflow-x-auto shadow-inner", children: /* @__PURE__ */ jsx9("pre", { className: "whitespace-pre-wrap break-all", children: JSON.stringify(vc, null, 2) }) })
+        ] }) })
       ]
     }
   );
@@ -1615,4 +1603,4 @@ export {
   WalletOidc4vpView,
   WalletOidc4vciView
 };
-//# sourceMappingURL=chunk-ZCQXJ5MN.js.map
+//# sourceMappingURL=chunk-EUM7NM5N.js.map

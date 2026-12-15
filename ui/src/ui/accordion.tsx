@@ -1,7 +1,7 @@
 import * as React from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { cn } from "../lib/utils";
-import { ChevronDownIcon } from "@radix-ui/react-icons";
+import { ChevronRightIcon } from "@radix-ui/react-icons";
 
 /**
  * A vertically stacked set of interactive headings that each reveal a section of content.
@@ -28,13 +28,13 @@ const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "h-9 px-4 rounded-t-md font-bold flex flex-1 items-center justify-between py-1 text-sm font-medium transition-all text-left text-foreground-300 [&[data-state=open]>svg]:rotate-180",
+        "min-h-9 min-w-0 gap-2 px-4 rounded-t-md flex flex-1 items-center justify-between py-1 text-sm font-medium transition-colors text-left text-foreground-300",
         className,
       )}
       {...props}
     >
       {children}
-      <ChevronDownIcon className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200" />
+      <ChevronRightIcon aria-hidden="true" className="ymir-arrow text-muted-foreground" />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ));
@@ -46,7 +46,7 @@ const AccordionContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <AccordionPrimitive.Content
     ref={ref}
-    className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+    className="ymir-accordion-content overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
     {...props}
   >
     <div className={cn("px-4 my-4 pt-0", className)}>{children}</div>

@@ -1,7 +1,9 @@
 import {
+  DisclosureArrow,
+  DisclosurePanel,
   Identifier,
   cn
-} from "./chunk-C6ULAQ5R.js";
+} from "./chunk-IJM3OV4E.js";
 
 // src/theme/ThemeContext.tsx
 import { createContext, useCallback, useEffect, useMemo, useState } from "react";
@@ -186,9 +188,9 @@ JsonViewer.pixels = (heightClass) => {
 };
 
 // src/json/JsonTable.tsx
-import { useState as useState3 } from "react";
+import React2, { useState as useState3 } from "react";
 import dayjs from "dayjs";
-import { Braces, ChevronRight, Table2 } from "lucide-react";
+import { Braces, Table2 } from "lucide-react";
 import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
 function JsonTable({
   value,
@@ -261,6 +263,7 @@ JsonTable.Row = function Row({
 }) {
   const composite = JsonTable.isComposite(value);
   const [open, setOpen] = useState3(depth < expandDepth);
+  const panelId = React2.useId();
   if (!composite) {
     return /* @__PURE__ */ jsxs2("tr", { className: "border-b border-line last:border-0 align-top", children: [
       /* @__PURE__ */ jsx3(
@@ -279,22 +282,18 @@ JsonTable.Row = function Row({
       "button",
       {
         type: "button",
-        onClick: () => setOpen(!open),
+        onClick: () => setOpen((current) => !current),
         "aria-expanded": open,
+        "aria-controls": panelId,
         className: "flex w-full items-center gap-1.5 px-3 py-2 text-left hover:bg-surface-2",
         children: [
-          /* @__PURE__ */ jsx3(
-            ChevronRight,
-            {
-              className: cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-90")
-            }
-          ),
-          /* @__PURE__ */ jsx3("span", { className: "font-mono text-xs text-foreground-300", children: name }),
-          /* @__PURE__ */ jsx3("span", { className: "text-xs text-muted-foreground", children: JsonTable.summary(value) })
+          /* @__PURE__ */ jsx3(DisclosureArrow, { open }),
+          /* @__PURE__ */ jsx3("span", { className: "min-w-0 break-all font-mono text-xs text-foreground-300", children: name }),
+          /* @__PURE__ */ jsx3("span", { className: "shrink-0 text-xs text-muted-foreground", children: JsonTable.summary(value) })
         ]
       }
     ),
-    open && /* @__PURE__ */ jsx3("div", { className: "mb-2 ml-4 mr-2 overflow-hidden rounded-md border border-line bg-surface-2", children: /* @__PURE__ */ jsx3(JsonTable.Node, { value, depth: depth + 1, expandDepth }) })
+    /* @__PURE__ */ jsx3(DisclosurePanel, { id: panelId, open, children: /* @__PURE__ */ jsx3("div", { className: "mb-2 ml-4 mr-2 overflow-hidden rounded-md border border-line bg-surface-2", children: /* @__PURE__ */ jsx3(JsonTable.Node, { value, depth: depth + 1, expandDepth }) }) })
   ] }) });
 };
 var ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
@@ -320,4 +319,4 @@ export {
   JsonViewer,
   JsonTable
 };
-//# sourceMappingURL=chunk-TVCAA7OF.js.map
+//# sourceMappingURL=chunk-YZY2VOVC.js.map

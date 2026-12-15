@@ -1,6 +1,6 @@
 import {
   cn
-} from "./chunk-C6ULAQ5R.js";
+} from "./chunk-IJM3OV4E.js";
 
 // src/link.tsx
 import React, { createContext, useContext } from "react";
@@ -1507,7 +1507,13 @@ function DataTable({
           ] }) }) }) : paginatedData.map((item, itemIndex) => /* @__PURE__ */ jsx17(
             TableRow,
             {
-              onClick: () => onRowClick && onRowClick(item),
+              onClick: (event) => {
+                if (!onRowClick || event.defaultPrevented) return;
+                const target = event.target;
+                if (!(target instanceof Element) || !event.currentTarget.contains(target)) return;
+                if (target.closest('a,button,input,select,textarea,label,details,[role="button"],[role="link"],[contenteditable="true"]')) return;
+                onRowClick(item);
+              },
               className: cn(
                 onRowClick && "cursor-pointer hover:bg-surface-2 transition-colors"
               ),
@@ -1693,4 +1699,4 @@ export {
   PageSection,
   DataTable
 };
-//# sourceMappingURL=chunk-VYPBO6ED.js.map
+//# sourceMappingURL=chunk-L3A3C7ZF.js.map

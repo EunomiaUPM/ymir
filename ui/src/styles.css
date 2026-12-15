@@ -116,3 +116,37 @@ select:-webkit-autofill:focus {
 .monaco-editor p {
   font-family: inherit;
 }
+
+/* Only the arrow turns. The panel can reverse in flight without a height measurement. */
+.ymir-arrow {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  pointer-events: none;
+  transition: transform 160ms ease-out;
+}
+.ymir-arrow[data-open="true"], [aria-expanded="true"] > .ymir-arrow {
+  transform: rotate(90deg);
+}
+.ymir-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-width: 0;
+  visibility: hidden;
+  transition: grid-template-rows 160ms ease-out, visibility 0s 160ms;
+}
+.ymir-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.ymir-panel[data-open="false"] { pointer-events: none; }
+.ymir-panel > div {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ymir-panel, .ymir-arrow { transition: none; }
+  .ymir-accordion-content[data-state] { animation: none !important; }
+}
