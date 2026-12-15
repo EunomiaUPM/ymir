@@ -24,6 +24,7 @@ import { Toaster as Toaster$1 } from 'sonner';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 export { JsonTable, JsonTableProps, JsonViewer, JsonViewerProps, MonacoJsonProps } from './json/index.js';
 export { WALLET_KEYS_QUERY_KEY, WalletCredentialsView, WalletCredentialsViewProps, WalletDidModel, WalletDidView, WalletInfoData, WalletInfoResponse, WalletInfoView, WalletKeyItem, WalletKeyRef, WalletKeysView, WalletLayout, WalletLayoutProps, WalletOidc4vciView, WalletOidc4vpView, WalletVcRecord } from './wallet/index.js';
+import { QueryClient } from '@tanstack/react-query';
 
 declare const eunomiaLogoLight: string;
 declare const eunomiaLogoDark: string;
@@ -302,7 +303,7 @@ declare const HEIMDALL_BUBBLE_COLORS: BubbleColors;
 declare const BubbleBackground: React.ForwardRefExoticComponent<Omit<BubbleBackgroundProps, "ref"> & React.RefAttributes<HTMLDivElement>>;
 
 declare const buttonVariants: (props?: ({
-    variant?: "link" | "default" | "secondary" | "outline" | "destructive" | "success" | "outline_destructive" | "ghost" | "icon_destructive" | null | undefined;
+    variant?: "link" | "default" | "secondary" | "outline" | "destructive" | "success" | "ghost" | "outline_destructive" | "icon_destructive" | null | undefined;
     size?: "default" | "xs" | "sm" | "lg" | "icon" | "icon_sm" | null | undefined;
     policy?: "default" | "permission" | "obligation" | "prohibition" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
@@ -320,7 +321,7 @@ declare const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAtt
  * Visual variants for Card container component.
  */
 declare const cardVariants: (props?: ({
-    variant?: "default" | "outline" | "ghost" | "interactive" | "glass" | "metric" | "subtle" | null | undefined;
+    variant?: "default" | "outline" | "interactive" | "glass" | "metric" | "subtle" | "ghost" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface CardProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {
 }
@@ -428,7 +429,7 @@ declare const CommandInput: React.ForwardRefExoticComponent<Omit<Omit<Pick<Pick<
     ref?: React.Ref<HTMLInputElement>;
 } & {
     asChild?: boolean;
-}, "key" | "asChild" | keyof React.InputHTMLAttributes<HTMLInputElement>>, "onChange" | "value" | "type"> & {
+}, "key" | "asChild" | keyof React.InputHTMLAttributes<HTMLInputElement>>, "value" | "onChange" | "type"> & {
     value?: string;
     onValueChange?: (search: string) => void;
 } & React.RefAttributes<HTMLInputElement>, "ref"> & React.RefAttributes<HTMLInputElement>>;
@@ -472,7 +473,7 @@ declare const CommandItem: React.ForwardRefExoticComponent<Omit<{
     ref?: React.Ref<HTMLDivElement>;
 } & {
     asChild?: boolean;
-}, "key" | keyof React.HTMLAttributes<HTMLDivElement> | "asChild">, "onSelect" | "disabled" | "value"> & {
+}, "key" | keyof React.HTMLAttributes<HTMLDivElement> | "asChild">, "value" | "onSelect" | "disabled"> & {
     disabled?: boolean;
     onSelect?: (value: string) => void;
     value?: string;
@@ -1566,5 +1567,89 @@ declare function GeneralErrorComponent({ error, reset, onRetry }: GeneralErrorCo
  */
 declare function GlobalLoadingIndicator(): react_jsx_runtime.JSX.Element | null;
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, ActivePathProvider, AppShellHeader, AppShellSidebar, Avatar, Avatar as AvatarImg, Badge, BaseProcessDialog, BooleanBadge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, BubbleBackground, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, ChartContainer, ChartLegend, ChartLegendContent, ChartStyle, ChartTooltip, ChartTooltipContent, Checkbox, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ConfirmDialog, CountBadge, DATE_FORMAT, DATE_TIME_FORMAT, DEFAULT_EUNOMIA_COLORS, DEFAULT_ROUTE_LABELS, DataTable, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerPortal, DrawerTitle, DrawerTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, FeatureCard, FieldGrid, Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, FormatDate, GeneralErrorComponent, GlobalLoadingIndicator, HEIMDALL_BUBBLE_COLORS, Heading, Identifier, InfoGrid, InfoList, InfoListItem, InnerBody, InnerSidebar, InnerSidebarLayout, InnerSidebarNav, InnerSidebarNavItem, InnerSidebarSection, Input, Label, LinkProvider, List, ListItem, ListItemDate, ListItemKey, MessageBody, MessageContent, MessageLog, MessageMeta, MessageMetaContainer, MessageTimestamp, MessageTitle, NavigationProvider, NoFurtherActions, PageHeader, PageLayout, PageSection, ParticipantDirectoryProvider, ParticipantLabel, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, RelativeTime, RoleHeader, RouteTabs, SegmentedControl, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset, SidebarMenu, SidebarMenuAction, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuSkeleton, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail, SidebarSeparator, SidebarTrigger, SignInScreen, Skeleton, SortableHeader, StatTile, StateStepper, THEME_STORAGE_KEY, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, TagInput, Textarea, ThemeContext, ThemeContextProvider, ThemeToggle, ThemeToggleCompact, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, UNAUTHORIZED_EVENT, WizardDialog, WizardEndDialog, badgeVariants, buttonVariants, cardVariants, cn, customInstance, decodePathId, defaultAvatarImg, dsAgentLogoDark, dsAgentLogoLight, encodePathId, eunomiaLogoDark, eunomiaLogoLight, eunomiaLogoOrangeDark, eunomiaLogoOrangeLight, formatIdentifier, formatKey, formatOperator, formatUrn, formatValue, generateRandomString, getApiGatewayBase, getFriendlyVCType, getSessionUser, grantBadgeState, loadSession, mapRoleToVariant, mapToSortParam, mergeStateAndAttribute, pathIdParams, roleVariants, sessionDisplayName, setApiGatewayBase, signIn, signOut, tabActiveClass, tabListClass, tabTriggerClass, useActivePath, useFormField, useIsMobile, useLink, useParticipantResolver, useSidebar, useTableQueryParams, useTheme };
+type ActivityEvent = {
+    id: string;
+    topic: string;
+    timestamp: string;
+    outcome?: string | null;
+    severity?: string | null;
+    correlation?: {
+        correlation_id?: string | null;
+    } | null;
+};
+type Destination = {
+    to: string;
+    params?: Record<string, string>;
+};
+declare function groupRecords<T extends ActivityEvent>(events: T[], resolve: (event: T) => Destination | null | undefined): {
+    key: string;
+    route: Destination | null | undefined;
+    entries: T[];
+}[];
+declare function ActivityList<T extends ActivityEvent>({ events, resolve, describe, compact, isError, isFetching, refetch, }: {
+    events: T[];
+    resolve: (event: T) => Destination | null | undefined;
+    describe: (topic: string) => string;
+    compact?: boolean;
+    isError: boolean;
+    isFetching: boolean;
+    refetch: () => void;
+}): react_jsx_runtime.JSX.Element;
+
+declare function AdminWallet({ pending, linked, linking, onLink, children, }: {
+    pending: boolean;
+    linked: boolean;
+    linking: boolean;
+    onLink: () => void;
+    children: ReactNode;
+}): react_jsx_runtime.JSX.Element;
+
+declare function AdminWorkspace({ children }: {
+    children: ReactNode;
+}): react_jsx_runtime.JSX.Element;
+
+declare function NavigationProgress(): react_jsx_runtime.JSX.Element | null;
+
+declare function ProcessId({ id, items, open, }: {
+    id: string;
+    items?: {
+        id: string;
+    }[];
+    open: () => void;
+}): react_jsx_runtime.JSX.Element;
+
+type State = {
+    pending: boolean;
+    failed: boolean;
+    retry: () => void;
+};
+declare function QueryPanel({ pending, failed, retry, children, }: State & {
+    children: ReactNode;
+}): react_jsx_runtime.JSX.Element;
+declare function QueryTable<T extends object>({ pending, failed, retry, ...props }: State & DataTableProps<T>): react_jsx_runtime.JSX.Element;
+
+declare const walletShortcuts: NavGroup["items"];
+declare function QuickNavigation({ groups, shortcuts, basepath, }: {
+    groups: NavGroup[];
+    shortcuts?: NavGroup["items"];
+    basepath?: string;
+}): react_jsx_runtime.JSX.Element;
+
+declare function preparePage(load: Promise<unknown>): Promise<void>;
+declare const firstPage: {
+    readonly limit: 10;
+    readonly sort: "created_at_desc";
+};
+declare const pageCache: {
+    staleTime: number;
+    retry: boolean;
+};
+declare function prepareList(client: QueryClient, queryKey: string[], queryFn: () => Promise<unknown>): Promise<void>;
+
+/** Disambiguate references on this page without changing the value copied. */
+declare function shortReference(id: string, items?: {
+    id: string;
+}[]): string;
+
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, ActivePathProvider, ActivityList, AdminWallet, AdminWorkspace, AppShellHeader, AppShellSidebar, Avatar, Avatar as AvatarImg, Badge, BaseProcessDialog, BooleanBadge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, BubbleBackground, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, ChartContainer, ChartLegend, ChartLegendContent, ChartStyle, ChartTooltip, ChartTooltipContent, Checkbox, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, ConfirmDialog, CountBadge, DATE_FORMAT, DATE_TIME_FORMAT, DEFAULT_EUNOMIA_COLORS, DEFAULT_ROUTE_LABELS, DataTable, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerPortal, DrawerTitle, DrawerTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, FeatureCard, FieldGrid, Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, FormatDate, GeneralErrorComponent, GlobalLoadingIndicator, HEIMDALL_BUBBLE_COLORS, Heading, Identifier, InfoGrid, InfoList, InfoListItem, InnerBody, InnerSidebar, InnerSidebarLayout, InnerSidebarNav, InnerSidebarNavItem, InnerSidebarSection, Input, Label, LinkProvider, List, ListItem, ListItemDate, ListItemKey, MessageBody, MessageContent, MessageLog, MessageMeta, MessageMetaContainer, MessageTimestamp, MessageTitle, NavigationProgress, NavigationProvider, NoFurtherActions, PageHeader, PageLayout, PageSection, ParticipantDirectoryProvider, ParticipantLabel, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProcessId, QueryPanel, QueryTable, QuickNavigation, RelativeTime, RoleHeader, RouteTabs, SegmentedControl, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset, SidebarMenu, SidebarMenuAction, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuSkeleton, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail, SidebarSeparator, SidebarTrigger, SignInScreen, Skeleton, SortableHeader, StatTile, StateStepper, THEME_STORAGE_KEY, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, TagInput, Textarea, ThemeContext, ThemeContextProvider, ThemeToggle, ThemeToggleCompact, Toaster, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, UNAUTHORIZED_EVENT, WizardDialog, WizardEndDialog, badgeVariants, buttonVariants, cardVariants, cn, customInstance, decodePathId, defaultAvatarImg, dsAgentLogoDark, dsAgentLogoLight, encodePathId, eunomiaLogoDark, eunomiaLogoLight, eunomiaLogoOrangeDark, eunomiaLogoOrangeLight, firstPage, formatIdentifier, formatKey, formatOperator, formatUrn, formatValue, generateRandomString, getApiGatewayBase, getFriendlyVCType, getSessionUser, grantBadgeState, groupRecords, loadSession, mapRoleToVariant, mapToSortParam, mergeStateAndAttribute, pageCache, pathIdParams, prepareList, preparePage, roleVariants, sessionDisplayName, setApiGatewayBase, shortReference, signIn, signOut, tabActiveClass, tabListClass, tabTriggerClass, useActivePath, useFormField, useIsMobile, useLink, useParticipantResolver, useSidebar, useTableQueryParams, useTheme, walletShortcuts };
 export type { AppShellHeaderProps, AppShellSidebarProps, BadgeProps, BadgeRole, BadgeState, BaseProcessDialogProps, BodyType, BooleanBadgeProps, BreadcrumbItemData, BubbleBackgroundProps, BubbleColors, ButtonProps, ButtonSizes, ButtonVariant, CardProps, ChartConfig, Column, ConfirmDialogProps, CustomInstanceOptions, DataTableProps, ErrorType, FeatureCardProps, Field, GeneralErrorComponentProps, HeadingLevel, HeadingProps, IdentifierProps, InfoGridProps, InfoItemProps, InfoItemValue, InfoListProps, InnerBodyProps, InnerSidebarLayoutProps, InnerSidebarNavItemProps, InnerSidebarNavProps, InnerSidebarProps, InnerSidebarSectionProps, InputProps, LinkLike, LinkProps, MessageMetaProps, NavGroup, NavItem, NavigationProviderProps, PageHeaderProps, PageLayoutProps, PageSectionProps, ParticipantDirectoryInfo, ParticipantLabelProps, ParticipantResolverFn, RequestConfig, ResolvedTheme, RoleType, RouteTab, SegmentedOption, SessionUser, SignInScreenProps, SortConfig, SortDirection, StatTileProps, StateStepperProps, TableFilter, TableFilterOption, TableQueryParams, TagInputProps, TagOption, ThemeContextProviderProps, ThemeContextType, ThemePreference, UseTableQueryParamsOptions, WizardEndDialogProps };

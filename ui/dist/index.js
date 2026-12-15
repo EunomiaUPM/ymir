@@ -2570,7 +2570,7 @@ function FeatureCard({
   to,
   action
 }) {
-  const Link = useLink();
+  const Link2 = useLink();
   const className = "group flex h-full flex-col rounded-xl border border-line bg-surface-2 p-5 transition-colors hover:border-brand-sky/40 hover:bg-surface-2";
   const content = /* @__PURE__ */ jsxs14(Fragment2, { children: [
     /* @__PURE__ */ jsx28("span", { className: "mb-4 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-sky/10 text-brand-sky", children: /* @__PURE__ */ jsx28(Icon, { className: "h-[18px] w-[18px]" }) }),
@@ -2582,13 +2582,13 @@ function FeatureCard({
       /* @__PURE__ */ jsx28(ArrowRight, { className: "h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" })
     ] })
   ] });
-  return to ? /* @__PURE__ */ jsx28(Link, { to, className, children: content }) : /* @__PURE__ */ jsx28("div", { className, children: content });
+  return to ? /* @__PURE__ */ jsx28(Link2, { to, className, children: content }) : /* @__PURE__ */ jsx28("div", { className, children: content });
 }
 
 // src/dashboard/StatTile.tsx
 import { Fragment as Fragment3, jsx as jsx29, jsxs as jsxs15 } from "react/jsx-runtime";
 function StatTile({ label, value, hint, icon: Icon, to }) {
-  const Link = useLink();
+  const Link2 = useLink();
   const body = /* @__PURE__ */ jsxs15(Fragment3, { children: [
     /* @__PURE__ */ jsxs15("div", { className: "flex items-center justify-between", children: [
       /* @__PURE__ */ jsx29("span", { className: "text-sm text-foreground-300", children: label }),
@@ -2601,7 +2601,7 @@ function StatTile({ label, value, hint, icon: Icon, to }) {
     "block rounded-xl border border-line bg-surface-2 p-4 transition-colors",
     to && "hover:border-line-strong hover:bg-surface-2"
   );
-  return to ? /* @__PURE__ */ jsx29(Link, { to, className, children: body }) : /* @__PURE__ */ jsx29("div", { className, children: body });
+  return to ? /* @__PURE__ */ jsx29(Link2, { to, className, children: body }) : /* @__PURE__ */ jsx29("div", { className, children: body });
 }
 
 // src/table/SortableHeader.tsx
@@ -2860,14 +2860,14 @@ function WizardEndDialog({
   actionLabel = "See catalog",
   sectionTitle
 }) {
-  const Link = useLink();
+  const Link2 = useLink();
   if (!open) return null;
   const portalRoot = typeof window !== "undefined" ? document.body : null;
   const portalContent = /* @__PURE__ */ jsx34("div", { className: "fixed left-1/2 top-16 z-[9999] w-full max-w-lg -translate-x-1/2 transform", children: /* @__PURE__ */ jsxs20("div", { className: "relative bg-background-300 border border-secondary-800 text-text p-3 rounded-md shadow-lg pointer-events-auto", children: [
     /* @__PURE__ */ jsx34(Badge, { variant: "wizardSuccess", className: "mb-2", children: sectionTitle }),
     /* @__PURE__ */ jsx34(heading_default, { level: "h5", className: "mb-2 text-xl font-semibold", children: title }),
     /* @__PURE__ */ jsx34("p", { className: "mb-4 text-sm text-muted-foreground", children: content }),
-    /* @__PURE__ */ jsx34("div", { className: "flex justify-end gap-2", children: /* @__PURE__ */ jsx34(Link, { to: actionHref, children: /* @__PURE__ */ jsxs20(Button, { className: "animate-pulse bg-secondary-500 hover:bg-secondary-600 text-white", children: [
+    /* @__PURE__ */ jsx34("div", { className: "flex justify-end gap-2", children: /* @__PURE__ */ jsx34(Link2, { to: actionHref, children: /* @__PURE__ */ jsxs20(Button, { className: "animate-pulse bg-secondary-500 hover:bg-secondary-600 text-white", children: [
       actionLabel,
       /* @__PURE__ */ jsx34(ArrowRight2, {})
     ] }) }) })
@@ -2986,7 +2986,7 @@ function AppShellSidebar({
   footerSlot,
   footerClassName = "p-3 border-t border-line"
 }) {
-  const Link = useLink();
+  const Link2 = useLink();
   const ctxPath = useActivePath();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
@@ -2999,7 +2999,7 @@ function AppShellSidebar({
   )[0];
   return /* @__PURE__ */ jsxs22(Sidebar, { className: "bg-base-sidebar z-40", children: [
     /* @__PURE__ */ jsx36(SidebarHeader, { className: "px-3 pt-3 pb-2.5 border-b border-line", children: /* @__PURE__ */ jsxs22(
-      Link,
+      Link2,
       {
         to: homeTo,
         className: "block group p-1 rounded-xl hover:bg-surface-2 transition-colors",
@@ -3022,7 +3022,7 @@ function AppShellSidebar({
     /* @__PURE__ */ jsx36(SidebarContent, { className: "overflow-y-auto", children: navGroups.map((group) => /* @__PURE__ */ jsx36(SidebarGroup, { children: /* @__PURE__ */ jsxs22(SidebarGroupContent, { children: [
       /* @__PURE__ */ jsx36(SidebarGroupLabel, { children: group.title }),
       /* @__PURE__ */ jsx36(SidebarMenu, { children: group.items.map((item) => /* @__PURE__ */ jsx36(SidebarMenuItem, { children: /* @__PURE__ */ jsx36(SidebarMenuButton, { asChild: true, children: /* @__PURE__ */ jsxs22(
-        Link,
+        Link2,
         {
           to: item.url,
           className: item === activeItem ? "bg-surface-2 font-semibold text-text shadow-[inset_2px_0_0_rgb(var(--c-brand-sky))]" : "",
@@ -3149,7 +3149,7 @@ function AppShellHeader({
   rightActionsSlot,
   quickLinksSlot
 }) {
-  const Link = useLink();
+  const Link2 = useLink();
   const ctxPath = useActivePath();
   const pathname = activePath ?? ctxPath;
   const [copied, setCopied] = useState5(false);
@@ -3177,7 +3177,7 @@ function AppShellHeader({
         const isLast = index === breadcrumbs.length - 1;
         return /* @__PURE__ */ jsxs23(React20.Fragment, { children: [
           /* @__PURE__ */ jsx37(BreadcrumbItem, { className: "truncate max-w-[200px]", children: isLast ? /* @__PURE__ */ jsx37(BreadcrumbPage, { className: "truncate font-medium", children: item.label }) : /* @__PURE__ */ jsx37(BreadcrumbLink, { asChild: true, children: /* @__PURE__ */ jsx37(
-            Link,
+            Link2,
             {
               to: item.href,
               className: "text-muted-foreground hover:text-foreground transition-colors truncate",
@@ -3193,7 +3193,7 @@ function AppShellHeader({
     const lastItem = breadcrumbs[breadcrumbs.length - 1];
     return /* @__PURE__ */ jsxs23(Fragment4, { children: [
       /* @__PURE__ */ jsx37(BreadcrumbItem, { className: "truncate max-w-[150px]", children: /* @__PURE__ */ jsx37(BreadcrumbLink, { asChild: true, children: /* @__PURE__ */ jsx37(
-        Link,
+        Link2,
         {
           to: firstItem.href,
           className: "text-muted-foreground hover:text-foreground transition-colors truncate",
@@ -3203,12 +3203,12 @@ function AppShellHeader({
       /* @__PURE__ */ jsx37(BreadcrumbSeparator, {}),
       /* @__PURE__ */ jsx37(BreadcrumbItem, { className: "md:hidden", children: /* @__PURE__ */ jsxs23(Tooltip2, { children: [
         /* @__PURE__ */ jsx37(TooltipTrigger, { className: "flex items-center text-muted-foreground hover:text-foreground transition-colors", children: /* @__PURE__ */ jsx37(BreadcrumbEllipsis, { className: "h-4 w-4" }) }),
-        /* @__PURE__ */ jsx37(TooltipContent, { side: "bottom", className: "flex flex-col gap-1", children: middleItems.map((item) => /* @__PURE__ */ jsx37(Link, { to: item.href, className: "text-sm hover:underline", children: item.label }, item.key)) })
+        /* @__PURE__ */ jsx37(TooltipContent, { side: "bottom", className: "flex flex-col gap-1", children: middleItems.map((item) => /* @__PURE__ */ jsx37(Link2, { to: item.href, className: "text-sm hover:underline", children: item.label }, item.key)) })
       ] }) }),
       /* @__PURE__ */ jsx37(BreadcrumbSeparator, { className: "md:hidden" }),
       middleItems.map((item) => /* @__PURE__ */ jsxs23(React20.Fragment, { children: [
         /* @__PURE__ */ jsx37(BreadcrumbItem, { className: "hidden md:inline-flex truncate max-w-[150px]", children: /* @__PURE__ */ jsx37(BreadcrumbLink, { asChild: true, children: /* @__PURE__ */ jsx37(
-          Link,
+          Link2,
           {
             to: item.href,
             className: "text-muted-foreground hover:text-foreground transition-colors truncate",
@@ -3419,12 +3419,427 @@ function GlobalLoadingIndicator() {
     /* @__PURE__ */ jsx40("span", { className: "text-muted-foreground", children: "Loading..." })
   ] });
 }
+
+// src/admin/ActivityList.tsx
+import { Link } from "@tanstack/react-router";
+import { Fragment as Fragment5, jsx as jsx41, jsxs as jsxs27 } from "react/jsx-runtime";
+function groupRecords(events, resolve) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const event of events) {
+    const route = resolve(event);
+    const key = route ? JSON.stringify([route.to, route.params]) : event.correlation?.correlation_id || event.id;
+    const group = groups.get(key) ?? { key, route, entries: [] };
+    group.entries.push(event);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+function ActivityList({
+  events,
+  resolve,
+  describe,
+  compact,
+  isError,
+  isFetching,
+  refetch
+}) {
+  const groups = groupRecords(events, resolve);
+  return /* @__PURE__ */ jsxs27(Fragment5, { children: [
+    /* @__PURE__ */ jsxs27("div", { className: "flex items-center justify-between gap-2 text-muted-foreground", children: [
+      /* @__PURE__ */ jsxs27("span", { children: [
+        isError ? "Refresh failed. Showing previous results. " : null,
+        "Grouped by record \xB7 ",
+        events.length,
+        " recent events"
+      ] }),
+      /* @__PURE__ */ jsx41(
+        Button,
+        {
+          size: "sm",
+          variant: "link",
+          disabled: isFetching,
+          onClick: () => void refetch(),
+          children: "Refresh"
+        }
+      )
+    ] }),
+    !groups.length && /* @__PURE__ */ jsx41("p", { className: "py-2 text-muted-foreground", children: "No recent events." }),
+    /* @__PURE__ */ jsx41("div", { className: "divide-y divide-line", children: (compact ? groups.slice(0, 5) : groups).map(
+      ({ key, route, entries }) => {
+        const latest = entries[0];
+        const id = route && Object.values(route.params ?? {})[0];
+        return /* @__PURE__ */ jsxs27("div", { className: "flex items-start gap-3 py-2", children: [
+          /* @__PURE__ */ jsxs27("details", { className: "min-w-0 flex-1", children: [
+            /* @__PURE__ */ jsxs27("summary", { className: "cursor-pointer font-medium", children: [
+              describe(latest.topic),
+              " ",
+              /* @__PURE__ */ jsxs27("span", { className: "text-muted-foreground", children: [
+                "(",
+                entries.length,
+                ")"
+              ] })
+            ] }),
+            /* @__PURE__ */ jsx41("ol", { className: "mt-1 pl-4", children: entries.map((e) => /* @__PURE__ */ jsxs27("li", { className: "flex flex-wrap gap-3 py-1", children: [
+              /* @__PURE__ */ jsx41(
+                "time",
+                {
+                  className: "tabular-nums text-muted-foreground",
+                  dateTime: e.timestamp,
+                  children: new Date(e.timestamp).toLocaleString()
+                }
+              ),
+              /* @__PURE__ */ jsx41("span", { children: describe(e.topic) }),
+              /* @__PURE__ */ jsx41("span", { children: e.outcome ?? e.severity })
+            ] }, e.id)) })
+          ] }),
+          route && id && /* @__PURE__ */ jsxs27(
+            Link,
+            {
+              className: "font-mono hover:underline",
+              title: id,
+              to: route.to,
+              params: route.params,
+              children: [
+                id.split(":").pop()?.slice(0, 8),
+                " \u2197"
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsx41(
+            RelativeTime,
+            {
+              date: latest.timestamp,
+              className: "whitespace-nowrap text-muted-foreground"
+            }
+          )
+        ] }, key);
+      }
+    ) })
+  ] });
+}
+
+// src/admin/AdminWallet.tsx
+import { RefreshCw } from "lucide-react";
+import { Fragment as Fragment6, jsx as jsx42, jsxs as jsxs28 } from "react/jsx-runtime";
+var tabs = [
+  { label: "Overview", to: "/wallet/info" },
+  { label: "Identifiers (DID)", to: "/wallet/did" },
+  { label: "Keys", to: "/wallet/keys" },
+  { label: "Credentials", to: "/wallet/credentials" },
+  { label: "Present credentials (OID4VP)", to: "/wallet/oidc4vp" },
+  { label: "Receive credential (OID4VCI)", to: "/wallet/oidc4vci" }
+];
+function AdminWallet({
+  pending,
+  linked,
+  linking,
+  onLink,
+  children
+}) {
+  return /* @__PURE__ */ jsxs28(PageLayout, { children: [
+    /* @__PURE__ */ jsx42(
+      PageHeader,
+      {
+        title: "Wallet",
+        description: "Manage your identity, keys and verifiable credentials.",
+        actions: linked && /* @__PURE__ */ jsxs28(
+          Button,
+          {
+            onClick: onLink,
+            isLoading: linking,
+            variant: "outline",
+            size: "sm",
+            children: [
+              !linking && /* @__PURE__ */ jsx42(RefreshCw, {}),
+              " ",
+              linking ? "Relinking\u2026" : "Relink wallet"
+            ]
+          }
+        )
+      }
+    ),
+    pending ? /* @__PURE__ */ jsx42(Skeleton, { className: "h-16 w-full" }) : linked ? /* @__PURE__ */ jsxs28(Fragment6, { children: [
+      /* @__PURE__ */ jsx42(RouteTabs, { tabs }),
+      children
+    ] }) : /* @__PURE__ */ jsxs28("section", { className: "flex flex-wrap items-center gap-3 rounded-md border border-line p-4", children: [
+      /* @__PURE__ */ jsx42("p", { children: "Link your wallet to start managing your identity." }),
+      /* @__PURE__ */ jsx42(Button, { onClick: onLink, isLoading: linking, children: "Link wallet" })
+    ] })
+  ] });
+}
+
+// src/admin/NavigationProgress.tsx
+import { useEffect as useEffect6, useState as useState7 } from "react";
+import { useRouterState } from "@tanstack/react-router";
+import { useIsFetching as useIsFetching2, useIsMutating as useIsMutating2 } from "@tanstack/react-query";
+import { jsx as jsx43 } from "react/jsx-runtime";
+function NavigationProgress() {
+  const navigating = useRouterState({
+    select: (s) => s.status === "pending" || s.isLoading
+  });
+  const initial = useIsFetching2({
+    type: "active",
+    predicate: (q) => q.state.data === void 0
+  });
+  const saving = useIsMutating2();
+  const busy = navigating || initial > 0 || saving > 0;
+  const [phase, setPhase] = useState7("idle");
+  useEffect6(() => {
+    if (busy && phase === "running") return;
+    if (!busy && phase === "idle") return;
+    const next = busy ? "running" : phase === "running" ? "complete" : "idle";
+    const timer = window.setTimeout(
+      () => setPhase(next),
+      busy ? phase === "complete" ? 0 : 85 : phase === "running" ? 95 : 260
+    );
+    return () => window.clearTimeout(timer);
+  }, [busy, phase]);
+  return phase === "idle" ? null : /* @__PURE__ */ jsx43(
+    "div",
+    {
+      className: "navigation-progress",
+      "data-phase": phase,
+      role: "progressbar",
+      "aria-label": "Loading page",
+      children: /* @__PURE__ */ jsx43("span", {})
+    }
+  );
+}
+
+// src/admin/AdminWorkspace.tsx
+import { Fragment as Fragment7, jsx as jsx44, jsxs as jsxs29 } from "react/jsx-runtime";
+function AdminWorkspace({ children }) {
+  return /* @__PURE__ */ jsxs29(Fragment7, { children: [
+    /* @__PURE__ */ jsx44(NavigationProgress, {}),
+    /* @__PURE__ */ jsx44("div", { className: "admin-workspace flex flex-1 flex-col items-start justify-start w-full min-w-0", children })
+  ] });
+}
+
+// src/admin/ProcessId.tsx
+import { useState as useState8 } from "react";
+import { Check as Check4, Copy as Copy2 } from "lucide-react";
+
+// src/admin/shortReference.ts
+var localPart = (id) => id.slice(id.lastIndexOf(":") + 1) || id;
+function shortReference(id, items = []) {
+  const key = localPart(id);
+  const others = items.filter((item) => item.id !== id).map((item) => localPart(item.id));
+  for (let length = 8; length < key.length; length += 4) {
+    const prefix = key.slice(0, length);
+    if (!others.some((other) => other.startsWith(prefix))) return prefix;
+  }
+  return others.includes(key) ? id : key;
+}
+
+// src/admin/ProcessId.tsx
+import { jsx as jsx45, jsxs as jsxs30 } from "react/jsx-runtime";
+function ProcessId({
+  id,
+  items,
+  open
+}) {
+  const [result, setResult] = useState8("idle");
+  return /* @__PURE__ */ jsxs30("span", { className: "inline-flex max-w-full items-center gap-1", title: id, children: [
+    /* @__PURE__ */ jsx45(
+      "button",
+      {
+        type: "button",
+        className: "min-w-0 truncate font-mono hover:underline",
+        onClick: (e) => {
+          e.stopPropagation();
+          open();
+        },
+        children: shortReference(id, items)
+      }
+    ),
+    /* @__PURE__ */ jsx45(
+      "button",
+      {
+        type: "button",
+        className: "process-copy inline-flex shrink-0 items-center justify-center rounded text-muted-foreground hover:text-text",
+        "aria-label": result === "failed" ? "Copy failed, retry" : result === "copied" ? "Copied" : "Copy identifier",
+        onBlur: () => setResult("idle"),
+        onClick: async (e) => {
+          e.stopPropagation();
+          try {
+            await navigator.clipboard.writeText(id);
+            setResult("copied");
+          } catch {
+            setResult("failed");
+          }
+        },
+        children: result === "failed" ? "!" : result === "copied" ? /* @__PURE__ */ jsx45(Check4, { size: 13 }) : /* @__PURE__ */ jsx45(Copy2, { size: 13 })
+      }
+    )
+  ] });
+}
+
+// src/admin/QueryTable.tsx
+import { Fragment as Fragment8, jsx as jsx46, jsxs as jsxs31 } from "react/jsx-runtime";
+function QueryPanel({
+  pending,
+  failed,
+  retry,
+  children
+}) {
+  if (pending)
+    return /* @__PURE__ */ jsxs31("div", { role: "status", "aria-busy": "true", className: "space-y-2", children: [
+      /* @__PURE__ */ jsx46("span", { className: "sr-only", children: "Loading records" }),
+      [0, 1, 2, 3].map((i) => /* @__PURE__ */ jsx46(Skeleton, { className: "h-10 w-full rounded-md" }, i))
+    ] });
+  if (failed)
+    return /* @__PURE__ */ jsxs31("div", { role: "alert", className: "flex items-center gap-3 py-3 text-sm", children: [
+      "Could not load records.",
+      " ",
+      /* @__PURE__ */ jsx46(Button, { size: "sm", variant: "outline", onClick: () => retry(), children: "Retry" })
+    ] });
+  return /* @__PURE__ */ jsx46(Fragment8, { children });
+}
+function QueryTable({
+  pending,
+  failed,
+  retry,
+  ...props
+}) {
+  const hasData = props.data != null;
+  return /* @__PURE__ */ jsx46(
+    QueryPanel,
+    {
+      pending: pending && !hasData,
+      failed: failed && !hasData,
+      retry,
+      children: /* @__PURE__ */ jsxs31("div", { className: "record-list", "aria-busy": props.loading, children: [
+        failed && hasData && /* @__PURE__ */ jsxs31("div", { role: "alert", className: "flex items-center gap-2 text-sm", children: [
+          "Showing previous results.",
+          " ",
+          /* @__PURE__ */ jsx46(Button, { variant: "outline", size: "sm", onClick: () => retry(), children: "Retry" })
+        ] }),
+        props.loading && /* @__PURE__ */ jsx46("span", { role: "status", className: "sr-only", children: "Updating records" }),
+        /* @__PURE__ */ jsx46(DataTable, { ...props })
+      ] })
+    }
+  );
+}
+
+// src/admin/QuickNavigation.tsx
+import { useEffect as useEffect7, useState as useState9 } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { Search, Send, Inbox } from "lucide-react";
+import { jsx as jsx47, jsxs as jsxs32 } from "react/jsx-runtime";
+var walletShortcuts = [
+  { title: "Present credentials (OID4VP)", url: "/wallet/oidc4vp", icon: Send },
+  {
+    title: "Receive credential (OID4VCI)",
+    url: "/wallet/oidc4vci",
+    icon: Inbox
+  }
+];
+function QuickNavigation({
+  groups,
+  shortcuts = [],
+  basepath = ""
+}) {
+  const sections = shortcuts.length ? [...groups, { title: "Shortcuts", items: shortcuts }] : groups;
+  const [open, setOpen] = useState9(false);
+  const navigate = useNavigate();
+  useEffect7(() => {
+    function toggle(e) {
+      if (!e.repeat && !e.defaultPrevented && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (!open && document.querySelector('[role="dialog"]')) return;
+        e.preventDefault();
+        setOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener("keydown", toggle);
+    return () => window.removeEventListener("keydown", toggle);
+  }, [open]);
+  return /* @__PURE__ */ jsxs32(Dialog, { open, onOpenChange: setOpen, children: [
+    /* @__PURE__ */ jsxs32(
+      "button",
+      {
+        type: "button",
+        "aria-label": "Quick navigation",
+        "aria-keyshortcuts": "Meta+K Control+K",
+        title: "Quick navigation (\u2318K / Ctrl+K)",
+        onClick: () => setOpen(true),
+        className: "flex items-center gap-2 rounded-md border border-line bg-surface-1 px-2 h-8 text-xs text-muted-foreground hover:text-text",
+        children: [
+          /* @__PURE__ */ jsx47(Search, { size: 14 }),
+          /* @__PURE__ */ jsx47("span", { className: "hidden md:inline", children: "Go to\u2026" }),
+          /* @__PURE__ */ jsx47("kbd", { className: "hidden md:inline ml-5 font-mono", children: /Mac|iPhone|iPad/.test(navigator.platform) ? "\u2318K" : "Ctrl K" })
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsxs32(
+      DialogContent,
+      {
+        className: "max-w-lg overflow-hidden p-0",
+        "aria-describedby": void 0,
+        children: [
+          /* @__PURE__ */ jsx47(DialogTitle, { className: "sr-only", children: "Quick navigation" }),
+          /* @__PURE__ */ jsxs32(Command, { label: "Go to page", children: [
+            /* @__PURE__ */ jsx47(CommandInput, { placeholder: "Find a page or action\u2026" }),
+            /* @__PURE__ */ jsxs32(CommandList, { children: [
+              /* @__PURE__ */ jsx47(CommandEmpty, { children: "No matching pages or actions." }),
+              sections.map((group) => /* @__PURE__ */ jsx47(CommandGroup, { heading: group.title, children: group.items.map(({ title, url, icon: Icon }) => /* @__PURE__ */ jsxs32(
+                CommandItem,
+                {
+                  value: title,
+                  onSelect: () => {
+                    setOpen(false);
+                    void navigate({
+                      to: basepath && (url === basepath || url.startsWith(basepath + "/")) ? url.slice(basepath.length) || "/" : url
+                    });
+                  },
+                  children: [
+                    Icon && /* @__PURE__ */ jsx47(Icon, { className: "mr-2 h-4 w-4" }),
+                    title
+                  ]
+                },
+                url
+              )) }, group.title))
+            ] })
+          ] })
+        ]
+      }
+    )
+  ] });
+}
+
+// src/admin/navigation.ts
+async function preparePage(load) {
+  let timer;
+  try {
+    await Promise.race([
+      load,
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, 450);
+      })
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+var firstPage = { limit: 10, sort: "created_at_desc" };
+var pageCache = { staleTime: 1500, retry: false };
+function prepareList(client, queryKey, queryFn) {
+  return preparePage(
+    client.prefetchQuery({
+      queryKey: [...queryKey, firstPage],
+      queryFn,
+      ...pageCache
+    })
+  );
+}
 export {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
   ActivePathProvider,
+  ActivityList,
+  AdminWallet,
+  AdminWorkspace,
   AppShellHeader,
   AppShellSidebar,
   Avatar,
@@ -3547,6 +3962,7 @@ export {
   MessageMetaContainer,
   MessageTimestamp,
   MessageTitle,
+  NavigationProgress,
   NavigationProvider,
   noFurtherActions_default as NoFurtherActions,
   PageHeader,
@@ -3558,6 +3974,10 @@ export {
   PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
+  ProcessId,
+  QueryPanel,
+  QueryTable,
+  QuickNavigation,
   RelativeTime,
   RoleHeader,
   RouteTabs,
@@ -3660,6 +4080,7 @@ export {
   eunomiaLogoLight,
   eunomiaLogoOrangeDark,
   eunomiaLogoOrangeLight,
+  firstPage,
   formatIdentifier,
   formatKey,
   formatOperator,
@@ -3670,14 +4091,19 @@ export {
   getFriendlyVCType,
   getSessionUser,
   grantBadgeState,
+  groupRecords,
   loadSession,
   mapRoleToVariant,
   mapToSortParam,
   mergeStateAndAttribute,
+  pageCache,
   pathIdParams,
+  prepareList,
+  preparePage,
   roleVariants,
   sessionDisplayName,
   setApiGatewayBase,
+  shortReference,
   signIn,
   signOut,
   tabActiveClass,
@@ -3690,6 +4116,7 @@ export {
   useParticipantResolver,
   useSidebar,
   useTableQueryParams,
-  useTheme
+  useTheme,
+  walletShortcuts
 };
 //# sourceMappingURL=index.js.map

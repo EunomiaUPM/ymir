@@ -12,7 +12,11 @@
     @apply border-line;
   }
 
-  html,
+  /* The root keeps the browser's 16px: rem-based sizes would shrink with it. Body text is 14px. */
+  html {
+    @apply min-h-[100dvh] bg-surface-0;
+  }
+
   body {
     @apply min-h-[100dvh] bg-surface-0 text-base;
     font-family: "Source Sans 3", "Source Sans Pro", sans-serif;
