@@ -28,7 +28,7 @@ use ymir_config::traits::{ConnectionConfigTrait, EventsConfigTrait, OauthConfigT
 use ymir_config::types::{CommonConfig, EventNodeIdentity, EventsConfig};
 use ymir_http::telemetry::Telemetry;
 use ymir_oauth::OauthConfigValidator;
-use ymir_oauth::token_validator::OauthTokenValidatorTrait;
+use ymir_oauth::token_validator::{OauthTokenValidatorTrait, ServiceTokenValidator};
 
 /// One vault, one DB pool, one token validator and event pipeline settings for the whole process.
 #[derive(Clone)]
@@ -58,6 +58,12 @@ impl RootContext {
             events_config,
             node_identity,
         })
+    }
+
+    /// Lets the deployment's own services in as the system user with `secret`; no change if unset.
+    pub fn with_service_token(mut self, secret: Option<&str>) -> Outcome<Self> {
+        self.validator = ServiceTokenValidator::wrap(self.validator, secret)?;
+        Ok(self)
     }
 
     /// Overrides the logical service name when config did not pin one explicitly.

@@ -8,6 +8,8 @@ license.workspace = true
 default = []
 # gRPC adapter helpers: status, fields, JSON structs and pages.
 grpc = ["dep:tonic", "dep:prost-types", "dep:ymir-data"]
+# Outbound HTTP client with anti-SSRF DNS pinning, safe redirects and bounded reads.
+ssrf = ["dep:reqwest", "dep:url", "dep:bytes", "dep:futures-util", "dep:thiserror", "dep:async-trait", "dep:serde_urlencoded"]
 
 [dependencies]
 ymir-core = { workspace = true, features = ["axum", "client"] }
@@ -31,6 +33,13 @@ tracing-subscriber = { workspace = true }
 opentelemetry_sdk = { workspace = true }
 tonic = { workspace = true, optional = true }
 prost-types = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
+url = { workspace = true, optional = true }
+bytes = { workspace = true, optional = true }
+futures-util = { workspace = true, optional = true }
+thiserror = { workspace = true, optional = true }
+async-trait = { workspace = true, optional = true }
+serde_urlencoded = { workspace = true, optional = true }
 
 [dev-dependencies]
 opentelemetry_sdk = { workspace = true, features = ["testing"] }
