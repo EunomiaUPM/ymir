@@ -8,18 +8,19 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::sync::Arc;
+use crate::errors::Outcome;
 
-use super::TrustAnchor;
-
-/// The anchors in use, as a snapshot.
-pub trait AnchorSourceTrait: Send + Sync {
-    fn anchors(&self) -> Arc<Vec<TrustAnchor>>;
+/// A config section that can change at runtime (kept in a [`Live`](super::Live)).
+pub trait EditableTrait {
+    /// Rejects values this section cannot take.
+    fn validate(&self) -> Outcome<()> {
+        Ok(())
+    }
 }

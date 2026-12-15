@@ -16,12 +16,16 @@
  */
 
 pub mod access;
+mod editable_trait;
 mod jsonld;
+mod live;
 mod one_or_many;
 mod participants;
 mod secret;
 
+pub use editable_trait::EditableTrait;
 pub use jsonld::{JsonLd, JsonLdType};
+pub use live::Live;
 pub use one_or_many::OneOrMany;
 pub use participants::ParticipantType;
 pub use secret::Secret;

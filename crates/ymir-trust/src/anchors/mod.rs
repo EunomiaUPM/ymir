@@ -18,13 +18,9 @@
 //! Trust anchors: the authorities a chain has to reach, and where they come from.
 
 mod anchor_entry;
-mod anchor_source_trait;
 mod assemble;
-mod live_anchors;
 mod trust_anchor;
 
 pub use anchor_entry::AnchorEntry;
-pub use anchor_source_trait::AnchorSourceTrait;
 pub use assemble::assemble;
-pub use live_anchors::LiveAnchors;
 pub use trust_anchor::TrustAnchor;

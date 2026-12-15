@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! [`CertTrustTrait`] against the anchors of an [`AnchorSourceTrait`]: names, signatures, dates
+//! [`CertTrustTrait`] against the anchors in use (a `Live` list): names, signatures, dates
 //! and CA flags, and, with a [`RevocationChecker`], the revocation of each link below the anchor
 //! (said in the decision: the caller refuses a revoked one, see
 //! [`CertDecision::require_not_revoked`]).
@@ -24,10 +24,11 @@ use std::sync::Arc;
 
 use tracing::info;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::Live;
 use ymir_crypto::certs::{Certificate, oid};
 
 use super::{CertDecision, CertTrustTrait};
-use crate::anchors::{AnchorSourceTrait, TrustAnchor};
+use crate::anchors::TrustAnchor;
 use crate::errors::TrustErrors;
 use crate::revocation::{RevocationChecker, RevocationStatus};
 
@@ -35,12 +36,13 @@ use crate::revocation::{RevocationChecker, RevocationStatus};
 const MAX_DEPTH: usize = 5;
 
 pub struct ChainValidator {
-    anchors: Arc<dyn AnchorSourceTrait>,
+    anchors: Live<Vec<TrustAnchor>>,
     revocation: Option<Arc<RevocationChecker>>,
 }
 
 impl ChainValidator {
-    pub fn new(anchors: Arc<dyn AnchorSourceTrait>) -> Self {
+    /// Reads `anchors` on every check, so a new list is used as soon as it is set.
+    pub fn new(anchors: Live<Vec<TrustAnchor>>) -> Self {
         Self { anchors, revocation: None }
     }
 
@@ -78,7 +80,7 @@ impl CertTrustTrait for ChainValidator {
         let leaf = chain
             .first()
             .ok_or_else(|| Errors::format(BadFormat::Received, "No certificate to check"))?;
-        let anchors = self.anchors.anchors();
+        let anchors = self.anchors.get();
         // A participant is never an authority: a self-signed certificate set as anchor does not pass.
         if anchors.iter().any(|a| a.cert.der() == leaf.der()) {
             return Err(Errors::untrusted(

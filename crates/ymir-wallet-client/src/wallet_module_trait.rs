@@ -38,7 +38,7 @@ pub trait WalletModuleTrait: HasWallet + Send + Sync + 'static {
     }
 
     async fn get_did_doc(&self) -> Outcome<DidDocument> {
-        self.wallet().get_did_doc().await
+        Ok(self.wallet().get_identity().get().did_doc().clone())
     }
 
     // ===== KEYS AND DIDS =========================================================================
@@ -118,7 +118,7 @@ pub trait WalletModuleTrait: HasWallet + Send + Sync + 'static {
 
     /// The DID of the identity in use, as a string.
     async fn get_wallet_did(&self) -> Outcome<String> {
-        Ok(self.wallet().get_did().await?.id().to_string())
+        Ok(self.wallet().get_identity().get().did().id().to_string())
     }
 
     async fn get_wallet_credentials(&self) -> Outcome<Vec<vc::Model>> {

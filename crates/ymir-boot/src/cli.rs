@@ -35,7 +35,7 @@ struct CliArgs {
 #[derive(Subcommand, Debug)]
 enum CliCommand {
     /// Boot the agent and serve until SIGINT/SIGTERM.
-    Start(EnvArgs),
+    Start(StartArgs),
     /// Write vault secrets and, with `sea-orm`, apply database migrations.
     Setup(SetupArgs),
 }
@@ -45,6 +45,16 @@ pub(crate) struct EnvArgs {
     /// YAML config file; without it, the defaults and the environment.
     #[arg(short, long)]
     pub(crate) env_file: Option<String>,
+}
+
+#[derive(Args, Debug)]
+pub(crate) struct StartArgs {
+    #[command(flatten)]
+    pub(crate) env: EnvArgs,
+    /// Save the editable config sections of the config file over those saved (changes made at
+    /// runtime are lost); without it, the saved ones win.
+    #[arg(long)]
+    pub(crate) overwrite_config: bool,
 }
 
 #[derive(Args, Debug)]
@@ -75,7 +85,7 @@ impl<S: BootstrapServiceTrait> AgentCli<S> {
             .get_matches();
         let args = CliArgs::from_arg_matches(&matches).unwrap_or_else(|e| e.exit());
         let outcome = match args.command {
-            CliCommand::Start(env) => bootstrapper::start::<S>(env.env_file.as_deref()).await,
+            CliCommand::Start(start) => bootstrapper::start::<S>(&start).await,
             CliCommand::Setup(setup) => bootstrapper::setup::<S>(&setup).await,
         };
         telemetry.shutdown();

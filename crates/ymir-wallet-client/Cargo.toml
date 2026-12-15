@@ -24,7 +24,6 @@ ymir-http = { workspace = true, optional = true }
 ymir-vault = { workspace = true }
 async-trait = { workspace = true }
 axum = { workspace = true, optional = true }
-tokio = { workspace = true }
 urlencoding = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

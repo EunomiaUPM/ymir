@@ -19,10 +19,10 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use chrono::{Duration, Utc};
-use tokio::sync::RwLock;
 use ymir_config::traits::HostsConfigTrait;
 use ymir_config::types::HostType;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::Live;
 use ymir_crypto::Verified;
 use ymir_crypto::capabilities::{Signer, Verifier};
 use ymir_crypto::dids::Identity;
@@ -58,14 +58,14 @@ const REQUEST_OBJECT_TTL_SECS: i64 = 300;
 pub struct VerifierService {
     config: VerifierConfig,
     vault: Arc<dyn VaultTrait>,
-    identity: Arc<RwLock<Identity>>,
+    identity: Live<Identity>,
 }
 
 impl VerifierService {
     pub fn new(
         config: VerifierConfig,
         vault: Arc<dyn VaultTrait>,
-        identity: Arc<RwLock<Identity>>,
+        identity: Live<Identity>,
     ) -> Self {
         Self { config, vault, identity }
     }
@@ -92,7 +92,7 @@ impl VerifierTrait for VerifierService {
     }
 
     async fn generate_verification_uri(&self, model: &Model) -> Outcome<String> {
-        let client_id = self.client_id(model).await;
+        let client_id = self.client_id(model);
         match self.config.get_request_passing() {
             RequestPassing::ByReference => RequestReference {
                 client_id,
@@ -124,11 +124,8 @@ impl VerifierTrait for VerifierService {
             ));
         }
 
-        let (did, key_ref) = {
-            let identity = self.identity.read().await;
-            (identity.did().clone(), identity.key_ref().clone())
-        };
-        let client_id = format!("{}{}", DECENTRALIZED_IDENTIFIER_PREFIX, did.id());
+        let identity = self.identity.get();
+        let client_id = format!("{}{}", DECENTRALIZED_IDENTIFIER_PREFIX, identity.did().id());
         let now = Utc::now();
         let claims = JwtClaims::new(RequestObjectPayload {
             client_id: client_id.clone(),
@@ -148,7 +145,7 @@ impl VerifierTrait for VerifierService {
 
         // The agent always signs with its identity key; the key ref only names it in the wallet.
         let key = self.vault.identity_key().await?;
-        let sig_ctx = SigningCtx::new(did, key, key_ref.fragment().to_string());
+        let sig_ctx = SigningCtx::new(identity.did().clone(), key, identity.key_ref().fragment().to_string());
         Ok(Signer::sign_enveloped(&sig_ctx, &claims)?.as_str().to_string())
     }
 
@@ -177,12 +174,9 @@ impl VerifierService {
     /// The Client Identifier of the request for `model`, prefix included: the Verifier's DID
     /// when passed by reference, its response URI when by value. It is the `aud` of every
     /// presentation (B.1.3.1.2).
-    async fn client_id(&self, model: &Model) -> String {
+    fn client_id(&self, model: &Model) -> String {
         match self.config.get_request_passing() {
-            RequestPassing::ByReference => {
-                let identity = self.identity.read().await;
-                format!("{}{}", DECENTRALIZED_IDENTIFIER_PREFIX, identity.did().id())
-            }
+            RequestPassing::ByReference => format!("{}{}", DECENTRALIZED_IDENTIFIER_PREFIX, self.identity.get().did().id()),
             RequestPassing::ByValue => format!("{}{}", REDIRECT_URI_PREFIX, model.audience),
         }
     }
@@ -191,7 +185,7 @@ impl VerifierService {
     /// verified, all from the same holder. Returns the first presentation.
     async fn verify_vp_token(&self, model: &mut Model, vp_token: &str) -> Outcome<Verified<Jwt<VpPayload>>> {
         model.vpt = Some(vp_token.to_string());
-        let client_id = self.client_id(model).await;
+        let client_id = self.client_id(model);
         let query = dcql_query(model);
         let token = PresentationsByQuery::parse(vp_token)?;
 

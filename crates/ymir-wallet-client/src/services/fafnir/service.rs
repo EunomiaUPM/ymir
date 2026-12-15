@@ -20,14 +20,14 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use reqwest::{Response, StatusCode};
 use serde::de::DeserializeOwned;
-use tokio::sync::RwLock;
 use tracing::{info, warn};
 use ymir_config::traits::DidConfigTrait;
 use ymir_config::types::DidConfig;
 use ymir_core::client::{ClientTrait, HttpBody, ResponseExt, http_client, protocol_client};
 use ymir_core::errors::{BadFormat, ErrorInfo, Errors, Outcome};
+use ymir_core::types::Live;
 use ymir_core::utils::json_headers;
-use ymir_crypto::dids::{Did, DidBuilder, DidDocument, DidService, Identity};
+use ymir_crypto::dids::{DidBuilder, DidService, Identity};
 use ymir_crypto::keys::KeyPem;
 use ymir_data::entities::wallet::{did, key, vc};
 #[cfg(feature = "gaiax")]
@@ -47,7 +47,7 @@ const IDENTITY_KEY_ID: &str = "identity";
 /// time the default DID changes.
 pub struct FafnirService {
     config: FafnirConfig,
-    identity: Arc<RwLock<Identity>>,
+    identity: Live<Identity>,
     services: Vec<DidService>,
     /// Where the key and certificate are read again on [`WalletTrait::rebind_identity`].
     vault: Arc<dyn VaultTrait>,
@@ -61,7 +61,7 @@ impl FafnirService {
             Some(model) => model,
             None => Self::register(&config, &*vault, &services, IDENTITY_KEY_ID).await?,
         };
-        let identity = Arc::new(RwLock::new(base.identity()?));
+        let identity = Live::new(base.identity()?);
         Ok(Self { config, identity, services, vault })
     }
 
@@ -140,20 +140,12 @@ impl WalletTrait for FafnirService {
     async fn get_wallet(&self) -> Outcome<WalletInfo> {
         Ok(WalletInfo {
             url: self.config.api_url(),
-            did: self.get_did().await?.id().to_string(),
+            did: self.identity.get().did().id().to_string(),
             dids: self.retrieve_all_dids().await?,
         })
     }
 
-    async fn get_did(&self) -> Outcome<Did> {
-        Ok(self.identity.read().await.did().clone())
-    }
-
-    async fn get_did_doc(&self) -> Outcome<DidDocument> {
-        Ok(self.identity.read().await.did_doc().clone())
-    }
-
-    fn get_identity(&self) -> Arc<RwLock<Identity>> {
+    fn get_identity(&self) -> Live<Identity> {
         self.identity.clone()
     }
 
@@ -246,7 +238,7 @@ impl WalletTrait for FafnirService {
     async fn delete_did(&self, search: DidSearch) -> Outcome<()> {
         let id = self.resolve_to_id(&search).await?;
         let target: did::Model = Self::fetch(&self.config, &["dids", &id]).await?;
-        if self.identity.read().await.did().id() == target.did {
+        if self.identity.get().did().id() == target.did {
             return Err(Errors::format(
                 BadFormat::Received,
                 "Refusing to delete the active identity's DID. Switch the default first.",
@@ -403,8 +395,7 @@ impl FafnirService {
     }
 
     async fn replace_identity_from(&self, model: &did::Model) -> Outcome<()> {
-        let new = model.identity()?;
-        *self.identity.write().await = new;
+        self.identity.set(model.identity()?);
         Ok(())
     }
 }

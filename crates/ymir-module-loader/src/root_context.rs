@@ -44,6 +44,8 @@ pub struct RootContext {
     pub validator: Arc<dyn OauthTokenValidatorTrait>,
     pub events_config: EventsConfig,
     pub node_identity: Arc<EventNodeIdentity>,
+    /// Whether the config file wins over the saved editable sections (`start --overwrite-config`).
+    pub overwrite_config: bool,
 }
 
 impl RootContext {
@@ -63,6 +65,7 @@ impl RootContext {
             db,
             events_config,
             node_identity,
+            overwrite_config: false,
         })
     }
 

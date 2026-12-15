@@ -31,10 +31,10 @@ use ymir_vault::VaultTrait;
 use crate::data::migrations::get_keystore_migrations;
 use crate::data::repo::VaultSecretRepo;
 use crate::data::repo::sea_orm::{SeaOrmParameterRepo, SeaOrmSecretRepo};
-use crate::http::{IdentityRouter, IdentityRoutes, KeystoreRouter};
+use crate::http::{ConfigSectionsRouter, IdentityRouter, IdentityRoutes, KeystoreRouter, LiveRoutes};
 use crate::services::parameters::{ParameterStore, ParameterStoreTrait};
 use crate::services::secrets::{SecretStore, SecretStoreTrait};
-use crate::system::{EXAMPLE_FINGERPRINTS, IdentityStore, KeystoreListener, TrustListWorker};
+use crate::system::{ConfigSections, EXAMPLE_FINGERPRINTS, IdentityStore, KeystoreListener, TrustListWorker};
 
 /// The parameter and secret stores, for crates that read the keystore in-process.
 #[derive(Clone)]
@@ -110,6 +110,12 @@ impl KeystoreModule {
         self
     }
 
+    /// Serves the editable config sections under `{api}/keystore/live`; load them first
+    /// ([`ConfigSections::load_saved`]).
+    pub fn with_sections(self, sections: ConfigSections) -> Self {
+        self.with_routes(LiveRoutes::PREFIX, ConfigSectionsRouter::new(sections).router())
+    }
+
     /// A worker that reacts to writes of one system parameter.
     pub fn with_listener(mut self, listener: KeystoreListener) -> Self {
         self.listeners.push(listener);
@@ -128,7 +134,7 @@ impl KeystoreModule {
         self
     }
 
-    /// This module's parameter store, e.g. for a [`LiveConfig`](crate::LiveConfig) of the host.
+    /// This module's parameter store, e.g. for the host's [`ConfigSections`].
     pub fn parameter_store(&self) -> Arc<dyn ParameterStoreTrait> {
         self.stores.parameters.clone()
     }

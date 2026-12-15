@@ -17,7 +17,6 @@
 
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::sync::RwLock;
 
 use async_trait::async_trait;
 use tracing::{info, warn};
@@ -35,6 +34,7 @@ use ymir_oid4vc::errors::CredentialErrorCode::{
 };
 use ymir_cache::TtlMap;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::Live;
 use ymir_oid4vc::errors::CredentialErrors;
 use ymir_vault::VaultTrait;
 use ymir_oid4vc::issuance::metadata::{AuthServerMetadata, IssuerMetadata};
@@ -59,7 +59,7 @@ const MAX_NONCES: usize = 10_000;
 /// [`IssuerTrait`] over OpenID4VCI 1.0, signing with the agent's identity.
 pub struct IssuerService {
     config: IssuerConfig,
-    identity: Arc<RwLock<Identity>>,
+    identity: Live<Identity>,
     vault: Arc<dyn VaultTrait>,
     /// Nonces of the Nonce Endpoint and when they expire. In memory: lost on restart, and one
     /// instance only (the wallet then asks for another).
@@ -70,7 +70,7 @@ impl IssuerService {
     pub fn new(
         config: IssuerConfig,
         vault: Arc<dyn VaultTrait>,
-        identity: Arc<RwLock<Identity>>,
+        identity: Live<Identity>,
     ) -> Self {
         Self {
             config,
@@ -119,8 +119,7 @@ impl IssuerTrait for IssuerService {
         }
 
         let aud = self.config.get_host(HostType::Http);
-        let lock = self.identity.read().await;
-        let issuer_did = lock.did().id().to_string();
+        let issuer_did = self.identity.get().did().id().to_string();
 
         let issuance = issuance::Plan {
             role: role.clone(),
@@ -226,13 +225,10 @@ impl IssuerTrait for IssuerService {
     async fn sign_claims(&self, claims: &JwtClaims<VcPayload>) -> Outcome<Jwt<VcPayload>> {
         info!("Issuing credential");
 
-        let (did, key_ref) = {
-            let identity = self.identity.read().await;
-            (identity.did().clone(), identity.key_ref().clone())
-        };
+        let identity = self.identity.get();
         // The agent always signs with its identity key; the key ref only names it in the wallet.
         let key = self.vault.identity_key().await?;
-        let sig_ctx = SigningCtx::new(did, key, key_ref.fragment().to_string());
+        let sig_ctx = SigningCtx::new(identity.did().clone(), key, identity.key_ref().fragment().to_string());
 
         Signer::sign_enveloped(&sig_ctx, claims)
     }

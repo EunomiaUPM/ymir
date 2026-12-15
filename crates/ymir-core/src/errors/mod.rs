@@ -20,6 +20,7 @@ mod constructors;
 mod core;
 mod domain;
 mod helpers;
+mod invalid_section;
 mod not_found;
 #[cfg(feature = "axum")]
 mod response;
@@ -28,6 +29,7 @@ mod sub_errors;
 pub use class::ErrorClass;
 pub use core::{ErrorBase, Errors};
 pub use domain::DomainError;
+pub use invalid_section::{EditableErrors, InvalidSection};
 pub use not_found::{NotFoundExt, ResourceError};
 pub use sub_errors::{BadFormat, ErrorInfo, ErrorReason, HttpContext, MissingAction, PetitionFailure};
 

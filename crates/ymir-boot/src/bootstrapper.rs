@@ -32,7 +32,7 @@ use ymir_module_loader::{AgentComposer, RootContext, WorkerExit, WorkerSet};
 use ymir_vault::{VaultSelector, VaultTrait};
 
 use crate::BootstrapServiceTrait;
-use crate::cli::SetupArgs;
+use crate::cli::{SetupArgs, StartArgs};
 #[cfg(feature = "sea-orm")]
 use crate::migrations::SetupMigrator;
 use crate::seeders::Seeders;
@@ -45,10 +45,11 @@ use crate::shutdown::ShutdownSignal;
 const SHUTDOWN_GRACE: Duration = Duration::from_secs(15);
 
 /// Serves the agent `S` until SIGINT/SIGTERM, or fails when a worker stops on its own.
-pub(crate) async fn start<S: BootstrapServiceTrait>(env_file: Option<&str>) -> Outcome<()> {
-    let config = load::<S>(env_file)?;
+pub(crate) async fn start<S: BootstrapServiceTrait>(args: &StartArgs) -> Outcome<()> {
+    let config = load::<S>(args.env.env_file.as_deref())?;
     let vault = VaultSelector::select(config.common())?;
-    let root = RootContext::connect(config.common(), vault).await?;
+    let mut root = RootContext::connect(config.common(), vault).await?;
+    root.overwrite_config = args.overwrite_config;
 
     // The agent's seeders go straight to the database, before the modules exist; the modules'
     // are built on their services, so they come once composed.

@@ -20,7 +20,7 @@ ymir-module-loader · **Used by:** heimdall, ds-agent (every binary)
 | Item | What it is |
 |---|---|
 | `BootstrapServiceTrait` | What an agent fills in: `type Config`, `migrations()` (`sea-orm`; static, in foreign-key order), `compose()` (its modules), `seeds()` (vault files; by default `SeedFile::common`), `seeders()`, `banner()` |
-| `AgentCli` | The command line: `start [-e config.yaml]`, `setup [-e config.yaml] [--reset] [--overwrite-secrets]` (`--reset` with `sea-orm`); without `-e`, the config is the defaults and the environment |
+| `AgentCli` | The command line: `start [-e config.yaml] [--overwrite-config]`, `setup [-e config.yaml] [--reset] [--overwrite-secrets]` (`--reset` with `sea-orm`); without `-e`, the config is the defaults and the environment |
 | `SetupMigrator` | (`sea-orm`) The sea-orm migrator over the agent's migrations, for tests that build a database |
 
 ```rust,ignore
@@ -30,7 +30,9 @@ async fn main() -> Outcome<()> {
 }
 ```
 
-**`start`:** loads the config (and logs it) → picks the vault → `RootContext` → runs the agent's
+**`start`:** loads the config (and logs it) → picks the vault → `RootContext` (with
+`overwrite_config`: the agent's editable config sections take the file's values, else the saved
+ones) → runs the agent's
 `BeforeServe` seeders → `compose` → the modules' `BeforeServe` seeders → spawns the HTTP server
 (and gRPC), and every module's workers, in one `WorkerSet` → runs the `AfterServe` seeders → waits
 for SIGINT/SIGTERM or a worker that stops on its own → stops the workers with 15 s of grace.

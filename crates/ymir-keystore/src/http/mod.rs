@@ -17,14 +17,14 @@
 //! The keystore API: parameters and secrets per user and of the system, and the routers the host
 //! nests under it.
 
+mod config_sections;
 mod identity;
-mod live;
 mod parameters;
 mod routes;
 mod secrets;
 
+pub use config_sections::ConfigSectionsRouter;
 pub use identity::IdentityRouter;
-pub use live::LiveConfigRouter;
 pub use parameters::ParameterRouter;
 pub use routes::{IdentityRoutes, LiveRoutes, ParameterRoutes, SecretRoutes, SystemRoutes};
 pub use secrets::SecretRouter;

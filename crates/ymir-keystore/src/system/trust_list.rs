@@ -16,17 +16,17 @@
  */
 
 //! The anchors of the EU trusted lists: a worker that keeps what [`StoredTrustList::read`] gives
-//! for the filter of the runtime config (`TrustListConfig`) as the system parameter
+//! for the filter of the config section [`TRUST_LIST_SECTION`] as the system parameter
 //! [`EU_LIST_KEY`], which reloads the anchors in use. It runs at boot, every day and when the
-//! runtime config changes; [`StoredTrustList::next_step`] says whether to read, clear or keep.
+//! section changes; [`StoredTrustList::next_step`] says whether to read, clear or keep.
 
 use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::sync::broadcast::error::RecvError;
 use tokio_util::sync::CancellationToken;
-use ymir_config::live::LiveView;
 use ymir_core::errors::Outcome;
+use ymir_core::types::Live;
 use ymir_core::types::access::SYSTEM_USER_ID;
 use ymir_events::EventBus;
 use ymir_module_loader::BackgroundWorker;
@@ -35,7 +35,7 @@ use ymir_trust::{RefreshStep, StoredTrustList, TrustListConfig};
 use crate::entities::Key;
 use crate::services::parameters::ParameterStoreTrait;
 use crate::system::listener::writes;
-use crate::system::{EU_LIST_KEY, LIVE_KEY, system_user};
+use crate::system::{EU_LIST_KEY, TRUST_LIST_SECTION, section_key, system_user};
 
 const DAY: Duration = Duration::from_secs(24 * 60 * 60);
 
@@ -43,12 +43,16 @@ const DAY: Duration = Duration::from_secs(24 * 60 * 60);
 pub struct TrustListWorker {
     bus: EventBus,
     params: Arc<dyn ParameterStoreTrait>,
-    filter: LiveView<TrustListConfig>,
+    filter: Live<TrustListConfig>,
+    /// Key of [`TRUST_LIST_SECTION`], whose writes trigger a refresh.
+    section: String,
 }
 
 impl TrustListWorker {
-    pub fn new(bus: EventBus, params: Arc<dyn ParameterStoreTrait>, filter: LiveView<TrustListConfig>) -> Self {
-        Self { bus, params, filter }
+    /// `filter` is the one added to the [`ConfigSections`](crate::ConfigSections) as [`TRUST_LIST_SECTION`].
+    pub fn new(bus: EventBus, params: Arc<dyn ParameterStoreTrait>, filter: Live<TrustListConfig>) -> Outcome<Self> {
+        let section = section_key(TRUST_LIST_SECTION)?.as_str().to_string();
+        Ok(Self { bus, params, filter, section })
     }
 
     /// Reads, clears or keeps the lists (`force` ignores the age of what is kept). Logs instead of
@@ -117,8 +121,8 @@ impl BackgroundWorker for TrustListWorker {
                 _ = token.cancelled() => return Ok(()),
                 _ = daily.tick() => self.refresh(true).await,
                 received = receiver.recv() => match received {
-                    // The runtime config is in use before its event leaves (`LiveConfig::edit`).
-                    Ok(envelope) if writes(&envelope, LIVE_KEY, false) => self.refresh(false).await,
+                    // The section is in use before its event leaves (`ConfigSections::edit`).
+                    Ok(envelope) if writes(&envelope, &self.section, false) => self.refresh(false).await,
                     Ok(_) => {}
                     Err(RecvError::Lagged(_)) => continue,
                     Err(RecvError::Closed) => {

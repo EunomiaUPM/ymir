@@ -26,7 +26,7 @@ mod fetch;
 pub mod revocation;
 pub mod trustlist;
 
-pub use anchors::{AnchorEntry, AnchorSourceTrait, LiveAnchors, TrustAnchor};
+pub use anchors::{AnchorEntry, TrustAnchor};
 pub use cert::{CertDecision, CertTrustTrait, CertificateInfo, ChainValidator, TrustNotice};
 pub use errors::{TrustError, TrustErrors};
 pub use revocation::{RevocationChecker, RevocationStatus};

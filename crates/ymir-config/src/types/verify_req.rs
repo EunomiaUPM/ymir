@@ -18,6 +18,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::traits::VerifyReqConfigTrait;
+use ymir_core::errors::{EditableErrors, Errors, Outcome};
+use ymir_core::types::EditableTrait;
 use ymir_vc::types::VcRequirement;
 use ymir_oid4vc::verification::RequestPassing;
 
@@ -46,6 +48,15 @@ pub struct CertConfig {
     pub mode: TrustMode,
     /// In strict mode, a certificate whose revocation cannot be checked (no OCSP answer, no CRL).
     pub revocation_unknown: RevocationUnknown,
+}
+
+impl EditableTrait for CertConfig {
+    fn validate(&self) -> Outcome<()> {
+        if self.auto_approve_cert && !self.is_cert_allowed {
+            return Err(Errors::invalid_section("auto_approve_cert needs is_cert_allowed"));
+        }
+        Ok(())
+    }
 }
 
 /// What strict mode does when the revocation of a certificate cannot be checked.

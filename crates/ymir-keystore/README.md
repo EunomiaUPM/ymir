@@ -2,7 +2,7 @@
 
 Versioned parameters and secrets of each user and of the agent itself, read in-process by other
 crates and served under `{api}/keystore`; and, on top of the agent's own parameters, its
-certificate, its runtime config and its trust anchors.
+certificate, its editable config sections and its trust anchors.
 
 **Depends on:** ymir-core, -config, -data, -vault, -oauth, -module-loader, -events, -crypto, -trust,
 -cache · **Used by:** heimdall, ds-agent (its `keystore` crate)
@@ -19,9 +19,9 @@ certificate, its runtime config and its trust anchors.
 |---|---|
 | `entities` | `Key` (`/a/b`, no `.` or `..` segments), `Entry`, `Metadata`, `Version`, commands, `PrefixFilter`, `KeystoreAuditPayload` |
 | `services` | `ParameterStoreTrait` / `ParameterStore` and `SecretStoreTrait` / `SecretStore`, and their response views |
-| `system` | The agent's own parameters: `IdentityStore`, `LiveConfig`, the trust anchors (`load_anchors`, `anchors_listeners`), `TrustListWorker`, `KeystoreListener` |
+| `system` | The agent's own parameters: `IdentityStore`, `ConfigSections`, the trust anchors (`load_anchors`, `anchors_listeners`), `TrustListWorker`, `KeystoreListener` |
 | `data` | `repo::traits`, `repo::sea_orm` (tables and repositories), `VaultSecretRepo`, and the migrations |
-| `http` | The API below: its paths (`ParameterRoutes`, `SecretRoutes`, `SystemRoutes`, `LiveRoutes`, `IdentityRoutes`) and routers, those of `system` included (`IdentityRouter`, `LiveConfigRouter`) |
+| `http` | The API below: its paths (`ParameterRoutes`, `SecretRoutes`, `SystemRoutes`, `LiveRoutes`, `IdentityRoutes`) and routers, those of `system` included (`IdentityRouter`, `ConfigSectionsRouter`) |
 | `setup` | `KeystoreModule` (stores, API, workers, migrations) and `KeystoreStores` (the stores alone) |
 
 **Entry points:** `KeystoreModule::compose(config, root, events)` in the agent that serves it,
@@ -39,9 +39,9 @@ the secrets of the ones below. The agent's own entries belong to `system` and ar
 root under `/system`.
 
 **System parameters:** `/identity/certificate` (record of the certificate in use; the wallet
-listens for it), `/identity/keep-test-certificate`, `/config/live` (the runtime config),
+listens for it), `/identity/keep-test-certificate`, `/config/<section>` (each editable config section),
 `/trust/anchors` (anchors set by hand) and `/trust/eu-list` (a `StoredTrustList` of ymir-trust:
-anchors from the EU trusted lists, refreshed daily and when the runtime config changes, cleared
+anchors from the EU trusted lists, refreshed daily and when the section `trust_list` changes, cleared
 when the lists are turned off). What is checked and read lives in ymir-trust; the keystore keeps
 it, decides when, and reacts.
 
@@ -54,10 +54,18 @@ Under `{api}/keystore`, behind the process's token validator.
 | GET, POST | `/parameters`, `/secrets` | The caller's entries (`prefix`, and `user_id` for the root; secrets without values); create one |
 | GET, PUT, DELETE | `/parameters/{*key}`, `/secrets/{*key}` | One entry; the update takes `expectedVersion` |
 | | `/system/parameters/…`, `/system/secrets/…` | The same over the agent's own entries; root only |
-| GET, PUT | `/live` | The runtime config and its version; root only |
+| GET | `/live` | Names of the editable config sections; root only |
+| GET, PUT | `/live/{section}` | One section and its version; the update takes the whole section and `expectedVersion`; root only |
 | GET, PUT, POST | `/identity/certificate`, `/identity/certificate/keep-test` | The certificate in use, its replacement, keeping the test one; root only |
 
 Secret values answer as `*****`; only in-process readers get them.
+
+## Adding an editable config section
+
+1. Its struct implements `EditableTrait` (ymir-core) with its rules.
+2. The agent keeps it in a `Live<T>` built from its config, hands clones to the services that read
+   it and adds it to its `ConfigSections` (`with("name", live)`).
+3. At boot, `load_saved(root.overwrite_config)`, then `KeystoreModule::with_sections`.
 
 ## Tests
 

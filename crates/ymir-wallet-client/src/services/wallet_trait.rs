@@ -15,12 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::sync::Arc;
-
 use async_trait::async_trait;
-use tokio::sync::RwLock;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_crypto::dids::{Did, DidDocument, Identity};
+use ymir_core::types::Live;
+use ymir_crypto::dids::Identity;
 use ymir_data::entities::wallet::{did, key, vc};
 #[cfg(feature = "gaiax")]
 use ymir_gaiax::ComplianceRequest;
@@ -46,14 +44,9 @@ pub trait WalletTrait: Send + Sync + 'static {
 
     async fn get_wallet(&self) -> Outcome<WalletInfo>;
 
-    /// The DID of the identity in use.
-    async fn get_did(&self) -> Outcome<Did>;
-
-    /// The DID document of the identity in use.
-    async fn get_did_doc(&self) -> Outcome<DidDocument>;
-
-    /// The identity in use, shared with the services that sign.
-    fn get_identity(&self) -> Arc<RwLock<Identity>>;
+    /// The identity in use, shared with the services that sign; replaced when the default DID
+    /// changes.
+    fn get_identity(&self) -> Live<Identity>;
 
     // ===== READ ==================================================================================
 

@@ -22,7 +22,6 @@ ymir-config = { workspace = true }
 ymir-http = { workspace = true }
 ymir-vault = { workspace = true }
 async-trait = { workspace = true }
-tokio = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }
 mockall = { workspace = true, optional = true }

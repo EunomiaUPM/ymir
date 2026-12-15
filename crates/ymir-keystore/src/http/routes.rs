@@ -40,11 +40,12 @@ impl SystemRoutes {
     pub const PREFIX: &'static str = "/system";
 }
 
-/// The agent's runtime config: root only.
+/// The agent's editable config sections: root only.
 pub struct LiveRoutes;
 
 impl LiveRoutes {
     pub const PREFIX: &'static str = "/live";
+    pub const SECTION: &'static str = "/{section}";
 }
 
 /// The agent's certificate and key: root only.

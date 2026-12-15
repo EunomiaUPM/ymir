@@ -43,6 +43,6 @@ pub use services::parameters::ParameterStoreTrait;
 pub use services::secrets::SecretStoreTrait;
 pub use setup::{KeystoreModule, KeystoreStores};
 pub use system::{
-    ANCHORS_KEY, EU_LIST_KEY, IDENTITY_KEY, IdentityInfo, IdentityStore, KeystoreListener,
-    LiveConfig, LiveConfigEdit, LiveConfigView, TrustListWorker, anchors_listeners, load_anchors,
+    ANCHORS_KEY, ConfigSections, EU_LIST_KEY, IDENTITY_KEY, IdentityInfo, IdentityStore, KeystoreListener,
+    SectionEdit, SectionView, TRUST_LIST_SECTION, TrustListWorker, anchors_listeners, load_anchors,
 };

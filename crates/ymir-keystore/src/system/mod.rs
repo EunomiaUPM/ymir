@@ -15,23 +15,23 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! What the agent keeps as its own (system) parameters: its certificate, its runtime config, the
-//! trust anchors and the EU trusted lists, and the listeners that react to their changes.
+//! What the agent keeps as its own (system) parameters: its certificate, its editable config
+//! sections, the trust anchors and the EU trusted lists, and the listeners that react to changes.
 
 mod anchors;
+mod config_sections;
 mod identity;
 mod listener;
-mod live_config;
 mod trust_list;
 
 use ymir_core::types::access::{SYSTEM_USER_ID, UserInfo};
 
 pub use anchors::{ANCHORS_KEY, EU_LIST_KEY, anchors_listeners, load_anchors};
+pub use config_sections::{ConfigSections, SectionEdit, SectionView, TRUST_LIST_SECTION, section_key};
 pub use identity::{
     CertificateUpload, EXAMPLE_FINGERPRINTS, IDENTITY_KEY, IdentityInfo, IdentityStore, KEEP_TEST_KEY,
 };
 pub use listener::KeystoreListener;
-pub use live_config::{LIVE_KEY, LiveConfig, LiveConfigEdit, LiveConfigView};
 pub use trust_list::TrustListWorker;
 
 /// The agent itself, owner of the system parameters.
