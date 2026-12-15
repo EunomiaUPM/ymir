@@ -66,10 +66,6 @@
   .admin-workspace header.contract-heading > div > div:first-child p {
     margin-top: 0;
   }
-  .admin-workspace > div > header.contract-heading {
-    padding-block: 3.5px;
-    margin-bottom: 5.25px;
-  }
 }
 
 /* Compact scale relative to the browser default. */
@@ -153,12 +149,6 @@
   > div.flex-col
   > div:has(> div [role="combobox"]):first-child {
   padding-block: 0;
-}
-.admin-workspace > div > header.contract-heading + .record-list {
-  margin-top: 0;
-}
-.admin-workspace > div > header.contract-heading {
-  margin-bottom: 4px;
 }
 .admin-workspace :is(.record-list, .agent-summary) time {
   font-size: var(--admin-caption);
@@ -317,6 +307,8 @@ html:has(.admin-workspace) {
   margin-bottom: 0;
 }
 .admin-workspace > div > header:has(h1) > div:first-child {
+  /* Reserve the same row for a title alone, a count or a 32px toolbar. */
+  min-height: 32px;
   align-items: center;
   gap: 8px;
 }
@@ -552,4 +544,38 @@ html:has(.admin-workspace) {
 }
 .admin-workspace .record-list > .flex-col > div.overflow-auto {
   max-width: 100%;
+}
+
+/* A stable hit area even for summaries using display:flex (no native marker). */
+.admin-workspace details > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.admin-workspace details > summary::-webkit-details-marker { display: none; }
+.admin-workspace details > summary::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline: 3px 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+.admin-workspace details[open] > summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .admin-workspace details > summary::before { transition: transform 160ms ease-out; }
+  @supports (interpolate-size: allow-keywords) {
+    .admin-workspace details::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow: clip;
+      transition: height 160ms ease-out, content-visibility 160ms allow-discrete;
+    }
+    .admin-workspace details[open]::details-content { height: auto; }
+  }
 }

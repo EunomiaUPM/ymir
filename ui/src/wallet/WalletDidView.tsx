@@ -1,8 +1,8 @@
+import { DisclosureArrow, DisclosurePanel } from "../ui/disclosure";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Check,
-  ChevronRight,
   Copy,
   FileJson,
   Key,
@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { customInstance } from "../lib/http";
-import { cn } from "../lib/utils";
 import { PageSection } from "../layout/PageSection";
 import { DataTable } from "../table/DataTable";
 import { Skeleton } from "../ui/skeleton";
@@ -132,6 +131,7 @@ const DidPanel = ({
   isSettingDefault: boolean;
   onChanged: () => Promise<void>;
 }) => {
+  const panelId = React.useId();
   const [isOpen, setIsOpen] = useState(false);
   const [newKeyId, setNewKeyId] = useState("");
   const [copied, setCopied] = useState(false);
@@ -200,17 +200,11 @@ const DidPanel = ({
       <div className="w-full flex items-center justify-between p-4 gap-3">
         <button
           type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-3 flex-1 min-w-0 text-left"
+          aria-expanded={isOpen} aria-controls={panelId}
+          onClick={() => setIsOpen(current => !current)}
+          className="flex min-h-8 items-center gap-3 flex-1 min-w-0 text-left"
         >
-          <div
-            className={cn(
-              "transition-transform duration-200 shrink-0",
-              isOpen ? "rotate-90 text-primary" : "text-muted-foreground",
-            )}
-          >
-            <ChevronRight className="h-5 w-5" />
-          </div>
+          <DisclosureArrow open={isOpen} />
           <span className="text-sm font-semibold">{did.alias}</span>
           {did.default && <Badge variant="default">PRIMARY</Badge>}
           <Badge variant="info" className="font-mono text-xs">
@@ -251,7 +245,7 @@ const DidPanel = ({
         </div>
       </div>
 
-      {isOpen && (
+      <DisclosurePanel id={panelId} open={isOpen}>
         <div className="p-4 pt-0 space-y-6">
           <div>
             <div className="flex items-center gap-2 mb-3">
@@ -379,7 +373,7 @@ const DidPanel = ({
             </div>
           </div>
         </div>
-      )}
+      </DisclosurePanel>
     </div>
   );
 };

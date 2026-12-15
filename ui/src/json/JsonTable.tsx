@@ -1,6 +1,7 @@
+import { DisclosureArrow, DisclosurePanel } from "../ui/disclosure";
 import React, { useState } from "react";
 import dayjs from "dayjs";
-import { Braces, ChevronRight, Table2 } from "lucide-react";
+import { Braces, Table2 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { JsonViewer } from "./JsonViewer";
 import { Identifier } from "../identity/Identifier";
@@ -151,6 +152,7 @@ JsonTable.Row = function Row({
 }) {
   const composite = JsonTable.isComposite(value);
   const [open, setOpen] = useState(depth < expandDepth);
+  const panelId = React.useId();
 
   if (!composite) {
     return (
@@ -173,21 +175,19 @@ JsonTable.Row = function Row({
       <td colSpan={2} className="p-0">
         <button
           type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
+          onClick={() => setOpen(current => !current)}
+          aria-expanded={open} aria-controls={panelId}
           className="flex w-full items-center gap-1.5 px-3 py-2 text-left hover:bg-surface-2"
         >
-          <ChevronRight
-            className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-90")}
-          />
-          <span className="font-mono text-xs text-foreground-300">{name}</span>
-          <span className="text-xs text-muted-foreground">{JsonTable.summary(value)}</span>
+          <DisclosureArrow open={open} />
+          <span className="min-w-0 break-all font-mono text-xs text-foreground-300">{name}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{JsonTable.summary(value)}</span>
         </button>
-        {open && (
+        <DisclosurePanel id={panelId} open={open}>
           <div className="mb-2 ml-4 mr-2 overflow-hidden rounded-md border border-line bg-surface-2">
             <JsonTable.Node value={value} depth={depth + 1} expandDepth={expandDepth} />
           </div>
-        )}
+        </DisclosurePanel>
       </td>
     </tr>
   );
