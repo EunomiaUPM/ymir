@@ -105,3 +105,14 @@ export * from "./json";
 
 // SSI Wallet (6 views + layout)
 export * from "./wallet";
+
+// Opt-in console layout and navigation
+export * from "./admin/ActivityList";
+export * from "./admin/AdminWallet";
+export * from "./admin/AdminWorkspace";
+export * from "./admin/NavigationProgress";
+export * from "./admin/ProcessId";
+export * from "./admin/QueryTable";
+export * from "./admin/QuickNavigation";
+export * from "./admin/navigation";
+export * from "./admin/shortReference";

@@ -1,6 +1,6 @@
 {
   "name": "@eunomia/ui",
-  "version": "0.3.0",
+  "version": "0.3.1-local.1",
   "type": "module",
   "files": [
     "dist",
@@ -30,10 +30,11 @@
     },
     "./tokens.css": "./dist/tokens.css",
     "./styles.css": "./dist/styles.css",
-    "./tailwind-preset": "./tailwind-preset.cjs"
+    "./tailwind-preset": "./tailwind-preset.cjs",
+    "./admin.css": "./dist/admin.css"
   },
   "scripts": {
-    "build": "tsup && cp src/tokens.css src/styles.css dist/",
+    "build": "tsup && cp src/tokens.css src/styles.css src/admin/admin.css dist/",
     "dev": "tsup --watch"
   },
   "peerDependencies": {
