@@ -193,14 +193,13 @@ impl IdentityStore {
         else {
             return Ok(());
         };
-        if let Some(old_key) = old_key {
-            if let Err(undo) = self
+        if let Some(old_key) = old_key
+            && let Err(undo) = self
                 .vault
                 .write_value(IDENTITY_PRIVATE_KEY.as_str(), old_key)
                 .await
-            {
-                tracing::error!(error = %undo, "Certificate not written and the old key not put back: they do not match");
-            }
+        {
+            tracing::error!(error = %undo, "Certificate not written and the old key not put back: they do not match");
         }
         Err(e)
     }

@@ -110,7 +110,7 @@ impl EventsRouter {
         // Only root (the relay of another node's bus) may say who, where and when.
         let relayed = user.is_root();
         let owner = Owner::of(user, req.visibility);
-        let topic = Topic::new(req.topic).map_err(|e| Errors::validation(e))?;
+        let topic = Topic::new(req.topic).map_err(Errors::validation)?;
         let crate_name = req.source_crate.unwrap_or_else(|| "events".to_string());
         let schema_version = req.schema_version.unwrap_or(1);
         let payload_type = req

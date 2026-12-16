@@ -122,10 +122,10 @@ pub(super) fn validate_valid_from(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()>
     if let Some(iat) = claims.iat() {
         ensure_active(iat).map_err(|_| Rejection::NotYetValid.error("iat"))?;
     }
-    if let Some(valid_from) = claims.vc_doc().valid_from {
-        if valid_from > Utc::now() {
-            return Err(Rejection::NotYetValid.error("validFrom"));
-        }
+    if let Some(valid_from) = claims.vc_doc().valid_from
+        && valid_from > Utc::now()
+    {
+        return Err(Rejection::NotYetValid.error("validFrom"));
     }
     Ok(())
 }
@@ -135,19 +135,19 @@ pub(super) fn validate_valid_until(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()
     if let Some(exp) = claims.exp() {
         ensure_not_expired(exp).map_err(|_| Rejection::Expired.error("exp"))?;
     }
-    if let Some(valid_until) = claims.vc_doc().valid_until {
-        if Utc::now() > valid_until {
-            return Err(Rejection::Expired.error("validUntil"));
-        }
+    if let Some(valid_until) = claims.vc_doc().valid_until
+        && Utc::now() > valid_until
+    {
+        return Err(Rejection::Expired.error("validUntil"));
     }
     Ok(())
 }
 
 pub(super) fn check_eq_opt(actual: Option<&str>, expected: &str, ctx: &str) -> Outcome<()> {
-    if let Some(a) = actual {
-        if a != expected {
-            return Err(Errors::security(format!("{ctx} does not match")));
-        }
+    if let Some(a) = actual
+        && a != expected
+    {
+        return Err(Errors::security(format!("{ctx} does not match")));
     }
     Ok(())
 }

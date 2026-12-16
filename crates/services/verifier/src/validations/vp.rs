@@ -26,7 +26,7 @@ use super::vc::check_eq_opt;
 /// The presentation answers this request: it carries the verification's nonce.
 pub(crate) fn validate_nonce(jwt: &Verified<Jwt<VpPayload>>, model: &Model) -> Outcome<()> {
     if let Some(nonce) = jwt.claims().nonce() {
-        if &model.nonce != nonce {
+        if model.nonce != nonce {
             return Err(Errors::security("Invalid nonce, it does not match"));
         }
     } else {

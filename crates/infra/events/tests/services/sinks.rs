@@ -161,7 +161,7 @@ async fn otlp_sink_exports_canonical_attributes_severity_and_trace_context() {
         .with_attestation(attestation.clone());
     let source = EventSource::from_snapshot(&node_identity().snapshot(), "heimdall");
     let denied = sample_denied_grant("grant-7", "expired")
-        .into_envelope(&warn_ctx, source)
+        .to_envelope(&warn_ctx, source)
         .unwrap();
 
     sink.emit_envelope(denied.clone()).await.unwrap();
@@ -261,7 +261,7 @@ async fn remote_bus_sink_preserves_identity_headers_and_correlation() {
     let ctx = EventContext::for_owner(test_owner()).with_transfer_id("tr-55");
     let source = EventSource::from_snapshot(&node_identity().snapshot(), "dataplane");
     let env = sample_data_access("tr-55", Some("ds-1"), Some(500))
-        .into_envelope(&ctx, source)
+        .to_envelope(&ctx, source)
         .unwrap();
 
     sink.emit_envelope(env.clone()).await.unwrap();
@@ -285,7 +285,7 @@ fn kafka_routing_supports_single_domain_and_category_strategies() {
     let source = EventSource::from_snapshot(&node_identity().snapshot(), "transfer-agent");
     let ctx = EventContext::for_owner(test_owner()).with_correlation("corr-abc");
     let mut env = sample_data_access("tr-1", None, None)
-        .into_envelope(&ctx, source)
+        .to_envelope(&ctx, source)
         .unwrap();
     env.topic = "transfers:started".parse().unwrap();
     env.event_type = EventCategory::UsageControl;
@@ -356,13 +356,13 @@ async fn kafka_sink_spools_only_audit_durable_events_when_outbox_relay_is_enable
 
     let ctx = EventContext::for_owner(test_owner());
     let durable = sample_denied_grant("grant-1", "bad")
-        .into_envelope(&ctx, EventSource::for_crate("heimdall"))
+        .to_envelope(&ctx, EventSource::for_crate("heimdall"))
         .unwrap();
     assert_eq!(durable.delivery_class, DeliveryClass::AuditDurable);
     assert!(sink.deliver_envelope(durable).await.is_err());
 
     let telemetry = sample_data_access("tr-1", None, Some(1))
-        .into_envelope(&ctx, EventSource::for_crate("dataplane"))
+        .to_envelope(&ctx, EventSource::for_crate("dataplane"))
         .unwrap();
     assert_eq!(telemetry.delivery_class, DeliveryClass::TelemetryStream);
     // TelemetryStream is high-volume best-effort and must not bloat the durable outbox.
@@ -467,7 +467,7 @@ async fn composite_sink_isolates_non_critical_failures_and_propagates_critical_e
 
     let ctx = EventContext::for_owner(test_owner());
     let env = sample_data_access("tr-1", None, None)
-        .into_envelope(&ctx, EventSource::for_crate("dataplane"))
+        .to_envelope(&ctx, EventSource::for_crate("dataplane"))
         .unwrap();
 
     // Critical local store failure still surfaces while healthy aux sink ran.
@@ -559,13 +559,13 @@ async fn async_telemetry_sink_queues_telemetry_for_worker_and_keeps_audit_sync()
     let ctx = EventContext::for_owner(test_owner());
     let src = EventSource::for_crate("dataplane");
     let audit_env = sample_denied_grant("g-1", "expired")
-        .into_envelope(&ctx, src.clone())
+        .to_envelope(&ctx, src.clone())
         .unwrap();
     let telem_1 = sample_data_access("tr-1", None, Some(64))
-        .into_envelope(&ctx, src.clone())
+        .to_envelope(&ctx, src.clone())
         .unwrap();
     let telem_2 = sample_data_access("tr-2", None, Some(128))
-        .into_envelope(&ctx, src)
+        .to_envelope(&ctx, src)
         .unwrap();
 
     sink.emit_envelope(audit_env).await.unwrap();

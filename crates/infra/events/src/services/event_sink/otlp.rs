@@ -56,10 +56,10 @@ impl OtlpEventSink {
     }
 
     fn resolve_trace_context(envelope: &EventEnvelope) -> Option<SpanContext> {
-        if let Some(traceparent) = &envelope.correlation.trace_context {
-            if let Some(ctx) = TraceParent::parse_context(traceparent) {
-                return Some(ctx);
-            }
+        if let Some(traceparent) = &envelope.correlation.trace_context
+            && let Some(ctx) = TraceParent::parse_context(traceparent)
+        {
+            return Some(ctx);
         }
         let current = Span::current().context().span().span_context().clone();
         current.is_valid().then_some(current)

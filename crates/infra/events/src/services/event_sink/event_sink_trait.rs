@@ -47,7 +47,7 @@ pub trait EventSinkTrait: Send + Sync {
 pub trait TypedEventSink: EventSinkTrait {
     /// Serializes `payload` into a canonical envelope stamped with `ctx` and emits it.
     async fn emit<P: EventPayloadTrait>(&self, ctx: &EventContext, payload: &P) -> Outcome<()> {
-        let envelope = payload.into_envelope(ctx, EventSource::for_crate(P::CRATE_NAME))?;
+        let envelope = payload.to_envelope(ctx, EventSource::for_crate(P::CRATE_NAME))?;
         self.emit_envelope(envelope).await
     }
 
@@ -59,7 +59,7 @@ pub trait TypedEventSink: EventSinkTrait {
         let mut envelopes = Vec::with_capacity(items.len());
         let source = EventSource::for_crate(P::CRATE_NAME);
         for (ctx, payload) in items {
-            envelopes.push(payload.into_envelope(ctx, source.clone())?);
+            envelopes.push(payload.to_envelope(ctx, source.clone())?);
         }
         self.emit_envelopes(envelopes).await
     }

@@ -89,7 +89,7 @@ async fn per_reader_read_state_is_isolated_between_users_on_immutable_events() {
         peer_id: None,
         denial_reason: None,
     }
-    .into_envelope(&ctx, source.clone())
+    .to_envelope(&ctx, source.clone())
     .unwrap();
     let grant_ctx = EventContext::for_owner(shared_owner());
     let denied = IdentityGrantPayload {
@@ -106,7 +106,7 @@ async fn per_reader_read_state_is_isolated_between_users_on_immutable_events() {
         expires_at: None,
         reason: Some("revoked".to_string()),
     }
-    .into_envelope(&grant_ctx, source)
+    .to_envelope(&grant_ctx, source)
     .unwrap();
 
     event_repo.insert_event(&access).await.unwrap();

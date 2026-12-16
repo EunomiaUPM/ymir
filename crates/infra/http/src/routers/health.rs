@@ -25,6 +25,12 @@ use ymir_core::client::http_client;
 /// Health probes for load balancers and orchestrators, plus the state of the outbound circuits.
 pub struct HealthRouter;
 
+impl Default for HealthRouter {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl HealthRouter {
     const HEALTH: &str = "/health";
     const HEALTHZ: &str = "/healthz";

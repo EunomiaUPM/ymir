@@ -108,7 +108,7 @@ impl EventBus {
         ctx: &EventContext,
         payload: &P,
     ) -> Outcome<EventEnvelope> {
-        let envelope = payload.into_envelope(ctx, EventSource::for_crate(P::CRATE_NAME))?;
+        let envelope = payload.to_envelope(ctx, EventSource::for_crate(P::CRATE_NAME))?;
         self.publish(envelope).await
     }
 

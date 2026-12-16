@@ -58,6 +58,8 @@ pub struct ProcessingResponse {
     pub instance_id: Option<String>,
 }
 
+/// Built once per AS response and never stored in bulk, so the large token variant is not boxed.
+#[allow(clippy::large_enum_variant)]
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(untagged)]
 pub enum GrantResponseKind {

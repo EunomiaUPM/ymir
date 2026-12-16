@@ -146,7 +146,7 @@ fn context_attestation_populates_integrity_without_exposing_raw_material() {
         failure_reason: None,
     };
     let env = ver
-        .into_envelope(&ctx, EventSource::for_crate("heimdall"))
+        .to_envelope(&ctx, EventSource::for_crate("heimdall"))
         .unwrap();
     assert_eq!(env.integrity.attestation, Some(attestation));
 }

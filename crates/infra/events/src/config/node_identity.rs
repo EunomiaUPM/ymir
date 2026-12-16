@@ -74,10 +74,10 @@ impl EventNodeIdentity {
 
     /// Updates the logical service name unconditionally.
     pub fn set_service(&self, service: impl Into<String>) {
-        if let Some(clean) = EventsConfig::non_empty(Some(&service.into())) {
-            if let Ok(mut guard) = self.service.write() {
-                *guard = clean;
-            }
+        if let Some(clean) = EventsConfig::non_empty(Some(&service.into()))
+            && let Ok(mut guard) = self.service.write()
+        {
+            *guard = clean;
         }
     }
 

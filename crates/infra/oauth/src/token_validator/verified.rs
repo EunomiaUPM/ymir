@@ -162,10 +162,10 @@ impl VerifiedTokenValidator {
             Some(_) => return Err(Errors::unauthorized("token expired")),
             None => return Err(Errors::unauthorized("token without expiry")),
         }
-        if let Some(nbf) = claims.get("nbf").and_then(Value::as_i64) {
-            if nbf - LEEWAY_SECS > now {
-                return Err(Errors::unauthorized("token not valid yet"));
-            }
+        if let Some(nbf) = claims.get("nbf").and_then(Value::as_i64)
+            && nbf - LEEWAY_SECS > now
+        {
+            return Err(Errors::unauthorized("token not valid yet"));
         }
         if let Some(audience) = &self.audience {
             let matches = match claims.get("aud") {

@@ -62,7 +62,7 @@ fn long_did_keystore_envelope(
         key_type: None,
         value_redacted: true,
     }
-    .into_envelope(ctx, source)
+    .to_envelope(ctx, source)
     .unwrap()
 }
 

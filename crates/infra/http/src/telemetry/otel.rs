@@ -142,21 +142,21 @@ impl Telemetry {
 
     /// Flushes and stops the exporters; call once, after the process stops serving.
     pub fn shutdown(&self) {
-        if let Some(tracer) = &self.tracer {
-            if let Err(e) = tracer.shutdown() {
-                eprintln!("tracer provider shutdown failed: {e}");
-            }
+        if let Some(tracer) = &self.tracer
+            && let Err(e) = tracer.shutdown()
+        {
+            eprintln!("tracer provider shutdown failed: {e}");
         }
-        if let Some(meter) = &self.meter {
-            if let Err(e) = meter.shutdown() {
-                eprintln!("meter provider shutdown failed: {e}");
-            }
+        if let Some(meter) = &self.meter
+            && let Err(e) = meter.shutdown()
+        {
+            eprintln!("meter provider shutdown failed: {e}");
         }
         Self::set_logger_provider(None);
-        if let Some(logger) = &self.logger {
-            if let Err(e) = logger.shutdown() {
-                eprintln!("logger provider shutdown failed: {e}");
-            }
+        if let Some(logger) = &self.logger
+            && let Err(e) = logger.shutdown()
+        {
+            eprintln!("logger provider shutdown failed: {e}");
         }
     }
 

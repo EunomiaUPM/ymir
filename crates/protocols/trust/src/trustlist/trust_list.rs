@@ -160,7 +160,7 @@ impl TrustList {
         self.services
             .iter()
             .filter(|s| s.status == "granted")
-            .filter(|s| service_types.iter().any(|t| *t == s.service_type))
+            .filter(|s| service_types.contains(&s.service_type))
             .filter(|s| {
                 let name = s.provider.to_lowercase();
                 providers.is_empty() || providers.iter().any(|p| name.contains(&p.to_lowercase()))

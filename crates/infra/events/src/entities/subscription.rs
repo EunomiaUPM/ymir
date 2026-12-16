@@ -96,10 +96,10 @@ impl SubscriptionRecord {
         if !self.active {
             return false;
         }
-        if let Some(exp) = self.expiration_time {
-            if exp <= Utc::now() {
-                return false;
-            }
+        if let Some(exp) = self.expiration_time
+            && exp <= Utc::now()
+        {
+            return false;
         }
         true
     }

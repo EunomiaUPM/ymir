@@ -148,16 +148,16 @@ impl EventPipelineBuilder {
         let mut composite = CompositeEventSink::new(node_identity);
         let mut workers: Vec<Box<dyn BackgroundWorker>> = Vec::new();
 
-        if config.local_store.should_enable(local_bus.is_some()) {
-            if let Some(bus) = local_bus {
-                composite.add_critical_sink("local_store", bus);
-            }
+        if config.local_store.should_enable(local_bus.is_some())
+            && let Some(bus) = local_bus
+        {
+            composite.add_critical_sink("local_store", bus);
         }
 
-        if config.otlp.enabled {
-            if let Some(otlp_sink) = OtlpEventSink::from_global(&config.otlp) {
-                composite.add_sink("otlp", Arc::new(otlp_sink));
-            }
+        if config.otlp.enabled
+            && let Some(otlp_sink) = OtlpEventSink::from_global(&config.otlp)
+        {
+            composite.add_sink("otlp", Arc::new(otlp_sink));
         }
 
         if config.stdout_json.enabled {

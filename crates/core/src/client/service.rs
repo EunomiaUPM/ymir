@@ -191,14 +191,14 @@ impl ParsedTarget {
 
 /// A failed attempt plus the server's `Retry-After`, when it sent one.
 struct AttemptError {
-    error: Errors,
+    error: Box<Errors>,
     retry_after: Option<Duration>,
 }
 
 impl From<Errors> for AttemptError {
     fn from(error: Errors) -> Self {
         Self {
-            error,
+            error: Box::new(error),
             retry_after: None,
         }
     }
@@ -339,7 +339,7 @@ impl ClientService {
                 .unwrap_or_else(|| self.backoff.delay(attempt));
             let fits = self.remaining(started).is_none_or(|left| delay < left);
             if !fits || !self.should_retry(&method, &err.error, attempt) {
-                return Err(Self::give_up(&span, err.error));
+                return Err(Self::give_up(&span, *err.error));
             }
             METRICS.retries.add(1, &[]);
             tokio::time::sleep(delay).await;
@@ -545,14 +545,15 @@ impl ClientService {
             let status = response.status();
             let retry_after = Self::retry_after(&response);
             let message = response.text().await.unwrap_or_default();
+            let error = Errors::petition(
+                url,
+                method.as_str(),
+                PetitionFailure::HttpStatus(status),
+                message,
+            )
+            .with_http_code(status);
             return Err(AttemptError {
-                error: Errors::petition(
-                    url,
-                    method.as_str(),
-                    PetitionFailure::HttpStatus(status),
-                    message,
-                )
-                .with_http_code(status),
+                error: Box::new(error),
                 retry_after,
             });
         }

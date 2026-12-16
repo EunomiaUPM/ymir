@@ -16,4 +16,3 @@ newline_style = "Unix"
 # ── imports ───────────────────────────────────────────────────────────────────
 reorder_imports = true
 reorder_modules = true
-group_imports = "StdExternalCrate"

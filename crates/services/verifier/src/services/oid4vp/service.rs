@@ -280,12 +280,12 @@ fn check_same_holder(
     first: Option<&Verified<Jwt<VpPayload>>>,
     vp: &Verified<Jwt<VpPayload>>,
 ) -> Outcome<()> {
-    if let Some(first) = first {
-        if first.kid()?.did().id() != vp.kid()?.did().id() {
-            return Err(Errors::security(
-                "presentations come from different holders",
-            ));
-        }
+    if let Some(first) = first
+        && first.kid()?.did().id() != vp.kid()?.did().id()
+    {
+        return Err(Errors::security(
+            "presentations come from different holders",
+        ));
     }
     Ok(())
 }

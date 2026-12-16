@@ -74,7 +74,7 @@ pub trait EventPayloadTrait: Serialize + Send + Sync + 'static {
     }
 
     /// Materializes this payload and emission context into a canonical [`EventEnvelope`].
-    fn into_envelope(&self, ctx: &EventContext, source: EventSource) -> Outcome<EventEnvelope> {
+    fn to_envelope(&self, ctx: &EventContext, source: EventSource) -> Outcome<EventEnvelope> {
         let payload = serde_json::to_value(self).map_err(|e| Errors::parse(e.to_string()))?;
         let mut flow_refs = ctx.flow_refs.clone();
         flow_refs.merge_missing(&self.flow_refs());

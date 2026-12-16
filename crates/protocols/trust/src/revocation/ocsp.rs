@@ -128,10 +128,11 @@ fn check_signer(tbs: &Tlv, alg: &Tlv, sig: &Tlv, up: &X509Certificate) -> Outcom
         let certs = Tlv::read(sig.rest).ok_or_else(malformed)?;
         let mut list = Tlv::read(certs.content).ok_or_else(malformed)?.content;
         while let Some(item) = Tlv::read(list) {
-            if let Ok((_, responder)) = X509Certificate::from_der(item.raw) {
-                if delegated(&responder, up) && signed_with(responder.public_key()) {
-                    return Ok(());
-                }
+            if let Ok((_, responder)) = X509Certificate::from_der(item.raw)
+                && delegated(&responder, up)
+                && signed_with(responder.public_key())
+            {
+                return Ok(());
             }
             list = item.rest;
         }

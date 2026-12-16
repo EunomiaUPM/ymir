@@ -322,10 +322,10 @@ fn validate_did_possession(
         .ok_or_else(|| invalid_proof("Proof lacks iat"))?;
     ensure_active(iat).map_err(|e| invalid_proof(e.reason()))?;
 
-    if let Some(iss) = proof.claims().iss() {
-        if iss != proof.kid()?.did().id() {
-            return Err(invalid_proof("Proof iss is not the key's DID"));
-        }
+    if let Some(iss) = proof.claims().iss()
+        && iss != proof.kid()?.did().id()
+    {
+        return Err(invalid_proof("Proof iss is not the key's DID"));
     }
     Ok(())
 }
