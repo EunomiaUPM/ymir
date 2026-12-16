@@ -16,20 +16,19 @@
  */
 
 //! Seeding (`VaultTrait::seed_all`/`seed_missing`): at setup, files of `seed_dir` go into the
-//! vault, each to its path. Each agent says which ([`SeedFile::common`] by default). A `.example` stands in for a missing real file (the
-//! repos ship only examples), with a warning.
+//! vault, each to its [`SecretPath`]. Each agent says which (the boot's defaults otherwise). A
+//! `.example` stands in for a missing real file (the repos ship only examples), with a warning.
 
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 use tracing::{info, warn};
 
-use ymir_config::types::VaultPaths;
 use ymir_core::errors::Outcome;
+use ymir_core::types::{SecretPath, TextSecret};
 use ymir_core::utils::{read, read_json};
 use ymir_crypto::keys::KeyPem;
 
-use crate::text_secret::TextSecret;
 use crate::vault_trait::VaultTrait;
 
 /// How a seed file becomes a secret.
@@ -59,39 +58,29 @@ impl SeedFile {
         Self { file: file.to_string(), path: path.to_string(), format, required: true }
     }
 
-    pub fn json(file: &str, path: &str) -> Self {
-        Self::new(file, path, Format::Json)
+    /// A JSON file, kept as it is.
+    pub fn json<T>(file: &str, at: &SecretPath<T>) -> Self {
+        Self::new(file, at.as_str(), Format::Json)
     }
 
-    pub fn text(file: &str, path: &str) -> Self {
-        Self::new(file, path, Format::Text)
+    /// A PEM certificate.
+    pub fn text(file: &str, at: &SecretPath<TextSecret>) -> Self {
+        Self::new(file, at.as_str(), Format::Text)
     }
 
-    pub fn private_key(file: &str, path: &str) -> Self {
-        Self::new(file, path, Format::PrivateKey)
+    /// A PEM private key, checked.
+    pub fn private_key(file: &str, at: &SecretPath<KeyPem>) -> Self {
+        Self::new(file, at.as_str(), Format::PrivateKey)
     }
 
-    pub fn public_key(file: &str, path: &str) -> Self {
-        Self::new(file, path, Format::PublicKey)
+    /// A PEM public key, checked.
+    pub fn public_key(file: &str, at: &SecretPath<KeyPem>) -> Self {
+        Self::new(file, at.as_str(), Format::PublicKey)
     }
 
     pub fn optional(mut self) -> Self {
         self.required = false;
         self
-    }
-
-    /// What ymir's crates read: database, wallet, the agent's identity, and the domain
-    /// certificate (only for HTTPS without a proxy).
-    pub fn common(paths: &VaultPaths) -> Vec<SeedFile> {
-        vec![
-            Self::json("secrets/db.json", &paths.db),
-            Self::json("secrets/wallet.json", &paths.wallet).optional(),
-            Self::private_key("secrets/private_key.pem", &paths.identity.private_key),
-            Self::public_key("secrets/public_key.pem", &paths.identity.public_key),
-            Self::text("secrets/cert.pem", &paths.identity.cert),
-            Self::text("config/tls-fullchain.pem", &paths.tls.cert).optional(),
-            Self::text("config/tls-key.pem", &paths.tls.key).optional(),
-        ]
     }
 
     fn load(&self, file: &Path) -> Outcome<Value> {
@@ -108,9 +97,10 @@ impl SeedFile {
 pub(crate) async fn seed<V: VaultTrait + ?Sized>(
     vault: &V,
     seeds: &[SeedFile],
+    seed_dir: &str,
     overwrite: bool,
 ) -> Outcome<()> {
-    let dir = Path::new(&vault.config().seed_dir);
+    let dir = Path::new(seed_dir);
     let mut secrets = Vec::new();
     for seed in seeds {
         let file = or_example(&dir.join(&seed.file));

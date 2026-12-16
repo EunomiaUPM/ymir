@@ -18,6 +18,7 @@
 //! Client side of the wallet (fafnir): [`WalletTrait`] and its fafnir implementation, the wallet
 //! module and, with `axum`, its router.
 
+pub mod config;
 mod errors;
 pub mod http;
 pub mod services;

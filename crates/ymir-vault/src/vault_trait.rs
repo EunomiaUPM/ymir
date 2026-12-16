@@ -20,19 +20,15 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use ymir_config::types::VaultConfig;
 use ymir_core::errors::Outcome;
-use ymir_crypto::keys::{KeyPem, PrivateKey};
+use ymir_core::types::SecretPath;
 
 use crate::seed::{self, SeedFile};
 
-/// Where the secrets are kept. Works with JSON so it can be `dyn`; the typed `read` and `write`
-/// are on `dyn VaultTrait`.
+/// Where the secrets are kept. Works with JSON so it can be `dyn`; the typed `read` and `write`,
+/// over a [`SecretPath`], are on `dyn VaultTrait`.
 #[async_trait]
 pub trait VaultTrait: Send + Sync {
-    /// The `vault` block it was built from: the path of each secret.
-    fn config(&self) -> &VaultConfig;
-
     /// Whether the secrets are kept safe; the file vault keeps them in clear.
     fn keeps_secrets_safe(&self) -> bool;
 
@@ -48,30 +44,24 @@ pub trait VaultTrait: Send + Sync {
         Ok(())
     }
 
-    /// Writes every seed file, replacing what the vault has.
-    async fn seed_all(&self, seeds: &[SeedFile]) -> Outcome<()> {
-        seed::seed(self, seeds, true).await
+    /// Writes every seed file of `seed_dir`, replacing what the vault has.
+    async fn seed_all(&self, seeds: &[SeedFile], seed_dir: &str) -> Outcome<()> {
+        seed::seed(self, seeds, seed_dir, true).await
     }
 
     /// Writes only the missing ones, so what changed at runtime survives a new setup.
-    async fn seed_missing(&self, seeds: &[SeedFile]) -> Outcome<()> {
-        seed::seed(self, seeds, false).await
+    async fn seed_missing(&self, seeds: &[SeedFile], seed_dir: &str) -> Outcome<()> {
+        seed::seed(self, seeds, seed_dir, false).await
     }
 }
 
 impl dyn VaultTrait + '_ {
-    pub async fn read<T: DeserializeOwned>(&self, path: &str) -> Outcome<T> {
-        Ok(serde_json::from_value(self.read_value(path).await?)?)
+    pub async fn read<T: DeserializeOwned>(&self, at: &SecretPath<T>) -> Outcome<T> {
+        Ok(serde_json::from_value(self.read_value(at.as_str()).await?)?)
     }
 
-    pub async fn write<T: Serialize>(&self, path: &str, secret: &T) -> Outcome<()> {
+    pub async fn write<T: Serialize>(&self, at: &SecretPath<T>, secret: &T) -> Outcome<()> {
         let value = serde_json::to_value(secret)?;
-        self.write_value(path, value).await
-    }
-
-    /// The agent's identity key, which its issuer and verifier sign with.
-    pub async fn identity_key(&self) -> Outcome<PrivateKey> {
-        let pem: KeyPem = self.read(&self.config().paths.identity.private_key).await?;
-        PrivateKey::try_from(pem)
+        self.write_value(at.as_str(), value).await
     }
 }

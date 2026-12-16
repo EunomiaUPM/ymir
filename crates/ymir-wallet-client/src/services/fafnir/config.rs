@@ -15,36 +15,17 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_config::traits::{DidConfigTrait, HostsConfigTrait, WalletConfigTrait};
-use ymir_config::types::{CommonHostsConfig, DidConfig, HostType, WalletConfig};
+use crate::config::{DidConfig, DidConfigTrait, WalletConfig, WalletConfigTrait};
 
 /// Where the fafnir wallet is and which DID the agent registers in it.
 pub struct FafnirConfig {
-    hosts: CommonHostsConfig,
     wallet: WalletConfig,
     did: DidConfig,
 }
 
 impl FafnirConfig {
-    pub fn new(hosts: CommonHostsConfig, wallet: WalletConfig, did: DidConfig) -> Self {
-        Self { hosts, wallet, did }
-    }
-
-    /// The wallet's API.
-    pub(crate) fn api_url(&self) -> String {
-        self.get_wallet_api_url(HostType::Http)
-    }
-
-    /// The URL of `segments` in the wallet's API, each one percent-encoded (an id may hold `/`).
-    pub(crate) fn endpoint(&self, segments: &[&str]) -> String {
-        let path: Vec<String> = segments.iter().map(|s| urlencoding::encode(s).into_owned()).collect();
-        format!("{}/{}", self.api_url(), path.join("/"))
-    }
-}
-
-impl HostsConfigTrait for FafnirConfig {
-    fn hosts(&self) -> &CommonHostsConfig {
-        &self.hosts
+    pub fn new(wallet: WalletConfig, did: DidConfig) -> Self {
+        Self { wallet, did }
     }
 }
 

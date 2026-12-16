@@ -19,7 +19,7 @@
 
 use std::sync::Arc;
 
-use ymir_config::types::{EventNodeIdentity, EventsConfig};
+use ymir_events::config::{EventNodeIdentity, EventsConfig};
 use ymir_oauth::Owner;
 use ymir_core::types::access::Visibility;
 use crate::payloads::{VerificationAction, VerificationDirection, VerificationPayload};

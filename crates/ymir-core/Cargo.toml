@@ -12,6 +12,8 @@ axum = ["dep:axum"]
 sea-orm = ["dep:sea-orm"]
 # The shared HTTP client (`client`): service, pools, request bodies and responses.
 client = ["dep:reqwest", "dep:tokio", "dep:opentelemetry", "dep:tracing-opentelemetry"]
+# Config loading: `config::loader` (defaults, YAML file, environment) and `show_table`.
+loader = ["dep:serde_norway", "dep:json_to_table"]
 
 [dependencies]
 serde = { workspace = true }
@@ -35,6 +37,8 @@ reqwest = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }
 opentelemetry = { workspace = true, optional = true }
 tracing-opentelemetry = { workspace = true, optional = true }
+serde_norway = { workspace = true, optional = true }
+json_to_table = { workspace = true, optional = true }
 
 [dev-dependencies]
 axum = { workspace = true }

@@ -4,7 +4,7 @@ Verifiable credentials and presentations (W3C VC Data Model 1.1 and 2.0): their 
 documents and their JWT forms, and Bitstring Status Lists. Signing and verifying them is
 ymir-crypto's; the protocols that carry them are ymir-oid4vc's.
 
-**Depends on:** ymir-core, ymir-crypto · **Used by:** ymir-config, -data, -gaiax, -gnap, -issuer,
+**Depends on:** ymir-core, ymir-crypto · **Used by:** ymir-data, -gaiax, -gnap, -issuer,
 -oid4vc, -verifier, -wallet-client; heimdall, ds-agent (auth, common), fafnir
 
 ## Features

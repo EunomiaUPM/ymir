@@ -18,7 +18,7 @@
 //! Topic, key and headers of each Kafka message, from the config and the envelope.
 
 use chrono::{DateTime, Utc};
-use ymir_config::types::{KafkaEventsConfig, KafkaKeyStrategy, KafkaTopicStrategy};
+use crate::config::{KafkaEventsConfig, KafkaKeyStrategy, KafkaTopicStrategy};
 use ymir_core::errors::{Errors, Outcome};
 
 use crate::entities::EventEnvelope;

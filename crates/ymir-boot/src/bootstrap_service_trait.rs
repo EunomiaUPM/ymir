@@ -20,15 +20,28 @@ use sea_orm_migration::MigrationTrait;
 use serde::Serialize;
 use ymir_core::errors::Outcome;
 
-use ymir_config::traits::{CommonConfigTrait, ConfigLoader, VaultConfigTrait};
+use ymir_core::config::address::AddressConfigTrait;
+use ymir_core::config::loader::ConfigLoader;
+use ymir_module_loader::config::RootConfigTrait;
 use ymir_module_loader::{AgentComposer, BootSeeder, RootContext};
 use ymir_vault::SeedFile;
+use ymir_vault::config::VaultConfigTrait;
+
+use crate::default_seeds;
 
 /// What makes a binary an agent: its config, schema, module graph and boot tasks.
 #[async_trait::async_trait]
 pub trait BootstrapServiceTrait: Send + Sync + 'static {
     /// The agent's config: defaults, then its YAML file, then the environment.
-    type Config: ConfigLoader + CommonConfigTrait + Serialize + Clone + Send + Sync + 'static;
+    type Config: ConfigLoader
+        + RootConfigTrait
+        + AddressConfigTrait
+        + VaultConfigTrait
+        + Serialize
+        + Clone
+        + Send
+        + Sync
+        + 'static;
 
     /// Table recording applied migrations.
     #[cfg(feature = "sea-orm")]
@@ -43,9 +56,9 @@ pub trait BootstrapServiceTrait: Send + Sync + 'static {
     /// Wires every module the process hosts; workers and planes are read from the result.
     async fn compose(config: &Self::Config, root: &RootContext) -> Outcome<AgentComposer>;
 
-    /// Files the setup puts into the vault; by default, what ymir's crates read.
-    fn seeds(config: &Self::Config) -> Vec<SeedFile> {
-        SeedFile::common(&config.common().vault().paths)
+    /// Files the setup puts into the vault; by default, what ymir's crates read ([`default_seeds`]).
+    fn seeds(_config: &Self::Config) -> Vec<SeedFile> {
+        default_seeds()
     }
 
     /// Text logged when the process starts.

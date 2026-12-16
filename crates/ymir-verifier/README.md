@@ -6,7 +6,7 @@ implementation (DCQL, `direct_post`, the request by reference signed with the ag
 by value). With `gaiax`, credentials whose subject is not the holder's DID are tied to it through a
 legal person.
 
-**Depends on:** ymir-core, -crypto, -vc, -oid4vc, -data, -config, -http, -vault (-gaiax with `gaiax`)
+**Depends on:** ymir-core, -crypto, -vc, -oid4vc, -data, -http, -vault (-gaiax with `gaiax`)
 · **Used by:** heimdall, ds-agent
 
 ## Features
@@ -22,10 +22,11 @@ legal person.
 |---|---|
 | (root) | `VerifierTrait` (also in `services`), `HasVerifier` |
 | `http` | `VerifierRoutes`: the paths the agents' routers mount and the service builds its URIs with |
-| `services` | `VerifierTrait` and, in `services::oid4vp`, `VerifierService` and `VerifierConfig` |
+| `services` | `VerifierTrait` and, in `services::oid4vp`, `VerifierService` and `VerifierConfig` (an `ymir_core::config::address::ApiAddress` and how requests are passed) |
+| `requested_vcs` | `RequestedVcs`: the credentials asked for, a config section editable at runtime (`EditableTrait`) |
 | `validations` | `verify_vc` (signature, issuer, id, dates, status and whose it is), `validate_vp_holder`, `PresentedVc` / `Binding` and, with `gaiax`, `check_bindings` |
 
-**Entry points:** `VerifierService::new(config, vault, identity)` gives the
+**Entry points:** `VerifierService::new(VerifierConfig::new(config.address().clone(), passing), vault, identity)` gives the
 `Arc<dyn VerifierTrait>` an agent keeps; `build_vp_plan` → `generate_verification_uri` →
 (`request_object`) → `verify_all`.
 

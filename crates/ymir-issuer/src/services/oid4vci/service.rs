@@ -24,10 +24,8 @@ use urlencoding;
 
 use crate::IssuerTrait;
 use crate::http::IssuerRoutes;
-use super::IssuerConfig;
 use ymir_crypto::capabilities::{Signer, Verifier};
-use ymir_config::traits::HostsConfigTrait;
-use ymir_config::types::HostType;
+use ymir_core::config::address::{AddressConfigTrait, ApiAddress, HostSetConfigTrait, Transport};
 use ymir_data::entities::shared::issuance;
 use ymir_oid4vc::errors::CredentialErrorCode::{
     InvalidCredentialRequest, InvalidNonce, InvalidProof, UnknownCredentialConfiguration,
@@ -42,12 +40,12 @@ use ymir_oid4vc::issuance::{
     CredentialOffer, CredentialOfferPassing, CredentialRequest, DidPossession, TokenResponse,
 };
 use ymir_crypto::jwt::{Jwt, JwtCheck, JwtClaims, JwtHeaderTrait};
-use ymir_crypto::keys::SigningCtx;
+use ymir_crypto::keys::{PrivateKey, SigningCtx};
 use ymir_core::types::access::RolePath;
 use ymir_oid4vc::issuance::{BuildCtx, ValidatedCredentialRequest};
 use ymir_vc::vcs::VcPayload;
 use ymir_vc::types::{VcType, VcTypeConfig};
-use ymir_crypto::dids::Identity;
+use ymir_crypto::dids::{IDENTITY_PRIVATE_KEY, Identity};
 use ymir_core::utils::{create_opaque_token, ensure_active};
 use ymir_crypto::Verified;
 
@@ -58,7 +56,7 @@ const MAX_NONCES: usize = 10_000;
 
 /// [`IssuerTrait`] over OpenID4VCI 1.0, signing with the agent's identity.
 pub struct IssuerService {
-    config: IssuerConfig,
+    address: ApiAddress,
     identity: Live<Identity>,
     vault: Arc<dyn VaultTrait>,
     /// Nonces of the Nonce Endpoint and when they expire. In memory: lost on restart, and one
@@ -68,12 +66,12 @@ pub struct IssuerService {
 
 impl IssuerService {
     pub fn new(
-        config: IssuerConfig,
+        address: ApiAddress,
         vault: Arc<dyn VaultTrait>,
         identity: Live<Identity>,
     ) -> Self {
         Self {
-            config,
+            address,
             vault,
             identity,
             nonces: TtlMap::new(NONCE_LIFETIME, MAX_NONCES),
@@ -118,7 +116,7 @@ impl IssuerTrait for IssuerService {
             warn!("Requested credentials left out: {}", left_out.join(", "));
         }
 
-        let aud = self.config.get_host(HostType::Http);
+        let aud = self.host();
         let issuer_did = self.identity.get().did().id().to_string();
 
         let issuance = issuance::Plan {
@@ -138,7 +136,7 @@ impl IssuerTrait for IssuerService {
         info!("Retrieving credential offer data");
 
         CredentialOffer::pre_authorized(
-            self.config.get_host(HostType::Http),
+            self.host(),
             &model.pre_auth_code,
             &model.vc_type_config,
         )
@@ -175,7 +173,7 @@ impl IssuerTrait for IssuerService {
     }
 
     fn get_issuer_metadata(&self, vcs: &[VcType]) -> IssuerMetadata {
-        let host = self.config.get_host(HostType::Http);
+        let host = self.host();
         let issuer_url = self.issuer_url();
         let credential = format!("{issuer_url}{}", IssuerRoutes::CREDENTIAL);
         let nonce = format!("{issuer_url}{}", IssuerRoutes::NONCE);
@@ -183,7 +181,7 @@ impl IssuerTrait for IssuerService {
     }
 
     fn get_oauth_server_data(&self) -> AuthServerMetadata {
-        let host = self.config.get_host(HostType::Http);
+        let host = self.host();
         let token = format!("{}{}", self.issuer_url(), IssuerRoutes::TOKEN);
         AuthServerMetadata::new(&host, &token)
     }
@@ -227,7 +225,7 @@ impl IssuerTrait for IssuerService {
 
         let identity = self.identity.get();
         // The agent always signs with its identity key; the key ref only names it in the wallet.
-        let key = self.vault.identity_key().await?;
+        let key = PrivateKey::try_from(self.vault.read(&IDENTITY_PRIVATE_KEY).await?)?;
         let sig_ctx = SigningCtx::new(identity.did().clone(), key, identity.key_ref().fragment().to_string());
 
         Signer::sign_enveloped(&sig_ctx, claims)
@@ -237,14 +235,14 @@ impl IssuerTrait for IssuerService {
 // ===== Internal helpers ======================================================
 
 impl IssuerService {
+    /// The issuer's host URL: its identifier (`credential_issuer`) and the `aud` of every proof.
+    fn host(&self) -> String {
+        self.address.hosts().url(Transport::Http)
+    }
+
     /// `<host><api path>/issuer`, where the issuer's routes hang.
     fn issuer_url(&self) -> String {
-        format!(
-            "{}{}{}",
-            self.config.get_host(HostType::Http),
-            self.config.get_api_path(),
-            IssuerRoutes::PREFIX
-        )
+        format!("{}{}", self.address.base_url(Transport::Http), IssuerRoutes::PREFIX)
     }
 }
 

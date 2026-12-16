@@ -22,7 +22,7 @@ use std::str::FromStr;
 
 use opentelemetry::logs::Severity as OtelSeverity;
 use serde::{Deserialize, Serialize};
-use ymir_config::types::EventSeverityLevel;
+use crate::config::EventSeverityLevel;
 
 /// High-level dataspace taxonomy of an event.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]

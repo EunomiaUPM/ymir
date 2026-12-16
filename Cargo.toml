@@ -9,7 +9,6 @@ members = [
     "crates/ymir-gaiax",
     "crates/ymir-data",
     "crates/ymir-wallet-client",
-    "crates/ymir-config",
     "crates/ymir-http",
     "crates/ymir-vault",
     "crates/ymir-cache",
@@ -40,7 +39,6 @@ ymir-gnap = { path = "crates/ymir-gnap" }
 ymir-gaiax = { path = "crates/ymir-gaiax" }
 ymir-data = { path = "crates/ymir-data" }
 ymir-wallet-client = { path = "crates/ymir-wallet-client" }
-ymir-config = { path = "crates/ymir-config" }
 ymir-http = { path = "crates/ymir-http" }
 ymir-vault = { path = "crates/ymir-vault" }
 ymir-cache = { path = "crates/ymir-cache" }

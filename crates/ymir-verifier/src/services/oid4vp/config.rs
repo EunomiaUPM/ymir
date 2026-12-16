@@ -15,36 +15,28 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_config::traits::HostsConfigTrait;
-use ymir_config::types::CommonHostsConfig;
+
+use ymir_core::config::address::{AddressConfigTrait, ApiAddress};
 use ymir_oid4vc::verification::RequestPassing;
 
-/// Where the verifier is served, and how it passes its requests.
+/// Where the verifier is served and how it passes its requests.
 pub struct VerifierConfig {
-    hosts: CommonHostsConfig,
-    api_path: String,
+    address: ApiAddress,
     request_passing: RequestPassing,
 }
 
 impl VerifierConfig {
-    pub fn new(hosts: CommonHostsConfig, api_path: String, request_passing: RequestPassing) -> Self {
-        Self {
-            hosts,
-            api_path,
-            request_passing,
-        }
+    pub fn new(address: ApiAddress, request_passing: RequestPassing) -> Self {
+        Self { address, request_passing }
     }
 
-    pub fn get_api_path(&self) -> &str {
-        &self.api_path
-    }
-    pub fn get_request_passing(&self) -> RequestPassing {
+    pub fn request_passing(&self) -> RequestPassing {
         self.request_passing
     }
 }
 
-impl HostsConfigTrait for VerifierConfig {
-    fn hosts(&self) -> &CommonHostsConfig {
-        &self.hosts
+impl AddressConfigTrait for VerifierConfig {
+    fn address(&self) -> &ApiAddress {
+        &self.address
     }
 }

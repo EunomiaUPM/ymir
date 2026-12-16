@@ -24,7 +24,7 @@ use rdkafka::config::ClientConfig;
 use rdkafka::message::{Header, OwnedHeaders};
 use rdkafka::producer::{FutureProducer, FutureRecord};
 use rdkafka::util::Timeout;
-use ymir_config::types::KafkaEventsConfig;
+use crate::config::KafkaEventsConfig;
 use ymir_core::errors::{Errors, Outcome, PetitionFailure};
 
 use super::{KafkaMessage, KafkaProducerTrait};

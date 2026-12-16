@@ -29,7 +29,6 @@ ones it knows as `const`s (`ymir_gaiax::vc_types::VAT_ID`, `ymir_vc::vc_specs::d
 | OID4VCI and OID4VP messages                              | `ymir-oid4vc`        |
 | GNAP messages                                            | `ymir-gnap`          |
 | Gaia-X credentials and verification rules                | `ymir-gaiax`         |
-| Configuration                                            | `ymir-config`        |
 | HTTP helpers, tracing, telemetry, gRPC (`grpc`)          | `ymir-http`          |
 | Entities, migrations, repositories, queries, pagination  | `ymir-data`          |
 | Secrets vault                                            | `ymir-vault`         |
@@ -223,7 +222,6 @@ ymir-vc            = { path = "../ymir/crates/ymir-vc" }
 ymir-oid4vc        = { path = "../ymir/crates/ymir-oid4vc" }
 ymir-gnap          = { path = "../ymir/crates/ymir-gnap" }
 ymir-gaiax         = { path = "../ymir/crates/ymir-gaiax" }
-ymir-config        = { path = "../ymir/crates/ymir-config" }
 ymir-http          = { path = "../ymir/crates/ymir-http" }
 ymir-data          = { path = "../ymir/crates/ymir-data" }
 ymir-vault         = { path = "../ymir/crates/ymir-vault" }

@@ -26,7 +26,9 @@ use tokio::net::TcpListener;
 use tokio_util::sync::CancellationToken;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_module_loader::BackgroundWorker;
-use ymir_vault::{TextSecret, VaultTrait};
+use ymir_vault::VaultTrait;
+
+use crate::secrets::{TLS_CERT, TLS_KEY};
 
 /// Time in-flight requests get to finish once shutdown starts.
 const DRAIN: Duration = Duration::from_secs(10);
@@ -54,9 +56,8 @@ impl HttpServer {
 
     /// The domain certificate (with its chain) and its key, from the vault.
     pub(crate) async fn tls_from_vault(vault: &dyn VaultTrait) -> Outcome<RustlsConfig> {
-        let paths = &vault.config().paths.tls;
-        let cert: TextSecret = vault.read(&paths.cert).await?;
-        let key: TextSecret = vault.read(&paths.key).await?;
+        let cert = vault.read(&TLS_CERT).await?;
+        let key = vault.read(&TLS_KEY).await?;
         let _ = rustls::crypto::ring::default_provider().install_default();
         RustlsConfig::from_pem(cert.text().as_bytes().to_vec(), key.text().as_bytes().to_vec())
             .await

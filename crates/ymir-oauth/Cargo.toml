@@ -14,7 +14,6 @@ grpc = ["dep:tonic"]
 [dependencies]
 ymir-core = { workspace = true, features = ["axum", "client"] }
 ymir-crypto = { workspace = true, features = ["client"] }
-ymir-config = { workspace = true }
 async-trait = { workspace = true }
 axum = { workspace = true }
 tokio = { workspace = true }

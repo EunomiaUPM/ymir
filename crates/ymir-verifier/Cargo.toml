@@ -18,10 +18,10 @@ ymir-vc = { workspace = true, features = ["client"] }
 ymir-oid4vc = { workspace = true }
 ymir-gaiax = { workspace = true, optional = true }
 ymir-data = { workspace = true }
-ymir-config = { workspace = true }
 ymir-http = { workspace = true }
 ymir-vault = { workspace = true }
 async-trait = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }
 mockall = { workspace = true, optional = true }

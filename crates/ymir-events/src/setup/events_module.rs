@@ -27,6 +27,7 @@ use ymir_module_loader::{AgentModuleTrait, BackgroundWorker, RootContext};
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 
 use crate::SERVICE_NAME;
+use crate::config::{EventNodeIdentity, EventsConfigTrait};
 use crate::data::DataFactoryTrait;
 use crate::data::migrations::get_events_migrations;
 use crate::data::repo::sea_orm::SeaOrmDataFactory;
@@ -45,11 +46,16 @@ pub struct EventsModule {
     /// Workers of the pipeline (telemetry flush, Kafka relay), handed over once on boot.
     pipeline_workers: Mutex<Vec<Box<dyn BackgroundWorker>>>,
     validator: Arc<dyn OauthTokenValidatorTrait>,
+    node_identity: Arc<EventNodeIdentity>,
 }
 
 impl EventsModule {
-    /// Builds the bus, sink pipeline and retry worker on the shared database.
-    pub fn compose(root: &RootContext) -> Outcome<Self> {
+    /// Builds the bus, sink pipeline and retry worker on the shared database, after checking the
+    /// `events` section of `config`.
+    pub fn compose(root: &RootContext, config: &impl EventsConfigTrait) -> Outcome<Self> {
+        let config = config.events();
+        config.validate()?;
+        let node_identity = Arc::new(EventNodeIdentity::for_process(config));
         let policy = RetryPolicy::default();
         let factory = SeaOrmDataFactory::new(root.db.clone());
         let event_repo = factory.event_repository();
@@ -66,12 +72,12 @@ impl EventsModule {
                 policy.clone(),
                 BROADCAST_CAPACITY,
             )
-            .with_node_identity(root.node_identity.clone()),
+            .with_node_identity(node_identity.clone()),
         );
         let local_bus: Arc<dyn EventSinkTrait> = bus.clone();
         let pipeline = EventPipelineBuilder::build(
-            &root.events_config,
-            root.node_identity.clone(),
+            config,
+            node_identity.clone(),
             Some(local_bus),
             Some(factory.outbox_repository()),
         )?;
@@ -92,12 +98,18 @@ impl EventsModule {
             retry_worker,
             pipeline_workers: Mutex::new(pipeline.workers),
             validator: root.validator.clone(),
+            node_identity,
         })
     }
 
     /// Local bus handle (in-process SSE stream and webhook dispatcher).
     pub fn event_bus(&self) -> EventBus {
         (*self.bus).clone()
+    }
+
+    /// Identity of the node stamped on every event; whoever resolves the participant DID sets it.
+    pub fn node_identity(&self) -> Arc<EventNodeIdentity> {
+        self.node_identity.clone()
     }
 
     /// Canonical multi-sink handle handed out to every domain module.

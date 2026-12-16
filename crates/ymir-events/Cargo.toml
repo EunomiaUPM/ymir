@@ -7,7 +7,6 @@ license.workspace = true
 [dependencies]
 # The crates it uses, not the ymir facade (directive 3 of the split).
 ymir-core = { workspace = true, features = ["client"] }
-ymir-config = { workspace = true }
 ymir-http = { workspace = true }
 ymir-data = { workspace = true, features = ["api"] }
 ymir-oauth = { workspace = true }
@@ -54,6 +53,7 @@ sea-orm = [
 mock = ["dep:mockall"]
 
 [dev-dependencies]
+serde_norway = { workspace = true }
 regex = { workspace = true }
 opentelemetry_sdk = { workspace = true, features = ["testing"] }
 

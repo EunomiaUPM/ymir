@@ -24,7 +24,7 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use urn::Urn;
 use uuid::Uuid;
-use ymir_config::types::NodeIdentitySnapshot;
+use crate::config::NodeIdentitySnapshot;
 use ymir_oauth::Owner;
 use ymir_http::telemetry::TraceParent;
 

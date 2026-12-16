@@ -24,6 +24,7 @@ use std::sync::Arc;
 use futures_util::future::try_join_all;
 use serde_json::Value;
 use ymir_core::errors::Outcome;
+use ymir_core::types::SecretPath;
 use ymir_vault::VaultTrait;
 
 use crate::data::repo::traits::{SecretMetadataRepoTrait, SecretRepoTrait};
@@ -43,12 +44,12 @@ impl VaultSecretRepo {
     }
 
     /// Where the value of a user's secret lives in the vault. `Key` has no `.` or `..` segments.
-    fn path(user_id: &str, key: &Key) -> String {
-        format!("{}/{}", user_id, key.as_str().trim_start_matches('/'))
+    fn path(user_id: &str, key: &Key) -> SecretPath<HashMap<String, Value>> {
+        SecretPath::owned(format!("{}/{}", user_id, key.as_str().trim_start_matches('/')))
     }
 
     async fn read_value(&self, metadata: &Metadata) -> Outcome<SecretValue> {
-        let map: HashMap<String, Value> = self.vault.read(&Self::path(&metadata.user_id, &metadata.key)).await?;
+        let map = self.vault.read(&Self::path(&metadata.user_id, &metadata.key)).await?;
         Ok(SecretValue::new(map.get("value").cloned().unwrap_or(Value::Null)))
     }
 
@@ -121,6 +122,6 @@ impl SecretRepoTrait for VaultSecretRepo {
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn delete_secret(&self, user_id: &str, key: &Key) -> Outcome<()> {
         self.metadata.delete(user_id, key).await?;
-        self.vault.delete_value(&Self::path(user_id, key)).await
+        self.vault.delete_value(Self::path(user_id, key).as_str()).await
     }
 }

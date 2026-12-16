@@ -18,14 +18,13 @@
 //! Who the caller is and what it may touch: the token validators, the HTTP middleware that puts
 //! the caller's `UserInfo` in the request, record ownership and, with `grpc`, [`GrpcAuth`].
 
-mod config_validator;
+pub mod config;
 #[cfg(feature = "grpc")]
 mod grpc;
 mod middleware;
 mod ownership;
 pub mod token_validator;
 
-pub use config_validator::OauthConfigValidator;
 #[cfg(feature = "grpc")]
 pub use grpc::GrpcAuth;
 pub use middleware::OauthHttpMiddleware;

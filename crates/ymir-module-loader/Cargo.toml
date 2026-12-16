@@ -15,13 +15,13 @@ redis = ["dep:redis"]
 
 [dependencies]
 ymir-core = { workspace = true }
-ymir-config = { workspace = true }
 ymir-http = { workspace = true }
 ymir-oauth = { workspace = true }
 ymir-vault = { workspace = true }
 ymir-data = { workspace = true, features = ["sea-orm"], optional = true }
 sea-orm = { workspace = true, optional = true }
 async-trait = { workspace = true }
+serde = { workspace = true }
 axum = { workspace = true }
 tokio = { workspace = true }
 sea-orm-migration = { workspace = true, optional = true }

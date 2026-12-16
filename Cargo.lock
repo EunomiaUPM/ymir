@@ -5513,8 +5513,9 @@ dependencies = [
  "tonic",
  "tonic-reflection",
  "tracing",
- "ymir-config",
  "ymir-core",
+ "ymir-crypto",
+ "ymir-data",
  "ymir-http",
  "ymir-module-loader",
  "ymir-vault",
@@ -5533,24 +5534,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ymir-config"
-version = "0.11.0"
-dependencies = [
- "http",
- "json_to_table",
- "serde",
- "serde_json",
- "serde_norway",
- "tracing",
- "url",
- "uuid",
- "ymir-core",
- "ymir-http",
- "ymir-oid4vc",
- "ymir-vc",
-]
-
-[[package]]
 name = "ymir-core"
 version = "0.11.0"
 dependencies = [
@@ -5561,6 +5544,7 @@ dependencies = [
  "bytes",
  "chrono",
  "http",
+ "json_to_table",
  "opentelemetry",
  "opentelemetry_sdk",
  "rand 0.8.5",
@@ -5568,6 +5552,7 @@ dependencies = [
  "sea-orm",
  "serde",
  "serde_json",
+ "serde_norway",
  "serde_urlencoded",
  "sha2",
  "tokio",
@@ -5650,6 +5635,7 @@ dependencies = [
  "sea-orm-migration",
  "serde",
  "serde_json",
+ "serde_norway",
  "sha2",
  "tokio",
  "tokio-util",
@@ -5658,7 +5644,6 @@ dependencies = [
  "url",
  "urn",
  "uuid",
- "ymir-config",
  "ymir-core",
  "ymir-data",
  "ymir-http",
@@ -5725,7 +5710,6 @@ dependencies = [
  "tracing",
  "urlencoding",
  "ymir-cache",
- "ymir-config",
  "ymir-core",
  "ymir-crypto",
  "ymir-data",
@@ -5752,7 +5736,6 @@ dependencies = [
  "tower",
  "tracing",
  "ymir-cache",
- "ymir-config",
  "ymir-core",
  "ymir-crypto",
  "ymir-data",
@@ -5772,11 +5755,11 @@ dependencies = [
  "redis",
  "sea-orm",
  "sea-orm-migration",
+ "serde",
  "tokio",
  "tokio-util",
  "tonic",
  "tracing",
- "ymir-config",
  "ymir-core",
  "ymir-data",
  "ymir-http",
@@ -5799,7 +5782,6 @@ dependencies = [
  "tonic",
  "tower",
  "tracing",
- "ymir-config",
  "ymir-core",
  "ymir-crypto",
 ]
@@ -5845,7 +5827,6 @@ dependencies = [
  "serde_json",
  "tracing",
  "vaultrs",
- "ymir-config",
  "ymir-core",
  "ymir-crypto",
 ]
@@ -5872,8 +5853,8 @@ dependencies = [
  "async-trait",
  "chrono",
  "mockall",
+ "serde",
  "serde_json",
- "ymir-config",
  "ymir-core",
  "ymir-crypto",
  "ymir-data",
@@ -5897,7 +5878,6 @@ dependencies = [
  "tracing",
  "urlencoding",
  "uuid",
- "ymir-config",
  "ymir-core",
  "ymir-crypto",
  "ymir-data",

@@ -4,7 +4,7 @@ OpenID for Verifiable Credentials as serde types: the messages of issuance (Open
 presentation (OpenID4VP 1.0), and the OpenID4VCI errors. It holds the messages only: signing,
 verifying and running the flows is done by the issuer, the verifier and the wallets.
 
-**Depends on:** ymir-core, ymir-crypto, ymir-vc · **Used by:** ymir-config, -data, -issuer,
+**Depends on:** ymir-core, ymir-crypto, ymir-vc · **Used by:** ymir-data, -issuer,
 -verifier, -wallet-client; heimdall, ds-agent, fafnir
 
 ## Features

@@ -16,9 +16,11 @@
  */
 
 //! Presentation verifier of the agents: [`VerifierTrait`] and its OpenID4VP 1.0 implementation, the
-//! checks of a presentation and its credentials and, with `gaiax`, the Gaia-X links between them.
+//! checks of a presentation and its credentials, the credentials it asks for ([`RequestedVcs`]) and,
+//! with `gaiax`, the Gaia-X links between them.
 
 pub mod http;
+mod requested_vcs;
 pub mod services;
 pub mod validations;
 
@@ -26,6 +28,7 @@ use std::sync::Arc;
 
 #[cfg(feature = "mock")]
 pub use services::MockVerifierTrait;
+pub use requested_vcs::RequestedVcs;
 pub use services::VerifierTrait;
 
 /// Gives a module access to the verifier.

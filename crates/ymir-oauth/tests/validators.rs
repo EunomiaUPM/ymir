@@ -21,12 +21,12 @@
 use serde_json::Map;
 use ymir_core::errors::Errors;
 
-use ymir_oauth::OauthConfigValidator;
+use ymir_oauth::config::OauthConfigTrait;
 use ymir_oauth::token_validator::{
     FixedUserValidator, OauthTokenValidatorTrait, ProxiedTokenValidator,
 };
 use ymir_core::types::access::{RolePath, RoleTrait, USER_TOKEN_HEADER, UserInfo, UserTrait};
-use ymir_config::types::OauthConfig;
+use ymir_oauth::config::OauthConfig;
 
 /// Unsigned JWT as oauth2-proxy would forward it from Keycloak: `sub` 0b6f-uuid, email
 /// ana@upm.es, preferred_username ana, role [/admin/upm/dit, /admin/upm/dit/gsi].
@@ -143,13 +143,13 @@ fn oauth_config_reads_each_provider() {
     };
     assert_eq!(options.user_header, "X-Forwarded-Access-Token");
     assert!(options.strict);
-    assert!(strict.validator(false).is_ok());
+    assert!(strict.token_validator(false).is_ok());
 
     let no_issuer: OauthConfig = serde_json::from_value(
         serde_json::json!({ "provider": "keycloak", "strict": true }),
     )
     .unwrap();
-    assert!(no_issuer.validator(false).is_err());
+    assert!(no_issuer.token_validator(false).is_err());
     let built_in: OauthConfig =
         serde_json::from_value(serde_json::json!({ "provider": "built_in" })).unwrap();
     assert!(matches!(built_in, OauthConfig::BuiltIn));

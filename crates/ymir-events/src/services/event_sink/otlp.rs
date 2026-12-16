@@ -25,7 +25,7 @@ use opentelemetry::trace::{SpanContext, TraceContextExt};
 use opentelemetry_sdk::logs::{SdkLogRecord, SdkLoggerProvider};
 use tracing::Span;
 use tracing_opentelemetry::OpenTelemetrySpanExt;
-use ymir_config::types::OtlpEventsConfig;
+use crate::config::OtlpEventsConfig;
 use ymir_core::errors::Outcome;
 use ymir_http::telemetry::{Telemetry, TraceParent};
 

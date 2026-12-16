@@ -20,7 +20,6 @@ use std::path::PathBuf;
 use async_trait::async_trait;
 use serde_json::Value;
 
-use ymir_config::types::VaultConfig;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_core::utils::{read_json, write_json};
 
@@ -28,18 +27,14 @@ use crate::errors::VaultErrors;
 
 use crate::vault_trait::VaultTrait;
 
-/// Secrets as JSON files in `<seed_dir>/store`, in clear: development or edge devices.
+/// Secrets as JSON files under a folder, in clear: development or edge devices.
 pub struct FileVault {
-    config: VaultConfig,
     dir: PathBuf,
 }
 
 impl FileVault {
-    pub fn new(config: &VaultConfig) -> Self {
-        Self {
-            dir: PathBuf::from(&config.seed_dir).join("store"),
-            config: config.clone(),
-        }
+    pub fn new(dir: impl Into<PathBuf>) -> Self {
+        Self { dir: dir.into() }
     }
 
     /// The file of `path`, which must stay inside the store: no `.` or `..` segments.
@@ -54,10 +49,6 @@ impl FileVault {
 
 #[async_trait]
 impl VaultTrait for FileVault {
-    fn config(&self) -> &VaultConfig {
-        &self.config
-    }
-
     fn keeps_secrets_safe(&self) -> bool {
         false
     }

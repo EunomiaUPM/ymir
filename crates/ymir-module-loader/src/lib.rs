@@ -21,6 +21,7 @@
 
 mod agent_composer;
 mod agent_module_trait;
+pub mod config;
 mod module_group;
 mod root_context;
 mod seeders;

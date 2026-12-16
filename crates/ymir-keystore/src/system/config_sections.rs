@@ -24,9 +24,10 @@ use std::sync::Arc;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use ymir_core::errors::{BadFormat, EditableErrors, Errors, Outcome};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::types::access::{RoleTrait, SYSTEM_USER_ID, UserInfo};
-use ymir_core::types::{EditableTrait, Live};
+use ymir_core::config::editable::{EditableTrait, InvalidSectionErrors};
+use ymir_core::types::Live;
 
 use crate::entities::{EditParameterCommand, Entry, Key, NewParameterCommand, Version};
 use crate::services::parameters::ParameterStoreTrait;
@@ -178,7 +179,7 @@ struct Section<T> {
 }
 
 impl<T: EditableTrait> Section<T> {
-    /// The section's rules, as an [`InvalidSection`](ymir_core::errors::InvalidSection) naming it.
+    /// The section's rules, as an [`InvalidSectionError`](ymir_core::config::editable::InvalidSectionError) naming it.
     fn validate(&self, value: &T) -> Outcome<()> {
         value.validate().map_err(|e| Errors::invalid_section(format!("{}: {}", self.name, e.reason())))
     }

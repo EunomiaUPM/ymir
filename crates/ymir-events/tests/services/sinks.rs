@@ -33,12 +33,12 @@ use opentelemetry::logs::AnyValue;
 use opentelemetry::{SpanId, TraceId};
 use opentelemetry_sdk::logs::{InMemoryLogExporter, SdkLoggerProvider};
 use tokio::net::TcpListener;
-use ymir_config::types::{
+use ymir_events::config::{
     EventNodeIdentity, EventSeverityLevel, EventsConfig, KafkaEventsConfig, KafkaFailureMode,
     OtlpEventsConfig, RemoteBusEventsConfig, StdoutEventsConfig,
 };
 #[cfg(feature = "kafka")]
-use ymir_config::types::{KafkaKeyStrategy, KafkaTopicStrategy};
+use ymir_events::config::{KafkaKeyStrategy, KafkaTopicStrategy};
 use ymir_core::errors::Errors;
 use ymir_oauth::Owner;
 use ymir_core::types::access::Visibility;

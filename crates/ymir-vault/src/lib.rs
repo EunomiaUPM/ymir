@@ -15,17 +15,16 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! The agent's secrets: database and wallet credentials, its own key and certificate, and the
-//! domain certificate for HTTPS. Kept in HashiCorp Vault ([`HashiCorpVault`]) or, in development,
-//! in files ([`FileVault`]); [`VaultSelector`] picks one from the config.
+//! Where the agent keeps its secrets: HashiCorp Vault ([`HashiCorpVault`]) or, in development and
+//! on edge devices, files ([`FileVault`]); `VaultConfigTrait::open_vault` picks one from the
+//! config. Reads and writes go through a typed `SecretPath`, which each crate declares.
 
+pub mod config;
 mod errors;
 mod file;
 mod has_vault;
 mod hashicorp;
 mod seed;
-mod selector;
-mod text_secret;
 mod vault_trait;
 
 pub use errors::{VaultError, VaultErrors};
@@ -33,6 +32,4 @@ pub use file::FileVault;
 pub use has_vault::HasVault;
 pub use hashicorp::HashiCorpVault;
 pub use seed::SeedFile;
-pub use selector::VaultSelector;
-pub use text_secret::TextSecret;
 pub use vault_trait::VaultTrait;

@@ -19,15 +19,14 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use chrono::{Duration, Utc};
-use ymir_config::traits::HostsConfigTrait;
-use ymir_config::types::HostType;
+use ymir_core::config::address::{AddressConfigTrait, Transport};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::types::Live;
 use ymir_crypto::Verified;
 use ymir_crypto::capabilities::{Signer, Verifier};
-use ymir_crypto::dids::Identity;
+use ymir_crypto::dids::{IDENTITY_PRIVATE_KEY, Identity};
 use ymir_crypto::jwt::{Jwt, JwtCheck, JwtClaims, JwtHeaderTrait};
-use ymir_crypto::keys::SigningCtx;
+use ymir_crypto::keys::{PrivateKey, SigningCtx};
 use ymir_data::entities::received::verification::{Model, Plan};
 use ymir_http::routes::{base, fill};
 use ymir_oid4vc::verification::{
@@ -93,7 +92,7 @@ impl VerifierTrait for VerifierService {
 
     async fn generate_verification_uri(&self, model: &Model) -> Outcome<String> {
         let client_id = self.client_id(model);
-        match self.config.get_request_passing() {
+        match self.config.request_passing() {
             RequestPassing::ByReference => RequestReference {
                 client_id,
                 request_uri: format!("{}{}", self.verifier_url(), fill(VerifierRoutes::REQUEST, &model.state)),
@@ -112,7 +111,7 @@ impl VerifierTrait for VerifierService {
     }
 
     async fn request_object(&self, model: &Model, wallet_nonce: Option<String>) -> Outcome<String> {
-        if self.config.get_request_passing() != RequestPassing::ByReference {
+        if self.config.request_passing() != RequestPassing::ByReference {
             return Err(Errors::format(
                 BadFormat::Received,
                 "This verifier passes its requests by value: there is no Request Object",
@@ -144,7 +143,7 @@ impl VerifierTrait for VerifierService {
         .with_exp(now + Duration::seconds(REQUEST_OBJECT_TTL_SECS));
 
         // The agent always signs with its identity key; the key ref only names it in the wallet.
-        let key = self.vault.identity_key().await?;
+        let key = PrivateKey::try_from(self.vault.read(&IDENTITY_PRIVATE_KEY).await?)?;
         let sig_ctx = SigningCtx::new(identity.did().clone(), key, identity.key_ref().fragment().to_string());
         Ok(Signer::sign_enveloped(&sig_ctx, &claims)?.as_str().to_string())
     }
@@ -163,19 +162,14 @@ impl VerifierTrait for VerifierService {
 impl VerifierService {
     /// `<host><api path>/verifier`.
     fn verifier_url(&self) -> String {
-        format!(
-            "{}{}{}",
-            self.config.get_host(HostType::Http),
-            self.config.get_api_path(),
-            VerifierRoutes::PREFIX
-        )
+        format!("{}{}", self.config.base_url(Transport::Http), VerifierRoutes::PREFIX)
     }
 
     /// The Client Identifier of the request for `model`, prefix included: the Verifier's DID
     /// when passed by reference, its response URI when by value. It is the `aud` of every
     /// presentation (B.1.3.1.2).
     fn client_id(&self, model: &Model) -> String {
-        match self.config.get_request_passing() {
+        match self.config.request_passing() {
             RequestPassing::ByReference => format!("{}{}", DECENTRALIZED_IDENTIFIER_PREFIX, self.identity.get().did().id()),
             RequestPassing::ByValue => format!("{}{}", REDIRECT_URI_PREFIX, model.audience),
         }

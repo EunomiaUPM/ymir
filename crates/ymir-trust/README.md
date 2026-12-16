@@ -12,7 +12,7 @@ the certificates participants present.
 | Module | What it holds |
 |---|---|
 | `anchors` | `TrustAnchor`, how one is stored (`AnchorEntry`), and `assemble()` (anchors set by hand plus those of the EU lists) |
-| `cert` | `CertTrustTrait` and `ChainValidator`, `CertDecision` and its `require_*` checks, `TrustNotice` (tells, never refuses), `CertificateInfo` |
+| `cert` | `CertTrustTrait` and `ChainValidator`, `CertDecision` and its `require_*` checks, `TrustMode` and `RevocationUnknown` (how a caller applies them: light or strict, revocation not known), `TrustNotice` (tells, never refuses), `CertificateInfo` |
 | `errors` | `TrustError` (4410 untrusted chain · 4420 revoked · 4430 revocation not known · 4440 not qualified) and `TrustErrors` on `Errors` |
 | `revocation` | `RevocationChecker`: OCSP first, the CRL when OCSP gives no answer; answers kept until their `nextUpdate` |
 | `trustlist` | `TrustList::parse()` (a LOTL or a national list), `TrustListConfig` (which services count, `validate()`), `StoredTrustList` (what the keystore keeps: `read()`, `next_step()`, `cleared()`) |

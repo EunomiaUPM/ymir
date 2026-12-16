@@ -4,7 +4,7 @@ Events of a dataspace agent: one envelope for every event, typed payloads, a loc
 them and delivers them to webhooks, and a pipeline of sinks (local bus, OpenTelemetry logs, stdout,
 a remote bus, Kafka) that every module emits to.
 
-**Depends on:** ymir-core, -config, -http, -data, -oauth, -module-loader · **Used by:**
+**Depends on:** ymir-core, -http, -data, -oauth, -module-loader · **Used by:**
 ymir-keystore, heimdall, ds-agent
 
 ## Features
@@ -23,6 +23,7 @@ either way. Without `sea-orm` the crate needs no database: an agent that only em
 
 | Module | What it holds |
 |---|---|
+| `config` | `EventsConfig` (the `events` block: local store, OTLP, Kafka, stdout, remote bus), `EventsConfigTrait`, and `EventNodeIdentity`, the identity stamped on every event |
 | `entities` | `EventEnvelope` and its parts (`envelope`: taxonomy, actor, source, refs, integrity), `EventPayloadTrait` and `EventContext`, `Topic` and `TopicPattern` (`*`, `**`), stored records and API bodies |
 | `services::event_bus` | `EventBus` (store, broadcast, a delivery per matching subscription), `EventDispatcher` (one signed webhook POST), `RetryWorker`, `RetryPolicy` |
 | `services::event_sink` | `EventSinkTrait` / `TypedEventSink`, `EventPipelineBuilder`, `CompositeEventSink`, the sinks, `AsyncTelemetrySink` |
@@ -31,9 +32,10 @@ either way. Without `sea-orm` the crate needs no database: an agent that only em
 | `setup` | `EventsModule` (`sea-orm`: bus, pipeline, API, retry worker and migrations) and `StandaloneEventsModule` (the pipeline alone) |
 
 **Entry points:** a module gets an `Arc<dyn EventSinkTrait>` and calls `emit(&ctx, &payload)`;
-`EventsModule::compose(root)` builds it in the agent that serves the bus, and
-`StandaloneEventsModule::compose(root)` in agents without one; both hand it out with
-`event_sink()` and are registered as modules, so their workers run. `NoopEventSink` when
+`EventsModule::compose(root, &config)` builds it in the agent that serves the bus (and
+shares its `node_identity()`), and `StandaloneEventsModule::compose(&config)` in agents
+without one; both check the section first, hand the sink out with `event_sink()` and are
+registered as modules, so their workers run. `NoopEventSink` when
 there is nothing to emit to. In-process listeners call `EventBus::subscribe`.
 
 Every envelope goes through the pipeline: the local bus is critical (its failure fails the emit),

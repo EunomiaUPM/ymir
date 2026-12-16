@@ -25,8 +25,8 @@ use opentelemetry::{KeyValue, global};
 use tracing::warn;
 use ymir_module_loader::BackgroundWorker;
 #[cfg(feature = "kafka")]
-use ymir_config::types::KafkaFailureMode;
-use ymir_config::types::{EventNodeIdentity, EventsConfig};
+use crate::config::KafkaFailureMode;
+use crate::config::{EventNodeIdentity, EventsConfig};
 use ymir_core::errors::{Errors, Outcome};
 
 use crate::data::repo::traits::EventOutboxRepoTrait;

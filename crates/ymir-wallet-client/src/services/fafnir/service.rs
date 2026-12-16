@@ -21,22 +21,21 @@ use async_trait::async_trait;
 use reqwest::{Response, StatusCode};
 use serde::de::DeserializeOwned;
 use tracing::{info, warn};
-use ymir_config::traits::DidConfigTrait;
-use ymir_config::types::DidConfig;
 use ymir_core::client::{ClientTrait, HttpBody, ResponseExt, http_client, protocol_client};
 use ymir_core::errors::{BadFormat, ErrorInfo, Errors, Outcome};
 use ymir_core::types::Live;
 use ymir_core::utils::json_headers;
 use ymir_crypto::dids::{DidBuilder, DidService, Identity};
-use ymir_crypto::keys::KeyPem;
 use ymir_data::entities::wallet::{did, key, vc};
 #[cfg(feature = "gaiax")]
 use ymir_gaiax::ComplianceRequest;
 use ymir_oid4vc::issuance::CredentialOffer;
 use ymir_oid4vc::verification::{ResolvedRequest, UNTRUSTED_REQUEST};
-use ymir_vault::{TextSecret, VaultTrait};
+use ymir_crypto::dids::{IDENTITY_CERT, IDENTITY_PRIVATE_KEY};
+use ymir_vault::VaultTrait;
 
 use super::FafnirConfig;
+use crate::config::{DidConfig, DidConfigTrait, WalletConfigTrait};
 use crate::types::{DidSearch, Oid4vcUri, PresentRequest, PresentationChoice, PresentationPreview, WalletInfo};
 use crate::{WalletErrors, WalletTrait};
 
@@ -67,7 +66,7 @@ impl FafnirService {
 
     /// The wallet's default DID; none when it has none yet (it answers 404).
     async fn default_did(config: &FafnirConfig) -> Outcome<Option<did::Model>> {
-        let url = config.endpoint(&["dids", "default"]);
+        let url = config.wallet_endpoint(&["dids", "default"]);
         let res = http_client().get(&url, Some(json_headers())).await?;
         if res.status() == StatusCode::NOT_FOUND {
             return Ok(None);
@@ -83,12 +82,11 @@ impl FafnirService {
         services: &[DidService],
         key_id: &str,
     ) -> Outcome<did::Model> {
-        let paths = &vault.config().paths.identity;
-        let key_data: KeyPem = vault.read(&paths.private_key).await?;
-        let cert = match vault.read::<TextSecret>(&paths.cert).await {
+        let key_data = vault.read(&IDENTITY_PRIVATE_KEY).await?;
+        let cert = match vault.read(&IDENTITY_CERT).await {
             Ok(cert) => Some(cert.text().to_string()),
             Err(e) => {
-                warn!("Certificate at {} not read, the DID goes without x5c: {e}", paths.cert);
+                warn!("Certificate at {IDENTITY_CERT} not read, the DID goes without x5c: {e}");
                 None
             }
         };
@@ -139,7 +137,7 @@ impl WalletTrait for FafnirService {
 
     async fn get_wallet(&self) -> Outcome<WalletInfo> {
         Ok(WalletInfo {
-            url: self.config.api_url(),
+            url: self.config.wallet_api_url(),
             did: self.identity.get().did().id().to_string(),
             dids: self.retrieve_all_dids().await?,
         })
@@ -215,7 +213,7 @@ impl WalletTrait for FafnirService {
 
     async fn remove_key_from_did(&self, search: DidSearch, key_id: String) -> Outcome<did::Model> {
         let id = self.resolve_to_id(&search).await?;
-        let url = self.config.endpoint(&["dids", &id, "key", &key_id]);
+        let url = self.config.wallet_endpoint(&["dids", &id, "key", &key_id]);
         let res = http_client().delete(&url, Some(json_headers()), HttpBody::None).await?;
         let model = Self::parse_or_fail(res, &url, "DELETE").await?;
         self.maybe_update_identity(&model).await?;
@@ -255,13 +253,13 @@ impl WalletTrait for FafnirService {
 
     async fn resolve_oid4vci(&self, uri: &str) -> Outcome<CredentialOffer> {
         info!(uri, "Wallet reads an OID4VCI offer");
-        let url = self.config.endpoint(&["vci", "resolve_offer"]);
+        let url = self.config.wallet_endpoint(&["vci", "resolve_offer"]);
         let res = Self::post_uri(&url, uri).await?;
         Self::parse_or_fail(res, &url, "POST").await
     }
 
     async fn accept_oid4vci(&self, offer: &CredentialOffer) -> Outcome<()> {
-        let url = self.config.endpoint(&["vci", "accept_offer"]);
+        let url = self.config.wallet_endpoint(&["vci", "accept_offer"]);
         let res = protocol_client().post(&url, Some(json_headers()), HttpBody::json(offer)?).await?;
         Self::check_or_fail(res, &url, "POST").await
     }
@@ -269,7 +267,7 @@ impl WalletTrait for FafnirService {
     // ===== OID4VP ================================================================================
 
     async fn resolve_oid4vp(&self, uri: &str) -> Outcome<ResolvedRequest> {
-        let url = self.config.endpoint(&["vp", "resolve_request"]);
+        let url = self.config.wallet_endpoint(&["vp", "resolve_request"]);
         let res = Self::post_uri(&url, uri).await?;
         if res.status().is_success() {
             return res.parse_json().await;
@@ -283,21 +281,21 @@ impl WalletTrait for FafnirService {
     }
 
     async fn preview_oid4vp(&self, uri: &str) -> Outcome<PresentationPreview> {
-        let url = self.config.endpoint(&["vp", "preview"]);
+        let url = self.config.wallet_endpoint(&["vp", "preview"]);
         let res = Self::post_uri(&url, uri).await?;
         Self::parse_or_fail(res, &url, "POST").await
     }
 
     async fn present_oid4vp(&self, uri: &str, choice: Option<PresentationChoice>) -> Outcome<Option<String>> {
         info!(uri, "Wallet answers an OID4VP request");
-        let url = self.config.endpoint(&["vp", "present"]);
+        let url = self.config.wallet_endpoint(&["vp", "present"]);
         let body = HttpBody::json(&PresentRequest { uri: uri.to_string(), choice })?;
         let res = protocol_client().post(&url, Some(json_headers()), body).await?;
         Self::redirect_or_fail(res, &url, "POST").await
     }
 
     async fn refuse_oid4vp(&self, uri: &str) -> Outcome<()> {
-        let url = self.config.endpoint(&["vp", "refuse"]);
+        let url = self.config.wallet_endpoint(&["vp", "refuse"]);
         let res = Self::post_uri(&url, uri).await?;
         Self::check_or_fail(res, &url, "POST").await
     }
@@ -307,7 +305,7 @@ impl WalletTrait for FafnirService {
     #[cfg(feature = "gaiax")]
     async fn request_compliance(&self, request: &ComplianceRequest) -> Outcome<vc::Model> {
         info!(url = %request.url, "Wallet asks for a compliance credential");
-        let url = self.config.endpoint(&["compliance", "request"]);
+        let url = self.config.wallet_endpoint(&["compliance", "request"]);
         let res = protocol_client().post(&url, Some(json_headers()), HttpBody::json(request)?).await?;
         Self::parse_or_fail(res, &url, "POST").await
     }
@@ -315,19 +313,19 @@ impl WalletTrait for FafnirService {
 
 impl FafnirService {
     async fn fetch<T: DeserializeOwned>(config: &FafnirConfig, segments: &[&str]) -> Outcome<T> {
-        let url = config.endpoint(segments);
+        let url = config.wallet_endpoint(segments);
         let res = http_client().get(&url, Some(json_headers())).await?;
         Self::parse_or_fail(res, &url, "GET").await
     }
 
     async fn post<T: DeserializeOwned>(config: &FafnirConfig, segments: &[&str], body: HttpBody) -> Outcome<T> {
-        let url = config.endpoint(segments);
+        let url = config.wallet_endpoint(segments);
         let res = http_client().post(&url, Some(json_headers()), body).await?;
         Self::parse_or_fail(res, &url, "POST").await
     }
 
     async fn delete(&self, segments: &[&str]) -> Outcome<()> {
-        let url = self.config.endpoint(segments);
+        let url = self.config.wallet_endpoint(segments);
         let res = http_client().delete(&url, Some(json_headers()), HttpBody::None).await?;
         Self::check_or_fail(res, &url, "DELETE").await
     }

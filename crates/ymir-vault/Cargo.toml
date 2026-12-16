@@ -7,7 +7,6 @@ license.workspace = true
 [dependencies]
 ymir-core = { workspace = true }
 ymir-crypto = { workspace = true }
-ymir-config = { workspace = true }
 async-trait = { workspace = true }
 vaultrs = { workspace = true }
 serde = { workspace = true }

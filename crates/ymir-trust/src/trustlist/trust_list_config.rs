@@ -18,8 +18,8 @@
 //! Which services of the EU trusted lists count as trust anchors.
 
 use serde::{Deserialize, Serialize};
-use ymir_core::errors::{EditableErrors, Errors, Outcome};
-use ymir_core::types::EditableTrait;
+use ymir_core::config::editable::{EditableTrait, InvalidSectionErrors};
+use ymir_core::errors::{Errors, Outcome};
 
 /// The EU List of Trusted Lists (LOTL).
 pub const EU_LOTL_URL: &str = "https://ec.europa.eu/tools/lotl/eu-lotl.xml";

@@ -23,7 +23,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use axum::http::header::AUTHORIZATION;
 use axum::http::{HeaderMap, HeaderValue};
-use ymir_config::types::RemoteBusEventsConfig;
+use crate::config::RemoteBusEventsConfig;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_core::client::{ClientExt, ClientService};
 use ymir_core::client::HttpBody;

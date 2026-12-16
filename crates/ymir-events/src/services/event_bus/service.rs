@@ -26,7 +26,7 @@ use tokio::sync::broadcast;
 use tracing::{Instrument, error, info};
 use urn::Urn;
 use uuid::Uuid;
-use ymir_config::types::EventNodeIdentity;
+use crate::config::EventNodeIdentity;
 use ymir_core::errors::{Errors, Outcome, PetitionFailure};
 use ymir_oauth::{Owner, OwnerScope};
 use ymir_data::paginated_spec::{Cursor, Page, Sort};

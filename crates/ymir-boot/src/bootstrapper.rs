@@ -20,16 +20,15 @@
 use std::time::Duration;
 
 use tokio_util::sync::CancellationToken;
-use ymir_config::traits::{
-    ApiConfigTrait, CommonConfigTrait, ConfigLoader, ConnectionConfigTrait, HostsConfigTrait,
-};
-use ymir_config::types::HostType;
-use ymir_config::values::show_table;
+use ymir_core::config::address::{AddressConfigTrait, HostSetConfigTrait, Transport};
+use ymir_core::config::loader::{ConfigLoader, show_table};
 use ymir_core::errors::{Errors, Outcome};
 use ymir_http::routers::{HealthRouter, not_found, with_security_headers};
 use ymir_http::telemetry::HttpTracing;
+use ymir_module_loader::config::ConnectionConfigTrait;
 use ymir_module_loader::{AgentComposer, RootContext, WorkerExit, WorkerSet};
-use ymir_vault::{VaultSelector, VaultTrait};
+use ymir_vault::VaultTrait;
+use ymir_vault::config::VaultConfigTrait;
 
 use crate::BootstrapServiceTrait;
 use crate::cli::{SetupArgs, StartArgs};
@@ -47,8 +46,8 @@ const SHUTDOWN_GRACE: Duration = Duration::from_secs(15);
 /// Serves the agent `S` until SIGINT/SIGTERM, or fails when a worker stops on its own.
 pub(crate) async fn start<S: BootstrapServiceTrait>(args: &StartArgs) -> Outcome<()> {
     let config = load::<S>(args.env.env_file.as_deref())?;
-    let vault = VaultSelector::select(config.common())?;
-    let mut root = RootContext::connect(config.common(), vault).await?;
+    let vault = config.open_vault(config.is_prod())?;
+    let mut root = RootContext::connect(&config, vault).await?;
     root.overwrite_config = args.overwrite_config;
 
     // The agent's seeders go straight to the database, before the modules exist; the modules'
@@ -71,24 +70,25 @@ pub(crate) async fn start<S: BootstrapServiceTrait>(args: &StartArgs) -> Outcome
 /// Seeds the vault and, with `sea-orm`, applies the migrations of the agent `S`.
 pub(crate) async fn setup<S: BootstrapServiceTrait>(args: &SetupArgs) -> Outcome<()> {
     let config = load::<S>(args.env.env_file.as_deref())?;
-    let vault = VaultSelector::select(config.common())?;
-    seed::<S>(&config, &*vault, args.overwrite_secrets).await?;
+    let vault = config.open_vault(config.is_prod())?;
+    seed_vault::<S>(&config, &*vault, args.overwrite_secrets).await?;
     #[cfg(feature = "sea-orm")]
     migrate::<S>(&config, &*vault, args.reset).await?;
     Ok(())
 }
 
-/// Every seed file again with `overwrite`, else only the missing ones.
-async fn seed<S: BootstrapServiceTrait>(
+/// Seeds the vault from `seed_dir`: every file again with `overwrite`, else only the missing ones.
+async fn seed_vault<S: BootstrapServiceTrait>(
     config: &S::Config,
     vault: &dyn VaultTrait,
     overwrite: bool,
 ) -> Outcome<()> {
     let seeds = S::seeds(config);
+    let seed_dir = &config.vault().seed_dir;
     if overwrite {
-        vault.seed_all(&seeds).await
+        vault.seed_all(&seeds, seed_dir).await
     } else {
-        vault.seed_missing(&seeds).await
+        vault.seed_missing(&seeds, seed_dir).await
     }
 }
 
@@ -103,7 +103,7 @@ async fn migrate<S: BootstrapServiceTrait>(
         tracing::info!("Agent owns no migrations, nothing to migrate");
         return Ok(());
     }
-    let db = RootContext::open_database(config.common(), vault).await?;
+    let db = RootContext::open_database(config, vault).await?;
     SetupMigrator::<S>::run(&db, reset).await
 }
 
@@ -153,19 +153,18 @@ async fn http_server<S: BootstrapServiceTrait>(
     vault: &dyn VaultTrait,
     composer: &AgentComposer,
 ) -> Outcome<HttpServer> {
-    let common = config.common();
     let router = composer
         .http_router()
         .merge(HealthRouter::new().router())
-        .nest(&common.get_api_version(), HealthRouter::new().router())
+        .nest(&config.api_path(), HealthRouter::new().router())
         .fallback(not_found);
     let router = HttpTracing::wrap(with_security_headers(router));
-    let tls = if common.is_prod() && !common.has_proxy() {
+    let tls = if config.is_prod() && !config.has_proxy() {
         Some(HttpServer::tls_from_vault(vault).await?)
     } else {
         None
     };
-    HttpServer::bind(common.get_internal_port(HostType::Http), router, tls).await
+    HttpServer::bind(config.hosts().internal_port(Transport::Http), router, tls).await
 }
 
 /// `None` when no gRPC host is configured or no module has a gRPC plane.
@@ -174,13 +173,12 @@ async fn grpc_server<S: BootstrapServiceTrait>(
     config: &S::Config,
     composer: &AgentComposer,
 ) -> Outcome<Option<GrpcServer>> {
-    let common = config.common();
     let descriptors = composer.grpc_descriptors();
-    if common.grpc().is_none() || descriptors.is_empty() {
+    if config.hosts().grpc().is_none() || descriptors.is_empty() {
         tracing::info!("No gRPC host or gRPC services, skipping gRPC server");
         return Ok(None);
     }
-    let port = common.get_internal_port(HostType::Grpc);
+    let port = config.hosts().internal_port(Transport::Grpc);
     Ok(Some(GrpcServer::bind(port, composer.grpc_routes(), descriptors).await?))
 }
 

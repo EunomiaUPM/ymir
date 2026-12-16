@@ -25,7 +25,6 @@ use vaultrs::client::{VaultClient, VaultClientSettingsBuilder};
 use vaultrs::kv2;
 use vaultrs::sys::mount;
 
-use ymir_config::types::VaultConfig;
 use ymir_core::errors::{Errors, Outcome};
 
 use crate::errors::VaultErrors;
@@ -35,11 +34,12 @@ use crate::vault_trait::VaultTrait;
 /// HashiCorp's own variables: `VAULT_ADDR`, `VAULT_TOKEN`, `VAULT_CACERT`…
 pub struct HashiCorpVault {
     client: VaultClient,
-    config: VaultConfig,
+    /// The KV v2 mount.
+    mount: String,
 }
 
 impl HashiCorpVault {
-    pub fn new(config: &VaultConfig) -> Outcome<Self> {
+    pub fn new(mount: impl Into<String>) -> Outcome<Self> {
         let settings = VaultClientSettingsBuilder::default()
             .build()
             .map_err(|e| Errors::vault("Error creating vault settings").with_source(e))?;
@@ -47,30 +47,26 @@ impl HashiCorpVault {
             .map_err(|e| Errors::vault("Error building the vault client").with_source(e))?;
         Ok(Self {
             client,
-            config: config.clone(),
+            mount: mount.into(),
         })
     }
 }
 
 #[async_trait]
 impl VaultTrait for HashiCorpVault {
-    fn config(&self) -> &VaultConfig {
-        &self.config
-    }
-
     fn keeps_secrets_safe(&self) -> bool {
         true
     }
 
     async fn read_value(&self, path: &str) -> Outcome<Value> {
-        let mount = &self.config.mount;
+        let mount = &self.mount;
         kv2::read(&self.client, mount, path).await.map_err(|e| {
             Errors::vault(format!("Error reading from vault at {mount}/{path}")).with_source(e)
         })
     }
 
     async fn write_value(&self, path: &str, secret: Value) -> Outcome<()> {
-        let mount = &self.config.mount;
+        let mount = &self.mount;
         kv2::set(&self.client, mount, path, &secret).await.map_err(|e| {
             Errors::vault(format!("Error writing to vault at {mount}/{path}")).with_source(e)
         })?;
@@ -79,7 +75,7 @@ impl VaultTrait for HashiCorpVault {
 
     /// Removes every version of the secret and its metadata.
     async fn delete_value(&self, path: &str) -> Outcome<()> {
-        let mount = &self.config.mount;
+        let mount = &self.mount;
         kv2::delete_metadata(&self.client, mount, path).await.map_err(|e| {
             Errors::vault(format!("Error deleting from vault at {mount}/{path}")).with_source(e)
         })
@@ -87,7 +83,7 @@ impl VaultTrait for HashiCorpVault {
 
     /// Creates the KV v2 mount when it is not there.
     async fn prepare(&self) -> Outcome<()> {
-        let mount = &self.config.mount;
+        let mount = &self.mount;
         let existing = mount::list(&self.client)
             .await
             .map_err(|e| Errors::vault("Error listing mounts").with_source(e))?;

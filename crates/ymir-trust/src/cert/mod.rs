@@ -15,16 +15,21 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Whether a certificate chain reaches a trust anchor, and what an API shows of a certificate.
+//! Whether a certificate chain reaches a trust anchor, how a caller applies that ([`TrustMode`],
+//! [`RevocationUnknown`]), and what an API shows of a certificate.
 
 mod cert_decision;
 mod cert_trust_trait;
 mod certificate_info;
 mod chain_validator;
+mod revocation_unknown;
+mod trust_mode;
 mod trust_notice;
 
 pub use cert_decision::CertDecision;
 pub use cert_trust_trait::CertTrustTrait;
 pub use certificate_info::CertificateInfo;
 pub use chain_validator::ChainValidator;
+pub use revocation_unknown::RevocationUnknown;
+pub use trust_mode::TrustMode;
 pub use trust_notice::TrustNotice;

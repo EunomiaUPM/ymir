@@ -21,7 +21,7 @@ use std::sync::Arc;
 
 use axum::Router;
 use sea_orm_migration::MigrationTrait;
-use ymir_config::traits::{ApiConfigTrait, CommonConfigTrait};
+use ymir_core::config::address::AddressConfigTrait;
 use ymir_events::EventSinkTrait;
 use ymir_module_loader::{AgentModuleTrait, BackgroundWorker, RootContext};
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
@@ -73,13 +73,13 @@ pub struct KeystoreModule {
 
 impl KeystoreModule {
     /// Builds the stores on the shared root context.
-    pub fn compose<C: CommonConfigTrait>(
-        config: &C,
+    pub fn compose(
+        config: &impl AddressConfigTrait,
         root: &RootContext,
         events: Arc<dyn EventSinkTrait>,
     ) -> Self {
         Self {
-            prefix: format!("{}/keystore", config.common().get_api_version()),
+            prefix: format!("{}/keystore", config.api_path()),
             stores: KeystoreStores::build(root, events),
             validator: root.validator.clone(),
             vault: root.vault.clone(),

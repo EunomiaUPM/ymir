@@ -16,8 +16,9 @@
  */
 
 //! Base of every ymir crate: errors, id and serde macros, small utils, shared types (access,
-//! participants, secrets, JSON-LD) and the shared HTTP client.
+//! participants, secrets, JSON-LD, `Live`), the shared config (hosts, API) and the HTTP client.
 
+pub mod config;
 pub mod errors;
 mod macros;
 pub mod registry;

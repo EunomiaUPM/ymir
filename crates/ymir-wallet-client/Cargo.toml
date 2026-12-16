@@ -19,7 +19,6 @@ ymir-crypto = { workspace = true }
 ymir-oid4vc = { workspace = true }
 ymir-gaiax = { workspace = true, optional = true }
 ymir-data = { workspace = true }
-ymir-config = { workspace = true }
 ymir-http = { workspace = true, optional = true }
 ymir-vault = { workspace = true }
 async-trait = { workspace = true }

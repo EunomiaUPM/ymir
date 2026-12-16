@@ -11,7 +11,7 @@ and JSON Schema helpers.
 
 | Feature | Enables | Default |
 |---|---|---|
-| `sea-orm` | The tables on the entities, the migrations, `repo::sea_orm` and, with `api`, `SelectCursorExt` | no |
+| `sea-orm` | The tables on the entities, the migrations, `repo::sea_orm`, the `db` config section (`config`) and, with `api`, `SelectCursorExt` | no |
 | `api` | The list contract of the HTTP endpoints: `paginated_spec`, `query` and `BatchRequests` | no |
 | `json-schema` | `json_schema` | no |
 | `oauth` | The ymir-oauth types; with `sea-orm`, `repo::sea_orm::OwnerScopeExt`: an `OwnerScope` as a `WHERE` condition over a table's owner columns. Alone it adds nothing | no |
@@ -25,6 +25,7 @@ repositories and the listings remain.
 
 | Module | What it holds |
 |---|---|
+| `config` | (`sea-orm`) `DatabaseConfig`, `DbType`, `DbSecrets` (kept in the vault at `DB_CREDENTIALS`) and `DatabaseConfigTrait`: the `db` block and the credentials kept in the vault, read by `RootContext` to open the pool |
 | `entities` | One module per table, by area (`received`, `sent`, `shared`, `wallet`): the `Model`, its `Plan`, `From<Plan> for Model` with the values made when a row is created, and the `ListFilter` of the tables that are listed |
 | `repo::traits` | One repository trait per table, with no engine: `CrudRepoTrait` plus the table's own queries, and `PagedRepoTrait` for the listed tables |
 | `repo::sea_orm` | `SeaOrmRepo<E>`: the CRUD written once for every table, and each table's queries in `impl XRepoTrait for SeaOrmRepo<x::Entity>`; `KeysetPager`, `Like` (`contains`, `starts_with`, `below`, escaped) and, with `oauth`, `OwnerScopeExt` |

@@ -21,8 +21,9 @@ use std::mem;
 use std::sync::{Arc, Mutex};
 
 use ymir_core::errors::Outcome;
-use ymir_module_loader::{AgentModuleTrait, BackgroundWorker, RootContext};
+use ymir_module_loader::{AgentModuleTrait, BackgroundWorker};
 
+use crate::config::{EventNodeIdentity, EventsConfigTrait};
 use crate::services::event_sink::{EventPipelineBuilder, EventSinkTrait};
 
 /// The configured sinks without a local bus, and their workers (such as the Kafka relay).
@@ -34,9 +35,11 @@ pub struct StandaloneEventsModule {
 
 impl StandaloneEventsModule {
     /// Builds the pipeline from the events config, with no local bus and no outbox.
-    pub fn compose(root: &RootContext) -> Outcome<Self> {
-        let pipeline =
-            EventPipelineBuilder::build(&root.events_config, root.node_identity.clone(), None, None)?;
+    pub fn compose(config: &impl EventsConfigTrait) -> Outcome<Self> {
+        let config = config.events();
+        config.validate()?;
+        let node_identity = Arc::new(EventNodeIdentity::for_process(config));
+        let pipeline = EventPipelineBuilder::build(config, node_identity, None, None)?;
         Ok(Self {
             sink: pipeline.sink,
             workers: Mutex::new(pipeline.workers),

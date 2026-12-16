@@ -29,7 +29,9 @@ use ymir_core::types::access::{RoleTrait, UserInfo};
 use ymir_crypto::certs::Certificate;
 use ymir_crypto::keys::{KeyPem, PrivateKey};
 use ymir_trust::{CertTrustTrait, CertificateInfo, TrustNotice};
-use ymir_vault::{TextSecret, VaultTrait};
+use ymir_core::types::TextSecret;
+use ymir_crypto::dids::{IDENTITY_CERT, IDENTITY_PRIVATE_KEY};
+use ymir_vault::VaultTrait;
 
 use crate::entities::Key;
 use crate::services::parameters::ParameterStoreTrait;
@@ -109,7 +111,7 @@ impl IdentityStore {
 
     pub async fn info(&self, user: &UserInfo) -> Outcome<IdentityInfo> {
         user.require_root()?;
-        let pem: TextSecret = self.vault.read(&self.vault.config().paths.identity.cert).await?;
+        let pem = self.vault.read(&IDENTITY_CERT).await?;
         let certificate = CertificateInfo::describe(&Certificate::try_from_pem(pem.text())?);
         let test_kept = !self.params.batch(&system_user(), &[Key::new(KEEP_TEST_KEY)?]).await?.is_empty();
         let trust = match &self.trust {
@@ -157,14 +159,13 @@ impl IdentityStore {
     /// Writes the key, then the certificate; if the certificate fails, puts the old key back, so
     /// the vault never holds a key and a certificate that are not a pair.
     async fn write_pair(&self, key_pem: &KeyPem, cert_pem: &str) -> Outcome<()> {
-        let paths = &self.vault.config().paths.identity;
-        let old_key = self.vault.read_value(&paths.private_key).await.ok();
-        self.vault.write(&paths.private_key, key_pem).await?;
-        let Err(e) = self.vault.write(&paths.cert, &TextSecret::new(cert_pem.to_string())).await else {
+        let old_key = self.vault.read_value(IDENTITY_PRIVATE_KEY.as_str()).await.ok();
+        self.vault.write(&IDENTITY_PRIVATE_KEY, key_pem).await?;
+        let Err(e) = self.vault.write(&IDENTITY_CERT, &TextSecret::new(cert_pem.to_string())).await else {
             return Ok(());
         };
         if let Some(old_key) = old_key {
-            if let Err(undo) = self.vault.write_value(&paths.private_key, old_key).await {
+            if let Err(undo) = self.vault.write_value(IDENTITY_PRIVATE_KEY.as_str(), old_key).await {
                 tracing::error!(error = %undo, "Certificate not written and the old key not put back: they do not match");
             }
         }

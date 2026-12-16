@@ -25,12 +25,14 @@ mod bootstrapper;
 mod cli;
 #[cfg(feature = "sea-orm")]
 mod migrations;
+mod secrets;
 mod seeders;
 mod servers;
 mod shutdown;
 
 pub use bootstrap_service_trait::BootstrapServiceTrait;
 pub use cli::AgentCli;
+pub use secrets::{TLS_CERT, TLS_KEY, default_seeds};
 #[cfg(feature = "sea-orm")]
 pub use migrations::SetupMigrator;
 

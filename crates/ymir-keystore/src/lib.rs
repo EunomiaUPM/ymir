@@ -23,7 +23,7 @@
 //! to the agent itself (owner `system`, root only, under `/system`; in dev the static user is `system`).
 //!
 //! Modules: [`entities`] (keys, entries, versions, secret values), [`services`] (the stores),
-//! [`system`] (the agent's own parameters), [`data`], [`http`], [`routes`], [`setup`].
+//! [`system`] (the agent's own parameters), [`data`], [`http`] (with its routes), [`setup`].
 
 pub mod data;
 mod errors;

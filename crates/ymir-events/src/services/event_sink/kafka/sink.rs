@@ -25,7 +25,7 @@ use opentelemetry::KeyValue;
 use tokio::sync::Semaphore;
 use tracing::warn;
 use uuid::Uuid;
-use ymir_config::types::{KafkaEventsConfig, KafkaFailureMode};
+use crate::config::{KafkaEventsConfig, KafkaFailureMode};
 use ymir_core::errors::Outcome;
 
 use crate::data::repo::traits::EventOutboxRepoTrait;

@@ -23,6 +23,7 @@
 //! OpenTelemetry Logs (`OtlpEventSink`), Apache Kafka (`KafkaEventSink`), structured stdout, or a
 //! remote bus API.
 
+pub mod config;
 pub mod data;
 pub mod entities;
 pub mod http;

@@ -4,7 +4,7 @@ Versioned parameters and secrets of each user and of the agent itself, read in-p
 crates and served under `{api}/keystore`; and, on top of the agent's own parameters, its
 certificate, its editable config sections and its trust anchors.
 
-**Depends on:** ymir-core, -config, -data, -vault, -oauth, -module-loader, -events, -crypto, -trust,
+**Depends on:** ymir-core, -data, -vault, -oauth, -module-loader, -events, -crypto, -trust,
 -cache · **Used by:** heimdall, ds-agent (its `keystore` crate)
 
 ## Features
@@ -62,7 +62,7 @@ Secret values answer as `*****`; only in-process readers get them.
 
 ## Adding an editable config section
 
-1. Its struct implements `EditableTrait` (ymir-core) with its rules.
+1. Its struct implements `ymir_core::config::editable::EditableTrait` with its rules.
 2. The agent keeps it in a `Live<T>` built from its config, hands clones to the services that read
    it and adds it to its `ConfigSections` (`with("name", live)`).
 3. At boot, `load_saved(root.overwrite_config)`, then `KeystoreModule::with_sections`.

@@ -15,9 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Persistence: entities, migrations, repositories and listings; with `api`, the list contract
-//! (pagination, query specs, batch lookups).
+//! Persistence: entities, migrations, repositories and listings; with `sea-orm`, the `db` config
+//! section; with `api`, the list contract (pagination, query specs, batch lookups).
 
+#[cfg(feature = "sea-orm")]
+pub mod config;
 pub mod entities;
 #[cfg(feature = "json-schema")]
 pub mod json_schema;
