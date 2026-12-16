@@ -6,6 +6,8 @@ license.workspace = true
 
 [features]
 default = []
+# `Verified::unchecked`, a `Verified` without its check, for the tests of dependent crates.
+mock = []
 sea-orm = ["dep:sea-orm", "ymir-core/sea-orm"]
 # The wallet's records of DIDs and keys (with `sea-orm`, their tables).
 entities = []

@@ -22,6 +22,8 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use ymir_core::errors::Outcome;
+#[cfg(feature = "sea-orm")]
+use ymir_data::repo::sea_orm::UnitOfWork;
 
 use crate::entities::{EventContext, EventPayloadTrait};
 use crate::entities::{EventEnvelope, EventSource};
@@ -39,6 +41,12 @@ pub trait EventSinkTrait: Send + Sync {
             self.emit_envelope(envelope).await?;
         }
         Ok(())
+    }
+
+    /// This sink bound to `uow`'s transaction, or `None` when it cannot write inside one.
+    #[cfg(feature = "sea-orm")]
+    fn within(&self, _uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        None
     }
 }
 
@@ -82,6 +90,11 @@ impl<T: EventSinkTrait> EventSinkTrait for Option<T> {
             None => Ok(()),
         }
     }
+
+    #[cfg(feature = "sea-orm")]
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        self.as_ref().and_then(|sink| sink.within(uow))
+    }
 }
 
 #[async_trait]
@@ -93,6 +106,11 @@ impl<T: EventSinkTrait + ?Sized> EventSinkTrait for &T {
     async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
         (**self).emit_envelopes(envelopes).await
     }
+
+    #[cfg(feature = "sea-orm")]
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        (**self).within(uow)
+    }
 }
 
 #[async_trait]
@@ -103,5 +121,10 @@ impl<T: EventSinkTrait + ?Sized> EventSinkTrait for Arc<T> {
 
     async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
         (**self).emit_envelopes(envelopes).await
+    }
+
+    #[cfg(feature = "sea-orm")]
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        (**self).within(uow)
     }
 }

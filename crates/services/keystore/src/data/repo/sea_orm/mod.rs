@@ -17,9 +17,11 @@
 
 //! SeaORM implementation: the tables and their repositories.
 
+mod create_error;
 pub mod orm;
 mod parameter;
 mod secret;
 
+use create_error::create_error;
 pub use parameter::SeaOrmParameterRepo;
 pub use secret::SeaOrmSecretRepo;

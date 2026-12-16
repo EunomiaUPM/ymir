@@ -84,4 +84,10 @@ pub trait EventStoreRepoTrait: Send + Sync + 'static {
         reader_id: Option<String>,
         id: Option<Urn>,
     ) -> Outcome<u64>;
+
+    /// Up to `limit` events not yet dispatched, oldest first, locked for this transaction.
+    async fn claim_pending(&self, limit: u64) -> Outcome<Vec<EventEnvelope>>;
+
+    /// Marks the events `ids` as dispatched at `dispatched_at`.
+    async fn mark_dispatched(&self, ids: &[String], dispatched_at: DateTime<Utc>) -> Outcome<()>;
 }

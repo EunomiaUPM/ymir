@@ -16,7 +16,7 @@
  */
 
 //! The repositories on sea-orm (Postgres, SQLite): one generic [`SeaOrmRepo`] per table, with the
-//! CRUD written once and each table's queries in its own file.
+//! CRUD written once and each table's queries in its own file; and the [`UnitOfWork`] around them.
 
 mod like;
 mod listing;
@@ -30,6 +30,7 @@ mod repo;
 mod sent;
 #[cfg(feature = "shared")]
 mod shared;
+mod unit_of_work;
 #[cfg(feature = "wallet")]
 mod wallet;
 
@@ -43,3 +44,7 @@ pub use pool::connect_pool;
 pub use repo::SeaOrmRepo;
 #[cfg(feature = "shared")]
 pub(crate) use repo::overwrite;
+pub use unit_of_work::{
+    AutocommitUnitOfWorkFactory, Executor, JoinedUnitOfWorkFactory, ScopedContextTrait,
+    SeaOrmUnitOfWorkFactory, TxCell, UnitOfWork, UnitOfWorkFactoryTrait,
+};

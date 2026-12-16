@@ -39,6 +39,8 @@ pub use entities::{
     EventIntegrity, EventOutcome, EventPayloadTrait, EventSeverity, EventSource, FlowRefs,
     OutboxRecord, OutboxStatus, ResourceAction, Topic, TopicPattern, WebhookDeliveryFormat,
 };
+#[cfg(feature = "sea-orm")]
+pub use services::event_bus::PendingEventsWorker;
 pub use services::event_bus::{
     DeadLetterView, DeliveryView, EventBus, EventDispatcher, EventView, RetryPolicy, RetryWorker,
     SubscriptionView,
@@ -47,6 +49,8 @@ pub use services::event_bus::{
 pub use services::event_sink::MockEventSinkTrait;
 #[cfg(all(feature = "kafka", feature = "mock"))]
 pub use services::event_sink::MockKafkaProducerTrait;
+#[cfg(feature = "sea-orm")]
+pub use services::event_sink::TransactionalEventSink;
 pub use services::event_sink::{
     AsyncTelemetrySink, BuiltEventPipeline, CompositeEventSink, EventPipelineBuilder,
     EventSinkTrait, NoopEventSink, OtlpEventSink, RemoteBusSink, TelemetryFlushWorker,

@@ -47,6 +47,7 @@ pub enum Events {
     Timestamp,
     CreatedAt,
     ReadAt,
+    DispatchedAt,
 }
 
 /// Column names of `event_deliveries`.
@@ -117,6 +118,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(Events::Timestamp).date_time().not_null())
                     .col(ColumnDef::new(Events::CreatedAt).date_time().not_null())
                     .col(ColumnDef::new(Events::ReadAt).date_time())
+                    .col(ColumnDef::new(Events::DispatchedAt).date_time().null())
                     .to_owned(),
             )
             .await?;
@@ -138,6 +140,13 @@ impl MigrationTrait for Migration {
                     .table(Events::Table)
                     .col(Events::Timestamp)
                     .to_owned(),
+            )
+            .await?;
+
+        manager
+            .get_connection()
+            .execute_unprepared(
+                "CREATE INDEX IF NOT EXISTS events_pending_idx ON events (created_at) WHERE dispatched_at IS NULL",
             )
             .await?;
 

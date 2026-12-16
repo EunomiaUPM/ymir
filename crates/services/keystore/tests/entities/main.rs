@@ -17,6 +17,7 @@
 
 //! Keystore domain logic that lives in structs.
 
+mod errors;
 mod filters;
 mod key;
 mod version;

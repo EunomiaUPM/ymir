@@ -20,4 +20,5 @@
 #[path = "../support/mod.rs"]
 mod support;
 
+mod http_keystore;
 mod http_parameters;

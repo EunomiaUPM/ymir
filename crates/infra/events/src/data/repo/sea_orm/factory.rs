@@ -19,8 +19,9 @@
 
 use std::sync::Arc;
 
-use sea_orm::DatabaseConnection;
+use ymir_data::repo::sea_orm::Executor;
 
+use super::subscription::ActiveSubscriptionsCache;
 use crate::data::DataFactoryTrait;
 use crate::data::repo::sea_orm::{
     SeaOrmDeadLetterRepo, SeaOrmDeliveryRepo, SeaOrmEventRepo, SeaOrmOutboxRepo,
@@ -31,15 +32,19 @@ use crate::data::repo::traits::{
     EventSubscriptionRepoTrait,
 };
 
-/// Data factory over SeaORM repositories sharing one connection.
+/// Data factory over SeaORM repositories sharing one executor and the subscription cache.
 #[derive(Clone)]
 pub struct SeaOrmDataFactory {
-    db: DatabaseConnection,
+    db: Executor,
+    active_cache: ActiveSubscriptionsCache,
 }
 
 impl SeaOrmDataFactory {
-    pub fn new(db: DatabaseConnection) -> Self {
-        Self { db }
+    pub fn new(db: impl Into<Executor>) -> Self {
+        Self {
+            db: db.into(),
+            active_cache: ActiveSubscriptionsCache::default(),
+        }
     }
 }
 
@@ -49,7 +54,10 @@ impl DataFactoryTrait for SeaOrmDataFactory {
     }
 
     fn subscription_repository(&self) -> Arc<dyn EventSubscriptionRepoTrait> {
-        Arc::new(SeaOrmSubscriptionRepo::new(self.db.clone()))
+        Arc::new(SeaOrmSubscriptionRepo::with_cache(
+            self.db.clone(),
+            self.active_cache.clone(),
+        ))
     }
 
     fn delivery_repository(&self) -> Arc<dyn EventDeliveryRepoTrait> {
@@ -62,5 +70,12 @@ impl DataFactoryTrait for SeaOrmDataFactory {
 
     fn outbox_repository(&self) -> Arc<dyn EventOutboxRepoTrait> {
         Arc::new(SeaOrmOutboxRepo::new(self.db.clone()))
+    }
+
+    fn scoped(&self, exec: &Executor) -> Arc<dyn DataFactoryTrait> {
+        Arc::new(Self {
+            db: exec.clone(),
+            active_cache: self.active_cache.clone(),
+        })
     }
 }

@@ -24,6 +24,7 @@ use serde_json::Value;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_data::repo::sea_orm::Like;
 
+use super::create_error;
 use crate::data::repo::sea_orm::orm::parameter;
 use crate::data::repo::traits::ParameterRepoTrait;
 use crate::entities::{EditParameterCommand, Entry, Key, NewParameterCommand, PrefixFilter};
@@ -128,7 +129,11 @@ impl ParameterRepoTrait for SeaOrmParameterRepo {
         let model = parameter::Entity::insert(parameter::ActiveModel::from_new_cmd(user_id, cmd))
             .exec_with_returning(&self.db)
             .await
-            .map_err(db_error("Error creating a parameter"))?;
+            .map_err(create_error(
+                EntryKind::Parameter,
+                &cmd.key,
+                "Error creating a parameter",
+            ))?;
         model.into_entry()
     }
 

@@ -19,8 +19,9 @@ use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::CrudRepoTrait;
 use crate::repo::traits::wallet::DidRepoTrait;
 use async_trait::async_trait;
-use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
-use ymir_core::errors::Outcome;
+use sea_orm::sea_query::Expr;
+use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, TransactionTrait};
+use ymir_core::errors::{Errors, Outcome};
 use ymir_crypto::entities::did;
 
 #[async_trait]
@@ -36,23 +37,41 @@ impl DidRepoTrait for SeaOrmRepo<did::Entity> {
     }
 
     async fn set_default_id(&self, id: &str) -> Outcome<did::Model> {
-        let mut def_model = self.get_default().await?;
-        def_model.default = false;
-        CrudRepoTrait::<did::Model, did::Model>::update(self, def_model).await?;
-        let mut def_model = CrudRepoTrait::<did::Model, did::Model>::get_by_id(self, id).await?;
-        def_model.default = true;
-        CrudRepoTrait::<did::Model, did::Model>::update(self, def_model).await
+        let target = CrudRepoTrait::<did::Model, did::Model>::get_by_id(self, id).await?;
+        make_default(self.db(), target).await
     }
     async fn set_default_by_did(&self, did: &str) -> Outcome<did::Model> {
-        let mut def_model = self.get_default().await?;
-        def_model.default = false;
-        CrudRepoTrait::<did::Model, did::Model>::update(self, def_model).await?;
-        let mut def_model = self.get_by_did(did).await?;
-        def_model.default = true;
-        CrudRepoTrait::<did::Model, did::Model>::update(self, def_model).await
+        let target = self.get_by_did(did).await?;
+        make_default(self.db(), target).await
     }
     async fn delete_by_did(&self, did: &str) -> Outcome<()> {
         let model = self.get_by_did(did).await?;
         CrudRepoTrait::<did::Model, did::Model>::delete(self, &model.id).await
     }
+}
+
+/// Makes `target` the only default DID, in one transaction.
+async fn make_default(db: &DatabaseConnection, mut target: did::Model) -> Outcome<did::Model> {
+    let txn = db
+        .begin()
+        .await
+        .map_err(|e| Errors::db("Unable to begin the default DID transaction").with_source(e))?;
+    did::Entity::update_many()
+        .col_expr(did::Column::Default, Expr::value(false))
+        .filter(did::Column::Default.eq(true))
+        .filter(did::Column::Id.ne(target.id.as_str()))
+        .exec(&txn)
+        .await
+        .map_err(|e| Errors::db("Unable to clear the previous default DID").with_source(e))?;
+    did::Entity::update_many()
+        .col_expr(did::Column::Default, Expr::value(true))
+        .filter(did::Column::Id.eq(target.id.as_str()))
+        .exec(&txn)
+        .await
+        .map_err(|e| Errors::db("Unable to set the new default DID").with_source(e))?;
+    txn.commit()
+        .await
+        .map_err(|e| Errors::db("Unable to commit the default DID transaction").with_source(e))?;
+    target.default = true;
+    Ok(target)
 }

@@ -184,9 +184,23 @@ where
 
     async fn set_main(&self, key: &str, id: &Urn, model: &D) -> Outcome<()> {
         self.set_single(id, model).await?;
-        redis::cmd("SET")
-            .arg(self.main_key(key))
+        let main_key = self.main_key(key);
+        redis::pipe()
+            .atomic()
+            .cmd("SET")
+            .arg(&main_key)
             .arg(self.key(id))
+            .cmd("EXPIRE")
+            .arg(&main_key)
+            .arg(self.ttl.as_secs())
+            .query_async::<()>(&mut self.conn())
+            .await
+            .map_err(failed)
+    }
+
+    async fn delete_main(&self, key: &str) -> Outcome<()> {
+        redis::cmd("DEL")
+            .arg(self.main_key(key))
             .query_async::<()>(&mut self.conn())
             .await
             .map_err(failed)

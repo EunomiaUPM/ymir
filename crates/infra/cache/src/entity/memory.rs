@@ -100,6 +100,10 @@ impl<D: Clone + Send + Sync + 'static> EntityCacheTrait<D> for MemoryCache<D> {
         self.mains.insert(key.to_string(), id.clone());
         Ok(())
     }
+    async fn delete_main(&self, key: &str) -> Outcome<()> {
+        self.mains.remove(key);
+        Ok(())
+    }
     async fn get_collection(&self, limit: Option<u64>, page: Option<u64>) -> Outcome<Vec<D>> {
         Ok(self.page(&mut lock(&self.collection), limit, page))
     }

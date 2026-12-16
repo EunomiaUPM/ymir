@@ -137,8 +137,10 @@ fn node_identity_tracks_service_and_late_bound_participant() {
         Some("did:web:provider.example")
     );
 
-    let mut pinned = EventsConfig::default();
-    pinned.service_name = Some("custom-service".to_string());
+    let pinned = EventsConfig {
+        service_name: Some("custom-service".to_string()),
+        ..EventsConfig::default()
+    };
     let pinned_id = EventNodeIdentity::from_config(&pinned, "fallback");
     pinned_id.set_default_service("ignored-override");
     assert_eq!(pinned_id.snapshot().service, "custom-service");

@@ -15,8 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Something that passed its checks. Only [`Verified::verify`] builds one, so a `Verified<T>`
-//! always means that `T`'s own [`Verifiable::check`] succeeded.
+//! Something that passed its checks. Outside the `mock` feature only [`Verified::verify`] builds
+//! one, so a `Verified<T>` means that `T`'s own [`Verifiable::check`] succeeded.
 
 use std::ops::Deref;
 
@@ -34,13 +34,13 @@ pub trait Verifiable: Sized + Send + Sync {
     async fn check(&self, ctx: &Self::Context) -> Outcome<()>;
 }
 
-/// `T` once its check passed. No public constructor and no `Deserialize`, so it cannot be forged.
+/// `T` once its check passed. No `Deserialize` and, without `mock`, no other constructor.
 #[derive(Debug, Clone, Serialize)]
 #[serde(transparent)]
 pub struct Verified<T>(T);
 
 impl<T: Verifiable> Verified<T> {
-    /// The only way to get a `Verified`: runs `value`'s check and wraps it if it passes.
+    /// Runs `value`'s check and wraps it if it passes; without `mock`, the only way to get one.
     pub async fn verify(value: T, ctx: &T::Context) -> Outcome<Self> {
         value.check(ctx).await?;
         Ok(Verified(value))
@@ -50,6 +50,12 @@ impl<T: Verifiable> Verified<T> {
 impl<T> Verified<T> {
     pub fn into_inner(self) -> T {
         self.0
+    }
+
+    /// Wraps `value` without checking it, for tests.
+    #[cfg(feature = "mock")]
+    pub fn unchecked(value: T) -> Self {
+        Verified(value)
     }
 }
 

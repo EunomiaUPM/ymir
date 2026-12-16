@@ -13,6 +13,7 @@ that put them together. Everything that signs or checks a signature in ymir goes
 | `sea-orm` | Column impls for what is stored as it is (`DidDocument`, `DidType`, `KeyRef`, `DbKeySource`, `Crv`, `Kty`…) | no |
 | `entities` | `entities`: the wallet's records of `did` and `key` (with `sea-orm`, their tables) | no |
 | `client` | Resolving `did:web` over HTTP (without it, only `did:jwk` resolves) | no |
+| `mock` | `Verified::unchecked`, a `Verified` without its check, for other crates' tests | no |
 
 ## Contents
 

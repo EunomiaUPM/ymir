@@ -54,6 +54,8 @@ pub trait EntityCacheTrait<D>: LookupCacheTrait<D> + Send + Sync {
     async fn get_main(&self, key: &str) -> Outcome<Option<D>>;
     /// Stores the entity and points the main `key` at it.
     async fn set_main(&self, key: &str, id: &Urn, model: &D) -> Outcome<()>;
+    /// Removes the main `key`; the entity it pointed at is left untouched.
+    async fn delete_main(&self, key: &str) -> Outcome<()>;
     /// Page of the collection, highest score first; no limit and no page return everything.
     async fn get_collection(&self, limit: Option<u64>, page: Option<u64>) -> Outcome<Vec<D>>;
     /// Adds the entity to the collection; `score` sets its order.

@@ -91,11 +91,10 @@ impl KeystoreRouter {
             .nest(SecretRoutes::PREFIX, secrets_router.clone())
             .route_layer(from_fn(as_system));
         let per_user = if self.per_user {
-            // In dev the static user is `system` itself, the owner of the system entries: refusing it
-            // here left the console without its own parameters and secrets.
             Router::new()
                 .nest(ParameterRoutes::PREFIX, parameters_router)
                 .nest(SecretRoutes::PREFIX, secrets_router)
+                .route_layer(from_fn(not_system))
         } else {
             Router::new()
         };
@@ -123,5 +122,16 @@ async fn as_system(mut req: Request, next: Next) -> AppResult<Response> {
     caller(&req)?.require_root()?;
     req.extensions_mut()
         .insert(ymir_oauth::acting_as(SYSTEM_USER_ID));
+    Ok(next.run(req).await)
+}
+
+/// Per-user scope: the `system` owner only as the root (the dev static user is `system` and root).
+async fn not_system(req: Request, next: Next) -> AppResult<Response> {
+    let user = caller(&req)?;
+    if user.id() == SYSTEM_USER_ID && !user.is_root() {
+        return Err(Errors::forbidden(
+            "the system entries are under /system and require root",
+        ));
+    }
     Ok(next.run(req).await)
 }

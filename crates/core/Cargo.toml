@@ -14,6 +14,8 @@ sea-orm = ["dep:sea-orm"]
 entities = []
 # The shared HTTP client (`client`): service, pools, request bodies and responses.
 client = ["dep:reqwest", "dep:tokio", "dep:opentelemetry", "dep:tracing-opentelemetry"]
+# `client::ssrf`: outbound client limited to public IPs (DNS pinning, safe redirects, bounded reads).
+ssrf = ["client", "dep:futures-util"]
 # Config loading: `config::loader` (defaults, YAML file, environment) and `show_table`.
 loader = ["dep:serde_norway", "dep:json_to_table"]
 
@@ -39,6 +41,7 @@ reqwest = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }
 opentelemetry = { workspace = true, optional = true }
 tracing-opentelemetry = { workspace = true, optional = true }
+futures-util = { workspace = true, optional = true }
 serde_norway = { workspace = true, optional = true }
 json_to_table = { workspace = true, optional = true }
 
@@ -64,3 +67,7 @@ required-features = ["client"]
 [[test]]
 name = "error_tests"
 required-features = ["axum"]
+
+[[test]]
+name = "ssrf_tests"
+required-features = ["ssrf"]

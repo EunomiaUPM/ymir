@@ -15,10 +15,11 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Keystore services with mocked repositories: parameters and secrets.
+//! Keystore services with mocked repositories: parameters, secrets and the vault-backed repo.
 
 #[path = "../support/mod.rs"]
 mod support;
 
 mod parameters;
 mod secrets;
+mod vault_secret_repo;

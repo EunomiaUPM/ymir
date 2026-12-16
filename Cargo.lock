@@ -5495,6 +5495,7 @@ dependencies = [
  "ymir-data",
  "ymir-http",
  "ymir-module-loader",
+ "ymir-oauth",
  "ymir-vault",
 ]
 
@@ -5520,6 +5521,7 @@ dependencies = [
  "base64",
  "bytes",
  "chrono",
+ "futures-util",
  "http",
  "json_to_table",
  "opentelemetry",
@@ -5579,6 +5581,7 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_urlencoded",
+ "tokio",
  "url",
  "urlencoding",
  "urn",
@@ -5758,6 +5761,7 @@ dependencies = [
  "mockall",
  "serde",
  "serde_json",
+ "sha2",
  "tokio",
  "tonic",
  "tower",

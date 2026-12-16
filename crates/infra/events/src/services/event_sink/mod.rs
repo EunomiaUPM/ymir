@@ -18,6 +18,8 @@
 //! Event emission sinks: local store, OTLP logs, Kafka, structured stdout, and remote relay.
 
 mod async_telemetry;
+#[cfg(feature = "sea-orm")]
+mod commit_buffer;
 mod composite;
 mod event_sink_trait;
 #[cfg(feature = "kafka")]
@@ -26,8 +28,12 @@ mod noop;
 mod otlp;
 mod remote_bus;
 mod stdout_json;
+#[cfg(feature = "sea-orm")]
+mod transactional;
 
 pub use async_telemetry::{AsyncTelemetrySink, TelemetryFlushWorker};
+#[cfg(feature = "sea-orm")]
+pub(crate) use commit_buffer::CommitBuffer;
 pub use composite::{BuiltEventPipeline, CompositeEventSink, EventPipelineBuilder};
 #[cfg(feature = "mock")]
 pub use event_sink_trait::MockEventSinkTrait;
@@ -43,3 +49,5 @@ pub use noop::NoopEventSink;
 pub use otlp::OtlpEventSink;
 pub use remote_bus::RemoteBusSink;
 pub use stdout_json::TracingJsonSink;
+#[cfg(feature = "sea-orm")]
+pub use transactional::TransactionalEventSink;

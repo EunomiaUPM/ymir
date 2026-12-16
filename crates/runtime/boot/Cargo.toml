@@ -20,6 +20,7 @@ ymir-vault = { workspace = true }
 ymir-crypto = { workspace = true }
 ymir-data = { workspace = true, features = ["sea-orm"], optional = true }
 ymir-module-loader = { workspace = true }
+ymir-oauth = { workspace = true }
 sea-orm = { workspace = true, optional = true }
 async-trait = { workspace = true }
 axum = { workspace = true }

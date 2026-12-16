@@ -25,7 +25,9 @@ certificate, its editable config sections and its trust anchors.
 | `setup` | `KeystoreModule` (stores, API, workers, migrations) and `KeystoreStores` (the stores alone) |
 
 **Entry points:** `KeystoreModule::compose(config, root, events)` in the agent that serves it,
-`KeystoreStores::build(root, events)` where the stores are read in-process. Every write is audited
+`KeystoreStores::build(root, events)` where the stores are read in-process, and
+`KeystoreModule::compose_with_stores(config, root, stores)` to serve those same stores (one secret
+cache for both). Every write is audited
 as a `KeystoreAuditPayload` (`keystore_<parameter|secret>s:<action>`), never with the value.
 
 **Where things are:** a parameter is a row with its value. A secret is a row with its metadata

@@ -13,7 +13,7 @@ ymir-keystore, heimdall, ds-agent
 |---|---|---|
 | `kafka` | The Kafka sink, its outbox relay and the rdkafka producer (`KafkaEventSink`, `KafkaOutboxWorker`, `KafkaRouting`, `KafkaProducerTrait`, `RdkafkaProducerAdapter`) | no |
 | `mock` | mockall doubles of the repository traits, `EventSinkTrait` and `KafkaProducerTrait` | no |
-| `sea-orm` | The SeaORM repositories (`data::repo::sea_orm`), the migrations and `EventsModule`, which builds the bus on them | no |
+| `sea-orm` | The SeaORM repositories (`data::repo::sea_orm`), the migrations, `EventsModule`, which builds the bus on them, and events in a unit of work (`EventSinkTrait::within`, `TransactionalEventSink`, `EventBus::with_outbox`, `PendingEventsWorker`) | no |
 
 Without `kafka`, `events.kafka.enabled: true` is a configuration error. The outbox table exists
 either way. Without `sea-orm` the crate needs no database: an agent that only emits uses
@@ -25,11 +25,11 @@ either way. Without `sea-orm` the crate needs no database: an agent that only em
 |---|---|
 | `config` | `EventsConfig` (the `events` block: local store, OTLP, Kafka, stdout, remote bus), `EventsConfigTrait`, and `EventNodeIdentity`, the identity stamped on every event |
 | `entities` | `EventEnvelope` and its parts (`envelope`: taxonomy, actor, source, refs, integrity), `EventPayloadTrait` and `EventContext`, `Topic` and `TopicPattern` (`*`, `**`), stored records and API bodies |
-| `services::event_bus` | `EventBus` (store, broadcast, a delivery per matching subscription), `EventDispatcher` (one signed webhook POST), `RetryWorker`, `RetryPolicy` |
-| `services::event_sink` | `EventSinkTrait` / `TypedEventSink`, `EventPipelineBuilder`, `CompositeEventSink`, the sinks, `AsyncTelemetrySink` |
+| `services::event_bus` | `EventBus` (store, broadcast, a delivery per matching subscription; with an outbox, only store), `PendingEventsWorker` (`sea-orm`: deliveries and broadcast of the stored events once committed), `EventDispatcher` (one signed webhook POST), `RetryWorker`, `RetryPolicy` |
+| `services::event_sink` | `EventSinkTrait` / `TypedEventSink`, `EventPipelineBuilder`, `CompositeEventSink`, the sinks, `AsyncTelemetrySink`, `TransactionalEventSink` (`sea-orm`) |
 | `data` | `repo::traits` (the repository traits), and with `sea-orm` `repo::sea_orm` (tables, repositories, `SeaOrmDataFactory`) and `migrations`; `DataFactoryTrait` |
 | `http` | The API below: its paths (`EventRoutes`, `SubscriptionRoutes`, `DlqRoutes`) and routers |
-| `setup` | `EventsModule` (`sea-orm`: bus, pipeline, API, retry worker and migrations) and `StandaloneEventsModule` (the pipeline alone) |
+| `setup` | `EventsModule` (`sea-orm`: bus with its outbox, pipeline, API, pending-events and retry workers, and migrations) and `StandaloneEventsModule` (the pipeline alone) |
 
 **Entry points:** a module gets an `Arc<dyn EventSinkTrait>` and calls `emit(&ctx, &payload)`;
 `EventsModule::compose(root, &config)` builds it in the agent that serves the bus (and
@@ -43,13 +43,21 @@ the others only log and count. `TelemetryStream` events are queued and flushed i
 `AuditDurable` ones are sent before `emit` returns. Kafka sends each event in its own task, so two
 events with the same key may arrive out of order.
 
+Inside a unit of work, `sink.within(&uow)` gives the pipeline bound to its transaction: the local
+bus stores the events there as pending (`TransactionalEventSink`), the other sinks and the telemetry
+queue get them only after the commit, and a rollback drops them. `None` when the bus has no outbox
+or the unit of work no transaction.
+
 ## Webhook delivery
 
-The first attempt runs right after the publish. 2xx is delivered; 408, 429, 5xx or an unreachable
+In `EventsModule` the bus has an outbox: `publish` only stores the event and wakes the
+`PendingEventsWorker`, which, once the event is committed, creates its deliveries (due now), marks
+it dispatched, broadcasts it and wakes the `RetryWorker`, which makes the first attempt. A bus
+without an outbox makes the first attempt right after the publish. 2xx is delivered; 408, 429, 5xx or an unreachable
 webhook is retried with backoff (`RetryPolicy`: 5 attempts, 5 s ×2 up to an hour, 20 % jitter);
 any other status, or the last attempt, goes to the dead letter queue. `RetryWorker` takes 50 due
-deliveries every `poll_interval_secs`, including first attempts that never recorded a result
-(the process stopped). A delivery whose event or subscription is gone, or whose subscription is
+deliveries every `poll_interval_secs` or when woken, until a batch comes back short, including
+first attempts that never recorded a result (the process stopped). A delivery whose event or subscription is gone, or whose subscription is
 inactive, is closed without a dead letter. The body is the payload or the whole envelope
 (`delivery_format`), signed with `X-Hub-Signature-256` when the subscription has a `secret`.
 
@@ -101,7 +109,7 @@ sees, writes act on the caller's records.
 ## Tests
 
 `cargo test -p ymir-events --all-features` — no services needed (the `services` tests need `mock`,
-the `data` ones `mock` and `sea-orm`); sample payloads live in
+and `sea-orm` for the pending-events ones; the `data` ones `mock` and `sea-orm`); sample payloads live in
 `tests/support/payloads.rs`. The Postgres store tests are ignored; `YMIR_TEST_DATABASE_URL` and
 `--ignored` run them. The Kafka sink and relay are tested with a mocked producer only, never
 against a broker.

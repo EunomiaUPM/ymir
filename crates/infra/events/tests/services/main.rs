@@ -23,6 +23,8 @@ mod support;
 
 mod dispatcher;
 mod event_bus;
+#[cfg(feature = "sea-orm")]
+mod pending_events;
 mod retry_policy;
 mod retry_worker;
 mod sinks;

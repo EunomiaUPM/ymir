@@ -24,12 +24,13 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use serde_json::{Value, json};
 use tower::ServiceExt;
+use ymir_core::errors::Errors;
 use ymir_core::types::access::UserInfo;
-use ymir_keystore::EUNOMIA_KEYSTORE_CONTEXT_URL;
 use ymir_keystore::data::repo::traits::MockParameterRepoTrait;
-use ymir_keystore::entities::Entry;
+use ymir_keystore::entities::{Entry, Version};
 use ymir_keystore::http::ParameterRouter;
 use ymir_keystore::services::parameters::ParameterStore;
+use ymir_keystore::{EUNOMIA_KEYSTORE_CONTEXT_URL, EntryKind, KeystoreErrors};
 use ymir_oauth::token_validator::{FixedUserValidator, OauthTokenValidatorTrait};
 
 use crate::support::fixtures::metadata;
@@ -96,4 +97,54 @@ async fn parameter_of_another_type_is_refused() {
     body["@type"] = json!("Secret");
     let (status, _) = post(app(MockParameterRepoTrait::new()), body).await;
     assert!(status.is_client_error(), "{status}");
+}
+
+/// Creating a key twice answers 409 the second time.
+#[tokio::test]
+async fn creating_a_taken_key_answers_409() {
+    let mut repo = MockParameterRepoTrait::new();
+    let mut taken = false;
+    repo.expect_create_parameter()
+        .times(2)
+        .returning(move |tenant, cmd| {
+            if std::mem::replace(&mut taken, true) {
+                return Err(Errors::entry_already_exists(EntryKind::Parameter, &cmd.key));
+            }
+            Ok(Entry {
+                metadata: metadata(tenant, cmd.key.clone()),
+                value: cmd.value.clone(),
+            })
+        });
+    let app = app(repo);
+    let (first, _) = post(app.clone(), parameter(EUNOMIA_KEYSTORE_CONTEXT_URL)).await;
+    let (second, answer) = post(app, parameter(EUNOMIA_KEYSTORE_CONTEXT_URL)).await;
+    assert_eq!(first, StatusCode::CREATED);
+    assert_eq!(second, StatusCode::CONFLICT, "{answer}");
+}
+
+/// An update over a stale version answers 409.
+#[tokio::test]
+async fn stale_version_on_update_answers_409() {
+    let mut repo = MockParameterRepoTrait::new();
+    repo.expect_put_parameter().returning(|_, key, cmd, _| {
+        Err(Errors::entry_version_conflict(
+            EntryKind::Parameter,
+            key,
+            cmd.expected_version,
+            Version::new(5),
+        ))
+    });
+    let body = json!({
+        "@context": EUNOMIA_KEYSTORE_CONTEXT_URL,
+        "@type": "Parameter",
+        "value": {"seconds": 60},
+        "expectedVersion": 2
+    });
+    let request = Request::put("/config/timeout")
+        .header("content-type", "application/json")
+        .header("authorization", "Bearer any")
+        .body(Body::from(body.to_string()))
+        .unwrap();
+    let response = app(repo).oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::CONFLICT);
 }

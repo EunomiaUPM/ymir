@@ -23,6 +23,7 @@ use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, Quer
 use ymir_core::errors::{Errors, Outcome};
 use ymir_data::repo::sea_orm::Like;
 
+use super::create_error;
 use crate::data::repo::sea_orm::orm::secret;
 use crate::data::repo::traits::SecretMetadataRepoTrait;
 use crate::entities::{Key, Metadata, PrefixFilter, Version};
@@ -113,7 +114,11 @@ impl SecretMetadataRepoTrait for SeaOrmSecretRepo {
             secret::Entity::insert(secret::ActiveModel::new_secret(user_id, key, description))
                 .exec_with_returning(&self.db)
                 .await
-                .map_err(db_error("Error creating a secret"))?;
+                .map_err(create_error(
+                    EntryKind::Secret,
+                    key,
+                    "Error creating a secret",
+                ))?;
         model.into_metadata()
     }
 

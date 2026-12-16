@@ -27,10 +27,14 @@ use opentelemetry::metrics::Counter;
 use opentelemetry::{KeyValue, global};
 use tracing::warn;
 use ymir_core::errors::{Errors, Outcome};
+#[cfg(feature = "sea-orm")]
+use ymir_data::repo::sea_orm::UnitOfWork;
 use ymir_module_loader::BackgroundWorker;
 
 use crate::data::repo::traits::EventOutboxRepoTrait;
 use crate::entities::EventEnvelope;
+#[cfg(feature = "sea-orm")]
+use crate::services::event_sink::CommitBuffer;
 use crate::services::event_sink::EventSinkTrait;
 use crate::services::event_sink::NoopEventSink;
 use crate::services::event_sink::OtlpEventSink;
@@ -123,6 +127,61 @@ impl EventSinkTrait for CompositeEventSink {
 
     async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
         self.fan_out(envelopes).await
+    }
+
+    /// The sinks that can join `uow` write in it, the other critical ones at once, and the
+    /// non-critical ones after the commit; `None` when none can join it.
+    #[cfg(feature = "sea-orm")]
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        uow.executor()?;
+        let mut in_transaction = Vec::new();
+        let mut after_commit = Vec::new();
+        let mut any_joined = false;
+        for entry in &self.sinks {
+            match entry.sink.within(uow) {
+                Some(sink) => {
+                    any_joined = true;
+                    in_transaction.push(RegisteredSink {
+                        name: entry.name,
+                        critical: entry.critical,
+                        sink,
+                    });
+                }
+                None if entry.critical => in_transaction.push(entry.clone()),
+                None => after_commit.push(entry.clone()),
+            }
+        }
+        if !any_joined {
+            return None;
+        }
+        if !after_commit.is_empty() {
+            let buffer = self.after_commit(uow, after_commit);
+            in_transaction.push(RegisteredSink {
+                name: "after_commit",
+                critical: false,
+                sink: Arc::new(buffer),
+            });
+        }
+        Some(Arc::new(Self {
+            node_identity: self.node_identity.clone(),
+            sinks: in_transaction,
+        }))
+    }
+}
+
+#[cfg(feature = "sea-orm")]
+impl CompositeEventSink {
+    /// A buffer that fans out to `sinks`, in the background, what `uow` holds once it commits.
+    fn after_commit(&self, uow: &UnitOfWork, sinks: Vec<RegisteredSink>) -> CommitBuffer {
+        let later = Self {
+            node_identity: self.node_identity.clone(),
+            sinks,
+        };
+        CommitBuffer::new(uow, move |envelopes| {
+            if let Ok(runtime) = tokio::runtime::Handle::try_current() {
+                runtime.spawn(async move { later.fan_out(envelopes).await });
+            }
+        })
     }
 }
 

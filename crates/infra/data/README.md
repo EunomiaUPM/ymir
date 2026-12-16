@@ -30,7 +30,7 @@ repositories and the listings remain.
 |---|---|
 | `config` | (`sea-orm`) `DatabaseConfig`, the `db` block by engine: `engine: postgres` (`PostgresConfig`: `host`, `port`, `name`) or `engine: sqlite` (`SqliteConfig`: a file `path`, or `:memory:`), each with its `url()` through `EngineConfigTrait` (its `Credentials`: `DbSecrets` for Postgres, `()` for SQLite), and `DatabaseConfig::url(vault)`, which reads the credentials only for Postgres; `DbSecrets` (Postgres `user` and `password`, kept in the vault at `DB_CREDENTIALS`) and `DatabaseConfigTrait`. `RootContext` reads them to open the pool |
 | `repo::traits` | By area: one repository trait per table, with no engine (`CrudRepoTrait` plus the table's own queries, and `PagedRepoTrait` for the listed tables), and the filters of the listed ones (`RecvGrantListFilter`, `SentGrantListFilter`, `ParticipantListFilter`) |
-| `repo::sea_orm` | `SeaOrmRepo<E>`: the CRUD written once for every table (and `find_one`, usable for tables of other crates), and each table's queries in `impl XRepoTrait for SeaOrmRepo<x::Entity>`; `KeysetPager`, `Like` (`contains`, `starts_with`, `below`, escaped) and, with `oauth`, `OwnerScopeExt` |
+| `repo::sea_orm` | `SeaOrmRepo<E>`: the CRUD written once for every table (and `find_one`, usable for tables of other crates), and each table's queries in `impl XRepoTrait for SeaOrmRepo<x::Entity>`; `KeysetPager`, `Like` (`contains`, `starts_with`, `below`, escaped), with `oauth`, `OwnerScopeExt`; and `UnitOfWork`: the writes of one use case in one transaction (`Executor`, the pool or that transaction, for the repositories), opened by a `UnitOfWorkFactoryTrait` (`SeaOrm…`, `Joined…`, `Autocommit…`) and run with `ScopedContextTrait::atomically` |
 | `migrations` | By area: `received::migrations()`, `sent::migrations()`, `wallet::migrations()`, and in `shared` one function per table |
 | `paginated_spec` | `Page`, `Sort`, `Cursor`, `Paginated`: what a list endpoint takes and returns |
 | `query` | `QuerySpec`, `QueryFilter` and `FilterApplier`: a list endpoint's query string, split into filter, page and sort |
@@ -56,5 +56,5 @@ migration functions for the consumer's own migrator.
 
 ## Tests
 
-`cargo test -p ymir-data --all-features` — no services needed; nothing runs against a database.
-The sea-orm code targets Postgres: some old migrations do not run on SQLite.
+`cargo test -p ymir-data --all-features` — no services needed; the unit of work and the default DID
+run on SQLite in memory. The sea-orm code targets Postgres: some old migrations do not run on SQLite.

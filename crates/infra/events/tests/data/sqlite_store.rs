@@ -16,24 +16,32 @@
  */
 
 //! End-to-end SeaORM tests against SQLite in-memory:
-//! migrations, v2 event filters, per-reader `event_read_states`, webhook formats, and outbox.
+//! migrations, v2 event filters, per-reader `event_read_states`, webhook formats, the Kafka outbox,
+//! and events stored in a unit of work.
 
 use crate::support::payloads::{
     DataAccessPayload, GrantAction, GrantDirection, IdentityGrantPayload,
 };
+use std::sync::Arc;
+
 use chrono::{Duration, Utc};
 use sea_orm::{Database, DatabaseConnection};
 use sea_orm_migration::{MigrationTrait, MigratorTrait};
+use tokio::sync::Notify;
 use ymir_core::types::access::Visibility;
 use ymir_data::paginated_spec::{Page, Sort};
+use ymir_data::repo::sea_orm::{SeaOrmUnitOfWorkFactory, UnitOfWork, UnitOfWorkFactoryTrait};
 use ymir_events::data::DataFactoryTrait;
 use ymir_events::data::migrations::get_events_migrations;
 use ymir_events::data::repo::sea_orm::SeaOrmDataFactory;
 use ymir_events::entities::CreateSubscriptionDto;
 use ymir_events::entities::EventFilter;
 use ymir_events::entities::WebhookDeliveryFormat;
-use ymir_events::entities::{OutboxRecord, OutboxStatus};
-use ymir_events::{EventContext, EventPayloadTrait, EventSource};
+use ymir_events::entities::{DeliveryStatus, OutboxRecord, OutboxStatus};
+use ymir_events::{
+    EventBus, EventContext, EventDispatcher, EventPayloadTrait, EventSinkTrait, EventSource,
+    PendingEventsWorker, RetryPolicy, RetryWorker, TypedEventSink,
+};
 use ymir_oauth::{Owner, OwnerScope};
 
 struct TestMigrator;
@@ -283,4 +291,127 @@ async fn outbox_repository_handles_enqueue_reschedule_delivery_and_dlq() {
         .await
         .unwrap();
     assert!(outbox.get_due_pending(now, 10).await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn events_stored_in_a_unit_of_work_wait_for_its_commit_and_are_dispatched_once() {
+    let db = setup_db().await;
+    let factory: Arc<dyn DataFactoryTrait> = Arc::new(SeaOrmDataFactory::new(db.clone()));
+    let units: Arc<dyn UnitOfWorkFactoryTrait> = Arc::new(SeaOrmUnitOfWorkFactory::new(db.clone()));
+
+    factory
+        .subscription_repository()
+        .create_subscription(
+            shared_owner(),
+            CreateSubscriptionDto {
+                visibility: Some(Visibility::Public),
+                callback_address: "http://127.0.0.1:1/unreachable-hook".to_string(),
+                topic_pattern: "dataplane:**".to_string(),
+                secret: None,
+                headers: None,
+                retry_limit: Some(3),
+                delivery_format: Some(WebhookDeliveryFormat::Envelope),
+                expiration_time: None,
+            },
+        )
+        .await
+        .unwrap();
+
+    let pending_wake = Arc::new(Notify::new());
+    let retry_wake = Arc::new(Notify::new());
+    let policy = RetryPolicy {
+        max_attempts: 3,
+        initial_backoff_secs: 1,
+        timeout_secs: 1,
+        poll_interval_secs: 1,
+        ..RetryPolicy::default()
+    };
+    let bus = Arc::new(
+        EventBus::new(
+            factory.event_repository(),
+            factory.subscription_repository(),
+            factory.delivery_repository(),
+            factory.dlq_repository(),
+            policy.clone(),
+            64,
+        )
+        .with_outbox(factory.clone(), pending_wake.clone()),
+    );
+    let mut listener = bus.subscribe();
+    let worker = PendingEventsWorker::new(
+        factory.clone(),
+        units,
+        bus.broadcast_sender(),
+        pending_wake.clone(),
+        retry_wake,
+    );
+
+    let ctx = EventContext::for_owner(shared_owner()).with_transfer_id("tr-uow");
+    let payload = DataAccessPayload {
+        allowed: true,
+        transfer_id: "tr-uow".to_string(),
+        agreement_id: Some("ag-uow".to_string()),
+        dataset_id: None,
+        channel: "http_proxy".to_string(),
+        method: Some("GET".to_string()),
+        path: Some("/".to_string()),
+        status_code: Some(200),
+        bytes_transferred: Some(42),
+        duration_ms: None,
+        peer_id: None,
+        denial_reason: None,
+    };
+
+    // A rollback drops the stored event and the wake-up.
+    let uow = UnitOfWork::begin(&db).await.unwrap();
+    {
+        let sink = bus.within(&uow).expect("transactional sink");
+        sink.emit(&ctx, &payload).await.unwrap();
+    }
+    uow.rollback().await.unwrap();
+    assert_eq!(worker.process_batch().await.unwrap(), 0);
+    assert!(listener.try_recv().is_err());
+
+    // A commit keeps it pending and wakes the worker, which dispatches it once.
+    let woken = pending_wake.notified();
+    tokio::pin!(woken);
+    woken.as_mut().enable();
+    let uow = UnitOfWork::begin(&db).await.unwrap();
+    {
+        let sink = bus.within(&uow).expect("transactional sink");
+        sink.emit(&ctx, &payload).await.unwrap();
+    }
+    uow.commit().await.unwrap();
+    tokio::time::timeout(std::time::Duration::from_millis(200), woken)
+        .await
+        .expect("worker woken on commit");
+
+    assert_eq!(worker.process_batch().await.unwrap(), 1);
+    assert_eq!(worker.process_batch().await.unwrap(), 0);
+    let heard = listener
+        .try_recv()
+        .expect("event broadcast after the commit");
+    assert_eq!(
+        heard.correlation.flow_refs.transfer_id.as_deref(),
+        Some("tr-uow")
+    );
+
+    // Its delivery is pending and due now, so the retry worker attempts it.
+    let deliveries = factory
+        .delivery_repository()
+        .list_by_event(&OwnerScope::All, heard.id.as_str())
+        .await
+        .unwrap();
+    assert_eq!(deliveries.len(), 1);
+    assert_eq!(deliveries[0].status, DeliveryStatus::Pending);
+
+    let retry_worker = RetryWorker::new(
+        factory.event_repository(),
+        factory.subscription_repository(),
+        factory.delivery_repository(),
+        factory.dlq_repository(),
+        Arc::new(EventDispatcher::new(std::time::Duration::from_millis(250))),
+        policy,
+    );
+    assert_eq!(retry_worker.process_batch().await.unwrap(), 1);
 }

@@ -19,11 +19,15 @@
 
 mod fixed;
 mod proxied;
+mod service;
+mod service_secret;
 mod token_validator_trait;
 mod verified;
 
 pub use fixed::FixedUserValidator;
 pub use proxied::ProxiedTokenValidator;
+pub use service::ServiceTokenValidator;
+pub use service_secret::SERVICE_TOKEN;
 #[cfg(feature = "mock")]
 pub use token_validator_trait::MockOauthTokenValidatorTrait;
 pub use token_validator_trait::OauthTokenValidatorTrait;

@@ -20,11 +20,10 @@
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter,
-    QueryOrder, QuerySelect,
+    ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait, QueryFilter, QueryOrder, QuerySelect,
 };
 use ymir_core::errors::{Errors, Outcome};
-use ymir_data::repo::sea_orm::OwnerScopeExt;
+use ymir_data::repo::sea_orm::{Executor, OwnerScopeExt};
 use ymir_oauth::OwnerScope;
 
 use crate::data::repo::sea_orm::orm::delivery;
@@ -34,12 +33,12 @@ use crate::entities::EventDeliveryRecord;
 
 #[derive(Clone)]
 pub struct SeaOrmDeliveryRepo {
-    db: DatabaseConnection,
+    db: Executor,
 }
 
 impl SeaOrmDeliveryRepo {
-    pub fn new(db: DatabaseConnection) -> Self {
-        Self { db }
+    pub fn new(db: impl Into<Executor>) -> Self {
+        Self { db: db.into() }
     }
 }
 

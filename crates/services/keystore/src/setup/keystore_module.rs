@@ -84,9 +84,18 @@ impl KeystoreModule {
         root: &RootContext,
         events: Arc<dyn EventSinkTrait>,
     ) -> Self {
+        Self::compose_with_stores(config, root, KeystoreStores::build(root, events))
+    }
+
+    /// Reuses stores the host already built, so both share them (and the secrets' cache).
+    pub fn compose_with_stores(
+        config: &impl AddressConfigTrait,
+        root: &RootContext,
+        stores: KeystoreStores,
+    ) -> Self {
         Self {
             prefix: format!("{}/keystore", config.api_path()),
-            stores: KeystoreStores::build(root, events),
+            stores,
             validator: root.validator.clone(),
             vault: root.vault.clone(),
             extra: Vec::new(),

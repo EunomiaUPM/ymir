@@ -18,9 +18,10 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use super::BreakerState;
 use super::metrics::METRICS;
 use super::resilience::{Backoff, BreakerConfig, HostGuard, HostGuards};
-use super::{BreakerState, ClientTrait, HttpBody, StreamBody, TraceContext};
+use crate::client::{ClientTrait, HttpBody, StreamBody, TraceContext};
 use crate::errors::{ErrorInfo, Errors, Outcome, PetitionFailure};
 use async_trait::async_trait;
 use http::HeaderMap;

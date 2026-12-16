@@ -18,13 +18,18 @@
 //! The event bus.
 
 mod deliverer;
+mod deliveries;
 mod dispatcher;
+#[cfg(feature = "sea-orm")]
+mod pending_events_worker;
 mod policy;
 mod service;
 mod views;
 mod worker;
 
 pub use dispatcher::EventDispatcher;
+#[cfg(feature = "sea-orm")]
+pub use pending_events_worker::PendingEventsWorker;
 pub use policy::RetryPolicy;
 pub use service::EventBus;
 pub use views::{DeadLetterView, DeliveryView, EventView, SubscriptionView};

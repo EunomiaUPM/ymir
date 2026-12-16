@@ -22,26 +22,43 @@ use std::sync::Arc;
 
 use crate::config::EventNodeIdentity;
 use async_trait::async_trait;
-use chrono::Utc;
+use chrono::{DateTime, Utc};
+#[cfg(feature = "sea-orm")]
+use tokio::sync::Notify;
 use tokio::sync::broadcast;
 use tracing::{Instrument, error, info};
 use urn::Urn;
 use uuid::Uuid;
 use ymir_core::errors::{Errors, Outcome, PetitionFailure};
 use ymir_data::paginated_spec::{Cursor, Page, Sort};
-use ymir_oauth::{Owner, OwnerScope};
+#[cfg(feature = "sea-orm")]
+use ymir_data::repo::sea_orm::UnitOfWork;
+use ymir_oauth::OwnerScope;
 
+#[cfg(feature = "sea-orm")]
+use crate::data::DataFactoryTrait;
 use crate::data::repo::traits::{
     EventDeadLetterRepoTrait, EventDeliveryRepoTrait, EventStoreRepoTrait,
     EventSubscriptionRepoTrait,
 };
 use crate::entities::{
     DeadLetterFilter, DeadLetterStatus, DeliveryStatus, EventContext, EventDeliveryRecord,
-    EventEnvelope, EventPayloadTrait, EventSource, SubscriptionRecord, Topic,
+    EventEnvelope, EventPayloadTrait, EventSource, SubscriptionRecord,
 };
 use crate::services::event_bus::deliverer::Deliverer;
+use crate::services::event_bus::deliveries::{Subscribers, pending_delivery, subscribers};
 use crate::services::event_bus::{EventDispatcher, RetryPolicy};
 use crate::services::event_sink::EventSinkTrait;
+#[cfg(feature = "sea-orm")]
+use crate::services::event_sink::TransactionalEventSink;
+
+/// Where the bus leaves stored events for the pending-events worker, and how it wakes it.
+#[cfg(feature = "sea-orm")]
+#[derive(Clone)]
+struct OutboxRuntime {
+    factory: Arc<dyn DataFactoryTrait>,
+    notify: Arc<Notify>,
+}
 
 /// The bus: stores every event, broadcasts it in-process and delivers it to matching webhooks.
 #[derive(Clone)]
@@ -54,6 +71,8 @@ pub struct EventBus {
     policy: RetryPolicy,
     broadcast_tx: broadcast::Sender<EventEnvelope>,
     node_identity: Option<Arc<EventNodeIdentity>>,
+    #[cfg(feature = "sea-orm")]
+    outbox: Option<OutboxRuntime>,
 }
 
 impl EventBus {
@@ -83,7 +102,22 @@ impl EventBus {
             policy,
             broadcast_tx,
             node_identity: None,
+            #[cfg(feature = "sea-orm")]
+            outbox: None,
         }
+    }
+
+    /// Leaves every stored event to the [`PendingEventsWorker`](super::PendingEventsWorker), woken
+    /// through `notify`, instead of delivering it from `publish`.
+    #[cfg(feature = "sea-orm")]
+    pub fn with_outbox(mut self, factory: Arc<dyn DataFactoryTrait>, notify: Arc<Notify>) -> Self {
+        self.outbox = Some(OutboxRuntime { factory, notify });
+        self
+    }
+
+    /// The in-process broadcast, for whoever announces the events the bus did not deliver itself.
+    pub fn broadcast_sender(&self) -> broadcast::Sender<EventEnvelope> {
+        self.broadcast_tx.clone()
     }
 
     /// Attaches a runtime node identity stamped onto every envelope passing through this bus.
@@ -267,33 +301,26 @@ impl EventBus {
         );
     }
 
-    /// A pending delivery; past `next_retry_at` the worker takes it over if the first attempt
-    /// never recorded a result (the process stopped meanwhile).
-    fn pending_delivery(
-        &self,
-        event: &EventEnvelope,
-        sub: &SubscriptionRecord,
-    ) -> EventDeliveryRecord {
+    /// When the worker takes over a first attempt that never recorded a result (the process
+    /// stopped meanwhile).
+    fn takeover_at(&self) -> DateTime<Utc> {
         let takeover = self.policy.timeout() + self.policy.poll_interval();
-        EventDeliveryRecord {
-            id: format!("urn:uuid:{}", Uuid::new_v4()),
-            owner: sub.owner.clone(),
-            event_id: event.id.to_string(),
-            subscription_id: sub.id.clone(),
-            status: DeliveryStatus::Pending,
-            attempts: 0,
-            last_attempt_at: None,
-            next_retry_at: Some(
-                Utc::now() + chrono::Duration::from_std(takeover).unwrap_or_default(),
-            ),
-            error_message: None,
-            response_status_code: None,
-            delivered_at: None,
-            created_at: Utc::now(),
-        }
+        Utc::now() + chrono::Duration::from_std(takeover).unwrap_or_default()
     }
 
-    /// Stores the envelope, broadcasts it and starts a delivery per matching subscription.
+    /// Wakes the pending-events worker and returns `true` when the bus has an outbox, so the
+    /// caller leaves the stored events to it.
+    fn left_to_outbox(&self) -> bool {
+        #[cfg(feature = "sea-orm")]
+        if let Some(outbox) = &self.outbox {
+            outbox.notify.notify_one();
+            return true;
+        }
+        false
+    }
+
+    /// Stores the envelope, broadcasts it and starts a delivery per matching subscription; with an
+    /// outbox, only stores it and wakes the pending-events worker.
     #[tracing::instrument(level = "info", skip_all, err)]
     pub async fn publish(&self, mut envelope: EventEnvelope) -> Outcome<EventEnvelope> {
         if let Some(identity) = &self.node_identity {
@@ -301,6 +328,9 @@ impl EventBus {
         }
 
         self.event_repo.insert_event(&envelope).await?;
+        if self.left_to_outbox() {
+            return Ok(envelope);
+        }
 
         let _ = self.broadcast_tx.send(envelope.clone());
 
@@ -310,7 +340,7 @@ impl EventBus {
             .await?;
 
         for sub in matching_subs {
-            let delivery = self.pending_delivery(&envelope, &sub);
+            let delivery = pending_delivery(&envelope, &sub, self.takeover_at());
             if let Err(e) = self.delivery_repo.create_delivery(&delivery).await {
                 error!(error = ?e, sub_id = %sub.id, "Failed to create delivery record");
                 continue;
@@ -341,15 +371,18 @@ impl EventBus {
             }
         }
         self.event_repo.insert_events_batch(&envelopes).await?;
+        if self.left_to_outbox() {
+            return Ok(envelopes);
+        }
 
         let mut known: Vec<Subscribers> = Vec::new();
         let mut first_attempts: Vec<FirstAttempt> = Vec::new();
         for envelope in &envelopes {
             let _ = self.broadcast_tx.send(envelope.clone());
-            let subs = self.subscribers(&mut known, envelope).await?;
+            let subs = subscribers(self.subscription_repo.as_ref(), &mut known, envelope).await?;
             for sub in subs.iter() {
                 first_attempts.push(FirstAttempt {
-                    delivery: self.pending_delivery(envelope, sub),
+                    delivery: pending_delivery(envelope, sub, self.takeover_at()),
                     event: envelope.clone(),
                     sub: sub.clone(),
                 });
@@ -376,42 +409,10 @@ impl EventBus {
         Ok(envelopes)
     }
 
-    /// Subscriptions matching `envelope`, asked once per owner and topic within a batch.
-    async fn subscribers(
-        &self,
-        known: &mut Vec<Subscribers>,
-        envelope: &EventEnvelope,
-    ) -> Outcome<Arc<Vec<SubscriptionRecord>>> {
-        let seen = known
-            .iter()
-            .find(|k| k.owner == envelope.visibility_owner && k.topic == envelope.topic);
-        if let Some(seen) = seen {
-            return Ok(seen.subs.clone());
-        }
-        let subs = Arc::new(
-            self.subscription_repo
-                .get_matching_subscriptions(&envelope.visibility_owner, &envelope.topic)
-                .await?,
-        );
-        known.push(Subscribers {
-            owner: envelope.visibility_owner.clone(),
-            topic: envelope.topic.clone(),
-            subs: subs.clone(),
-        });
-        Ok(subs)
-    }
-
     /// New receiver of every envelope published from now on.
     pub fn subscribe(&self) -> broadcast::Receiver<EventEnvelope> {
         self.broadcast_tx.subscribe()
     }
-}
-
-/// Subscriptions matching one owner and topic, kept while a batch is published.
-struct Subscribers {
-    owner: Owner,
-    topic: Topic,
-    subs: Arc<Vec<SubscriptionRecord>>,
 }
 
 /// A delivery to create and attempt once the batch is stored.
@@ -431,5 +432,18 @@ impl EventSinkTrait for EventBus {
     async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
         self.publish_batch(envelopes).await?;
         Ok(())
+    }
+
+    /// A [`TransactionalEventSink`] on `uow`, when the bus has an outbox.
+    #[cfg(feature = "sea-orm")]
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        let exec = uow.executor()?;
+        let outbox = self.outbox.as_ref()?;
+        Some(Arc::new(TransactionalEventSink::new(
+            uow,
+            outbox.factory.scoped(exec).event_repository(),
+            self.node_identity.clone(),
+            outbox.notify.clone(),
+        )))
     }
 }

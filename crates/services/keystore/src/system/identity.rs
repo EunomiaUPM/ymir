@@ -16,7 +16,7 @@
  */
 
 //! The agent's own certificate and key, under `{api}/keystore/identity` (root only). They live
-//! at `vault.paths.identity` of the config; a change is recorded as the
+//! in the vault at [`IDENTITY_CERT`] and [`IDENTITY_PRIVATE_KEY`]; a change is recorded as the
 //! system parameter [`IDENTITY_KEY`], whose audit event tells the wallet to take the new key.
 
 use std::sync::Arc;

@@ -19,6 +19,9 @@
 
 use std::sync::Arc;
 
+#[cfg(feature = "sea-orm")]
+use ymir_data::repo::sea_orm::Executor;
+
 use crate::data::repo::traits::{
     EventDeadLetterRepoTrait, EventDeliveryRepoTrait, EventOutboxRepoTrait, EventStoreRepoTrait,
     EventSubscriptionRepoTrait,
@@ -31,4 +34,8 @@ pub trait DataFactoryTrait: Send + Sync {
     fn delivery_repository(&self) -> Arc<dyn EventDeliveryRepoTrait>;
     fn dlq_repository(&self) -> Arc<dyn EventDeadLetterRepoTrait>;
     fn outbox_repository(&self) -> Arc<dyn EventOutboxRepoTrait>;
+
+    /// The same factory with every repository on `exec` (a unit of work's transaction).
+    #[cfg(feature = "sea-orm")]
+    fn scoped(&self, exec: &Executor) -> Arc<dyn DataFactoryTrait>;
 }

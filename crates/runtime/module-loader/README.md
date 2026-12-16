@@ -22,7 +22,7 @@ holds what all of them share.
 | `agent_module_trait` | `AgentModuleTrait`: one slice of an agent (OAuth, the keystore, a protocol surface); every hook defaults to nothing |
 | `module_group` | `ModuleGroup`: modules that are one module together, optionally under one HTTP prefix; groups nest |
 | `agent_composer` | `AgentComposer`: the whole agent, read by the boot as one router, gRPC routes, workers and seeders |
-| `root_context` | `RootContext`: the vault, the token validator, whether the config file wins over the saved editable sections (`overwrite_config`) and (`sea-orm`) the database pool, built once per process |
+| `root_context` | `RootContext`: the vault, the token validator (behind `ServiceTokenValidator` when the vault has `SERVICE_TOKEN`), whether the config file wins over the saved editable sections (`overwrite_config`) and (`sea-orm`) the database pool, built once per process |
 | `config` | `ConnectionConfig` (the `connection` block: `is_prod`, `has_proxy`), `ConnectionConfigTrait`, and `RootConfigTrait` (what `connect` reads from the agent's config: connection, OAuth and, with `sea-orm`, the database) |
 | `workers` | `BackgroundWorker` and `WorkerSet`: tasks that run until cancelled, waited on together and stopped with a grace period |
 | `seeders` | `BootSeeder` and `BootPhase`: one-off boot tasks, before or after the servers listen |

@@ -18,18 +18,22 @@
 mod body;
 mod client_ext;
 mod client_trait;
-mod metrics;
-mod pools;
-mod resilience;
 mod response;
 mod service;
+#[cfg(feature = "ssrf")]
+mod ssrf;
 mod trace_context;
 
 pub use body::{HttpBody, Method, Response, StreamBody};
 pub use client_ext::ClientExt;
 pub use client_trait::ClientTrait;
-pub use pools::{http_client, protocol_client, stream_client};
-pub use resilience::BreakerState;
 pub use response::ResponseExt;
-pub use service::{ClientConfig, ClientService};
+pub use service::{
+    BreakerState, ClientConfig, ClientService, http_client, protocol_client, stream_client,
+};
+#[cfg(feature = "ssrf")]
+pub use ssrf::{
+    DNS_CACHE_TTL, DnsSafetyError, HostDnsLookup, SsrfSafeClient, SsrfSafeDnsResolver,
+    SystemDnsLookup,
+};
 pub use trace_context::TraceContext;

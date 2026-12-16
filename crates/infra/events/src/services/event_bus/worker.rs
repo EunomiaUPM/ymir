@@ -25,6 +25,7 @@ use futures_util::StreamExt;
 use futures_util::stream;
 use opentelemetry::global;
 use opentelemetry::metrics::Counter;
+use tokio::sync::Notify;
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, error, info, warn};
 use urn::Urn;
@@ -60,6 +61,7 @@ pub struct RetryWorker {
     delivery_repo: Arc<dyn EventDeliveryRepoTrait>,
     deliverer: Deliverer,
     policy: RetryPolicy,
+    wake: Arc<Notify>,
 }
 
 impl RetryWorker {
@@ -78,10 +80,18 @@ impl RetryWorker {
             delivery_repo,
             deliverer,
             policy,
+            wake: Arc::new(Notify::new()),
         }
     }
 
-    /// Retries up to 50 due deliveries and returns how many it processed.
+    /// Wakes the worker through `wake` (new deliveries from the pending-events worker), besides
+    /// every `poll_interval`.
+    pub fn with_notify(mut self, wake: Arc<Notify>) -> Self {
+        self.wake = wake;
+        self
+    }
+
+    /// Retries up to `BATCH` due deliveries and returns how many it processed.
     #[tracing::instrument(level = "info", skip_all, err)]
     pub async fn process_batch(&self) -> Outcome<usize> {
         let due = self
@@ -98,6 +108,20 @@ impl RetryWorker {
             .for_each_concurrent(CONCURRENCY, |delivery| self.retry(delivery))
             .await;
         Ok(count)
+    }
+
+    /// Processes batches until one comes back short.
+    async fn drain_due(&self) {
+        loop {
+            match self.process_batch().await {
+                Ok(count) if count as u64 >= BATCH => continue,
+                Ok(_) => break,
+                Err(e) => {
+                    error!(error = ?e, "Error during retry worker batch execution");
+                    break;
+                }
+            }
+        }
     }
 
     /// Next attempt of `delivery`, or its end when its event or subscription is gone.
@@ -177,7 +201,7 @@ impl BackgroundWorker for RetryWorker {
         "event-retry"
     }
 
-    // Polls due retries until cancelled.
+    // Retries due deliveries on every wake-up and tick until cancelled.
     async fn run(self: Box<Self>, cancel_token: CancellationToken) -> Outcome<()> {
         let interval_duration = self.policy.poll_interval();
         info!(
@@ -192,11 +216,8 @@ impl BackgroundWorker for RetryWorker {
                     info!("Event bus retry worker received cancellation signal, stopping");
                     break;
                 }
-                _ = ticker.tick() => {
-                    if let Err(e) = self.process_batch().await {
-                        error!(error = ?e, "Error during retry worker batch execution");
-                    }
-                }
+                _ = self.wake.notified() => self.drain_due().await,
+                _ = ticker.tick() => self.drain_due().await,
             }
         }
         Ok(())

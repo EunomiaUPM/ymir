@@ -42,7 +42,7 @@ drop the `ymir-` prefix; package names keep it.
 | Boot: CLI, servers, migrations, Redis cache (`redis`)    | `ymir-boot`          |
 | Issuer (OID4VCI)                                         | `ymir-issuer`        |
 | Verifier (OID4VP)                                        | `ymir-verifier`      |
-| Wallet client (fafnir, walt.id), identity, wallet module | `ymir-wallet-client` |
+| Wallet client (fafnir), identity, wallet module | `ymir-wallet-client` |
 | Event bus                                                | `ymir-events`        |
 | Keystore: parameters and secrets, per user and system    | `ymir-keystore`      |
 | Trust: certificate chains against trust anchors          | `ymir-trust`         |
@@ -144,14 +144,8 @@ let grant: grant::Model = self.repo().sent_grant().create(grant_plan).await?;
 for everything an agent needs to do with credentials and DIDs (issue, present,
 verify, sign, rotate keys, resolve `did:web`, etc.).
 
-Two implementations live in-tree:
-
-- **`fafnir`** — first-party, in-process wallet built on the cryptographic
-  capabilities of ymir. The default.
-- **`walt_id`** — legacy HTTP adapter that talks to an external WaltID
-  instance. Kept around for compatibility while migration completes.
-
-Selection happens at composition time (the binary picks one `Box<dyn WalletTrait>`).
+`ymir-wallet-client` implements `WalletTrait` through **`fafnir`**, the first-party wallet built on
+the cryptographic capabilities of ymir. The legacy `walt_id` adapter has been retired.
 
 ---
 

@@ -21,15 +21,15 @@ use std::collections::{HashMap, HashSet};
 
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
-use sea_orm::sea_query::{BinOper, Expr, OnConflict, Query, SimpleExpr};
+use sea_orm::sea_query::{BinOper, Expr, LockBehavior, LockType, OnConflict, Query, SimpleExpr};
 use sea_orm::{
-    ActiveValue, ColumnTrait, ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr,
-    EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, Select,
+    ActiveValue, ColumnTrait, ConnectionTrait, DatabaseBackend, DbErr, EntityTrait, PaginatorTrait,
+    QueryFilter, QueryOrder, QuerySelect, Select,
 };
 use urn::Urn;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_data::paginated_spec::{Cursor, Page, Sort};
-use ymir_data::repo::sea_orm::OwnerScopeExt;
+use ymir_data::repo::sea_orm::{Executor, OwnerScopeExt};
 use ymir_oauth::OwnerScope;
 
 use crate::data::repo::sea_orm::listing::NaiveKeyset;
@@ -41,14 +41,14 @@ use crate::entities::TopicPattern;
 
 #[derive(Clone)]
 pub struct SeaOrmEventRepo {
-    db: DatabaseConnection,
+    db: Executor,
 }
 
 impl SeaOrmEventRepo {
     const SYSTEM_ROOT_READER: &'static str = "__system_root__";
 
-    pub fn new(db: DatabaseConnection) -> Self {
-        Self { db }
+    pub fn new(db: impl Into<Executor>) -> Self {
+        Self { db: db.into() }
     }
 
     fn resolve_reader(scope: &OwnerScope, reader_id: Option<String>) -> String {
@@ -426,6 +426,43 @@ impl EventStoreRepoTrait for SeaOrmEventRepo {
                 Err(e) => return Err(Errors::db("failed to batch insert events").with_source(e)),
             }
         }
+        Ok(())
+    }
+
+    #[tracing::instrument(level = "debug", skip_all, err)]
+    async fn claim_pending(&self, limit: u64) -> Outcome<Vec<EventEnvelope>> {
+        if limit == 0 {
+            return Ok(Vec::new());
+        }
+        let mut query = event::Entity::find()
+            .filter(event::Column::DispatchedAt.is_null())
+            .order_by_asc(event::Column::CreatedAt)
+            .order_by_asc(event::Column::Id)
+            .limit(limit);
+        if self.db.get_database_backend() == DatabaseBackend::Postgres {
+            query = query.lock_with_behavior(LockType::Update, LockBehavior::SkipLocked);
+        }
+        let models = query
+            .all(&self.db)
+            .await
+            .map_err(|e| Errors::db("failed to claim pending events").with_source(e))?;
+        models.into_iter().map(event::Model::into_domain).collect()
+    }
+
+    #[tracing::instrument(level = "debug", skip_all, err)]
+    async fn mark_dispatched(&self, ids: &[String], dispatched_at: DateTime<Utc>) -> Outcome<()> {
+        if ids.is_empty() {
+            return Ok(());
+        }
+        event::Entity::update_many()
+            .col_expr(
+                event::Column::DispatchedAt,
+                Expr::value(Some(dispatched_at.naive_utc())),
+            )
+            .filter(event::Column::Id.is_in(ids.to_vec()))
+            .exec(&self.db)
+            .await
+            .map_err(|e| Errors::db("failed to mark events dispatched").with_source(e))?;
         Ok(())
     }
 }

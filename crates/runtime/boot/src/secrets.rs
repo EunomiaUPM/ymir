@@ -23,6 +23,7 @@ use ymir_crypto::dids::{IDENTITY_CERT, IDENTITY_PRIVATE_KEY, IDENTITY_PUBLIC_KEY
 #[cfg(feature = "sea-orm")]
 use ymir_data::config::{DB_CREDENTIALS, DatabaseConfig};
 use ymir_module_loader::config::RootConfigTrait;
+use ymir_oauth::token_validator::SERVICE_TOKEN;
 use ymir_vault::SeedFile;
 
 /// The domain certificate of the HTTPS server, with its chain.
@@ -31,7 +32,7 @@ pub const TLS_CERT: SecretPath<TextSecret> = SecretPath::new("tls/cert");
 pub const TLS_KEY: SecretPath<TextSecret> = SecretPath::new("tls/key");
 
 /// What ymir's crates read: the database credentials (with `sea-orm`, for Postgres), the agent's
-/// identity, and the domain certificate (only for HTTPS without a proxy).
+/// identity, the domain certificate (only for HTTPS without a proxy) and the service token.
 #[cfg_attr(not(feature = "sea-orm"), allow(unused_variables))]
 pub fn default_seeds(config: &impl RootConfigTrait) -> Vec<SeedFile> {
     let mut seeds = Vec::new();
@@ -45,6 +46,7 @@ pub fn default_seeds(config: &impl RootConfigTrait) -> Vec<SeedFile> {
         SeedFile::text("secrets/cert.pem", &IDENTITY_CERT),
         SeedFile::text("config/tls-fullchain.pem", &TLS_CERT).optional(),
         SeedFile::text("config/tls-key.pem", &TLS_KEY).optional(),
+        SeedFile::text("secrets/service_token.txt", &SERVICE_TOKEN).optional(),
     ]);
     seeds
 }

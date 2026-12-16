@@ -15,17 +15,20 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! The access rule on `UserInfo`, the two validators and the provider config, without
-//! transport.
+//! The access rule on `UserInfo`, the validators and the provider config, without transport.
+
+use std::sync::Arc;
 
 use serde_json::Map;
 use ymir_core::errors::Errors;
 
-use ymir_core::types::access::{RolePath, RoleTrait, USER_TOKEN_HEADER, UserInfo, UserTrait};
+use ymir_core::types::access::{
+    RolePath, RoleTrait, SYSTEM_USER_ID, USER_TOKEN_HEADER, UserInfo, UserTrait,
+};
 use ymir_oauth::config::OauthConfig;
 use ymir_oauth::config::OauthConfigTrait;
 use ymir_oauth::token_validator::{
-    FixedUserValidator, OauthTokenValidatorTrait, ProxiedTokenValidator,
+    FixedUserValidator, OauthTokenValidatorTrait, ProxiedTokenValidator, ServiceTokenValidator,
 };
 
 /// Unsigned JWT as oauth2-proxy would forward it from Keycloak: `sub` 0b6f-uuid, email
@@ -172,4 +175,33 @@ fn oauth_config_reads_each_provider() {
     let built_in: OauthConfig =
         serde_json::from_value(serde_json::json!({ "provider": "built_in" })).unwrap();
     assert!(matches!(built_in, OauthConfig::BuiltIn));
+}
+
+const SERVICE_SECRET: &str = "0123456789abcdef0123456789abcdef";
+
+/// The service token authenticates as the system user; any other token goes to the wrapped one.
+#[tokio::test]
+async fn service_token_is_the_system_user_and_other_tokens_fall_through() {
+    let inner = Arc::new(FixedUserValidator::new(user("ana", "/admin/upm")));
+    let validator = ServiceTokenValidator::wrap(inner, Some(SERVICE_SECRET)).unwrap();
+
+    let system = validator
+        .validate_token(Some(SERVICE_SECRET))
+        .await
+        .unwrap();
+    assert_eq!(system.id(), SYSTEM_USER_ID);
+    assert!(system.is_root());
+    let other = validator
+        .validate_token(Some("not-the-secret"))
+        .await
+        .unwrap();
+    assert_eq!(other.id(), "ana");
+}
+
+/// A short service secret is refused and a blank one ignored, never accepted as a weak token.
+#[test]
+fn short_service_secret_is_refused_and_blank_one_is_ignored() {
+    let inner = Arc::new(FixedUserValidator::new(user("ana", "/admin/upm")));
+    assert!(ServiceTokenValidator::wrap(inner.clone(), Some("short")).is_err());
+    assert!(ServiceTokenValidator::wrap(inner, Some("   ")).is_ok());
 }

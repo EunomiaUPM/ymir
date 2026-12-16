@@ -23,14 +23,14 @@ use std::time::{Duration, Instant};
 use async_trait::async_trait;
 use chrono::Utc;
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait,
-    QueryFilter, QueryTrait,
+    ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter,
+    QueryTrait,
 };
 use uuid::Uuid;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::types::Secret;
 use ymir_data::paginated_spec::{Page, Sort};
-use ymir_data::repo::sea_orm::OwnerScopeExt;
+use ymir_data::repo::sea_orm::{Executor, OwnerScopeExt};
 use ymir_oauth::{Owner, OwnerScope};
 
 use crate::data::repo::sea_orm::listing::NaiveKeyset;
@@ -42,20 +42,31 @@ use crate::entities::Topic;
 use crate::entities::TopicPattern;
 use crate::entities::{CreateSubscriptionDto, UpdateSubscriptionDto};
 
+/// Active subscriptions and when they were read, shared by the repositories of one factory.
+pub(crate) type ActiveSubscriptionsCache = Arc<RwLock<Option<(Instant, Vec<SubscriptionRecord>)>>>;
+
 #[derive(Clone)]
 pub struct SeaOrmSubscriptionRepo {
-    db: DatabaseConnection,
+    db: Executor,
     // Short-lived cache avoids polling active subscriptions on every emitted event.
-    active_cache: Arc<RwLock<Option<(Instant, Vec<SubscriptionRecord>)>>>,
+    active_cache: ActiveSubscriptionsCache,
 }
 
 impl SeaOrmSubscriptionRepo {
     const CACHE_TTL: Duration = Duration::from_secs(2);
 
-    pub fn new(db: DatabaseConnection) -> Self {
+    pub fn new(db: impl Into<Executor>) -> Self {
+        Self::with_cache(db, ActiveSubscriptionsCache::default())
+    }
+
+    /// The repository on `db` sharing `active_cache` with others (a transaction and the pool).
+    pub(crate) fn with_cache(
+        db: impl Into<Executor>,
+        active_cache: ActiveSubscriptionsCache,
+    ) -> Self {
         Self {
-            db,
-            active_cache: Arc::new(RwLock::new(None)),
+            db: db.into(),
+            active_cache,
         }
     }
 
@@ -66,12 +77,11 @@ impl SeaOrmSubscriptionRepo {
     }
 
     async fn load_active(&self) -> Outcome<Vec<SubscriptionRecord>> {
-        if let Ok(guard) = self.active_cache.read() {
-            if let Some((cached_at, records)) = &*guard {
-                if cached_at.elapsed() < Self::CACHE_TTL {
-                    return Ok(records.clone());
-                }
-            }
+        if let Ok(guard) = self.active_cache.read()
+            && let Some((cached_at, records)) = &*guard
+            && cached_at.elapsed() < Self::CACHE_TTL
+        {
+            return Ok(records.clone());
         }
         let models = subscription::Entity::find()
             .filter(subscription::Column::Active.eq(true))

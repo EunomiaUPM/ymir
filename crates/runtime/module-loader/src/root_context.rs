@@ -22,11 +22,12 @@ use std::sync::Arc;
 #[cfg(feature = "sea-orm")]
 use sea_orm::DatabaseConnection;
 use ymir_core::errors::Outcome;
+use ymir_core::types::TextSecret;
 #[cfg(feature = "sea-orm")]
 use ymir_data::config::DatabaseConfigTrait;
 #[cfg(feature = "sea-orm")]
 use ymir_data::repo::sea_orm::connect_pool;
-use ymir_oauth::token_validator::OauthTokenValidatorTrait;
+use ymir_oauth::token_validator::{OauthTokenValidatorTrait, SERVICE_TOKEN, ServiceTokenValidator};
 use ymir_vault::VaultTrait;
 
 use crate::config::RootConfigTrait;
@@ -43,15 +44,20 @@ pub struct RootContext {
 }
 
 impl RootContext {
-    /// Builds the validator and, with `sea-orm`, opens the database with the credentials in the vault.
+    /// Builds the validator (behind the vault's service token, if any) and, with `sea-orm`, the DB.
     pub async fn connect(
         config: &impl RootConfigTrait,
         vault: Arc<dyn VaultTrait>,
     ) -> Outcome<Self> {
         #[cfg(feature = "sea-orm")]
         let db = Self::open_database(config, &*vault).await?;
+        let service_token = service_token(&*vault).await;
+        let validator = ServiceTokenValidator::wrap(
+            config.token_validator(config.is_prod())?,
+            service_token.as_ref().map(TextSecret::text),
+        )?;
         Ok(Self {
-            validator: config.token_validator(config.is_prod())?,
+            validator,
             vault,
             #[cfg(feature = "sea-orm")]
             db,
@@ -66,5 +72,16 @@ impl RootContext {
         vault: &dyn VaultTrait,
     ) -> Outcome<DatabaseConnection> {
         connect_pool(config.db().url(vault).await?).await
+    }
+}
+
+/// The service token in the vault; `None`, and no service token, when it cannot be read.
+async fn service_token(vault: &dyn VaultTrait) -> Option<TextSecret> {
+    match vault.read(&SERVICE_TOKEN).await {
+        Ok(token) => Some(token),
+        Err(e) => {
+            tracing::warn!(reason = %e, "No service token in the vault, only user tokens accepted");
+            None
+        }
     }
 }

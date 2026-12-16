@@ -55,6 +55,9 @@ impl<D: Send + Sync + 'static> EntityCacheTrait<D> for NoopCache<D> {
     async fn set_main(&self, _key: &str, _id: &Urn, _model: &D) -> Outcome<()> {
         Ok(())
     }
+    async fn delete_main(&self, _key: &str) -> Outcome<()> {
+        Ok(())
+    }
     async fn get_collection(&self, _limit: Option<u64>, _page: Option<u64>) -> Outcome<Vec<D>> {
         Ok(vec![])
     }

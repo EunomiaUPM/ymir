@@ -25,16 +25,22 @@ use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 use tracing::warn;
 use ymir_core::errors::Outcome;
+#[cfg(feature = "sea-orm")]
+use ymir_data::repo::sea_orm::UnitOfWork;
 use ymir_module_loader::BackgroundWorker;
 
 use crate::entities::{DeliveryClass, EventEnvelope};
+#[cfg(feature = "sea-orm")]
+use crate::services::event_sink::CommitBuffer;
 use crate::services::event_sink::{BuiltEventPipeline, EventSinkTrait};
 
 /// Forwards durable audit events synchronously while queuing telemetry streams in memory.
 pub struct AsyncTelemetrySink {
     inner: Arc<dyn EventSinkTrait>,
-    tx: mpsc::Sender<EventEnvelope>,
-    dropped: AtomicU64,
+    queue: TelemetryQueue,
+    /// Telemetry of a unit of work, queued only once it commits.
+    #[cfg(feature = "sea-orm")]
+    held: Option<CommitBuffer>,
 }
 
 impl AsyncTelemetrySink {
@@ -53,21 +59,25 @@ impl AsyncTelemetrySink {
         )));
         pipeline.sink = Arc::new(Self {
             inner,
-            tx,
-            dropped: AtomicU64::new(0),
+            queue: TelemetryQueue {
+                tx,
+                dropped: Arc::new(AtomicU64::new(0)),
+            },
+            #[cfg(feature = "sea-orm")]
+            held: None,
         });
         pipeline
     }
 
-    fn enqueue_telemetry(&self, envelope: EventEnvelope) {
-        if self.tx.try_send(envelope).is_err() {
-            let count = self.dropped.fetch_add(1, Ordering::Relaxed) + 1;
-            if count == 1 || count.is_multiple_of(256) {
-                warn!(
-                    dropped = count,
-                    "Telemetry event queue full or closed; dropping event"
-                );
-            }
+    /// Queues `telemetry`, or holds it until the commit when the sink is bound to a unit of work.
+    fn queue_telemetry(&self, telemetry: Vec<EventEnvelope>) {
+        #[cfg(feature = "sea-orm")]
+        if let Some(held) = &self.held {
+            held.hold(telemetry);
+            return;
+        }
+        for envelope in telemetry {
+            self.queue.enqueue(envelope);
         }
     }
 }
@@ -77,7 +87,7 @@ impl EventSinkTrait for AsyncTelemetrySink {
     async fn emit_envelope(&self, envelope: EventEnvelope) -> Outcome<()> {
         match envelope.delivery_class {
             DeliveryClass::TelemetryStream => {
-                self.enqueue_telemetry(envelope);
+                self.queue_telemetry(vec![envelope]);
                 Ok(())
             }
             DeliveryClass::AuditDurable => self.inner.emit_envelope(envelope).await,
@@ -86,16 +96,57 @@ impl EventSinkTrait for AsyncTelemetrySink {
 
     async fn emit_envelopes(&self, envelopes: Vec<EventEnvelope>) -> Outcome<()> {
         let mut audit = Vec::new();
+        let mut telemetry = Vec::new();
         for envelope in envelopes {
             match envelope.delivery_class {
-                DeliveryClass::TelemetryStream => self.enqueue_telemetry(envelope),
+                DeliveryClass::TelemetryStream => telemetry.push(envelope),
                 DeliveryClass::AuditDurable => audit.push(envelope),
             }
         }
+        self.queue_telemetry(telemetry);
         if audit.is_empty() {
             Ok(())
         } else {
             self.inner.emit_envelopes(audit).await
+        }
+    }
+
+    /// The pipeline bound to `uow`, with its telemetry queued only after the commit.
+    #[cfg(feature = "sea-orm")]
+    fn within(&self, uow: &UnitOfWork) -> Option<Arc<dyn EventSinkTrait>> {
+        let inner = self.inner.within(uow)?;
+        let queue = self.queue.clone();
+        let held = CommitBuffer::new(uow, move |telemetry| {
+            for envelope in telemetry {
+                queue.enqueue(envelope);
+            }
+        });
+        Some(Arc::new(Self {
+            inner,
+            queue: self.queue.clone(),
+            held: Some(held),
+        }))
+    }
+}
+
+/// The in-memory telemetry queue, counting what it drops when full.
+#[derive(Clone)]
+struct TelemetryQueue {
+    tx: mpsc::Sender<EventEnvelope>,
+    dropped: Arc<AtomicU64>,
+}
+
+impl TelemetryQueue {
+    /// Queues `envelope`, or drops it with a warning now and then when the queue is full.
+    fn enqueue(&self, envelope: EventEnvelope) {
+        if self.tx.try_send(envelope).is_err() {
+            let count = self.dropped.fetch_add(1, Ordering::Relaxed) + 1;
+            if count == 1 || count.is_multiple_of(256) {
+                warn!(
+                    dropped = count,
+                    "Telemetry event queue full or closed; dropping event"
+                );
+            }
         }
     }
 }
