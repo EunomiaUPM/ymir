@@ -12,6 +12,7 @@ verifying and running the flows is done by the issuer, the verifier and the wall
 | Feature | Enables | Default |
 |---|---|---|
 | `sea-orm` | Column impls for the types stored as they are (`BuildCtx`, `VerificationStatus`) | no |
+| `entities` | `entities`: the records of `issuance`, `received_verification` and `sent_verification` (with `sea-orm`, their tables) | no |
 
 ## Contents
 
@@ -20,6 +21,7 @@ verifying and running the flows is done by the issuer, the verifier and the wall
 | `issuance` | The credential offer (`CredentialOffer`, by reference or by value), the token and nonce exchange (`TokenRequest`, `TokenResponse`, `NonceResponse`), the credential request and response, the proof of possession (`DidPossession`) and the issuer's `BuildCtx` |
 | `issuance::metadata` | What the issuer publishes: `IssuerMetadata` with one `CredentialConfiguration` per credential, and `AuthServerMetadata` |
 | `verification` | The Authorization Request (`AuthorizationRequest`, `RequestReference`, the signed `RequestObjectPayload`; `ResolvedRequest` with the wallet's `VerifierProof`), the DCQL query, what the wallet posts back (`DirectPostPayload`, `DirectPostResponse`), `RequestPassing` and `VerificationStatus` |
+| `entities` | (`entities`) `issuance` (the issuer's), `received_verification` (as verifier) and `sent_verification` (as holder, with its request object). Their repositories and migrations are in ymir-data. |
 | `errors` | `CredentialError` (Credential Endpoint) and `TokenError` (Token Endpoint), each with the codes of its spec |
 
 Only the Pre-Authorized Code flow, `jwt_vc_json` credentials with JWT proofs, and OpenID4VP

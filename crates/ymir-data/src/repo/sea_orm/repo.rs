@@ -44,7 +44,7 @@ impl<E> SeaOrmRepo<E> {
 
 impl<E: EntityTrait> SeaOrmRepo<E> {
     /// The one row `select` finds; a missing-resource error naming `column` and `value` if none.
-    pub(crate) async fn find_one(
+    pub async fn find_one(
         &self,
         select: Select<E>,
         column: &str,

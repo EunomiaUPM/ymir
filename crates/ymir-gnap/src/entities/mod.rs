@@ -8,13 +8,18 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-pub mod grant;
-pub mod interaction;
-pub mod verification;
+//! The GNAP records an agent keeps: grants and interactions on each side (`received_*` as AS,
+//! `sent_*` as client) and resource requests. With `sea-orm`, also their tables.
+
+pub mod received_grant;
+pub mod received_interaction;
+pub mod resource_req;
+pub mod sent_grant;
+pub mod sent_interaction;

@@ -15,7 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::shared::participant::{ListFilter, Model, Plan};
+use super::ParticipantListFilter;
+use ymir_core::entities::participant::{Model, Plan};
 use ymir_core::errors::Outcome;
 use crate::repo::traits::{CrudRepoTrait, PagedRepoTrait};
 use ymir_core::types::access::UserInfo;
@@ -25,11 +26,11 @@ use chrono::Utc;
 /// Peers known to the whole organisation, one row per `participant_id`. The CRUD and
 /// [`get_batch`](Self::get_batch) read them all, for system flows; anything for a user goes
 /// through the `*_visible` methods or [`find_page`](PagedRepoTrait::find_page), with the rules
-/// of [`ListFilter`].
+/// of [`ParticipantListFilter`].
 #[async_trait]
 pub trait ParticipantRepoTrait:
     CrudRepoTrait<Model, Plan>
-    + PagedRepoTrait<Filter = ListFilter, Item = Model>
+    + PagedRepoTrait<Filter = ParticipantListFilter, Item = Model>
     + Send + Sync + 'static {
     /// Every participant found among `ids`, whoever can see it.
     async fn get_batch(&self, ids: &[String]) -> Outcome<Vec<Model>>;
@@ -49,7 +50,7 @@ pub trait ParticipantRepoTrait:
 }
 
 #[cfg(feature = "mock")]
-repo_mock!(ParticipantRepoTrait<Model, Plan> paged by ListFilter; {
+repo_mock!(ParticipantRepoTrait<Model, Plan> paged by ParticipantListFilter; {
     async fn get_batch(&self, ids: &[String]) -> Outcome<Vec<Model>>;
     async fn get_visible(&self, user: &UserInfo, id: &str) -> Outcome<Model>;
     async fn get_visible_batch(&self, user: &UserInfo, ids: &[String]) -> Outcome<Vec<Model>>;

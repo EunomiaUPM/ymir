@@ -19,7 +19,7 @@ use async_trait::async_trait;
 use ymir_core::errors::Outcome;
 use ymir_core::types::access::RolePath;
 use ymir_crypto::jwt::{Jwt, JwtClaims};
-use ymir_data::entities::shared::issuance;
+use ymir_oid4vc::entities::issuance;
 use ymir_oid4vc::issuance::metadata::{AuthServerMetadata, IssuerMetadata};
 use ymir_oid4vc::issuance::{
     BuildCtx, CredentialOffer, CredentialOfferPassing, CredentialRequest, TokenResponse,

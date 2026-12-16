@@ -23,10 +23,10 @@ use uuid::Uuid;
 use serde_json::Value;
 use ymir_core::utils::create_opaque_token;
 use ymir_crypto::keys::KeyMaterial;
-use ymir_gnap::finish::InteractionSecrets;
-use ymir_gnap::grant_request::interact::{FinishMethod, HashMethod, InteractStart};
-use ymir_gnap::grant_response::interact::InteractResponse;
-use ymir_gnap::grant_response::{Continuation, GrantResponse};
+use crate::finish::InteractionSecrets;
+use crate::grant_request::interact::{FinishMethod, HashMethod, InteractStart};
+use crate::grant_response::interact::InteractResponse;
+use crate::grant_response::{Continuation, GrantResponse};
 
 /// The interaction of a grant this participant received, as AS.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

@@ -26,7 +26,7 @@ use crate::IssuerTrait;
 use crate::http::IssuerRoutes;
 use ymir_crypto::capabilities::{Signer, Verifier};
 use ymir_core::config::address::{AddressConfigTrait, ApiAddress, HostSetConfigTrait, Transport};
-use ymir_data::entities::shared::issuance;
+use ymir_oid4vc::entities::issuance;
 use ymir_oid4vc::errors::CredentialErrorCode::{
     InvalidCredentialRequest, InvalidNonce, InvalidProof, UnknownCredentialConfiguration,
 };

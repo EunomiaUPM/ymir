@@ -18,6 +18,8 @@
 //! OpenID for Verifiable Credentials: the messages of issuance (OpenID4VCI 1.0) and presentation
 //! (OpenID4VP 1.0), and their errors.
 
+#[cfg(feature = "entities")]
+pub mod entities;
 pub mod errors;
 pub mod issuance;
 pub mod verification;

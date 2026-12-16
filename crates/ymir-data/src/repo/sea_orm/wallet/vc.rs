@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::wallet::vc;
+use ymir_vc::entities::vc;
 use ymir_core::errors::{Errors, Outcome};
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::wallet::VcRepoTrait;

@@ -19,7 +19,7 @@ use super::{FinishCallback, InteractStart};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// RFC 9635 §2.5. Built by `interaction::Model::interact_request` (ymir-data).
+/// RFC 9635 §2.5. Built by `entities::sent_interaction::Model::interact_request`.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct InteractRequest {
     pub start: Vec<InteractStart>,

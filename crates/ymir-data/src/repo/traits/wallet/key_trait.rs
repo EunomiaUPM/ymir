@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::wallet::key::Model;
+use ymir_crypto::entities::key::Model;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 

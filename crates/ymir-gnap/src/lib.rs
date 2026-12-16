@@ -20,6 +20,8 @@
 
 pub mod access_token;
 pub mod continuation;
+#[cfg(feature = "entities")]
+pub mod entities;
 pub mod errors;
 pub mod finish;
 pub mod grant_request;

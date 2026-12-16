@@ -6,7 +6,7 @@ implementation (DCQL, `direct_post`, the request by reference signed with the ag
 by value). With `gaiax`, credentials whose subject is not the holder's DID are tied to it through a
 legal person.
 
-**Depends on:** ymir-core, -crypto, -vc, -oid4vc, -data, -http, -vault (-gaiax with `gaiax`)
+**Depends on:** ymir-core, -crypto, -vc, -oid4vc (with `entities`), -http, -vault (-gaiax with `gaiax`)
 · **Used by:** heimdall, ds-agent
 
 ## Features

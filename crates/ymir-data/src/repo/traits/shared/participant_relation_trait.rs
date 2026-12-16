@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::shared::participant_relation::Model;
+use ymir_core::entities::participant_relation::Model;
 use ymir_core::errors::Outcome;
 use ymir_core::types::access::UserInfo;
 use async_trait::async_trait;

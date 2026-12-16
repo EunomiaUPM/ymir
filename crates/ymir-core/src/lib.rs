@@ -19,6 +19,8 @@
 //! participants, secrets, JSON-LD, `Live`), the shared config (hosts, API) and the HTTP client.
 
 pub mod config;
+#[cfg(feature = "entities")]
+pub mod entities;
 pub mod errors;
 mod macros;
 pub mod registry;

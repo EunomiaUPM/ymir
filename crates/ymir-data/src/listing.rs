@@ -16,7 +16,7 @@
  */
 
 //! Database-side listings: keyset order and page size resolved by the repositories; each
-//! entity defines its own `ListFilter`.
+//! table defines its own list filter (`RecvGrantListFilter`, `ParticipantListFilter`…).
 
 use chrono::{DateTime, Utc};
 

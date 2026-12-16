@@ -15,9 +15,8 @@ gaiax = ["dep:ymir-gaiax"]
 ymir-core = { workspace = true, features = ["client"] }
 ymir-crypto = { workspace = true, features = ["client"] }
 ymir-vc = { workspace = true, features = ["client"] }
-ymir-oid4vc = { workspace = true }
+ymir-oid4vc = { workspace = true, features = ["entities"] }
 ymir-gaiax = { workspace = true, optional = true }
-ymir-data = { workspace = true }
 ymir-http = { workspace = true }
 ymir-vault = { workspace = true }
 async-trait = { workspace = true }

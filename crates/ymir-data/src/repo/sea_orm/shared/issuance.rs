@@ -15,8 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::shared::issuance;
-use crate::entities::shared::issuance::Model;
+use ymir_oid4vc::entities::issuance;
+use ymir_oid4vc::entities::issuance::Model;
 use ymir_core::errors::Outcome;
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::shared::IssuanceRepoTrait;

@@ -12,6 +12,7 @@ signatures) and running the flows is done by whoever uses it.
 | Feature | Enables | Default |
 |---|---|---|
 | `sea-orm` | Column impls for the types stored as they are (`GrantStatus`, `GrantKind`, flags, methods…) | no |
+| `entities` | `entities`: the records of grants, interactions and resource requests (with `sea-orm`, their tables); turns on core's `entities` | no |
 
 ## Contents
 
@@ -22,6 +23,7 @@ signatures) and running the flows is done by whoever uses it.
 | `access_token` | `AccessToken`, `BoundToken` and `TokenManagement` |
 | `continuation` | What the client sends to continue (`ContinueRequest`, §5.1) or modify (`ModifyRequest`, §5.3) a grant |
 | `finish` | How the interaction ends: the callback body (§4.2) and `InteractionFinishResponse` |
+| `entities` | (`entities`) `received_grant`, `received_interaction` (as AS), `sent_grant`, `sent_interaction` (as client) and `resource_req`, with the row-to-message translations (`pending_response`, `interact_request`, `access_token`…). Their repositories and migrations are in ymir-data. |
 | `errors` | `GnapError`, a rejection with its GNAP code, and the GNAP code for any `Errors` |
 
 `GrantStatus` (at the root): the state of a stored grant.

@@ -18,7 +18,7 @@
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
-use ymir_core::types::access::{RolePath, Visibility};
+use crate::types::access::{RolePath, Visibility};
 
 /// `user_id` of the relations the gatekeeper creates for peers whose grant it approved: the
 /// peer was brought in by verification, not by a person.

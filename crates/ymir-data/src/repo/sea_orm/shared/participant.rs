@@ -15,8 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::received::grant as recv_grant;
-use crate::entities::shared::{participant, participant_relation};
+use ymir_gnap::entities::received_grant as recv_grant;
+use ymir_core::entities::{participant, participant_relation};
+use crate::repo::traits::shared::ParticipantListFilter;
 use ymir_core::errors::{Errors, Outcome};
 use crate::repo::sea_orm::{KeysetPager, Like};
 use crate::repo::sea_orm::{SeaOrmRepo, overwrite};
@@ -65,12 +66,12 @@ impl SeaOrmRepo<participant::Entity> {
 
 #[async_trait]
 impl PagedRepoTrait for SeaOrmRepo<participant::Entity> {
-    type Filter = participant::ListFilter;
+    type Filter = ParticipantListFilter;
     type Item = participant::Model;
 
     async fn find_page(
         &self,
-        filter: &participant::ListFilter,
+        filter: &ParticipantListFilter,
         page: &ListPage,
     ) -> Outcome<Listed<participant::Model>> {
         let mut select = participant::Entity::find().filter(Self::visible_to(&filter.tenant));

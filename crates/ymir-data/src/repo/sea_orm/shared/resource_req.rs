@@ -17,7 +17,7 @@
 
 use async_trait::async_trait;
 
-use crate::entities::shared::resource_req;
+use ymir_gnap::entities::resource_req;
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::shared::ResourceReqRepoTrait;
 

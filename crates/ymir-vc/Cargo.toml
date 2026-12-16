@@ -7,6 +7,8 @@ license.workspace = true
 [features]
 default = []
 sea-orm = ["dep:sea-orm", "ymir-core/sea-orm", "ymir-crypto/sea-orm"]
+# The wallet's records of credentials (with `sea-orm`, their table).
+entities = []
 client = ["ymir-core/client", "ymir-crypto/client"]
 
 [dependencies]

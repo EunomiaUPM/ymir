@@ -19,9 +19,8 @@ use async_trait::async_trait;
 use sea_orm::sea_query::{Condition, OnConflict};
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 
-use crate::entities::shared::{
-    participant_relation, participant_relation::ANONYMOUS_USER_ID, participant_relation::Model,
-};
+use ymir_core::entities::participant_relation;
+use ymir_core::entities::participant_relation::{ANONYMOUS_USER_ID, Model};
 use ymir_core::errors::{Errors, Outcome};
 use crate::repo::sea_orm::{SeaOrmRepo, overwrite};
 use crate::repo::sea_orm::Like;

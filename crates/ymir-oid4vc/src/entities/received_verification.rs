@@ -20,7 +20,7 @@ use chrono::{DateTime, Utc};
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use ymir_core::utils::create_opaque_token;
-use ymir_oid4vc::verification::VerificationStatus;
+use crate::verification::VerificationStatus;
 use ymir_vc::types::VcRequirement;
 
 /// A presentation this participant asked for, as verifier.

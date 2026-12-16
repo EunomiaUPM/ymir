@@ -13,6 +13,7 @@ other ymir crate.
 | `axum` | `IntoResponse` for `Errors`, `AppResult`, the `UserInfo` extractor | no |
 | `sea-orm` | Column impls for the types stored as they are (`RolePath`, `Visibility`, `ParticipantType`) | no |
 | `client` | The `client` module: `ClientService`, the shared pools, request bodies, `ResponseExt` | no |
+| `entities` | `entities`: the records of `participant` and `participant_relation` (with `sea-orm`, their tables) | no |
 | `loader` | `config::loader`: `ConfigLoader` (defaults, then the YAML file, then the environment) and `show_table` | no |
 
 ## Contents
@@ -22,6 +23,7 @@ other ymir crate.
 | `config` | What every agent's config shares. `address`: `ApiAddress` (the `address` block: its `HostSetConfig` and API version; also a peer's address), `AddressConfigTrait` (`hosts()`, `api_path()`, `base_url()`), `HostConfig`/`HostSetConfig` with their traits (`url`, `internal_url`, `authority`, `port`, `internal_port`) and `Transport`. `editable`: `EditableTrait` (a section that changes at runtime, with its rules) and `InvalidSectionError` (4520). `loader` (`loader`): `ConfigLoader`, `show_table`, `ConfigError` (5300) |
 | `errors` | `Errors`, `Outcome`, `ErrorClass`, and `DomainError` for errors defined in other crates |
 | `types` | `access` (users, roles, visibility), `participants`, `jsonld`, `one_or_many`, `secret`, `SecretPath` (where a secret of type `T` is kept in the vault) and `TextSecret`, and `Live` (a value replaced at runtime, shared by its clones) |
+| `entities` | (`entities`) `participant` and `participant_relation`: `Model`, `Plan` and `From<Plan>`. Their repositories and migrations are in ymir-data. |
 | `utils` | URNs and URLs, headers, files and env, base64/hex and serde helpers, tokens, required fields |
 | `macros` | `urn_id!`, `str_id!`, `impl_serde_via_str!`, `impl_str_enum!`, `impl_seaorm_via_str!` (exported at the root) |
 | `registry` | `Registry` and `MultiRegistry`: runtime extension points that record who registered what |

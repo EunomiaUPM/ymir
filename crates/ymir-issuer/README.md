@@ -4,7 +4,7 @@ Credential issuer of the agents: `IssuerTrait`, the port heimdall and ds-agent u
 and sign credentials, and `IssuerService`, its OpenID4VCI 1.0 implementation, which signs with the
 agent's identity key.
 
-**Depends on:** ymir-core, -crypto, -vc, -oid4vc, -data, -vault, -cache
+**Depends on:** ymir-core, -crypto, -vc, -oid4vc (with `entities`), -vault, -cache
 · **Used by:** heimdall, ds-agent
 
 ## Features

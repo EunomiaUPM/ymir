@@ -15,10 +15,10 @@ mock = ["dep:mockall"]
 
 [dependencies]
 ymir-core = { workspace = true, features = ["client"] }
-ymir-crypto = { workspace = true }
+ymir-crypto = { workspace = true, features = ["entities"] }
+ymir-vc = { workspace = true, features = ["entities"] }
 ymir-oid4vc = { workspace = true }
 ymir-gaiax = { workspace = true, optional = true }
-ymir-data = { workspace = true }
 ymir-http = { workspace = true, optional = true }
 ymir-vault = { workspace = true }
 async-trait = { workspace = true }

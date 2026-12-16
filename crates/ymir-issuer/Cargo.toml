@@ -14,8 +14,7 @@ ymir-cache = { workspace = true }
 ymir-core = { workspace = true, features = ["client"] }
 ymir-crypto = { workspace = true }
 ymir-vc = { workspace = true }
-ymir-oid4vc = { workspace = true }
-ymir-data = { workspace = true }
+ymir-oid4vc = { workspace = true, features = ["entities"] }
 ymir-vault = { workspace = true }
 async-trait = { workspace = true }
 urlencoding = { workspace = true }

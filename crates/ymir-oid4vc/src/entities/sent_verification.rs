@@ -20,7 +20,7 @@ use chrono::{DateTime, Utc};
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use ymir_core::errors::Outcome;
-use ymir_oid4vc::verification::{
+use crate::verification::{
     AuthorizationRequest, DIRECT_POST, RequestReference, VerificationStatus,
 };
 

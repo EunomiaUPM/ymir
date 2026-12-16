@@ -20,7 +20,6 @@
 
 #[cfg(feature = "sea-orm")]
 pub mod config;
-pub mod entities;
 #[cfg(feature = "json-schema")]
 pub mod json_schema;
 #[cfg(feature = "sea-orm")]

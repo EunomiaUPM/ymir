@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::wallet::key;
+use ymir_crypto::entities::key;
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::wallet::KeyRepoTrait;
 use async_trait::async_trait;

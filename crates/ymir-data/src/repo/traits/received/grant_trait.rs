@@ -15,7 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::received::grant::{FinalRotation, ListFilter, Model, Plan};
+use super::RecvGrantListFilter;
+use ymir_gnap::entities::received_grant::{FinalRotation, Model, Plan};
 use ymir_core::errors::Outcome;
 use crate::repo::traits::{CrudRepoTrait, PagedRepoTrait};
 use async_trait::async_trait;
@@ -25,7 +26,7 @@ use chrono::{DateTime, Utc};
 #[async_trait]
 pub trait RecvGrantRepoTrait:
     CrudRepoTrait<Model, Plan>
-    + PagedRepoTrait<Filter = ListFilter, Item = Model>
+    + PagedRepoTrait<Filter = RecvGrantListFilter, Item = Model>
     + Send + Sync + 'static {
     /// The approved access-token grant whose unexpired final token hashes to `hash`.
     async fn get_valid_by_final_hash(&self, hash: &str, now: DateTime<Utc>) -> Outcome<Model>;
@@ -50,7 +51,7 @@ pub trait RecvGrantRepoTrait:
 }
 
 #[cfg(feature = "mock")]
-repo_mock!(RecvGrantRepoTrait<Model, Plan> paged by ListFilter; {
+repo_mock!(RecvGrantRepoTrait<Model, Plan> paged by RecvGrantListFilter; {
     async fn get_valid_by_final_hash(&self, hash: &str, now: DateTime<Utc>) -> Outcome<Model>;
     async fn get_by_managing_id(&self, managing_id: &str) -> Outcome<Model>;
     async fn rotate_final(&self, id: &str, expected_managing_hash: &str, rotation: FinalRotation) -> Outcome<bool>;

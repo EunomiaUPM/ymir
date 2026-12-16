@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::wallet::did;
+use ymir_crypto::entities::did;
 use ymir_core::errors::Outcome;
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::CrudRepoTrait;

@@ -19,7 +19,8 @@ use async_trait::async_trait;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::Live;
 use ymir_crypto::dids::Identity;
-use ymir_data::entities::wallet::{did, key, vc};
+use ymir_crypto::entities::{did, key};
+use ymir_vc::entities::vc;
 #[cfg(feature = "gaiax")]
 use ymir_gaiax::ComplianceRequest;
 use ymir_oid4vc::issuance::CredentialOffer;

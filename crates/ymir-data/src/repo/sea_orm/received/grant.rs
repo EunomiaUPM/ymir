@@ -21,8 +21,9 @@ use chrono::{DateTime, Utc};
 use sea_orm::sea_query::{Condition, Expr, Func};
 use sea_orm::{ActiveValue, ColumnTrait, EntityTrait, QueryFilter};
 
-use crate::entities::received::grant;
-use crate::entities::received::grant::{ListFilter, Model};
+use ymir_gnap::entities::received_grant as grant;
+use ymir_gnap::entities::received_grant::Model;
+use crate::repo::traits::received::RecvGrantListFilter;
 use ymir_core::errors::{Errors, Outcome};
 use crate::repo::sea_orm::{KeysetPager, Like};
 use crate::repo::sea_orm::SeaOrmRepo;
@@ -31,44 +32,26 @@ use crate::repo::traits::received::RecvGrantRepoTrait;
 use ymir_gnap::GrantStatus;
 use ymir_gnap::grant_request::GrantKind;
 use crate::{ListPage, ListSort, Listed};
-use ymir_core::types::access::SYSTEM_USER_ID;
 
 #[async_trait]
 impl PagedRepoTrait for SeaOrmRepo<grant::Entity> {
-    type Filter = ListFilter;
+    type Filter = RecvGrantListFilter;
     type Item = Model;
 
     async fn find_page(
         &self,
-        filter: &ListFilter,
+        filter: &RecvGrantListFilter,
         page: &ListPage,
     ) -> Outcome<Listed<grant::Model>> {
         let mut select = grant::Entity::find().filter(grant::Column::Kind.eq(filter.kind.clone()));
-        // Grants assigned to the caller's role or to a role below it, any public one, and those
-        // granting a dataset the caller sees (its own, of a role below, or not private).
-        let role = filter.role.as_str().to_string();
-        // Postgres only (jsonb_array_elements): SQLite would need json_each; see the backlog.
-        let grants_seen_dataset = Expr::cust_with_values(
-            r#""received_grants"."id" IN (
-                SELECT rr.id FROM resource_requests rr
-                CROSS JOIN LATERAL jsonb_array_elements(COALESCE(rr.granted, '[]'::jsonb)) AS g(item)
-                JOIN registered_datasets d ON d.id = g.item ->> 'identifier'
-                WHERE d.owner_visibility <> 'Private' OR d.owner_user_id = $1
-                    OR starts_with(d.owner_role, $2)
-                    OR (d.owner_user_id = $3 AND d.owner_role = $4))"#,
-            [
-                filter.user_id.clone(),
-                format!("{role}/"),
-                SYSTEM_USER_ID.to_string(),
-                role,
-            ],
-        );
+        // Grants assigned to the caller's role or to a role below it, any public one, and those the
+        // caller sees for reasons outside ymir (`also_visible`).
         select = select.filter(
             Condition::any()
                 .add(grant::Column::Role.eq(filter.role.clone()))
                 .add(grant::Column::Role.like(Like::below(&filter.role)))
                 .add(grant::Column::Visibility.eq(Visibility::Public))
-                .add(grants_seen_dataset),
+                .add(grant::Column::Id.is_in(filter.also_visible.clone())),
         );
         if let Some(nick) = &filter.nick_contains {
             select = select.filter(

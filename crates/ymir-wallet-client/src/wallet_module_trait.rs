@@ -18,7 +18,8 @@
 use async_trait::async_trait;
 use ymir_core::errors::Outcome;
 use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
-use ymir_data::entities::wallet::{did, key, vc};
+use ymir_crypto::entities::{did, key};
+use ymir_vc::entities::vc;
 
 use crate::HasWallet;
 use crate::types::{DidSearch, Oid4vcUri, WalletInfo};

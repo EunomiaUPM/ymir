@@ -18,38 +18,45 @@
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
-use ymir_gnap::access_token::AccessToken;
-use ymir_gnap::grant_request::access::{AccessTokenFlag, ResourceAccess};
+use ymir_core::errors::Outcome;
+use crate::dids::{Did, DidBuilder, DidDocument, DidService, DidType, Identity};
+use crate::keys::KeyRef;
 
-/// What a received grant asks for, and what it got.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "resource_requests"))]
+/// A DID of the wallet.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "dids"))]
 pub struct Model {
     #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,
+    pub did: String,
+    pub alias: String,
+    pub r#default: bool,
+    pub r#type: DidType,
     #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
-    pub access: Vec<ResourceAccess>,
-    /// Set when the grant is approved: what was granted.
+    pub keys: Vec<KeyRef>,
+    pub default_key: KeyRef,
+    pub did_document: DidDocument,
     #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
-    pub granted: Option<Vec<ResourceAccess>>,
-    pub label: Option<String>,
-    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
-    pub flags: Option<Vec<AccessTokenFlag>>,
+    pub service: Option<Vec<DidService>>,
 }
 
 impl Model {
-    /// The access token `token` for this request: what was granted, else what was asked.
-    pub fn access_token(&self, token: impl Into<String>) -> AccessToken {
-        AccessToken {
-            value: token.into(),
-            label: self.label.clone(),
-            manage: None,
-            access: self.granted.clone().unwrap_or_else(|| self.access.clone()),
-            expires_in: None,
-            key: None,
-            flags: self.flags.clone(),
-        }
+    /// The identity this DID gives: the DID, its document and its default key.
+    pub fn identity(&self) -> Outcome<Identity> {
+        Ok(Identity::new(Did::parse(&self.did)?, self.did_document.clone(), self.default_key.clone()))
     }
+}
+
+/// What a client sends to create a DID.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Plan {
+    pub alias: String,
+    pub builder: DidBuilder,
+    pub keys: Vec<String>,
+    pub service: Option<Vec<DidService>>,
+    /// PEM certificate of the first key, published as its `x5c`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cert: Option<String>,
 }
 
 #[cfg(feature = "sea-orm")]

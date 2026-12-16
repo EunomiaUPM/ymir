@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use serde_json::Value;
 use ymir_core::utils::create_opaque_token;
-use ymir_gnap::grant_request::interact::{
+use crate::grant_request::interact::{
     FinishCallback, FinishMethod, HashMethod, InteractRequest, InteractStart,
 };
 

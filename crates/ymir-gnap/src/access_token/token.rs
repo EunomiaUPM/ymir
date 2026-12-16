@@ -20,7 +20,7 @@ use crate::grant_request::access::{AccessTokenFlag, ResourceAccess};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// RFC 9635 §3.2.1. Built by `resource_req::Model::access_token` (ymir-data).
+/// RFC 9635 §3.2.1. Built by `entities::resource_req::Model::access_token`.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct AccessToken {
     pub value: String,

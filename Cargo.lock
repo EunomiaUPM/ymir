@@ -5668,9 +5668,11 @@ dependencies = [
 name = "ymir-gnap"
 version = "0.11.0"
 dependencies = [
+ "chrono",
  "sea-orm",
  "serde",
  "serde_json",
+ "uuid",
  "ymir-core",
  "ymir-crypto",
  "ymir-vc",
@@ -5714,7 +5716,6 @@ dependencies = [
  "ymir-cache",
  "ymir-core",
  "ymir-crypto",
- "ymir-data",
  "ymir-oid4vc",
  "ymir-vault",
  "ymir-vc",
@@ -5792,11 +5793,13 @@ dependencies = [
 name = "ymir-oid4vc"
 version = "0.11.0"
 dependencies = [
+ "chrono",
  "sea-orm",
  "serde",
  "serde_json",
  "serde_urlencoded",
  "url",
+ "uuid",
  "ymir-core",
  "ymir-crypto",
  "ymir-vc",
@@ -5859,7 +5862,6 @@ dependencies = [
  "serde_json",
  "ymir-core",
  "ymir-crypto",
- "ymir-data",
  "ymir-gaiax",
  "ymir-http",
  "ymir-oid4vc",
@@ -5882,11 +5884,11 @@ dependencies = [
  "uuid",
  "ymir-core",
  "ymir-crypto",
- "ymir-data",
  "ymir-gaiax",
  "ymir-http",
  "ymir-oid4vc",
  "ymir-vault",
+ "ymir-vc",
 ]
 
 [[package]]

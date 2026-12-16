@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use ymir_core::types::access::RolePath;
 use ymir_core::utils::create_opaque_token;
-use ymir_oid4vc::issuance::BuildCtx;
+use crate::issuance::BuildCtx;
 use ymir_vc::types::VcTypeConfig;
 
 /// A credential this participant issues (OpenID4VCI, Pre-Authorized Code flow).

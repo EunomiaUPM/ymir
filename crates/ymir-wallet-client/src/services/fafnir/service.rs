@@ -26,7 +26,8 @@ use ymir_core::errors::{BadFormat, ErrorInfo, Errors, Outcome};
 use ymir_core::types::Live;
 use ymir_core::utils::json_headers;
 use ymir_crypto::dids::{DidBuilder, DidService, Identity};
-use ymir_data::entities::wallet::{did, key, vc};
+use ymir_crypto::entities::{did, key};
+use ymir_vc::entities::vc;
 #[cfg(feature = "gaiax")]
 use ymir_gaiax::ComplianceRequest;
 use ymir_oid4vc::issuance::CredentialOffer;

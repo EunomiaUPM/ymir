@@ -17,6 +17,8 @@
 
 //! Verifiable credentials and presentations: types, W3C data models, JWT forms and status lists.
 
+#[cfg(feature = "entities")]
+pub mod entities;
 pub mod status;
 pub mod types;
 pub mod vcs;

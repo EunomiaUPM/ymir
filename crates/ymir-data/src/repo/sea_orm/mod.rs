@@ -23,10 +23,14 @@ mod listing;
 #[cfg(feature = "oauth")]
 mod owner_scope_ext;
 mod pool;
+#[cfg(feature = "received")]
 mod received;
 mod repo;
+#[cfg(feature = "sent")]
 mod sent;
+#[cfg(feature = "shared")]
 mod shared;
+#[cfg(feature = "wallet")]
 mod wallet;
 
 pub use like::Like;
@@ -36,5 +40,6 @@ pub use listing::KeysetPager;
 #[cfg(feature = "oauth")]
 pub use owner_scope_ext::OwnerScopeExt;
 pub use pool::connect_pool;
+#[cfg(feature = "shared")]
 pub(crate) use repo::overwrite;
 pub use repo::SeaOrmRepo;

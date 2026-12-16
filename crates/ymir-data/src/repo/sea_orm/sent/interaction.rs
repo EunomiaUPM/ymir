@@ -18,7 +18,7 @@
 use async_trait::async_trait;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder};
 
-use crate::entities::sent::interaction;
+use ymir_gnap::entities::sent_interaction as interaction;
 use ymir_core::errors::Outcome;
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::sent::SentInteractionRepoTrait;

@@ -20,8 +20,9 @@ use chrono::{DateTime, Utc};
 use sea_orm::sea_query::{Condition, Expr, Func};
 use sea_orm::{ActiveValue, ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder};
 
-use crate::entities::sent::grant;
-use crate::entities::sent::grant::{ListFilter, Model};
+use ymir_gnap::entities::sent_grant as grant;
+use ymir_gnap::entities::sent_grant::Model;
+use crate::repo::traits::sent::SentGrantListFilter;
 use ymir_core::errors::{Errors, Outcome};
 use crate::repo::sea_orm::{KeysetPager, Like};
 use crate::repo::sea_orm::SeaOrmRepo;
@@ -48,10 +49,10 @@ impl SeaOrmRepo<grant::Entity> {
 
 #[async_trait]
 impl PagedRepoTrait for SeaOrmRepo<grant::Entity> {
-    type Filter = ListFilter;
+    type Filter = SentGrantListFilter;
     type Item = Model;
 
-    async fn find_page(&self, filter: &ListFilter, page: &ListPage) -> Outcome<Listed<Model>> {
+    async fn find_page(&self, filter: &SentGrantListFilter, page: &ListPage) -> Outcome<Listed<Model>> {
         let mut select = grant::Entity::find()
             .filter(grant::Column::Kind.eq(filter.kind.clone()))
             .filter(Self::visible_to(&filter.tenant));

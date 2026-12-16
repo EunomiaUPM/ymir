@@ -30,7 +30,7 @@ ones it knows as `const`s (`ymir_gaiax::vc_types::VAT_ID`, `ymir_vc::vc_specs::d
 | GNAP messages                                            | `ymir-gnap`          |
 | Gaia-X credentials and verification rules                | `ymir-gaiax`         |
 | HTTP helpers, tracing, telemetry, gRPC (`grpc`)          | `ymir-http`          |
-| Entities, migrations, repositories, queries, pagination  | `ymir-data`          |
+| Repositories, migrations, queries, pagination, `db`      | `ymir-data`          |
 | Secrets vault                                            | `ymir-vault`         |
 | Users, ownership, token validation                       | `ymir-oauth`         |
 | Monolith modules (`ServiceModuleTrait`), seeders, workers | `ymir-module-loader` |

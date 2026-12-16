@@ -15,6 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-pub mod did;
-pub mod key;
+//! The wallet's records of its credentials. With `sea-orm`, also their table.
+
 pub mod vc;

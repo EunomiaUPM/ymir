@@ -12,6 +12,7 @@ ymir-crypto's; the protocols that carry them are ymir-oid4vc's.
 | Feature | Enables | Default |
 |---|---|---|
 | `sea-orm` | Column impls for what is stored as it is (`VcType`, `VcTypeConfig`, `VcFormat`, `VcRequirement`, `EncodedVc`) | no |
+| `entities` | `entities`: the wallet's record of a `vc` (with `sea-orm`, its table) | no |
 | `client` | `status::VcStatusCheck`: fetching and checking the status lists a VC points to | no |
 
 ## Contents
@@ -21,6 +22,7 @@ ymir-crypto's; the protocols that carry them are ymir-oid4vc's.
 | `types` | `VcType` (open, compared without case), `VcTypeConfig`, `VcFormat`, `VcRequirement`, `W3cDataModelVersion`, and `dataspace`: the types our data space defines |
 | `vcs` | `VcDocument` and `VcDocumentBuilder`; `VcPayload` and `VcJwtClaimsBuilder`, the VC as a JWT, and `VcClaimsExt` (`vc_doc()` on its claims); `EncodedVc`, the credential as it travels and is kept (a JWT or a JSON-LD object) |
 | `vps` | `VpDocument`, `PresentedCredential`; `VpPayload` and `VpJwtClaimsBuilder`, the VP as a JWT, and `VpClaimsExt` (`vp_doc()` on its claims) |
+| `entities` | (`entities`) `vc`: the wallet's record of a credential, also what its API returns. Their repositories and migrations are in ymir-data. |
 | `status` | `Bitstring`, the status list entries and lists, and `VcStatusCheck` (`client`) |
 
 `Rejection` (at the root): why a presentation was rejected, as far as the holder may be told.

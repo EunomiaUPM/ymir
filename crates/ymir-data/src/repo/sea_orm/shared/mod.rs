@@ -18,5 +18,4 @@
 mod issuance;
 mod participant;
 mod participant_relation;
-mod registered_dataset;
 mod resource_req;

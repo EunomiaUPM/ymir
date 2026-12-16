@@ -24,7 +24,6 @@ mod m20260622_120001_resource_req;
 mod m20260622_120002_issuance;
 mod m20261001_120000_participant_relation;
 mod m20261027_120003_resource_req_access;
-mod m20261028_120000_registered_dataset;
 mod m20261211_120004_resource_requests;
 mod m20261211_120005_issuances;
 mod m20261211_120006_participant_token;
@@ -55,6 +54,3 @@ pub fn issuance() -> Vec<Box<dyn MigrationTrait>> {
     ]
 }
 
-pub fn registered_dataset() -> Vec<Box<dyn MigrationTrait>> {
-    vec![Box::new(m20261028_120000_registered_dataset::Migration)]
-}

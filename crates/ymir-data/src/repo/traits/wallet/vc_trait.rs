@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::wallet::vc::Model;
+use ymir_vc::entities::vc::Model;
 use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use ymir_vc::types::VcType;

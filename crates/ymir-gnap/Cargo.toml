@@ -7,6 +7,8 @@ license.workspace = true
 [features]
 default = []
 sea-orm = ["dep:sea-orm", "ymir-core/sea-orm", "ymir-vc/sea-orm"]
+# Grant, interaction and resource request records (with `sea-orm`, their tables).
+entities = ["dep:uuid", "dep:chrono", "ymir-core/entities"]
 
 [dependencies]
 ymir-core = { workspace = true }
@@ -14,4 +16,6 @@ ymir-crypto = { workspace = true }
 ymir-vc = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+uuid = { workspace = true, optional = true }
+chrono = { workspace = true, optional = true }
 sea-orm = { workspace = true, optional = true }

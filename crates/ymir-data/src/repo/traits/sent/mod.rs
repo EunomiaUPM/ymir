@@ -15,10 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+mod grant_list_filter;
 mod grant_trait;
 mod interaction_trait;
 mod verification_trait;
 
+pub use grant_list_filter::SentGrantListFilter;
 #[cfg(feature = "mock")]
 pub use grant_trait::MockSentGrantRepoTrait;
 pub use grant_trait::SentGrantRepoTrait;

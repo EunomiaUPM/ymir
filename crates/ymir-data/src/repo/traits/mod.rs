@@ -22,9 +22,13 @@ mod repo_mock;
 
 mod crud_repo_trait;
 mod paged_repo_trait;
+#[cfg(feature = "received")]
 pub mod received;
+#[cfg(feature = "sent")]
 pub mod sent;
+#[cfg(feature = "shared")]
 pub mod shared;
+#[cfg(feature = "wallet")]
 pub mod wallet;
 
 pub use crud_repo_trait::CrudRepoTrait;

@@ -15,7 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::sent::grant::{ListFilter, Model, Plan};
+use super::SentGrantListFilter;
+use ymir_gnap::entities::sent_grant::{Model, Plan};
 use ymir_core::errors::Outcome;
 use crate::repo::traits::{CrudRepoTrait, PagedRepoTrait};
 use async_trait::async_trait;
@@ -25,7 +26,7 @@ use chrono::{DateTime, Utc};
 #[async_trait]
 pub trait SentGrantRepoTrait:
     CrudRepoTrait<Model, Plan>
-    + PagedRepoTrait<Filter = ListFilter, Item = Model>
+    + PagedRepoTrait<Filter = SentGrantListFilter, Item = Model>
     + Send + Sync + 'static {
     /// `user_id`'s latest approved access-token grant with `participant_id`, expired or not.
     async fn get_active_access(
@@ -52,7 +53,7 @@ pub trait SentGrantRepoTrait:
 }
 
 #[cfg(feature = "mock")]
-repo_mock!(SentGrantRepoTrait<Model, Plan> paged by ListFilter; {
+repo_mock!(SentGrantRepoTrait<Model, Plan> paged by SentGrantListFilter; {
     async fn get_active_access(&self, user_id: &str, participant_id: &str) -> Outcome<Option<Model>>;
     async fn has_open_access(&self, user_id: &str, participant_id: &str, processing_since: DateTime<Utc>) -> Outcome<bool>;
     async fn finalize_expired(&self, now: DateTime<Utc>) -> Outcome<u64>;

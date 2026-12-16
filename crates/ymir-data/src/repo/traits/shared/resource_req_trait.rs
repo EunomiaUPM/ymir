@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::entities::shared::resource_req::Model;
+use ymir_gnap::entities::resource_req::Model;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 

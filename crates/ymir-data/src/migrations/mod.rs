@@ -17,11 +17,17 @@
 
 //! The sea-orm migrations, by area; each consumer runs the areas and shared tables it uses.
 
+#[cfg(any(feature = "received", feature = "sent"))]
 mod json_column;
 
+#[cfg(feature = "received")]
 pub mod received;
+#[cfg(feature = "sent")]
 pub mod sent;
+#[cfg(feature = "shared")]
 pub mod shared;
+#[cfg(feature = "wallet")]
 pub mod wallet;
 
+#[cfg(any(feature = "received", feature = "sent"))]
 pub(crate) use json_column::{json_to_text, text_to_json};

@@ -19,30 +19,26 @@ use chrono::{DateTime, Utc};
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use ymir_vc::types::{VcFormat, VcType};
-use ymir_vc::vcs::EncodedVc;
+use crate::keys::{Crv, Kty};
 
-/// A credential the wallet holds.
+/// A key of the wallet; its PEM lives in the vault.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "vcs"))]
+#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "keys"))]
 pub struct Model {
     #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,
-    pub vc_body: EncodedVc,
-    pub vc_type: VcType,
-    pub vc_format: VcFormat,
-    pub holder_did: String,
-    pub issuer_did: String,
-    pub parsed_document: Value,
-    pub valid_until: Option<DateTime<Utc>>,
-    pub added_on: DateTime<Utc>,
+    pub alias: String,
+    pub kty: Kty,
+    pub crv: Option<Crv>,
+    pub created_at: DateTime<Utc>,
 }
 
-/// What a client sends to store a credential.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// What a client sends to register a key.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Plan {
-    pub vc_body: EncodedVc,
+    pub id: String,
+    pub alias: String,
+    pub pem: String,
 }
 
 #[cfg(feature = "sea-orm")]

@@ -19,7 +19,7 @@ use async_trait::async_trait;
 use ymir_core::errors::Outcome;
 use ymir_crypto::Verified;
 use ymir_crypto::jwt::Jwt;
-use ymir_data::entities::received::verification::{Model, Plan};
+use ymir_oid4vc::entities::received_verification::{Model, Plan};
 use ymir_vc::types::VcRequirement;
 use ymir_vc::vps::VpPayload;
 

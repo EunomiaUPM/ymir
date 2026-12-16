@@ -16,23 +16,21 @@
  */
 
 mod issuance_trait;
+mod participant_list_filter;
 mod participant_relation_trait;
 mod participant_trait;
-mod registered_dataset_trait;
 mod resource_req_trait;
 
 pub use issuance_trait::IssuanceRepoTrait;
 #[cfg(feature = "mock")]
 pub use issuance_trait::MockIssuanceRepoTrait;
+pub use participant_list_filter::ParticipantListFilter;
 #[cfg(feature = "mock")]
 pub use participant_relation_trait::MockParticipantRelationRepoTrait;
 pub use participant_relation_trait::ParticipantRelationRepoTrait;
 #[cfg(feature = "mock")]
 pub use participant_trait::MockParticipantRepoTrait;
 pub use participant_trait::ParticipantRepoTrait;
-#[cfg(feature = "mock")]
-pub use registered_dataset_trait::MockRegisteredDatasetRepoTrait;
-pub use registered_dataset_trait::RegisteredDatasetRepoTrait;
 #[cfg(feature = "mock")]
 pub use resource_req_trait::MockResourceReqRepoTrait;
 pub use resource_req_trait::ResourceReqRepoTrait;

@@ -20,8 +20,8 @@ use chrono::{DateTime, Utc};
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use ymir_core::types::access::{RolePath, Visibility};
-use ymir_gnap::GrantStatus;
-use ymir_gnap::grant_request::GrantKind;
+use crate::GrantStatus;
+use crate::grant_request::GrantKind;
 use ymir_vc::types::VcTypeConfig;
 
 /// A grant this participant received, as AS.
@@ -101,19 +101,3 @@ pub enum Relation {}
 
 #[cfg(feature = "sea-orm")]
 impl ActiveModelBehavior for ActiveModel {}
-
-/// Filter over grants this connector received.
-///
-/// Visibility: grants assigned to the caller's role or to a role below it, any `Public` one, and
-/// any that grants a registered dataset the caller sees.
-#[derive(Debug, Clone)]
-pub struct ListFilter {
-    /// Caller's id and role.
-    pub user_id: String,
-    pub role: RolePath,
-    pub kind: GrantKind,
-    pub nick_contains: Option<String>,
-    pub status: Option<GrantStatus>,
-    pub created_after: Option<DateTime<Utc>>,
-    pub created_before: Option<DateTime<Utc>>,
-}

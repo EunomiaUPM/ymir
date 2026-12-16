@@ -26,7 +26,8 @@ use axum::{Json, Router};
 use serde::Deserialize;
 use ymir_core::errors::AppResult;
 use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
-use ymir_data::entities::wallet::{did, key, vc};
+use ymir_crypto::entities::{did, key};
+use ymir_vc::entities::vc;
 use ymir_http::extract::Extract;
 
 use super::WalletRoutes;

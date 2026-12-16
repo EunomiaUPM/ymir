@@ -17,7 +17,7 @@
 
 use async_trait::async_trait;
 
-use crate::entities::received::interaction::{Model, Plan};
+use ymir_gnap::entities::received_interaction::{Model, Plan};
 use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 

@@ -27,7 +27,7 @@ use ymir_crypto::capabilities::{Signer, Verifier};
 use ymir_crypto::dids::{IDENTITY_PRIVATE_KEY, Identity};
 use ymir_crypto::jwt::{Jwt, JwtCheck, JwtClaims, JwtHeaderTrait};
 use ymir_crypto::keys::{PrivateKey, SigningCtx};
-use ymir_data::entities::received::verification::{Model, Plan};
+use ymir_oid4vc::entities::received_verification::{Model, Plan};
 use ymir_http::routes::{base, fill};
 use ymir_oid4vc::verification::{
     AuthorizationRequest, DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, DcqlQuery,

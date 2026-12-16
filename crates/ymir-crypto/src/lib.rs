@@ -20,6 +20,8 @@
 pub mod capabilities;
 pub mod certs;
 pub mod dids;
+#[cfg(feature = "entities")]
+pub mod entities;
 pub mod integrity;
 pub mod jwt;
 pub mod keys;

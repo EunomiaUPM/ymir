@@ -16,7 +16,7 @@
  */
 
 use serde::{Deserialize, Serialize};
-use ymir_data::entities::wallet::did;
+use ymir_crypto::entities::did;
 
 /// What `GET /info` answers: where the wallet is, the DID in use and every DID it holds.
 #[derive(Deserialize, Serialize, PartialEq, Clone, Debug)]
