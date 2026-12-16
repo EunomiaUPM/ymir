@@ -19,7 +19,8 @@
 //! `setup` puts into the vault by default.
 
 #[cfg(feature = "sea-orm")]
-use ymir_data::config::DB_CREDENTIALS;
+use ymir_data::config::{DB_CREDENTIALS, DatabaseConfig};
+use ymir_module_loader::config::RootConfigTrait;
 use ymir_core::types::{SecretPath, TextSecret};
 use ymir_crypto::dids::{IDENTITY_CERT, IDENTITY_PRIVATE_KEY, IDENTITY_PUBLIC_KEY};
 use ymir_vault::SeedFile;
@@ -29,12 +30,15 @@ pub const TLS_CERT: SecretPath<TextSecret> = SecretPath::new("tls/cert");
 /// The key of [`TLS_CERT`].
 pub const TLS_KEY: SecretPath<TextSecret> = SecretPath::new("tls/key");
 
-/// What ymir's crates read: the database credentials (with `sea-orm`), the agent's identity, and
-/// the domain certificate (only for HTTPS without a proxy).
-pub fn default_seeds() -> Vec<SeedFile> {
+/// What ymir's crates read: the database credentials (with `sea-orm`, for Postgres), the agent's
+/// identity, and the domain certificate (only for HTTPS without a proxy).
+#[cfg_attr(not(feature = "sea-orm"), allow(unused_variables))]
+pub fn default_seeds(config: &impl RootConfigTrait) -> Vec<SeedFile> {
     let mut seeds = Vec::new();
     #[cfg(feature = "sea-orm")]
-    seeds.push(SeedFile::json("secrets/db.json", &DB_CREDENTIALS));
+    if matches!(config.db(), DatabaseConfig::Postgres(_)) {
+        seeds.push(SeedFile::json("secrets/db.json", &DB_CREDENTIALS));
+    }
     seeds.extend([
         SeedFile::private_key("secrets/private_key.pem", &IDENTITY_PRIVATE_KEY),
         SeedFile::public_key("secrets/public_key.pem", &IDENTITY_PUBLIC_KEY),

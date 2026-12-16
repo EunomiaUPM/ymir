@@ -8,19 +8,25 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
-//! The `db` section of an agent's config and the credentials kept in the vault (until the data
-//! split decides its final shape).
+//! The `db` section of an agent's config and the Postgres credentials kept in the vault.
 
 mod db;
+mod db_secrets;
 mod db_trait;
+mod engine_trait;
+mod postgres;
+mod sqlite;
 
-pub use db::{DB_CREDENTIALS, DatabaseConfig, DbSecrets, DbType};
+pub use db::DatabaseConfig;
+pub use db_secrets::{DB_CREDENTIALS, DbSecrets};
 pub use db_trait::DatabaseConfigTrait;
+pub use engine_trait::EngineConfigTrait;
+pub use postgres::PostgresConfig;
+pub use sqlite::SqliteConfig;

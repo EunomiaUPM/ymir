@@ -5603,6 +5603,7 @@ dependencies = [
  "serde_json",
  "serde_urlencoded",
  "url",
+ "urlencoding",
  "urn",
  "uuid",
  "ymir-core",
@@ -5610,6 +5611,7 @@ dependencies = [
  "ymir-gnap",
  "ymir-oauth",
  "ymir-oid4vc",
+ "ymir-vault",
  "ymir-vc",
 ]
 

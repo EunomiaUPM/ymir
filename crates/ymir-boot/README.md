@@ -19,7 +19,7 @@ ymir-module-loader · **Used by:** heimdall, ds-agent (every binary)
 
 | Item | What it is |
 |---|---|
-| `BootstrapServiceTrait` | What an agent fills in: `type Config` (loaded with `ConfigLoader`; it carries each crate's section: `address` of core, `connection` and what `RootConfigTrait` asks, `vault`), `migrations()` (`sea-orm`; static, in foreign-key order), `compose()` (its modules), `seeds()` (vault files; by default `default_seeds()`, also at the root with `TLS_CERT`/`TLS_KEY`), `seeders()`, `banner()` |
+| `BootstrapServiceTrait` | What an agent fills in: `type Config` (loaded with `ConfigLoader`; it carries each crate's section: `address` of core, `connection` and what `RootConfigTrait` asks, `vault`), `migrations()` (`sea-orm`; static, in foreign-key order), `compose()` (its modules), `seeds()` (vault files; by default `default_seeds(config)`, also at the root with `TLS_CERT`/`TLS_KEY`), `seeders()`, `banner()` |
 | `AgentCli` | The command line: `start [-e config.yaml] [--overwrite-config]`, `setup [-e config.yaml] [--reset] [--overwrite-secrets]` (`--reset` with `sea-orm`); without `-e`, the config is the defaults and the environment |
 | `SetupMigrator` | (`sea-orm`) The sea-orm migrator over the agent's migrations, for tests that build a database |
 

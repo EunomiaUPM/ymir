@@ -24,10 +24,11 @@ use ymir_core::errors::Outcome;
 use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 use ymir_vault::VaultTrait;
 #[cfg(feature = "sea-orm")]
-use {
-    sea_orm::DatabaseConnection, ymir_data::config::{DB_CREDENTIALS, DatabaseConfigTrait},
-    ymir_data::repo::sea_orm::connect_pool,
-};
+use sea_orm::DatabaseConnection;
+#[cfg(feature = "sea-orm")]
+use ymir_data::config::DatabaseConfigTrait;
+#[cfg(feature = "sea-orm")]
+use ymir_data::repo::sea_orm::connect_pool;
 
 use crate::config::RootConfigTrait;
 
@@ -56,13 +57,12 @@ impl RootContext {
         })
     }
 
-    /// The database pool, with the credentials in the vault.
+    /// The database pool; for Postgres, with the credentials in the vault.
     #[cfg(feature = "sea-orm")]
     pub async fn open_database(
         config: &impl DatabaseConfigTrait,
         vault: &dyn VaultTrait,
     ) -> Outcome<DatabaseConnection> {
-        let secrets = vault.read(&DB_CREDENTIALS).await?;
-        connect_pool(config.get_full_db_url(&secrets)).await
+        connect_pool(config.db().url(vault).await?).await
     }
 }

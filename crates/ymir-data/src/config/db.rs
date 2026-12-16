@@ -16,32 +16,36 @@
  */
 
 use serde::{Deserialize, Serialize};
-use std::fmt::Display;
-use std::str::FromStr;
+use ymir_core::errors::Outcome;
+use ymir_vault::VaultTrait;
 
-use super::DatabaseConfigTrait;
-use ymir_core::errors::Errors;
-use ymir_core::types::SecretPath;
+use super::{DB_CREDENTIALS, DatabaseConfigTrait, EngineConfigTrait, PostgresConfig, SqliteConfig};
 
-/// Core database configuration tracking endpoints and driver backends.
+/// The `db` section: the engine (`engine: postgres` or `engine: sqlite`) and where it is.
 #[derive(Serialize, Deserialize, Clone, Debug)]
-#[serde(default)]
-pub struct DatabaseConfig {
-    /// Engine architecture driver flag.
-    pub db_type: DbType,
-    /// Targeted database location domain or network IP.
-    pub url: String,
-    /// Ingress connection port vector.
-    pub port: String,
+#[serde(tag = "engine", rename_all = "lowercase")]
+pub enum DatabaseConfig {
+    Postgres(PostgresConfig),
+    Sqlite(SqliteConfig),
+}
+
+impl DatabaseConfig {
+    /// Its connection URL; for Postgres, with the credentials read from `vault`.
+    pub async fn url(&self, vault: &dyn VaultTrait) -> Outcome<String> {
+        Ok(match self {
+            Self::Postgres(postgres) => postgres.url(&vault.read(&DB_CREDENTIALS).await?),
+            Self::Sqlite(sqlite) => sqlite.url(&()),
+        })
+    }
 }
 
 impl Default for DatabaseConfig {
     fn default() -> Self {
-        Self {
-            db_type: DbType::Postgres,
-            url: "localhost".to_string(),
-            port: "5432".to_string(),
-        }
+        Self::Postgres(PostgresConfig {
+            host: "localhost".to_string(),
+            port: 5432,
+            name: "postgres".to_string(),
+        })
     }
 }
 
@@ -49,55 +53,4 @@ impl DatabaseConfigTrait for DatabaseConfig {
     fn db(&self) -> &DatabaseConfig {
         self
     }
-}
-
-// ===== DATABASE ENGINE TAXONOMY ==================================================================
-
-/// Supported data engine drivers inside identity nodes.
-#[derive(Serialize, Deserialize, Clone, Debug)]
-pub enum DbType {
-    Postgres,
-    Mysql,
-    Sqlite,
-    Mongo,
-    Memory,
-}
-
-impl Display for DbType {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            DbType::Postgres => write!(f, "postgres"),
-            DbType::Mysql => write!(f, "mysql"),
-            DbType::Sqlite => write!(f, "sqlite"),
-            DbType::Mongo => write!(f, "mongodb"),
-            DbType::Memory => write!(f, "memory"),
-        }
-    }
-}
-
-impl FromStr for DbType {
-    type Err = Errors;
-
-    /// Parses environment tokens into structural database engines. Fixes previous copy-paste bug.
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_lowercase().as_str() {
-            "postgres" => Ok(DbType::Postgres),
-            "mysql" => Ok(DbType::Mysql),
-            "sqlite" => Ok(DbType::Sqlite),
-            "mongodb" => Ok(DbType::Mongo),
-            "memory" => Ok(DbType::Memory),
-            _ => Err(Errors::parse("unknown database type")),
-        }
-    }
-}
-
-/// Where the database credentials are kept in the vault.
-pub const DB_CREDENTIALS: SecretPath<DbSecrets> = SecretPath::new("db");
-
-/// Database credentials, read from the vault.
-#[derive(Deserialize, Serialize, Clone, Debug)]
-pub struct DbSecrets {
-    pub user: String,
-    pub password: String,
-    pub name: String,
 }

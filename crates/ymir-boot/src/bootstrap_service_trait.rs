@@ -57,8 +57,8 @@ pub trait BootstrapServiceTrait: Send + Sync + 'static {
     async fn compose(config: &Self::Config, root: &RootContext) -> Outcome<AgentComposer>;
 
     /// Files the setup puts into the vault; by default, what ymir's crates read ([`default_seeds`]).
-    fn seeds(_config: &Self::Config) -> Vec<SeedFile> {
-        default_seeds()
+    fn seeds(config: &Self::Config) -> Vec<SeedFile> {
+        default_seeds(config)
     }
 
     /// Text logged when the process starts.

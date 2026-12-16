@@ -4,7 +4,7 @@ Persistence: the stored types of each table, their repository traits, and their 
 sea-orm with its migrations; also the listing, query and pagination types of the list endpoints,
 and JSON Schema helpers.
 
-**Depends on:** ymir-core, ymir-crypto, ymir-vc, ymir-oid4vc, ymir-gnap, ymir-oauth (`oauth`) · **Used by:** ymir-events,
+**Depends on:** ymir-core, ymir-crypto, ymir-vc, ymir-oid4vc, ymir-gnap, ymir-oauth (`oauth`), ymir-vault (`sea-orm`) · **Used by:** ymir-events,
 -http (`grpc`), -issuer, -keystore, -oauth, -verifier, -wallet-client; heimdall, ds-agent, fafnir
 
 ## Features
@@ -25,7 +25,7 @@ repositories and the listings remain.
 
 | Module | What it holds |
 |---|---|
-| `config` | (`sea-orm`) `DatabaseConfig`, `DbType`, `DbSecrets` (kept in the vault at `DB_CREDENTIALS`) and `DatabaseConfigTrait`: the `db` block and the credentials kept in the vault, read by `RootContext` to open the pool |
+| `config` | (`sea-orm`) `DatabaseConfig`, the `db` block by engine: `engine: postgres` (`PostgresConfig`: `host`, `port`, `name`) or `engine: sqlite` (`SqliteConfig`: a file `path`, or `:memory:`), each with its `url()` through `EngineConfigTrait` (its `Credentials`: `DbSecrets` for Postgres, `()` for SQLite), and `DatabaseConfig::url(vault)`, which reads the credentials only for Postgres; `DbSecrets` (Postgres `user` and `password`, kept in the vault at `DB_CREDENTIALS`) and `DatabaseConfigTrait`. `RootContext` reads them to open the pool |
 | `entities` | One module per table, by area (`received`, `sent`, `shared`, `wallet`): the `Model`, its `Plan`, `From<Plan> for Model` with the values made when a row is created, and the `ListFilter` of the tables that are listed |
 | `repo::traits` | One repository trait per table, with no engine: `CrudRepoTrait` plus the table's own queries, and `PagedRepoTrait` for the listed tables |
 | `repo::sea_orm` | `SeaOrmRepo<E>`: the CRUD written once for every table, and each table's queries in `impl XRepoTrait for SeaOrmRepo<x::Entity>`; `KeysetPager`, `Like` (`contains`, `starts_with`, `below`, escaped) and, with `oauth`, `OwnerScopeExt` |

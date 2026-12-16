@@ -28,11 +28,11 @@ same path for both backends.
 
 `setup` puts the files of `seed_dir` into the vault: `seed_missing` keeps what is already there
 (also what was changed at runtime), `--overwrite-secrets` runs `seed_all`. Each agent gives its list
-in `BootstrapServiceTrait::seeds`, by default ymir-boot's `default_seeds()`:
+in `BootstrapServiceTrait::seeds`, by default ymir-boot's `default_seeds(config)`:
 
 | File in `seed_dir` | Secret | Required |
 |---|---|---|
-| `secrets/db.json` | `DB_CREDENTIALS` (ymir-data; with `sea-orm`) | yes |
+| `secrets/db.json` | `DB_CREDENTIALS` (ymir-data; with `sea-orm`, only for `engine: postgres`): `user`, `password` | yes |
 | `secrets/{private_key,public_key,cert}.pem` | `IDENTITY_*` (ymir-crypto) | yes |
 | `config/tls-fullchain.pem`, `config/tls-key.pem` | `TLS_CERT`, `TLS_KEY` (ymir-boot; HTTPS without a proxy) | no |
 
