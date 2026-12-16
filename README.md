@@ -21,6 +21,11 @@ One crate per concern; a consumer depends on the ones it uses (`ymir_vc::VcType`
 `ymir_wallet_client::WalletTrait`). Credential types are open (`VcType`): each crate declares the
 ones it knows as `const`s (`ymir_gaiax::vc_types::VAT_ID`, `ymir_vc::vc_specs::dataspace::PARTICIPANT`).
 
+The crates live under `crates/`: `core` on its own, `protocols/` (standards: crypto, VCs, OID4VC,
+GNAP, Gaia-X, trust lists), `infra/` (storage, secrets, cache, HTTP, users, events), `runtime/`
+(module loading and boot) and `services/` (issuer, verifier, wallet client, keystore). Folder names
+drop the `ymir-` prefix; package names keep it.
+
 | Concern                                                  | Crate                |
 |----------------------------------------------------------|----------------------|
 | Errors, ids, macros, base utils, the shared HTTP client  | `ymir-core`          |
@@ -216,24 +221,25 @@ Every crate of the repo that the consumer uses, directly or not, has to be patch
 
 ```toml
 [patch."https://github.com/EunomiaUPM/ymir.git"]
-ymir-core          = { path = "../ymir/crates/ymir-core" }
-ymir-crypto        = { path = "../ymir/crates/ymir-crypto" }
-ymir-vc            = { path = "../ymir/crates/ymir-vc" }
-ymir-oid4vc        = { path = "../ymir/crates/ymir-oid4vc" }
-ymir-gnap          = { path = "../ymir/crates/ymir-gnap" }
-ymir-gaiax         = { path = "../ymir/crates/ymir-gaiax" }
-ymir-http          = { path = "../ymir/crates/ymir-http" }
-ymir-data          = { path = "../ymir/crates/ymir-data" }
-ymir-vault         = { path = "../ymir/crates/ymir-vault" }
-ymir-oauth         = { path = "../ymir/crates/ymir-oauth" }
-ymir-module-loader = { path = "../ymir/crates/ymir-module-loader" }
-ymir-boot          = { path = "../ymir/crates/ymir-boot" }
-ymir-issuer        = { path = "../ymir/crates/ymir-issuer" }
-ymir-verifier      = { path = "../ymir/crates/ymir-verifier" }
-ymir-wallet-client = { path = "../ymir/crates/ymir-wallet-client" }
-ymir-events        = { path = "../ymir/crates/ymir-events" }
-ymir-keystore      = { path = "../ymir/crates/ymir-keystore" }
-ymir-trust         = { path = "../ymir/crates/ymir-trust" }
+ymir-core          = { path = "../ymir/crates/core" }
+ymir-crypto        = { path = "../ymir/crates/protocols/crypto" }
+ymir-vc            = { path = "../ymir/crates/protocols/vc" }
+ymir-oid4vc        = { path = "../ymir/crates/protocols/oid4vc" }
+ymir-gnap          = { path = "../ymir/crates/protocols/gnap" }
+ymir-gaiax         = { path = "../ymir/crates/protocols/gaiax" }
+ymir-trust         = { path = "../ymir/crates/protocols/trust" }
+ymir-data          = { path = "../ymir/crates/infra/data" }
+ymir-vault         = { path = "../ymir/crates/infra/vault" }
+ymir-cache         = { path = "../ymir/crates/infra/cache" }
+ymir-http          = { path = "../ymir/crates/infra/http" }
+ymir-oauth         = { path = "../ymir/crates/infra/oauth" }
+ymir-events        = { path = "../ymir/crates/infra/events" }
+ymir-module-loader = { path = "../ymir/crates/runtime/module-loader" }
+ymir-boot          = { path = "../ymir/crates/runtime/boot" }
+ymir-issuer        = { path = "../ymir/crates/services/issuer" }
+ymir-verifier      = { path = "../ymir/crates/services/verifier" }
+ymir-wallet-client = { path = "../ymir/crates/services/wallet-client" }
+ymir-keystore      = { path = "../ymir/crates/services/keystore" }
 ```
 
 A minimal agent wires:
