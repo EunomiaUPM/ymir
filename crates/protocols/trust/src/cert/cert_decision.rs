@@ -48,13 +48,21 @@ impl CertDecision {
     /// its `organizationIdentifier`).
     pub fn require_qualified_organisation(&self) -> Outcome<()> {
         if !self.profile.qualified {
-            return Err(Errors::not_qualified(format!("{} is not an EU qualified certificate", self.subject)));
+            return Err(Errors::not_qualified(format!(
+                "{} is not an EU qualified certificate",
+                self.subject
+            )));
         }
         if self.organization_identifier.is_none() {
-            let whose = if self.profile.for_natural_person() { "a natural person" } else { "no organisation" };
-            return Err(Errors::not_qualified(
-                format!("{} is issued to {whose}: it has no organizationIdentifier", self.subject),
-            ));
+            let whose = if self.profile.for_natural_person() {
+                "a natural person"
+            } else {
+                "no organisation"
+            };
+            return Err(Errors::not_qualified(format!(
+                "{} is issued to {whose}: it has no organizationIdentifier",
+                self.subject
+            )));
         }
         Ok(())
     }
@@ -62,7 +70,9 @@ impl CertDecision {
     /// Refuses a revoked link, whatever the mode.
     pub fn require_not_revoked(&self) -> Outcome<()> {
         match &self.revocation {
-            Some(RevocationStatus::Revoked { source, .. }) => Err(Errors::cert_revoked(&self.subject, source)),
+            Some(RevocationStatus::Revoked { source, .. }) => {
+                Err(Errors::cert_revoked(&self.subject, source))
+            }
             _ => Ok(()),
         }
     }
@@ -70,7 +80,9 @@ impl CertDecision {
     /// Refuses when the revocation of a link could not be checked.
     pub fn require_known_revocation(&self) -> Outcome<()> {
         match &self.revocation {
-            Some(RevocationStatus::Unknown { why }) => Err(Errors::revocation_unknown(&self.subject, why)),
+            Some(RevocationStatus::Unknown { why }) => {
+                Err(Errors::revocation_unknown(&self.subject, why))
+            }
             _ => Ok(()),
         }
     }

@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! The config every agent shares: where it is served ([`address`]), the sections that change at
 //! runtime ([`editable`]) and, with `loader`, how it is loaded ([`loader`]).
 

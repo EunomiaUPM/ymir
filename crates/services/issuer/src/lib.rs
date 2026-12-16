@@ -22,9 +22,9 @@ pub mod services;
 
 use std::sync::Arc;
 
+pub use services::IssuerTrait;
 #[cfg(feature = "mock")]
 pub use services::MockIssuerTrait;
-pub use services::IssuerTrait;
 
 /// Gives a module access to the issuer.
 pub trait HasIssuer {

@@ -26,7 +26,10 @@ pub(crate) struct Seeders {
 
 impl Seeders {
     pub(crate) fn new(seeders: Vec<Box<dyn BootSeeder>>) -> Self {
-        let mut all = Self { before_serve: Vec::new(), after_serve: Vec::new() };
+        let mut all = Self {
+            before_serve: Vec::new(),
+            after_serve: Vec::new(),
+        };
         all.add(seeders);
         all
     }

@@ -55,8 +55,11 @@ impl EventsConfig {
     }
 
     pub(crate) fn non_empty_env(keys: &[&str]) -> Option<String> {
-        keys.iter()
-            .find_map(|key| std::env::var(key).ok().and_then(|v| Self::non_empty(Some(&v))))
+        keys.iter().find_map(|key| {
+            std::env::var(key)
+                .ok()
+                .and_then(|v| Self::non_empty(Some(&v)))
+        })
     }
 
     /// Resolves the dataspace identifier from config or standard environment variables.
@@ -106,7 +109,9 @@ impl LocalStoreEventsConfig {
 }
 
 /// Canonical severity threshold shared by config and sink filters.
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum EventSeverityLevel {
     #[serde(alias = "Debug", alias = "DEBUG")]
@@ -210,7 +215,11 @@ pub enum KafkaSecurityProtocol {
     Plaintext,
     #[serde(rename = "SSL", alias = "ssl", alias = "Ssl")]
     Ssl,
-    #[serde(rename = "SASL_PLAINTEXT", alias = "sasl_plaintext", alias = "SaslPlaintext")]
+    #[serde(
+        rename = "SASL_PLAINTEXT",
+        alias = "sasl_plaintext",
+        alias = "SaslPlaintext"
+    )]
     SaslPlaintext,
     #[serde(rename = "SASL_SSL", alias = "sasl_ssl", alias = "SaslSsl")]
     SaslSsl,
@@ -233,9 +242,17 @@ impl KafkaSecurityProtocol {
 pub enum KafkaSaslMechanism {
     #[serde(rename = "PLAIN", alias = "plain", alias = "Plain")]
     Plain,
-    #[serde(rename = "SCRAM-SHA-256", alias = "scram-sha-256", alias = "scram_sha_256")]
+    #[serde(
+        rename = "SCRAM-SHA-256",
+        alias = "scram-sha-256",
+        alias = "scram_sha_256"
+    )]
     ScramSha256,
-    #[serde(rename = "SCRAM-SHA-512", alias = "scram-sha-512", alias = "scram_sha_512")]
+    #[serde(
+        rename = "SCRAM-SHA-512",
+        alias = "scram-sha-512",
+        alias = "scram_sha_512"
+    )]
     ScramSha512,
     #[serde(rename = "OAUTHBEARER", alias = "oauthbearer", alias = "Oauthbearer")]
     Oauthbearer,
@@ -300,12 +317,6 @@ pub struct KafkaEventsConfig {
 }
 
 impl KafkaEventsConfig {
-
-
-
-
-
-
     /// Resolves the SASL password from config or environment without storing env defaults.
     pub fn resolve_sasl_password(&self) -> Option<String> {
         EventsConfig::non_empty(self.sasl_password.as_deref())
@@ -343,7 +354,10 @@ impl KafkaEventsConfig {
                 "events.kafka.acks must be one of all, -1, 0, 1",
             ));
         }
-        if !matches!(self.compression.as_str(), "none" | "gzip" | "snappy" | "lz4" | "zstd") {
+        if !matches!(
+            self.compression.as_str(),
+            "none" | "gzip" | "snappy" | "lz4" | "zstd"
+        ) {
             return Err(Errors::validation(
                 "events.kafka.compression has an unsupported codec",
             ));
@@ -397,11 +411,17 @@ impl fmt::Debug for KafkaEventsConfig {
             .field("security_protocol", &self.security_protocol)
             .field("sasl_mechanism", &self.sasl_mechanism)
             .field("sasl_username", &self.sasl_username)
-            .field("sasl_password", &self.sasl_password.as_ref().map(|_| "[REDACTED]"))
+            .field(
+                "sasl_password",
+                &self.sasl_password.as_ref().map(|_| "[REDACTED]"),
+            )
             .field("ssl_ca_location", &self.ssl_ca_location)
             .field("ssl_certificate_location", &self.ssl_certificate_location)
             .field("ssl_key_location", &self.ssl_key_location)
-            .field("ssl_key_password", &self.ssl_key_password.as_ref().map(|_| "[REDACTED]"))
+            .field(
+                "ssl_key_password",
+                &self.ssl_key_password.as_ref().map(|_| "[REDACTED]"),
+            )
             .finish()
     }
 }
@@ -452,9 +472,7 @@ impl RemoteBusEventsConfig {
             return Ok(());
         }
         let raw = EventsConfig::non_empty(self.endpoint.as_deref()).ok_or_else(|| {
-            Errors::validation(
-                "events.remote_bus.endpoint is required when remote_bus is enabled",
-            )
+            Errors::validation("events.remote_bus.endpoint is required when remote_bus is enabled")
         })?;
         let parsed = Url::parse(&raw)
             .map_err(|_| Errors::validation("events.remote_bus.endpoint must be a valid URL"))?;
@@ -483,7 +501,10 @@ impl fmt::Debug for RemoteBusEventsConfig {
         f.debug_struct("RemoteBusEventsConfig")
             .field("enabled", &self.enabled)
             .field("endpoint", &self.endpoint)
-            .field("bearer_token", &self.bearer_token.as_ref().map(|_| "[REDACTED]"))
+            .field(
+                "bearer_token",
+                &self.bearer_token.as_ref().map(|_| "[REDACTED]"),
+            )
             .field("timeout_ms", &self.timeout_ms)
             .finish()
     }

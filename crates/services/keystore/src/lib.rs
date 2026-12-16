@@ -26,23 +26,25 @@
 //! [`system`] (the agent's own parameters), [`data`], [`http`] (with its routes), [`setup`].
 
 pub mod data;
-mod errors;
 pub mod entities;
+mod errors;
 pub mod http;
 pub mod services;
 pub mod setup;
 pub mod system;
 
 /// Context of the keystore API.
-pub const EUNOMIA_KEYSTORE_CONTEXT_URL: &str = "https://w3id.org/eunomia/v1/keystore-context.jsonld";
+pub const EUNOMIA_KEYSTORE_CONTEXT_URL: &str =
+    "https://w3id.org/eunomia/v1/keystore-context.jsonld";
 
 pub use data::migrations::get_keystore_migrations;
-pub use errors::{EntryKind, KeystoreError, KeystoreErrors};
 pub use entities::{Entry, Key, KeyPrefix, KeystoreAuditPayload, SecretEntry, SecretValue};
+pub use errors::{EntryKind, KeystoreError, KeystoreErrors};
 pub use services::parameters::ParameterStoreTrait;
 pub use services::secrets::SecretStoreTrait;
 pub use setup::{KeystoreModule, KeystoreStores};
 pub use system::{
-    ANCHORS_KEY, ConfigSections, EU_LIST_KEY, IDENTITY_KEY, IdentityInfo, IdentityStore, KeystoreListener,
-    SectionEdit, SectionView, TRUST_LIST_SECTION, TrustListWorker, anchors_listeners, load_anchors,
+    ANCHORS_KEY, ConfigSections, EU_LIST_KEY, IDENTITY_KEY, IdentityInfo, IdentityStore,
+    KeystoreListener, SectionEdit, SectionView, TRUST_LIST_SECTION, TrustListWorker,
+    anchors_listeners, load_anchors,
 };

@@ -62,7 +62,11 @@ impl PresentationsByQuery {
                         return Err(Rejection::CredentialMissing.error(set));
                     }
                 }
-                query.credentials.iter().filter(|q| answered(&q.id)).collect()
+                query
+                    .credentials
+                    .iter()
+                    .filter(|q| answered(&q.id))
+                    .collect()
             }
         };
         to_check.into_iter().map(|q| self.answer(q)).collect()
@@ -74,7 +78,9 @@ impl PresentationsByQuery {
             .0
             .get(&query.id)
             .filter(|vps| !vps.is_empty())
-            .ok_or_else(|| Rejection::CredentialMissing.error(format!("credential query '{}'", query.id)))?;
+            .ok_or_else(|| {
+                Rejection::CredentialMissing.error(format!("credential query '{}'", query.id))
+            })?;
         if !query.multiple && presentations.len() > 1 {
             return Err(Errors::security(format!(
                 "credential query '{}' allows one presentation, got {}",
@@ -82,7 +88,10 @@ impl PresentationsByQuery {
                 presentations.len()
             )));
         }
-        Ok(QueryAnswer { query, presentations })
+        Ok(QueryAnswer {
+            query,
+            presentations,
+        })
     }
 }
 

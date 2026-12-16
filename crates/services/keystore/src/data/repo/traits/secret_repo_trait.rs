@@ -19,7 +19,9 @@
 
 use ymir_core::errors::Outcome;
 
-use crate::entities::{EditSecretCommand, Key, Metadata, NewSecretCommand, PrefixFilter, SecretEntry};
+use crate::entities::{
+    EditSecretCommand, Key, Metadata, NewSecretCommand, PrefixFilter, SecretEntry,
+};
 
 /// The secrets of each user, with their values ([`VaultSecretRepo`](crate::data::repo::VaultSecretRepo)).
 #[cfg_attr(feature = "mock", mockall::automock)]

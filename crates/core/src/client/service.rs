@@ -18,10 +18,10 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use crate::errors::{ErrorInfo, Errors, Outcome, PetitionFailure};
 use super::metrics::METRICS;
 use super::resilience::{Backoff, BreakerConfig, HostGuard, HostGuards};
 use super::{BreakerState, ClientTrait, HttpBody, StreamBody, TraceContext};
+use crate::errors::{ErrorInfo, Errors, Outcome, PetitionFailure};
 use async_trait::async_trait;
 use http::HeaderMap;
 use opentelemetry::KeyValue;
@@ -326,12 +326,17 @@ impl ClientService {
                 span.record("http.request.resend_count", attempt - 1);
             }
             Self::check_circuit(&guard, &span, &method, url)?;
-            let err = match self.attempt(&guard, started, &method, url, &headers, &body).await {
+            let err = match self
+                .attempt(&guard, started, &method, url, &headers, &body)
+                .await
+            {
                 Ok(response) => return Ok(Self::succeeded(&guard, &span, response)),
                 Err(err) => err,
             };
             Self::count_failure(&guard, &span, &err.error);
-            let delay = err.retry_after.unwrap_or_else(|| self.backoff.delay(attempt));
+            let delay = err
+                .retry_after
+                .unwrap_or_else(|| self.backoff.delay(attempt));
             let fits = self.remaining(started).is_none_or(|left| delay < left);
             if !fits || !self.should_retry(&method, &err.error, attempt) {
                 return Err(Self::give_up(&span, err.error));
@@ -343,7 +348,12 @@ impl ClientService {
     }
 
     /// Fails at once while the host's circuit is open.
-    fn check_circuit(guard: &HostGuard, span: &tracing::Span, method: &Method, url: &str) -> Outcome<()> {
+    fn check_circuit(
+        guard: &HostGuard,
+        span: &tracing::Span,
+        method: &Method,
+        url: &str,
+    ) -> Outcome<()> {
         match &guard.breaker {
             Some(breaker) if !breaker.try_acquire() => {
                 span.record("circuit.state", BreakerState::Open.as_str());
@@ -372,7 +382,8 @@ impl ClientService {
                 .await
                 .map_err(|_| Self::semaphore_closed(method, url))?;
             let _global = self.permit(method, url).await?;
-            self.send_request(method.clone(), url, headers.clone(), body.clone()).await
+            self.send_request(method.clone(), url, headers.clone(), body.clone())
+                .await
         };
         match self.remaining(started) {
             Some(remaining) => tokio::time::timeout(remaining, attempt)
@@ -404,7 +415,11 @@ impl ClientService {
 
     /// The error that ends the retries, with the span marked as failed.
     fn give_up(span: &tracing::Span, error: Errors) -> Errors {
-        if let Errors::PetitionError { failure: PetitionFailure::HttpStatus(status), .. } = &error {
+        if let Errors::PetitionError {
+            failure: PetitionFailure::HttpStatus(status),
+            ..
+        } = &error
+        {
             span.record("http.response.status_code", status.as_u16());
         }
         span.record("otel.status_code", "ERROR");
@@ -415,7 +430,12 @@ impl ClientService {
     /// callee was already passing one on; otherwise named after the callee's host, with the status
     /// and what it said (its `details` if it answered in our format, else the start of its body).
     fn relay_server_error(error: Errors) -> Errors {
-        let Errors::PetitionError { failure: PetitionFailure::HttpStatus(status), ctx, .. } = &error else {
+        let Errors::PetitionError {
+            failure: PetitionFailure::HttpStatus(status),
+            ctx,
+            ..
+        } = &error
+        else {
             return error;
         };
         let status = *status;
@@ -423,7 +443,11 @@ impl ClientService {
             return error;
         }
         let who = match ParsedTarget::parse(&ctx.url) {
-            Some(ParsedTarget { host, port: Some(port), .. }) => format!("{host}:{port}"),
+            Some(ParsedTarget {
+                host,
+                port: Some(port),
+                ..
+            }) => format!("{host}:{port}"),
             Some(target) => target.host,
             None => ctx.url.clone(),
         };
@@ -527,7 +551,8 @@ impl ClientService {
                     method.as_str(),
                     PetitionFailure::HttpStatus(status),
                     message,
-                ).with_http_code(status),
+                )
+                .with_http_code(status),
                 retry_after,
             });
         }
@@ -541,7 +566,9 @@ impl ClientService {
             method.as_str(),
             PetitionFailure::Network,
             "Error sending petition",
-        ).with_http_code_opt(e.status()).with_source(e)
+        )
+        .with_http_code_opt(e.status())
+        .with_source(e)
     }
 
     fn circuit_open(method: &Method, url: &str) -> Errors {

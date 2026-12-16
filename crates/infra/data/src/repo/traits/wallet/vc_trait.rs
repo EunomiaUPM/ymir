@@ -15,9 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_vc::entities::vc::Model;
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
+use ymir_core::errors::Outcome;
+use ymir_vc::entities::vc::Model;
 use ymir_vc::types::VcType;
 
 use async_trait::async_trait;
@@ -30,6 +30,9 @@ pub trait VcRepoTrait: CrudRepoTrait<Model, Model> + Send + Sync + 'static {
 }
 
 #[cfg(feature = "mock")]
-repo_mock!(VcRepoTrait<Model, Model> {
-    async fn filter_by_type(&self, r#type: VcType) -> Outcome<Vec<Model>>;
-});
+repo_mock!(
+    VcRepoTrait < Model,
+    Model > {
+        async fn filter_by_type(&self, r#type: VcType) -> Outcome<Vec<Model>>;
+    }
+);

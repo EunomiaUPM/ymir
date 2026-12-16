@@ -20,19 +20,20 @@
 use std::str::FromStr;
 use std::sync::Arc;
 
-use chrono::Utc;
+use crate::config::EventNodeIdentity;
 use async_trait::async_trait;
+use chrono::Utc;
 use tokio::sync::broadcast;
 use tracing::{Instrument, error, info};
 use urn::Urn;
 use uuid::Uuid;
-use crate::config::EventNodeIdentity;
 use ymir_core::errors::{Errors, Outcome, PetitionFailure};
-use ymir_oauth::{Owner, OwnerScope};
 use ymir_data::paginated_spec::{Cursor, Page, Sort};
+use ymir_oauth::{Owner, OwnerScope};
 
 use crate::data::repo::traits::{
-    EventDeadLetterRepoTrait, EventDeliveryRepoTrait, EventStoreRepoTrait, EventSubscriptionRepoTrait,
+    EventDeadLetterRepoTrait, EventDeliveryRepoTrait, EventStoreRepoTrait,
+    EventSubscriptionRepoTrait,
 };
 use crate::entities::{
     DeadLetterFilter, DeadLetterStatus, DeliveryStatus, EventContext, EventDeliveryRecord,
@@ -65,8 +66,12 @@ impl EventBus {
         broadcast_capacity: usize,
     ) -> Self {
         let dispatcher = Arc::new(EventDispatcher::new(policy.timeout()));
-        let deliverer =
-            Deliverer::new(dispatcher, delivery_repo.clone(), dlq_repo.clone(), policy.clone());
+        let deliverer = Deliverer::new(
+            dispatcher,
+            delivery_repo.clone(),
+            dlq_repo.clone(),
+            policy.clone(),
+        );
         let (broadcast_tx, _) = broadcast::channel(broadcast_capacity.max(16));
 
         Self {
@@ -94,12 +99,7 @@ impl EventBus {
 
     // Build a delivery failure carrying the callback endpoint that rejected the event.
     fn dispatch_error(callback_address: &str, reason: impl Into<String>) -> Errors {
-        Errors::petition(
-            callback_address,
-            "POST",
-            PetitionFailure::Network,
-            reason,
-        )
+        Errors::petition(callback_address, "POST", PetitionFailure::Network, reason)
     }
 
     /// Builds a canonical envelope from `payload` and `ctx`, stamps identity, and publishes it.
@@ -181,9 +181,7 @@ impl EventBus {
         {
             Ok(status) if status.is_success() => {
                 info!(dlq_id, status = %status, "Dead letter replayed successfully");
-                self.dlq_repo
-                    .mark_replayed(dlq_id)
-                    .await?;
+                self.dlq_repo.mark_replayed(dlq_id).await?;
 
                 if let Some(delivery_id) = &record.delivery_id {
                     let _ = self
@@ -257,7 +255,12 @@ impl EventBus {
     }
 
     /// First attempt of a new delivery, in the background under the publisher's span.
-    fn spawn_first_attempt(&self, delivery_id: String, event: EventEnvelope, sub: SubscriptionRecord) {
+    fn spawn_first_attempt(
+        &self,
+        delivery_id: String,
+        event: EventEnvelope,
+        sub: SubscriptionRecord,
+    ) {
         let deliverer = self.deliverer.clone();
         tokio::spawn(
             async move { deliverer.attempt(&delivery_id, 1, &event, &sub).await }.in_current_span(),
@@ -266,7 +269,11 @@ impl EventBus {
 
     /// A pending delivery; past `next_retry_at` the worker takes it over if the first attempt
     /// never recorded a result (the process stopped meanwhile).
-    fn pending_delivery(&self, event: &EventEnvelope, sub: &SubscriptionRecord) -> EventDeliveryRecord {
+    fn pending_delivery(
+        &self,
+        event: &EventEnvelope,
+        sub: &SubscriptionRecord,
+    ) -> EventDeliveryRecord {
         let takeover = self.policy.timeout() + self.policy.poll_interval();
         EventDeliveryRecord {
             id: format!("urn:uuid:{}", Uuid::new_v4()),
@@ -276,7 +283,9 @@ impl EventBus {
             status: DeliveryStatus::Pending,
             attempts: 0,
             last_attempt_at: None,
-            next_retry_at: Some(Utc::now() + chrono::Duration::from_std(takeover).unwrap_or_default()),
+            next_retry_at: Some(
+                Utc::now() + chrono::Duration::from_std(takeover).unwrap_or_default(),
+            ),
             error_message: None,
             response_status_code: None,
             delivered_at: None,
@@ -314,7 +323,10 @@ impl EventBus {
 
     /// Stores and broadcasts multiple envelopes as one batch.
     #[tracing::instrument(level = "info", skip_all, err)]
-    pub async fn publish_batch(&self, mut envelopes: Vec<EventEnvelope>) -> Outcome<Vec<EventEnvelope>> {
+    pub async fn publish_batch(
+        &self,
+        mut envelopes: Vec<EventEnvelope>,
+    ) -> Outcome<Vec<EventEnvelope>> {
         if envelopes.len() <= 1 {
             let mut published = Vec::with_capacity(envelopes.len());
             for envelope in envelopes {
@@ -347,8 +359,10 @@ impl EventBus {
             return Ok(envelopes);
         }
 
-        let records: Vec<EventDeliveryRecord> =
-            first_attempts.iter().map(|first| first.delivery.clone()).collect();
+        let records: Vec<EventDeliveryRecord> = first_attempts
+            .iter()
+            .map(|first| first.delivery.clone())
+            .collect();
         match self.delivery_repo.create_deliveries_batch(&records).await {
             Ok(()) => {
                 for first in first_attempts {

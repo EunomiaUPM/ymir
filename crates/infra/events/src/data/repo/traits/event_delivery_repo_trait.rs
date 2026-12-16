@@ -18,19 +18,18 @@
 //! Delivery attempt repository.
 
 use async_trait::async_trait;
-use ymir_oauth::OwnerScope;
 use chrono::{DateTime, Utc};
 use ymir_core::errors::Outcome;
+use ymir_oauth::OwnerScope;
 
 use crate::entities::EventDeliveryRecord;
-
 
 /// Persistence of webhook delivery attempts and their retry schedule.
 #[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]
 pub trait EventDeliveryRepoTrait: Send + Sync + 'static {
     async fn create_delivery(&self, delivery: &EventDeliveryRecord)
-        -> Outcome<EventDeliveryRecord>;
+    -> Outcome<EventDeliveryRecord>;
 
     /// Persists multiple pending deliveries in one batch; default falls back to sequential creates.
     async fn create_deliveries_batch(&self, deliveries: &[EventDeliveryRecord]) -> Outcome<()> {
@@ -39,8 +38,11 @@ pub trait EventDeliveryRepoTrait: Send + Sync + 'static {
         }
         Ok(())
     }
-    async fn get_delivery(&self, scope: &OwnerScope, id: &str)
-        -> Outcome<Option<EventDeliveryRecord>>;
+    async fn get_delivery(
+        &self,
+        scope: &OwnerScope,
+        id: &str,
+    ) -> Outcome<Option<EventDeliveryRecord>>;
     /// Pending deliveries whose next retry is due by `now`, at most `limit`.
     async fn get_due_retries(
         &self,

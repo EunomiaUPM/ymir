@@ -20,8 +20,8 @@
 use serde_json::Map;
 use ymir_core::types::access::Visibility;
 
-use ymir_oauth::{OwnerScope, OwnershipTrait};
 use ymir_core::types::access::{RolePath, SYSTEM_USER_ID, UserInfo};
+use ymir_oauth::{OwnerScope, OwnershipTrait};
 
 fn role(path: &str) -> RolePath {
     path.parse().unwrap()

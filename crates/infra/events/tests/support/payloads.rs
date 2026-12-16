@@ -23,8 +23,8 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use ymir_events::{
-    DeliveryClass, EntityRef, EventCategory, EventOutcome, EventPayloadTrait, EventSeverity, FlowRefs,
-    ResourceAction, Topic,
+    DeliveryClass, EntityRef, EventCategory, EventOutcome, EventPayloadTrait, EventSeverity,
+    FlowRefs, ResourceAction, Topic,
 };
 
 /// Direction of a GNAP identity grant relative to the emitting participant.
@@ -253,8 +253,12 @@ impl EventPayloadTrait for KeystoreAuditPayload {
     const CRATE_NAME: &'static str = "keystore";
 
     fn topic(&self) -> Topic {
-        Topic::new(format!("keystore_{}s:{}", self.entry_kind, self.action.as_str()))
-            .unwrap_or_else(|_| Topic::new(Self::TOPIC).expect("valid static keystore topic"))
+        Topic::new(format!(
+            "keystore_{}s:{}",
+            self.entry_kind,
+            self.action.as_str()
+        ))
+        .unwrap_or_else(|_| Topic::new(Self::TOPIC).expect("valid static keystore topic"))
     }
 
     fn severity(&self) -> EventSeverity {

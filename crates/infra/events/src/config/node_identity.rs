@@ -52,7 +52,8 @@ impl EventNodeIdentity {
     /// Initializes identity from `EventsConfig` with a fallback service name.
     pub fn from_config(config: &EventsConfig, default_service: &str) -> Self {
         let generated_instance = Uuid::new_v4().to_string();
-        let has_explicit_service = EventsConfig::non_empty(config.service_name.as_deref()).is_some()
+        let has_explicit_service = EventsConfig::non_empty(config.service_name.as_deref())
+            .is_some()
             || EventsConfig::non_empty_env(&["YMIR_SERVICE_NAME", "OTEL_SERVICE_NAME"]).is_some();
         Self {
             dataspace_id: config.resolve_dataspace_id(),
@@ -95,7 +96,11 @@ impl EventNodeIdentity {
             .read()
             .map(|guard| guard.clone())
             .unwrap_or_else(|_| "ymir-agent".to_string());
-        let participant_id = self.participant_id.read().ok().and_then(|guard| guard.clone());
+        let participant_id = self
+            .participant_id
+            .read()
+            .ok()
+            .and_then(|guard| guard.clone());
         NodeIdentitySnapshot {
             dataspace_id: self.dataspace_id.clone(),
             service,

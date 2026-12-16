@@ -22,8 +22,14 @@ use ymir_core::errors::{Errors, Outcome};
 pub(crate) async fn fetch(url: &str) -> Outcome<Vec<u8>> {
     let response = http_client().get(url, None).await?;
     if !response.status().is_success() {
-        return Err(Errors::read(url, format!("{url} answered {}", response.status())));
+        return Err(Errors::read(
+            url,
+            format!("{url} answered {}", response.status()),
+        ));
     }
-    let body = response.bytes().await.map_err(|e| Errors::read(url, format!("{url} not read")).with_source(e))?;
+    let body = response
+        .bytes()
+        .await
+        .map_err(|e| Errors::read(url, format!("{url} not read")).with_source(e))?;
     Ok(body.to_vec())
 }

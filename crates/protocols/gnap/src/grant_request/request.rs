@@ -19,8 +19,8 @@ use super::access::{AccessTokenRequest, ResourceAccess};
 use super::client::Client;
 use super::interact::InteractRequest;
 use super::{CredentialRequest, GrantRequestKind, SubjectRequest};
-use ymir_vc::types::VcTypeConfig;
 use serde::{Deserialize, Serialize};
+use ymir_vc::types::VcTypeConfig;
 
 /// RFC 9635 §2.
 #[derive(Serialize, Deserialize, Debug, Clone)]

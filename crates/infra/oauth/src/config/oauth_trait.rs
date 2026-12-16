@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 use std::sync::Arc;
 
 use tracing::warn;
@@ -53,7 +52,10 @@ pub trait OauthConfigTrait {
             }
             OauthConfig::Static(user) => {
                 if is_prod {
-                    warn!("Production with the static OAuth provider: every request is {}", user.id());
+                    warn!(
+                        "Production with the static OAuth provider: every request is {}",
+                        user.id()
+                    );
                 }
                 Ok(Arc::new(FixedUserValidator::new(user.clone())))
             }

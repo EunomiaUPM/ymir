@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! The `connection` section of an agent's config, and what [`RootContext::connect`](crate::RootContext::connect) reads.
 
 mod connection;

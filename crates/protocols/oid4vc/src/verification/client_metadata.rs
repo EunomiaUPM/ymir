@@ -23,7 +23,10 @@ use ymir_vc::types::VcFormat;
 /// signature algorithms it accepts.
 pub fn client_metadata() -> Value {
     let mut formats = Map::new();
-    formats.insert(VcFormat::JwtVcJson.to_string(), json!({ "alg_values": Alg::supported() }));
+    formats.insert(
+        VcFormat::JwtVcJson.to_string(),
+        json!({ "alg_values": Alg::supported() }),
+    );
     json!({ "vp_formats_supported": formats })
 }
 

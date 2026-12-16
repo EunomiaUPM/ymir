@@ -32,4 +32,3 @@ impl_str_enum!(KeyProof, ignore_case {
     Jwsd => "jwsd",
     Jws => "jws",
 });
-

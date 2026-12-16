@@ -57,7 +57,11 @@ pub struct HttpContext {
 
 impl HttpContext {
     /// Context of a request to `url` with `method`, and the status it answered if it did.
-    pub fn new(http_code: Option<StatusCode>, url: impl Into<String>, method: impl Into<String>) -> Self {
+    pub fn new(
+        http_code: Option<StatusCode>,
+        url: impl Into<String>,
+        method: impl Into<String>,
+    ) -> Self {
         Self {
             http_code,
             url: url.into(),

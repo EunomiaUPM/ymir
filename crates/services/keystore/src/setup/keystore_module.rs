@@ -31,10 +31,14 @@ use ymir_vault::VaultTrait;
 use crate::data::migrations::get_keystore_migrations;
 use crate::data::repo::VaultSecretRepo;
 use crate::data::repo::sea_orm::{SeaOrmParameterRepo, SeaOrmSecretRepo};
-use crate::http::{ConfigSectionsRouter, IdentityRouter, IdentityRoutes, KeystoreRouter, LiveRoutes};
+use crate::http::{
+    ConfigSectionsRouter, IdentityRouter, IdentityRoutes, KeystoreRouter, LiveRoutes,
+};
 use crate::services::parameters::{ParameterStore, ParameterStoreTrait};
 use crate::services::secrets::{SecretStore, SecretStoreTrait};
-use crate::system::{ConfigSections, EXAMPLE_FINGERPRINTS, IdentityStore, KeystoreListener, TrustListWorker};
+use crate::system::{
+    ConfigSections, EXAMPLE_FINGERPRINTS, IdentityStore, KeystoreListener, TrustListWorker,
+};
 
 /// The parameter and secret stores, for crates that read the keystore in-process.
 #[derive(Clone)]
@@ -52,7 +56,9 @@ impl KeystoreStores {
             Arc::new(SeaOrmSecretRepo::new(root.db.clone())),
         ));
         Self {
-            parameters: Arc::new(ParameterStore::new(parameter_repo).with_event_sink(events.clone())),
+            parameters: Arc::new(
+                ParameterStore::new(parameter_repo).with_event_sink(events.clone()),
+            ),
             secrets: Arc::new(SecretStore::new(secret_repo).with_event_sink(events)),
         }
     }
@@ -113,7 +119,10 @@ impl KeystoreModule {
     /// Serves the editable config sections under `{api}/keystore/live`; load them first
     /// ([`ConfigSections::load_saved`]).
     pub fn with_sections(self, sections: ConfigSections) -> Self {
-        self.with_routes(LiveRoutes::PREFIX, ConfigSectionsRouter::new(sections).router())
+        self.with_routes(
+            LiveRoutes::PREFIX,
+            ConfigSectionsRouter::new(sections).router(),
+        )
     }
 
     /// A worker that reacts to writes of one system parameter.
@@ -150,7 +159,10 @@ impl KeystoreModule {
     }
 
     fn with_identity_routes(self, identity: IdentityStore) -> Self {
-        self.with_routes(IdentityRoutes::PREFIX, IdentityRouter::new(identity).router())
+        self.with_routes(
+            IdentityRoutes::PREFIX,
+            IdentityRouter::new(identity).router(),
+        )
     }
 }
 
@@ -164,8 +176,16 @@ impl AgentModuleTrait for KeystoreModule {
     }
 
     fn workers(&self) -> Vec<Box<dyn BackgroundWorker>> {
-        let listeners = self.listeners.iter().cloned().map(|l| Box::new(l) as Box<dyn BackgroundWorker>);
-        let trust_list = self.trust_list.iter().cloned().map(|w| Box::new(w) as Box<dyn BackgroundWorker>);
+        let listeners = self
+            .listeners
+            .iter()
+            .cloned()
+            .map(|l| Box::new(l) as Box<dyn BackgroundWorker>);
+        let trust_list = self
+            .trust_list
+            .iter()
+            .cloned()
+            .map(|w| Box::new(w) as Box<dyn BackgroundWorker>);
         listeners.chain(trust_list).collect()
     }
 

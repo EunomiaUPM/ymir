@@ -20,16 +20,16 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use crate::config::RemoteBusEventsConfig;
 use async_trait::async_trait;
 use axum::http::header::AUTHORIZATION;
 use axum::http::{HeaderMap, HeaderValue};
-use crate::config::RemoteBusEventsConfig;
-use ymir_core::errors::{Errors, Outcome};
-use ymir_core::client::{ClientExt, ClientService};
 use ymir_core::client::HttpBody;
+use ymir_core::client::{ClientExt, ClientService};
+use ymir_core::errors::{Errors, Outcome};
 
-use crate::entities::PublishEventRequest;
 use crate::entities::EventEnvelope;
+use crate::entities::PublishEventRequest;
 use crate::services::event_sink::EventSinkTrait;
 
 /// Forwards canonical envelopes over HTTP to another node's `ymir-events` ingest API.

@@ -15,18 +15,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::certs::Certificate;
-use crate::integrity::{Canon, HashAlg};
-use crate::dids::{VerificationMaterial, VerificationMethod};
-use super::{Alg, Crv, Kty};
 use super::KeyPem;
-use ymir_core::utils::{decode_url_safe_no_pad, encode_url_safe_no_pad};
+use super::{Alg, Crv, Kty};
+use crate::certs::Certificate;
+use crate::dids::{VerificationMaterial, VerificationMethod};
+use crate::integrity::{Canon, HashAlg};
 use ed25519_dalek::{Signature as Ed25519Signature, VerifyingKey as Ed25519VerifyingKey};
 use p256::ecdsa::{Signature as P256Signature, VerifyingKey as P256VerifyingKey};
 use rsa::pkcs1v15::{Signature as PkcsSignature, VerifyingKey as PkcsVerifyingKey};
-use rsa::pkcs8::DecodePublicKey;
 use rsa::pkcs8::AssociatedOid;
+use rsa::pkcs8::DecodePublicKey;
 use rsa::pss::{Signature as PssSignature, VerifyingKey as PssVerifyingKey};
 use rsa::signature::Verifier;
 use rsa::traits::PublicKeyParts;
@@ -34,13 +32,21 @@ use rsa::{BigUint, RsaPublicKey};
 use serde_json::{Value, json};
 use sha2::{Sha256, Sha384, Sha512};
 use std::str::FromStr;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::utils::{decode_url_safe_no_pad, encode_url_safe_no_pad};
 
 /// A public key that ymir can verify with.
 pub enum PublicKey {
-    Rsa { vk: RsaPublicKey },
-    Ed25519 { vk: Ed25519VerifyingKey },
+    Rsa {
+        vk: RsaPublicKey,
+    },
+    Ed25519 {
+        vk: Ed25519VerifyingKey,
+    },
     /// EC P-256, for ES256.
-    P256 { vk: P256VerifyingKey },
+    P256 {
+        vk: P256VerifyingKey,
+    },
 }
 
 impl PublicKey {
@@ -79,12 +85,18 @@ impl PublicKey {
 
     pub fn from_safe_pem(pem: &str, kty: &Kty, crv: Option<&Crv>) -> Outcome<Self> {
         match (kty, crv) {
-            (Kty::Rsa, _) => Ok(PublicKey::Rsa { vk: from_pem(pem, "RSA")? }),
-            (Kty::Okp, Some(Crv::Ed25519)) => Ok(PublicKey::Ed25519 { vk: from_pem(pem, "Ed25519")? }),
-            (Kty::Ec, Some(Crv::P256)) => Ok(PublicKey::P256 { vk: from_pem(pem, "P-256")? }),
-            _ => Err(Errors::not_impl(
-                format!("Unsupported key/alg combination: kty={kty}, crv={crv:?}"),
-            )),
+            (Kty::Rsa, _) => Ok(PublicKey::Rsa {
+                vk: from_pem(pem, "RSA")?,
+            }),
+            (Kty::Okp, Some(Crv::Ed25519)) => Ok(PublicKey::Ed25519 {
+                vk: from_pem(pem, "Ed25519")?,
+            }),
+            (Kty::Ec, Some(Crv::P256)) => Ok(PublicKey::P256 {
+                vk: from_pem(pem, "P-256")?,
+            }),
+            _ => Err(Errors::not_impl(format!(
+                "Unsupported key/alg combination: kty={kty}, crv={crv:?}"
+            ))),
         }
     }
 
@@ -133,9 +145,9 @@ impl PublicKey {
                 Ok(PublicKey::P256 { vk })
             }
 
-            _ => Err(Errors::not_impl(
-                format!("Unsupported key/alg combination: kty={kty}, crv={crv:?}"),
-            )),
+            _ => Err(Errors::not_impl(format!(
+                "Unsupported key/alg combination: kty={kty}, crv={crv:?}"
+            ))),
         }
     }
 
@@ -152,10 +164,8 @@ impl PublicKey {
             },
             PublicKey::Ed25519 { vk: pk } => {
                 let signature = Ed25519Signature::try_from(sig).map_err(|e| {
-                    Errors::format(
-                        BadFormat::Received,
-                        "invalid Ed25519 signature encoding",
-                    ).with_source(e)
+                    Errors::format(BadFormat::Received, "invalid Ed25519 signature encoding")
+                        .with_source(e)
                 })?;
                 pk.verify_strict(data, &signature)
                     .map_err(|e| Errors::security("Invalid signature").with_source(e))
@@ -166,10 +176,8 @@ impl PublicKey {
                 }
                 // JWS carries r || s (RFC 7518 §3.4), not DER.
                 let signature = P256Signature::from_slice(sig).map_err(|e| {
-                    Errors::format(
-                        BadFormat::Received,
-                        "invalid ES256 signature encoding",
-                    ).with_source(e)
+                    Errors::format(BadFormat::Received, "invalid ES256 signature encoding")
+                        .with_source(e)
                 })?;
                 vk.verify(data, &signature)
                     .map_err(|e| Errors::security("Invalid signature").with_source(e))
@@ -247,7 +255,8 @@ where
         Errors::format(
             BadFormat::Received,
             "invalid PKCS#1 v1.5 signature encoding",
-        ).with_source(e)
+        )
+        .with_source(e)
     })?;
 
     vk.verify(data, &signature)
@@ -261,10 +270,7 @@ where
     let vk = PssVerifyingKey::<T>::from(pk.clone());
 
     let signature = PssSignature::try_from(sig).map_err(|e| {
-        Errors::format(
-            BadFormat::Received,
-            "invalid PSS signature encoding",
-        ).with_source(e)
+        Errors::format(BadFormat::Received, "invalid PSS signature encoding").with_source(e)
     })?;
 
     vk.verify(data, &signature)
@@ -285,9 +291,10 @@ fn from_der<K: DecodePublicKey>(der: &[u8], kind: &str) -> Outcome<K> {
 
 /// A base64url member of a JWK, decoded.
 fn jwk_bytes(jwk: &Value, name: &str) -> Outcome<Vec<u8>> {
-    let b64 = jwk.get(name).and_then(Value::as_str).ok_or_else(|| {
-        Errors::format(BadFormat::Received, format!("JWK missing '{name}'"))
-    })?;
+    let b64 = jwk
+        .get(name)
+        .and_then(Value::as_str)
+        .ok_or_else(|| Errors::format(BadFormat::Received, format!("JWK missing '{name}'")))?;
     decode_url_safe_no_pad(b64)
 }
 

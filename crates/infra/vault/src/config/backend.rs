@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 use serde::{Deserialize, Serialize};
 
 /// Which backend keeps the secrets, chosen in the YAML with `backend`.
@@ -32,6 +31,8 @@ pub enum VaultBackend {
 
 impl Default for VaultBackend {
     fn default() -> Self {
-        Self::File { dir: "/app/vault/store".to_string() }
+        Self::File {
+            dir: "/app/vault/store".to_string(),
+        }
     }
 }

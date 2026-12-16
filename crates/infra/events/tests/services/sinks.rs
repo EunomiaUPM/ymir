@@ -23,6 +23,9 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use crate::support::payloads::{
+    DataAccessPayload, GrantAction, GrantDirection, IdentityGrantPayload,
+};
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::post;
@@ -33,29 +36,28 @@ use opentelemetry::logs::AnyValue;
 use opentelemetry::{SpanId, TraceId};
 use opentelemetry_sdk::logs::{InMemoryLogExporter, SdkLoggerProvider};
 use tokio::net::TcpListener;
+use ymir_core::errors::Errors;
+use ymir_core::types::access::Visibility;
 use ymir_events::config::{
     EventNodeIdentity, EventSeverityLevel, EventsConfig, KafkaEventsConfig, KafkaFailureMode,
     OtlpEventsConfig, RemoteBusEventsConfig, StdoutEventsConfig,
 };
 #[cfg(feature = "kafka")]
 use ymir_events::config::{KafkaKeyStrategy, KafkaTopicStrategy};
-use ymir_core::errors::Errors;
-use ymir_oauth::Owner;
-use ymir_core::types::access::Visibility;
 use ymir_events::data::repo::traits::MockEventOutboxRepoTrait;
 use ymir_events::entities::PublishEventRequest;
 #[cfg(feature = "kafka")]
 use ymir_events::entities::{OutboxRecord, OutboxStatus};
-use crate::support::payloads::{
-    DataAccessPayload, GrantAction, GrantDirection, IdentityGrantPayload,
-};
 use ymir_events::{
-    CompositeEventSink, DeliveryClass, EventContext, EventPayloadTrait,
-    EventPipelineBuilder, EventSeverity, EventSinkTrait, EventSource, MockEventSinkTrait,
-    OtlpEventSink, RemoteBusSink, TracingJsonSink, TypedEventSink,
+    CompositeEventSink, DeliveryClass, EventContext, EventPayloadTrait, EventPipelineBuilder,
+    EventSeverity, EventSinkTrait, EventSource, MockEventSinkTrait, OtlpEventSink, RemoteBusSink,
+    TracingJsonSink, TypedEventSink,
 };
 #[cfg(feature = "kafka")]
-use ymir_events::{EventCategory, KafkaEventSink, KafkaOutboxWorker, KafkaRouting, MockKafkaProducerTrait};
+use ymir_events::{
+    EventCategory, KafkaEventSink, KafkaOutboxWorker, KafkaRouting, MockKafkaProducerTrait,
+};
+use ymir_oauth::Owner;
 
 fn test_owner() -> Owner {
     Owner::new("user-1", "/admin/upm".parse().unwrap(), Visibility::Public)
@@ -73,7 +75,11 @@ fn node_identity() -> Arc<EventNodeIdentity> {
     id
 }
 
-fn sample_data_access(transfer_id: &str, dataset_id: Option<&str>, bytes: Option<u64>) -> DataAccessPayload {
+fn sample_data_access(
+    transfer_id: &str,
+    dataset_id: Option<&str>,
+    bytes: Option<u64>,
+) -> DataAccessPayload {
     DataAccessPayload {
         allowed: true,
         transfer_id: transfer_id.to_string(),
@@ -166,7 +172,10 @@ async fn otlp_sink_exports_canonical_attributes_severity_and_trace_context() {
     let record = &logs[0].record;
     assert_eq!(record.event_name(), Some("dataspace.event"));
     assert_eq!(record.severity_text(), Some("WARN"));
-    assert_eq!(attr_string(record, "dataspace.id").as_deref(), Some("ds-demo"));
+    assert_eq!(
+        attr_string(record, "dataspace.id").as_deref(),
+        Some("ds-demo")
+    );
     assert_eq!(
         attr_string(record, "participant.id").as_deref(),
         Some("did:web:alice.example")
@@ -263,10 +272,7 @@ async fn remote_bus_sink_preserves_identity_headers_and_correlation() {
     assert_eq!(headers["authorization"], "Bearer relay-token-123");
     assert_eq!(body.id.as_ref(), Some(&env.id));
     assert_eq!(body.topic, "dataplane:data:accessed");
-    assert_eq!(
-        body.source.as_ref().unwrap().service,
-        "control-plane"
-    );
+    assert_eq!(body.source.as_ref().unwrap().service, "control-plane");
     assert_eq!(
         body.flow_refs.as_ref().unwrap().transfer_id.as_deref(),
         Some("tr-55")
@@ -291,10 +297,7 @@ fn kafka_routing_supports_single_domain_and_category_strategies() {
         key_strategy: KafkaKeyStrategy::CorrelationOrSubject,
         ..Default::default()
     };
-    assert_eq!(
-        KafkaRouting::resolve_topic(&cfg, &env),
-        "dataspace.events"
-    );
+    assert_eq!(KafkaRouting::resolve_topic(&cfg, &env), "dataspace.events");
     assert_eq!(KafkaRouting::resolve_key(&cfg, &env), "corr-abc");
 
     cfg.topic_strategy = KafkaTopicStrategy::ByDomain;

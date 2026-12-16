@@ -17,15 +17,15 @@
 
 //! Non-blocking telemetry sink buffering `DeliveryClass::TelemetryStream` events off request paths.
 
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use async_trait::async_trait;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 use tracing::warn;
-use ymir_module_loader::BackgroundWorker;
 use ymir_core::errors::Outcome;
+use ymir_module_loader::BackgroundWorker;
 
 use crate::entities::{DeliveryClass, EventEnvelope};
 use crate::services::event_sink::{BuiltEventPipeline, EventSinkTrait};
@@ -63,7 +63,10 @@ impl AsyncTelemetrySink {
         if self.tx.try_send(envelope).is_err() {
             let count = self.dropped.fetch_add(1, Ordering::Relaxed) + 1;
             if count == 1 || count.is_multiple_of(256) {
-                warn!(dropped = count, "Telemetry event queue full or closed; dropping event");
+                warn!(
+                    dropped = count,
+                    "Telemetry event queue full or closed; dropping event"
+                );
             }
         }
     }

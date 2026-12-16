@@ -25,12 +25,12 @@ use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use ymir_core::errors::Outcome;
+use ymir_core::types::TextSecret;
 use ymir_core::types::access::{RoleTrait, UserInfo};
 use ymir_crypto::certs::Certificate;
+use ymir_crypto::dids::{IDENTITY_CERT, IDENTITY_PRIVATE_KEY};
 use ymir_crypto::keys::{KeyPem, PrivateKey};
 use ymir_trust::{CertTrustTrait, CertificateInfo, TrustNotice};
-use ymir_core::types::TextSecret;
-use ymir_crypto::dids::{IDENTITY_CERT, IDENTITY_PRIVATE_KEY};
 use ymir_vault::VaultTrait;
 
 use crate::entities::Key;
@@ -92,7 +92,12 @@ impl IdentityStore {
         params: Arc<dyn ParameterStoreTrait>,
         test_fingerprints: Vec<String>,
     ) -> Self {
-        Self { vault, params, test_fingerprints: Arc::new(test_fingerprints), trust: None }
+        Self {
+            vault,
+            params,
+            test_fingerprints: Arc::new(test_fingerprints),
+            trust: None,
+        }
     }
 
     /// Says, in [`IdentityInfo`], whether the certificate's chain reaches a trust anchor.
@@ -113,9 +118,15 @@ impl IdentityStore {
         user.require_root()?;
         let pem = self.vault.read(&IDENTITY_CERT).await?;
         let certificate = CertificateInfo::describe(&Certificate::try_from_pem(pem.text())?);
-        let test_kept = !self.params.batch(&system_user(), &[Key::new(KEEP_TEST_KEY)?]).await?.is_empty();
+        let test_kept = !self
+            .params
+            .batch(&system_user(), &[Key::new(KEEP_TEST_KEY)?])
+            .await?
+            .is_empty();
         let trust = match &self.trust {
-            Some(trust) => TrustNotice::check(&**trust, &Certificate::chain_from_pem(pem.text())?).await,
+            Some(trust) => {
+                TrustNotice::check(&**trust, &Certificate::chain_from_pem(pem.text())?).await
+            }
             None => TrustNotice::default(),
         };
         Ok(IdentityInfo {
@@ -128,12 +139,20 @@ impl IdentityStore {
 
     /// Checks the pair (the certificate holds this key, and is valid now), writes it where the
     /// boot put the old one and records the change, which the wallet listens for.
-    pub async fn replace(&self, user: &UserInfo, upload: CertificateUpload) -> Outcome<IdentityInfo> {
+    pub async fn replace(
+        &self,
+        user: &UserInfo,
+        upload: CertificateUpload,
+    ) -> Outcome<IdentityInfo> {
         user.require_root()?;
         let cert = Certificate::try_from_pem(&upload.certificate)?;
         let key_pem = KeyPem::priv_from_pem(upload.private_key.trim())?;
         cert.check_validity()?;
-        cert.check_key(&PrivateKey::from_safe_pem(key_pem.pem(), key_pem.kty(), key_pem.crv())?)?;
+        cert.check_key(&PrivateKey::from_safe_pem(
+            key_pem.pem(),
+            key_pem.kty(),
+            key_pem.crv(),
+        )?)?;
 
         self.write_pair(&key_pem, upload.certificate.trim()).await?;
 
@@ -143,7 +162,8 @@ impl IdentityStore {
             "changedAt": Utc::now(),
             "changedBy": user.id(),
         });
-        self.record(IDENTITY_KEY, record, "Certificate in use", user).await?;
+        self.record(IDENTITY_KEY, record, "Certificate in use", user)
+            .await?;
         tracing::info!(subject = %cert.subject(), by = %user.id(), "Certificate replaced");
         self.info(user).await
     }
@@ -152,20 +172,33 @@ impl IdentityStore {
     pub async fn keep_test(&self, user: &UserInfo) -> Outcome<IdentityInfo> {
         user.require_root()?;
         let kept = json!({ "keptAt": Utc::now(), "by": user.id() });
-        self.record(KEEP_TEST_KEY, kept, "Test certificate kept", user).await?;
+        self.record(KEEP_TEST_KEY, kept, "Test certificate kept", user)
+            .await?;
         self.info(user).await
     }
 
     /// Writes the key, then the certificate; if the certificate fails, puts the old key back, so
     /// the vault never holds a key and a certificate that are not a pair.
     async fn write_pair(&self, key_pem: &KeyPem, cert_pem: &str) -> Outcome<()> {
-        let old_key = self.vault.read_value(IDENTITY_PRIVATE_KEY.as_str()).await.ok();
+        let old_key = self
+            .vault
+            .read_value(IDENTITY_PRIVATE_KEY.as_str())
+            .await
+            .ok();
         self.vault.write(&IDENTITY_PRIVATE_KEY, key_pem).await?;
-        let Err(e) = self.vault.write(&IDENTITY_CERT, &TextSecret::new(cert_pem.to_string())).await else {
+        let Err(e) = self
+            .vault
+            .write(&IDENTITY_CERT, &TextSecret::new(cert_pem.to_string()))
+            .await
+        else {
             return Ok(());
         };
         if let Some(old_key) = old_key {
-            if let Err(undo) = self.vault.write_value(IDENTITY_PRIVATE_KEY.as_str(), old_key).await {
+            if let Err(undo) = self
+                .vault
+                .write_value(IDENTITY_PRIVATE_KEY.as_str(), old_key)
+                .await
+            {
                 tracing::error!(error = %undo, "Certificate not written and the old key not put back: they do not match");
             }
         }
@@ -173,9 +206,17 @@ impl IdentityStore {
     }
 
     /// Creates or updates a system parameter on behalf of `user` (audited either way).
-    async fn record(&self, key: &str, value: Value, description: &str, user: &UserInfo) -> Outcome<()> {
+    async fn record(
+        &self,
+        key: &str,
+        value: Value,
+        description: &str,
+        user: &UserInfo,
+    ) -> Outcome<()> {
         let key = Key::new(key)?;
-        self.params.upsert(&system_user(), &key, value, description, user.id()).await?;
+        self.params
+            .upsert(&system_user(), &key, value, description, user.id())
+            .await?;
         Ok(())
     }
 }

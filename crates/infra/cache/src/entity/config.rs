@@ -22,9 +22,9 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use ymir_core::errors::Outcome;
 
-use super::{EntityCacheTrait, MemoryCache, NoopCache};
 #[cfg(feature = "redis")]
 use super::RedisCache;
+use super::{EntityCacheTrait, MemoryCache, NoopCache};
 #[cfg(not(feature = "redis"))]
 use {super::CacheErrors, ymir_core::errors::Errors};
 
@@ -68,7 +68,11 @@ impl Default for CacheConfig {
 impl CacheConfig {
     /// The cache of one entity type: `namespace` scopes its keys (`ds_agent_dataplane`),
     /// `entity` names them (`transfers`).
-    pub async fn build<D>(&self, namespace: &str, entity: &str) -> Outcome<Arc<dyn EntityCacheTrait<D>>>
+    pub async fn build<D>(
+        &self,
+        namespace: &str,
+        entity: &str,
+    ) -> Outcome<Arc<dyn EntityCacheTrait<D>>>
     where
         D: Serialize + DeserializeOwned + Clone + Send + Sync + 'static,
     {
@@ -81,15 +85,29 @@ impl CacheConfig {
     }
 
     #[cfg(feature = "redis")]
-    async fn redis<D>(url: &str, namespace: &str, entity: &str, ttl: Duration) -> Outcome<Arc<dyn EntityCacheTrait<D>>>
+    async fn redis<D>(
+        url: &str,
+        namespace: &str,
+        entity: &str,
+        ttl: Duration,
+    ) -> Outcome<Arc<dyn EntityCacheTrait<D>>>
     where
         D: Serialize + DeserializeOwned + Send + Sync + 'static,
     {
-        Ok(Arc::new(RedisCache::connect(url, namespace, entity, ttl).await?))
+        Ok(Arc::new(
+            RedisCache::connect(url, namespace, entity, ttl).await?,
+        ))
     }
 
     #[cfg(not(feature = "redis"))]
-    async fn redis<D>(_url: &str, _namespace: &str, _entity: &str, _ttl: Duration) -> Outcome<Arc<dyn EntityCacheTrait<D>>> {
-        Err(Errors::cache("cache backend `redis` needs the `redis` feature of ymir-cache"))
+    async fn redis<D>(
+        _url: &str,
+        _namespace: &str,
+        _entity: &str,
+        _ttl: Duration,
+    ) -> Outcome<Arc<dyn EntityCacheTrait<D>>> {
+        Err(Errors::cache(
+            "cache backend `redis` needs the `redis` feature of ymir-cache",
+        ))
     }
 }

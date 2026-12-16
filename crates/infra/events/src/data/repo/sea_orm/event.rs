@@ -27,14 +27,14 @@ use sea_orm::{
     EntityTrait, PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, Select,
 };
 use urn::Urn;
-use ymir_data::repo::sea_orm::OwnerScopeExt;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_oauth::OwnerScope;
 use ymir_data::paginated_spec::{Cursor, Page, Sort};
+use ymir_data::repo::sea_orm::OwnerScopeExt;
+use ymir_oauth::OwnerScope;
 
-use crate::data::repo::traits::{EventStoreRepoTrait, StoredEvent};
-use crate::data::repo::sea_orm::orm::{event, read_state};
 use crate::data::repo::sea_orm::listing::NaiveKeyset;
+use crate::data::repo::sea_orm::orm::{event, read_state};
+use crate::data::repo::traits::{EventStoreRepoTrait, StoredEvent};
 use crate::entities::EventEnvelope;
 use crate::entities::EventFilter;
 use crate::entities::TopicPattern;
@@ -52,7 +52,10 @@ impl SeaOrmEventRepo {
     }
 
     fn resolve_reader(scope: &OwnerScope, reader_id: Option<String>) -> String {
-        if let Some(explicit) = reader_id.map(|s| s.trim().to_string()).filter(|s| !s.is_empty()) {
+        if let Some(explicit) = reader_id
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+        {
             return explicit;
         }
         match scope {
@@ -80,9 +83,7 @@ impl SeaOrmEventRepo {
                     Expr::col((read_state::Entity, read_state::Column::EventId))
                         .equals((event::Entity, event::Column::Id)),
                 )
-                .and_where(
-                    Expr::col((read_state::Entity, read_state::Column::ReaderId)).eq(reader),
-                )
+                .and_where(Expr::col((read_state::Entity, read_state::Column::ReaderId)).eq(reader))
                 .take(),
         )
     }
@@ -153,7 +154,12 @@ impl SeaOrmEventRepo {
             .map_err(|e| Errors::db("failed to fetch read states").with_source(e))?;
         Ok(rows
             .into_iter()
-            .map(|r| (r.event_id, DateTime::from_naive_utc_and_offset(r.read_at, Utc)))
+            .map(|r| {
+                (
+                    r.event_id,
+                    DateTime::from_naive_utc_and_offset(r.read_at, Utc),
+                )
+            })
             .collect())
     }
 
@@ -207,30 +213,29 @@ impl SeaOrmEventRepo {
             }
         }
         let total = matched.len() as u64;
-        let filtered_after_cursor: Vec<EventEnvelope> = if let Some(cursor) =
-            page.cursor.as_deref().and_then(|c| Cursor::decode(c).ok())
-        {
-            let ts = cursor.timestamp.naive_utc();
-            let ascending = sort.is_ascending();
-            matched
-                .into_iter()
-                .filter(|ev| {
-                    let ev_ts = ev.timestamp.naive_utc();
-                    if ascending {
-                        ev_ts > ts || (ev_ts == ts && ev.id.as_str() > cursor.id.as_str())
-                    } else {
-                        ev_ts < ts || (ev_ts == ts && ev.id.as_str() < cursor.id.as_str())
-                    }
-                })
-                .collect()
-        } else {
-            let skip = page
-                .page
-                .filter(|p| *p > 1)
-                .map(|p| ((p - 1) * page.limit) as usize)
-                .unwrap_or(0);
-            matched.into_iter().skip(skip).collect()
-        };
+        let filtered_after_cursor: Vec<EventEnvelope> =
+            if let Some(cursor) = page.cursor.as_deref().and_then(|c| Cursor::decode(c).ok()) {
+                let ts = cursor.timestamp.naive_utc();
+                let ascending = sort.is_ascending();
+                matched
+                    .into_iter()
+                    .filter(|ev| {
+                        let ev_ts = ev.timestamp.naive_utc();
+                        if ascending {
+                            ev_ts > ts || (ev_ts == ts && ev.id.as_str() > cursor.id.as_str())
+                        } else {
+                            ev_ts < ts || (ev_ts == ts && ev.id.as_str() < cursor.id.as_str())
+                        }
+                    })
+                    .collect()
+            } else {
+                let skip = page
+                    .page
+                    .filter(|p| *p > 1)
+                    .map(|p| ((p - 1) * page.limit) as usize)
+                    .unwrap_or(0);
+                matched.into_iter().skip(skip).collect()
+            };
 
         let page_items: Vec<EventEnvelope> = filtered_after_cursor
             .into_iter()
@@ -409,7 +414,11 @@ impl EventStoreRepoTrait for SeaOrmEventRepo {
             let models: Vec<event::ActiveModel> =
                 chunk.iter().map(event::ActiveModel::from_domain).collect();
             match event::Entity::insert_many(models)
-                .on_conflict(OnConflict::column(event::Column::Id).do_nothing().to_owned())
+                .on_conflict(
+                    OnConflict::column(event::Column::Id)
+                        .do_nothing()
+                        .to_owned(),
+                )
                 .exec(&self.db)
                 .await
             {

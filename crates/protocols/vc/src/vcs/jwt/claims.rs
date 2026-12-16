@@ -17,10 +17,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use ymir_crypto::integrity::{HasProofPurpose, ProofPurpose};
-use ymir_crypto::jwt::{HasJwtType, JwtType};
 use crate::types::W3cDataModelVersion;
 use crate::vcs::VcDocument;
+use ymir_crypto::integrity::{HasProofPurpose, ProofPurpose};
+use ymir_crypto::jwt::{HasJwtType, JwtType};
 
 /// What a VC's JWT carries besides the registered claims, per data model version.
 #[derive(Debug, Serialize, Deserialize, Clone)]

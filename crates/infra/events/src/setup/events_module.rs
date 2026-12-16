@@ -133,13 +133,17 @@ impl AgentModuleTrait for EventsModule {
     }
 
     fn http(&self) -> Option<(String, Router)> {
-        let router = EventsHttpRouter::build(self.bus.clone(), self.sink.clone(), self.validator.clone());
+        let router =
+            EventsHttpRouter::build(self.bus.clone(), self.sink.clone(), self.validator.clone());
         Some((format!("/api/v1/{SERVICE_NAME}"), router))
     }
 
     fn workers(&self) -> Vec<Box<dyn BackgroundWorker>> {
         let mut workers: Vec<Box<dyn BackgroundWorker>> = vec![Box::new(self.retry_worker.clone())];
-        let mut pipeline = self.pipeline_workers.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut pipeline = self
+            .pipeline_workers
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         workers.extend(mem::take(&mut *pipeline));
         workers
     }

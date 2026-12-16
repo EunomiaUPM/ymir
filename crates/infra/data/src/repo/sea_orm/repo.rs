@@ -34,7 +34,10 @@ pub struct SeaOrmRepo<E> {
 
 impl<E> SeaOrmRepo<E> {
     pub fn new(db: DatabaseConnection) -> Self {
-        Self { db, _entity: PhantomData }
+        Self {
+            db,
+            _entity: PhantomData,
+        }
     }
 
     pub fn db(&self) -> &DatabaseConnection {

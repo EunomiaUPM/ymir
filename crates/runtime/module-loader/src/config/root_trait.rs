@@ -15,10 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
-use ymir_oauth::config::OauthConfigTrait;
 #[cfg(feature = "sea-orm")]
 use ymir_data::config::DatabaseConfigTrait;
+use ymir_oauth::config::OauthConfigTrait;
 
 use super::ConnectionConfigTrait;
 

@@ -17,21 +17,24 @@
 
 //! Parameter store.
 
-
-use crate::entities::{EditParameterCommand, NewParameterCommand};
 use crate::entities::Entry;
 use crate::entities::PrefixFilter;
-use crate::entities::{Key, KeyPrefix};
 use crate::entities::Version;
-use ymir_core::types::access::UserInfo;
+use crate::entities::{EditParameterCommand, NewParameterCommand};
+use crate::entities::{Key, KeyPrefix};
 use serde_json::Value;
 use ymir_core::errors::Outcome;
+use ymir_core::types::access::UserInfo;
 
 /// Per-user parameters, the non-secret settings connectors and services read.
 #[async_trait::async_trait]
 pub trait ParameterStoreTrait: Send + Sync {
     /// Stores a new parameter of the caller.
-    async fn create(&self, user: &UserInfo, cmd: &NewParameterCommand<Value>) -> Outcome<Entry<Value>>;
+    async fn create(
+        &self,
+        user: &UserInfo,
+        cmd: &NewParameterCommand<Value>,
+    ) -> Outcome<Entry<Value>>;
 
     /// 404 when the key does not exist for the caller.
     async fn read(&self, user: &UserInfo, key: &Key) -> Outcome<Entry<Value>>;
@@ -67,11 +70,19 @@ pub trait ParameterStoreTrait: Send + Sync {
         let description = Some(description.to_string());
         match found.into_iter().next() {
             None => {
-                let cmd = NewParameterCommand { key: key.clone(), value, description };
+                let cmd = NewParameterCommand {
+                    key: key.clone(),
+                    value,
+                    description,
+                };
                 Ok(self.create(user, &cmd).await?.metadata.version)
             }
             Some(entry) => {
-                let cmd = EditParameterCommand { value, expected_version: entry.metadata.version, description };
+                let cmd = EditParameterCommand {
+                    value,
+                    expected_version: entry.metadata.version,
+                    description,
+                };
                 self.update(user, key, &cmd, actor).await
             }
         }

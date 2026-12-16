@@ -19,9 +19,7 @@
 
 use chrono::Utc;
 use sea_orm::sea_query::Expr;
-use sea_orm::{
-    ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, Select,
-};
+use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, Select};
 use serde_json::Value;
 use ymir_core::errors::{Errors, Outcome};
 use ymir_data::repo::sea_orm::Like;
@@ -70,17 +68,27 @@ fn db_error(what: &'static str) -> impl FnOnce(sea_orm::DbErr) -> Errors {
 impl ParameterRepoTrait for SeaOrmParameterRepo {
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn get_all_parameters(&self, filter: &PrefixFilter) -> Outcome<Vec<Entry<Value>>> {
-        let rows = Self::filtered(filter).all(&self.db).await.map_err(db_error("Error reading parameters"))?;
+        let rows = Self::filtered(filter)
+            .all(&self.db)
+            .await
+            .map_err(db_error("Error reading parameters"))?;
         Self::entries(rows)
     }
 
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn count_parameters(&self, filter: &PrefixFilter) -> Outcome<u64> {
-        Self::filtered(filter).count(&self.db).await.map_err(db_error("Error counting parameters"))
+        Self::filtered(filter)
+            .count(&self.db)
+            .await
+            .map_err(db_error("Error counting parameters"))
     }
 
     #[tracing::instrument(level = "debug", skip_all, err)]
-    async fn get_batch_parameters(&self, user_id: &str, keys: &[Key]) -> Outcome<Vec<Entry<Value>>> {
+    async fn get_batch_parameters(
+        &self,
+        user_id: &str,
+        keys: &[Key],
+    ) -> Outcome<Vec<Entry<Value>>> {
         let rows = parameter::Entity::find()
             .filter(parameter::Column::UserId.eq(user_id))
             .filter(parameter::Column::Key.is_in(keys.iter().map(Key::as_str)))
@@ -92,8 +100,15 @@ impl ParameterRepoTrait for SeaOrmParameterRepo {
     }
 
     #[tracing::instrument(level = "debug", skip_all, err)]
-    async fn get_parameter_by_key(&self, user_id: &str, key: &Key) -> Outcome<Option<Entry<Value>>> {
-        let row = Self::by_key(user_id, key).one(&self.db).await.map_err(db_error("Error reading a parameter"))?;
+    async fn get_parameter_by_key(
+        &self,
+        user_id: &str,
+        key: &Key,
+    ) -> Outcome<Option<Entry<Value>>> {
+        let row = Self::by_key(user_id, key)
+            .one(&self.db)
+            .await
+            .map_err(db_error("Error reading a parameter"))?;
         row.map(parameter::Model::into_entry).transpose()
     }
 
@@ -103,7 +118,11 @@ impl ParameterRepoTrait for SeaOrmParameterRepo {
         user_id: &str,
         cmd: &NewParameterCommand<Value>,
     ) -> Outcome<Entry<Value>> {
-        if self.get_parameter_by_key(user_id, &cmd.key).await?.is_some() {
+        if self
+            .get_parameter_by_key(user_id, &cmd.key)
+            .await?
+            .is_some()
+        {
             return Err(Errors::entry_already_exists(EntryKind::Parameter, &cmd.key));
         }
         let model = parameter::Entity::insert(parameter::ActiveModel::from_new_cmd(user_id, cmd))
@@ -123,11 +142,20 @@ impl ParameterRepoTrait for SeaOrmParameterRepo {
     ) -> Outcome<Entry<Value>> {
         let mut update = parameter::Entity::update_many()
             .col_expr(parameter::Column::Value, Expr::value(cmd.value.clone()))
-            .col_expr(parameter::Column::Version, Expr::value(cmd.expected_version.next().value() as i64))
-            .col_expr(parameter::Column::UpdatedAt, Expr::value(Utc::now().fixed_offset()))
+            .col_expr(
+                parameter::Column::Version,
+                Expr::value(cmd.expected_version.next().value() as i64),
+            )
+            .col_expr(
+                parameter::Column::UpdatedAt,
+                Expr::value(Utc::now().fixed_offset()),
+            )
             .col_expr(parameter::Column::UpdatedBy, Expr::value(actor.to_string()));
         if let Some(description) = &cmd.description {
-            update = update.col_expr(parameter::Column::Description, Expr::value(description.clone()));
+            update = update.col_expr(
+                parameter::Column::Description,
+                Expr::value(description.clone()),
+            );
         }
         // Only over the version the caller read: two edits of the same version cannot both win.
         let changed = update
@@ -154,11 +182,12 @@ impl ParameterRepoTrait for SeaOrmParameterRepo {
 
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn delete_parameter(&self, user_id: &str, key: &Key) -> Outcome<()> {
-        let deleted = parameter::Entity::delete_by_id((user_id.to_string(), key.as_str().to_string()))
-            .exec(&self.db)
-            .await
-            .map_err(db_error("Error deleting a parameter"))?
-            .rows_affected;
+        let deleted =
+            parameter::Entity::delete_by_id((user_id.to_string(), key.as_str().to_string()))
+                .exec(&self.db)
+                .await
+                .map_err(db_error("Error deleting a parameter"))?
+                .rows_affected;
         if deleted == 0 {
             return Err(Errors::entry_not_found(EntryKind::Parameter, key));
         }

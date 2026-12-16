@@ -62,7 +62,13 @@ pub trait WalletModuleTrait: HasWallet + Send + Sync + 'static {
         alias: Option<String>,
         service: Option<Vec<DidService>>,
     ) -> Outcome<did::Model> {
-        let plan = did::Plan { alias: alias.unwrap_or_default(), builder, keys: keys_id, service, cert: None };
+        let plan = did::Plan {
+            alias: alias.unwrap_or_default(),
+            builder,
+            keys: keys_id,
+            service,
+            cert: None,
+        };
         self.wallet().register_did(plan).await
     }
 

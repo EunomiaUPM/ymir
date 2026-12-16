@@ -18,17 +18,19 @@
 //! EventBus with mocked repositories and a local webhook: publishing, the first delivery
 //! attempt and its outcome, and dead letter replay.
 
+use crate::support::payloads::DataAccessPayload;
 use axum::http::StatusCode;
 use chrono::Utc;
-use ymir_oauth::OwnerScope;
-use ymir_events::data::repo::traits::StoredEvent;
-use ymir_events::entities::{DeadLetterRecord, DeadLetterStatus, DeliveryStatus, SubscriptionRecord};
-use ymir_events::entities::EventEnvelope;
-use crate::support::payloads::DataAccessPayload;
-use ymir_events::EventContext;
 use ymir_core::errors::Errors;
+use ymir_events::EventContext;
+use ymir_events::data::repo::traits::StoredEvent;
+use ymir_events::entities::EventEnvelope;
+use ymir_events::entities::{
+    DeadLetterRecord, DeadLetterStatus, DeliveryStatus, SubscriptionRecord,
+};
+use ymir_oauth::OwnerScope;
 
-use crate::support::fixtures::{envelope, owner, subscription, Repos};
+use crate::support::fixtures::{Repos, envelope, owner, subscription};
 use crate::support::signals::Signals;
 use crate::support::webhook::Webhook;
 
@@ -43,7 +45,9 @@ fn publishing(subs: Vec<SubscriptionRecord>) -> Repos {
     repos
         .subscriptions
         .expect_get_matching_subscriptions()
-        .withf(|record_owner, topic| *record_owner == owner() && topic.as_str() == "transfers:started")
+        .withf(|record_owner, topic| {
+            *record_owner == owner() && topic.as_str() == "transfers:started"
+        })
         .returning(move |_, _| Ok(subs.clone()));
     repos
 }
@@ -336,7 +340,10 @@ async fn publishing_a_typed_payload_stores_and_broadcasts_envelope() {
     let published = bus.publish_typed(&ctx, &payload).await.unwrap();
 
     assert_eq!(published.payload_type, "dataplane.data_access.v1");
-    assert_eq!(published.correlation.correlation_id.as_deref(), Some("tr-1"));
+    assert_eq!(
+        published.correlation.correlation_id.as_deref(),
+        Some("tr-1")
+    );
 }
 
 fn dead_letter(event: &EventEnvelope, callback: &str) -> DeadLetterRecord {
@@ -397,7 +404,11 @@ async fn replay_redelivers_and_marks_replayed() {
         .times(1)
         .returning(|_, _, _| Ok(()));
 
-    let delivery = repos.bus().replay_dead_letter(&OwnerScope::All, "dl-1").await.unwrap();
+    let delivery = repos
+        .bus()
+        .replay_dead_letter(&OwnerScope::All, "dl-1")
+        .await
+        .unwrap();
 
     assert_eq!(delivery.status, DeliveryStatus::Delivered);
     assert_eq!(delivery.attempts, 6);
@@ -411,7 +422,13 @@ async fn failed_replay_keeps_the_dead_letter() {
     let event = envelope("transfers:started");
     let repos = replaying(&event, &hook.url);
 
-    assert!(repos.bus().replay_dead_letter(&OwnerScope::All, "dl-1").await.is_err());
+    assert!(
+        repos
+            .bus()
+            .replay_dead_letter(&OwnerScope::All, "dl-1")
+            .await
+            .is_err()
+    );
 }
 
 /// Replaying an unknown dead letter is not found.
@@ -423,17 +440,18 @@ async fn replaying_an_unknown_dead_letter_is_not_found() {
         .expect_get_dead_letter()
         .returning(|_, _| Ok(None));
 
-    assert!(repos
-        .bus()
-        .replay_dead_letter(&OwnerScope::All, "missing")
-        .await
-        .is_err());
+    assert!(
+        repos
+            .bus()
+            .replay_dead_letter(&OwnerScope::All, "missing")
+            .await
+            .is_err()
+    );
 }
 
 /// Batch publish inserts events and pending deliveries in bulk and fans out to webhooks.
 #[tokio::test]
 async fn publish_batch_inserts_events_and_deliveries_in_bulk() {
-
     let hook = Webhook::start(StatusCode::OK).await;
     let mut repos = Repos::default();
     repos

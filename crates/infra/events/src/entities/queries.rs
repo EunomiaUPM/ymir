@@ -23,8 +23,8 @@ use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_data::paginated_spec::opt_from_str_or_value;
 use ymir_data::query::QueryFilter;
 
-use crate::entities::{EventCategory, EventOutcome, EventSeverity};
 use crate::entities::TopicPattern;
+use crate::entities::{EventCategory, EventOutcome, EventSeverity};
 
 /// Canonical filter for event feeds, streams and dataspace observability queries.
 #[derive(Debug, Clone, Default, Deserialize)]

@@ -30,7 +30,12 @@ pub trait SecretMetadataRepoTrait: Send + Sync {
     async fn get_batch(&self, user_id: &str, keys: &[Key]) -> Outcome<Vec<Metadata>>;
     async fn get_by_key(&self, user_id: &str, key: &Key) -> Outcome<Option<Metadata>>;
     /// `KeystoreError::AlreadyExists` when the key is taken.
-    async fn create(&self, user_id: &str, key: &Key, description: Option<String>) -> Outcome<Metadata>;
+    async fn create(
+        &self,
+        user_id: &str,
+        key: &Key,
+        description: Option<String>,
+    ) -> Outcome<Metadata>;
     /// Bumps the version, only over `expected`; else `KeystoreError::VersionConflict` (or `NotFound`).
     async fn update(
         &self,

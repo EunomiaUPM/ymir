@@ -15,10 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_crypto::entities::did::Model;
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
+use ymir_core::errors::Outcome;
+use ymir_crypto::entities::did::Model;
 
 /// The wallet's DIDs.
 #[async_trait]
@@ -36,10 +36,13 @@ pub trait DidRepoTrait: CrudRepoTrait<Model, Model> + Send + Sync + 'static {
 }
 
 #[cfg(feature = "mock")]
-repo_mock!(DidRepoTrait<Model, Model> {
-    async fn get_by_did(&self, did: &str) -> Outcome<Model>;
-    async fn get_default(&self) -> Outcome<Model>;
-    async fn set_default_id(&self, id: &str) -> Outcome<Model>;
-    async fn set_default_by_did(&self, did: &str) -> Outcome<Model>;
-    async fn delete_by_did(&self, did: &str) -> Outcome<()>;
-});
+repo_mock!(
+    DidRepoTrait < Model,
+    Model > {
+        async fn get_by_did(&self, did: &str) -> Outcome<Model>;
+        async fn get_default(&self) -> Outcome<Model>;
+        async fn set_default_id(&self, id: &str) -> Outcome<Model>;
+        async fn set_default_by_did(&self, did: &str) -> Outcome<Model>;
+        async fn delete_by_did(&self, did: &str) -> Outcome<()>;
+    }
+);

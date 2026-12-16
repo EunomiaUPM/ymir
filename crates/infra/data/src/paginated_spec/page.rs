@@ -61,18 +61,28 @@ impl Default for Page {
 
 impl Page {
     pub fn new(limit: u32, cursor: Option<String>) -> Self {
-        Self { limit, cursor, page: None }
+        Self {
+            limit,
+            cursor,
+            page: None,
+        }
     }
 
     /// Copy with the limit clamped to `1..=MAX_PAGE_LIMIT`.
     pub fn clamped(&self) -> Self {
-        Self { limit: self.limit.clamp(1, MAX_PAGE_LIMIT), ..self.clone() }
+        Self {
+            limit: self.limit.clamp(1, MAX_PAGE_LIMIT),
+            ..self.clone()
+        }
     }
 
     /// Fails on a zero limit or a malformed cursor.
     pub fn validate(&self) -> Outcome<()> {
         if self.limit == 0 {
-            return Err(Errors::format(BadFormat::Received, "page limit must be strictly positive"));
+            return Err(Errors::format(
+                BadFormat::Received,
+                "page limit must be strictly positive",
+            ));
         }
         self.keyset().map(|_| ())
     }
@@ -96,9 +106,17 @@ impl Page {
 /// The older limit and page-index pair; [`PaginationParams::to_page`] turns it into a [`Page`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct PaginationParams {
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "opt_from_str_or_value")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "opt_from_str_or_value"
+    )]
     pub limit: Option<u64>,
-    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "opt_from_str_or_value")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "opt_from_str_or_value"
+    )]
     pub page: Option<u64>,
 }
 
@@ -109,8 +127,14 @@ impl PaginationParams {
 
     /// Page with the limit clamped, or the default one.
     pub fn to_page(&self) -> Page {
-        let limit = self.limit.map_or(DEFAULT_PAGE_LIMIT, |l| l.clamp(1, u64::from(MAX_PAGE_LIMIT)) as u32);
-        Page { limit, cursor: None, page: self.page.map(|p| p as u32) }
+        let limit = self.limit.map_or(DEFAULT_PAGE_LIMIT, |l| {
+            l.clamp(1, u64::from(MAX_PAGE_LIMIT)) as u32
+        });
+        Page {
+            limit,
+            cursor: None,
+            page: self.page.map(|p| p as u32),
+        }
     }
 }
 

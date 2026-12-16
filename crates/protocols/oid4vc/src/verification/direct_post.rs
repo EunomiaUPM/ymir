@@ -46,10 +46,17 @@ impl DirectPostPayload {
     /// The wallet's refusal as an error (an [`AuthorizationError`](crate::errors::AuthorizationError));
     /// `None` when it presented.
     pub fn refusal(&self) -> Option<Errors> {
-        let Self::Refusal { error, error_description } = self else {
+        let Self::Refusal {
+            error,
+            error_description,
+        } = self
+        else {
             return None;
         };
-        Some(Errors::wallet_refusal(error.clone(), error_description.clone()))
+        Some(Errors::wallet_refusal(
+            error.clone(),
+            error_description.clone(),
+        ))
     }
 }
 

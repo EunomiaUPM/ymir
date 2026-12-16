@@ -20,6 +20,6 @@
 mod issuer_trait;
 pub mod oid4vci;
 
+pub use issuer_trait::IssuerTrait;
 #[cfg(feature = "mock")]
 pub use issuer_trait::MockIssuerTrait;
-pub use issuer_trait::IssuerTrait;

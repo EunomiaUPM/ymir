@@ -95,7 +95,10 @@ impl RequestReference {
     /// The `openid4vp://` URI of the reference, fetched with a POST (`request_uri_method=post`) when
     /// [`post`](Self::post).
     pub fn to_uri(&self) -> Outcome<String> {
-        let mut params = vec![("client_id", self.client_id.as_str()), ("request_uri", self.request_uri.as_str())];
+        let mut params = vec![
+            ("client_id", self.client_id.as_str()),
+            ("request_uri", self.request_uri.as_str()),
+        ];
         if self.post {
             params.push(("request_uri_method", "post"));
         }

@@ -15,18 +15,22 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::issuance::BuildCtx;
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use ymir_core::types::access::RolePath;
 use ymir_core::utils::create_opaque_token;
-use crate::issuance::BuildCtx;
 use ymir_vc::types::VcTypeConfig;
 
 /// A credential this participant issues (OpenID4VCI, Pre-Authorized Code flow).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "issuances"))]
+#[cfg_attr(
+    feature = "sea-orm",
+    derive(DeriveEntityModel),
+    sea_orm(table_name = "issuances")
+)]
 pub struct Model {
     #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,

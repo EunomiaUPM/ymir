@@ -15,12 +15,12 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::certs::Certificate;
+use crate::dids::Kid;
+use crate::keys::PublicKey;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::dids::Kid;
-use crate::certs::Certificate;
-use crate::keys::PublicKey;
 
 /// The header member naming the signing key (RFC 7515 §4.1); serialized as that member.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -62,7 +62,9 @@ impl JwtKey {
     pub fn cert(&self) -> Outcome<Certificate> {
         match self {
             JwtKey::X5c(chain) => {
-                let leaf = chain.first().ok_or_else(|| Errors::format(BadFormat::Received, "empty x5c"))?;
+                let leaf = chain
+                    .first()
+                    .ok_or_else(|| Errors::format(BadFormat::Received, "empty x5c"))?;
                 Certificate::try_from_x5c(leaf)
             }
             other => Err(other.not("x5c")),
@@ -85,7 +87,9 @@ impl JwtKey {
             JwtKey::Jwk(_) => "jwk",
             JwtKey::X5c(_) => "x5c",
         };
-        Errors::security(format!("JWT header names its key as '{got}', '{expected}' expected"))
+        Errors::security(format!(
+            "JWT header names its key as '{got}', '{expected}' expected"
+        ))
     }
 }
 
@@ -121,7 +125,11 @@ impl TryFrom<KeyMembers> for JwtKey {
 
 impl From<JwtKey> for KeyMembers {
     fn from(key: JwtKey) -> Self {
-        let mut m = KeyMembers { kid: None, jwk: None, x5c: None };
+        let mut m = KeyMembers {
+            kid: None,
+            jwk: None,
+            x5c: None,
+        };
         match key {
             JwtKey::DidKid(kid) => m.kid = Some(kid.to_string()),
             JwtKey::NamedKid(name) => m.kid = Some(name),

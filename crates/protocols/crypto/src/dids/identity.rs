@@ -28,7 +28,11 @@ pub struct Identity {
 
 impl Identity {
     pub fn new(did: Did, did_doc: DidDocument, key_ref: KeyRef) -> Self {
-        Self { did, did_doc, key_ref }
+        Self {
+            did,
+            did_doc,
+            key_ref,
+        }
     }
 
     pub fn did(&self) -> &Did {

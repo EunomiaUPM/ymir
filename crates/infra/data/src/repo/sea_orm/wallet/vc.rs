@@ -15,13 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_vc::entities::vc;
-use ymir_core::errors::{Errors, Outcome};
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::wallet::VcRepoTrait;
-use ymir_vc::types::VcType;
 use async_trait::async_trait;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
+use ymir_core::errors::{Errors, Outcome};
+use ymir_vc::entities::vc;
+use ymir_vc::types::VcType;
 
 #[async_trait]
 impl VcRepoTrait for SeaOrmRepo<vc::Entity> {

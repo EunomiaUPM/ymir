@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::impl_str_enum;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
+use ymir_core::impl_str_enum;
 
 #[derive(PartialEq, Eq, Debug, Clone)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
@@ -29,4 +29,3 @@ pub enum InteractStart {
 impl_str_enum!(InteractStart, ignore_case {
     Oid4VP => "oid4vp" | "oidc4vp",
 });
-

@@ -20,13 +20,11 @@
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use sea_orm::sea_query::Expr;
-use sea_orm::{
-    ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder, QuerySelect,
-};
+use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use ymir_core::errors::{Errors, Outcome};
 
-use crate::data::repo::traits::EventOutboxRepoTrait;
 use crate::data::repo::sea_orm::orm::outbox;
+use crate::data::repo::traits::EventOutboxRepoTrait;
 use crate::entities::{OutboxRecord, OutboxStatus};
 
 #[derive(Clone)]
@@ -117,9 +115,7 @@ impl EventOutboxRepoTrait for SeaOrmOutboxRepo {
             .exec(&self.db)
             .await
             .map_err(|e| {
-                Errors::db(
-                    "failed to move outbox record to dead letter",
-                ).with_source(e)
+                Errors::db("failed to move outbox record to dead letter").with_source(e)
             })?;
         Ok(())
     }

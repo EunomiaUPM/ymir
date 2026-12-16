@@ -16,10 +16,10 @@
  */
 
 use super::{Did, JwkDidConfig, WebDidConfig};
-use ymir_core::errors::Outcome;
 use crate::keys::PrivateKey;
-use ymir_core::utils::encode_url_safe_no_pad;
 use serde::{Deserialize, Serialize};
+use ymir_core::errors::Outcome;
+use ymir_core::utils::encode_url_safe_no_pad;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub enum DidBuilder {

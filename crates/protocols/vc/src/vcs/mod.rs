@@ -22,6 +22,8 @@ mod doc;
 mod encoded_vc;
 mod jwt;
 
-pub use doc::{IssuerObject, VcDocument, VcDocumentBuilder, VcEvidence, VcIssuer, VcRefreshService, VcSchema};
+pub use doc::{
+    IssuerObject, VcDocument, VcDocumentBuilder, VcEvidence, VcIssuer, VcRefreshService, VcSchema,
+};
 pub use encoded_vc::EncodedVc;
 pub use jwt::{VcClaimsExt, VcJwtClaimsBuilder, VcPayload, VcPayloadV1};

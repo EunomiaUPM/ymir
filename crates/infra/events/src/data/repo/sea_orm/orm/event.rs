@@ -20,19 +20,19 @@
 use std::str::FromStr;
 
 use chrono::{DateTime, Utc};
-use sea_orm::entity::prelude::*;
 use sea_orm::ActiveValue;
+use sea_orm::entity::prelude::*;
 use urn::Urn;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_oauth::Owner;
 use ymir_core::types::access::{RolePath, Visibility};
+use ymir_oauth::Owner;
 
+use crate::entities::Topic;
 use crate::entities::{
     ActorType, DeliveryClass, EntityRef, EventActor, EventAttestation, EventCategory,
     EventCorrelation, EventEnvelope, EventIntegrity, EventOutcome, EventSeverity, EventSource,
     FlowRefs,
 };
-use crate::entities::Topic;
 
 /// `events` row.
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
@@ -106,12 +106,12 @@ impl ActiveModelBehavior for ActiveModel {}
 impl Model {
     /// Decodes a stored event row into its canonical v2 domain envelope.
     pub fn into_domain(self) -> Outcome<EventEnvelope> {
-        let topic = Topic::new(self.topic)
-            .map_err(|e| Errors::db(format!("invalid event topic: {e}")))?;
-        let id = Urn::from_str(&self.id)
-            .map_err(|e| Errors::db(format!("invalid event URN: {e}")))?;
-        let event_type = EventCategory::from_str(&self.event_type)
-            .unwrap_or(EventCategory::AuditLifecycle);
+        let topic =
+            Topic::new(self.topic).map_err(|e| Errors::db(format!("invalid event topic: {e}")))?;
+        let id =
+            Urn::from_str(&self.id).map_err(|e| Errors::db(format!("invalid event URN: {e}")))?;
+        let event_type =
+            EventCategory::from_str(&self.event_type).unwrap_or(EventCategory::AuditLifecycle);
         let severity = EventSeverity::from_str(&self.severity).unwrap_or(EventSeverity::Info);
         let outcome = self
             .outcome

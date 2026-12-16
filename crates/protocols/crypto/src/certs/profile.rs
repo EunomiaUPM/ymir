@@ -56,12 +56,18 @@ pub struct CertProfile {
 impl CertProfile {
     /// Issued to a legal person (seal, or a QCP-l policy).
     pub fn for_legal_person(&self) -> bool {
-        self.qc_types.iter().any(|t| t == "eseal") || self.policies.iter().any(|p| oid::QCP_LEGAL.contains(&p.as_str()))
+        self.qc_types.iter().any(|t| t == "eseal")
+            || self
+                .policies
+                .iter()
+                .any(|p| oid::QCP_LEGAL.contains(&p.as_str()))
     }
 
     /// Issued to a natural person (QCP-n policy), a representative of an organisation included.
     pub fn for_natural_person(&self) -> bool {
-        self.policies.iter().any(|p| oid::QCP_NATURAL.contains(&p.as_str()))
+        self.policies
+            .iter()
+            .any(|p| oid::QCP_NATURAL.contains(&p.as_str()))
     }
 }
 
@@ -74,15 +80,25 @@ pub(super) fn read_qc_statements(der: &[u8], profile: &mut CertProfile) {
         return;
     };
     for statement in statements {
-        let Ok(parts) = statement.as_sequence() else { continue };
-        let Some(id) = parts.first().and_then(|p| p.as_oid().ok()).map(|o| o.to_id_string()) else {
+        let Ok(parts) = statement.as_sequence() else {
+            continue;
+        };
+        let Some(id) = parts
+            .first()
+            .and_then(|p| p.as_oid().ok())
+            .map(|o| o.to_id_string())
+        else {
             continue;
         };
         match id.as_str() {
             oid::QC_COMPLIANCE => profile.qualified = true,
             oid::QC_SSCD => profile.qscd = true,
             oid::QC_TYPE => {
-                let types = parts.get(1).and_then(|p| p.as_sequence().ok()).into_iter().flatten();
+                let types = parts
+                    .get(1)
+                    .and_then(|p| p.as_sequence().ok())
+                    .into_iter()
+                    .flatten();
                 for t in types.filter_map(|t| t.as_oid().ok().map(|o| o.to_id_string())) {
                     let name = match t.as_str() {
                         oid::QC_TYPE_ESIGN => "esign",

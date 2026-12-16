@@ -33,20 +33,20 @@ use tokio::sync::broadcast::error::RecvError;
 use urn::Urn;
 use uuid::Uuid;
 use ymir_core::errors::{AppResult, Errors};
-use ymir_oauth::{Owner, OwnerScope};
+use ymir_core::types::access::{RoleTrait, UserInfo};
 use ymir_data::paginated_spec::{Cursor, Paginated};
 use ymir_data::query::{QueryFilter, QuerySpec};
-use ymir_core::types::access::{RoleTrait, UserInfo};
+use ymir_oauth::{Owner, OwnerScope};
 
-use crate::entities::PublishEventRequest;
 use crate::entities::EventDeliveryRecord;
+use crate::entities::EventFilter;
+use crate::entities::PublishEventRequest;
+use crate::entities::Topic;
+use crate::entities::TopicPattern;
 use crate::entities::{
     DeliveryClass, EventActor, EventCategory, EventEnvelope, EventEnvelopeDraft, EventOutcome,
     EventSeverity, EventSource,
 };
-use crate::entities::EventFilter;
-use crate::entities::Topic;
-use crate::entities::TopicPattern;
 use crate::http::EventRoutes;
 use crate::services::event_bus::{EventBus, EventView};
 use crate::services::event_sink::EventSinkTrait;
@@ -165,7 +165,10 @@ impl EventsRouter {
             envelope.apply_node_identity(&identity.snapshot());
         }
         state.sink.emit_envelope(envelope.clone()).await?;
-        Ok((StatusCode::CREATED, Json(EventView::from_envelope(envelope))))
+        Ok((
+            StatusCode::CREATED,
+            Json(EventView::from_envelope(envelope)),
+        ))
     }
 
     async fn handle_list_events(
@@ -241,7 +244,11 @@ impl EventsRouter {
         let stored = state
             .bus
             .event_repo()
-            .get_event_by_id(&OwnerScope::seeing(&user), &urn, Some(user.id().to_string()))
+            .get_event_by_id(
+                &OwnerScope::seeing(&user),
+                &urn,
+                Some(user.id().to_string()),
+            )
             .await?
             .ok_or_else(|| Errors::missing_resource(urn.to_string(), "event not found"))?;
         Ok(Json(EventView::assemble(stored)))
@@ -267,7 +274,11 @@ impl EventsRouter {
         let count = state
             .bus
             .event_repo()
-            .mark_read(&OwnerScope::seeing(&user), Some(user.id().to_string()), None)
+            .mark_read(
+                &OwnerScope::seeing(&user),
+                Some(user.id().to_string()),
+                None,
+            )
             .await?;
         Ok(Json(EventCount { count }))
     }
@@ -281,7 +292,11 @@ impl EventsRouter {
         let count = state
             .bus
             .event_repo()
-            .mark_read(&OwnerScope::seeing(&user), Some(user.id().to_string()), Some(urn))
+            .mark_read(
+                &OwnerScope::seeing(&user),
+                Some(user.id().to_string()),
+                Some(urn),
+            )
             .await?;
         Ok(Json(EventCount { count }))
     }

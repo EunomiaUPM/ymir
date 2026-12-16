@@ -16,11 +16,11 @@
  */
 use super::{KeySource, PublicKey};
 use crate::certs::Certificate;
-use ymir_core::errors::Outcome;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ymir_core::errors::Outcome;
 
 /// A [`KeySource`] as received or stored, not yet parsed: the certificate PEM or the JWK.
 /// Written as `{"cert": …}` or `{"jwk": …}`; the old `Cert`/`PublicKey` names are still read.
@@ -38,7 +38,9 @@ impl KeyMaterial {
     pub fn key_source(&self) -> Outcome<KeySource> {
         match self {
             KeyMaterial::Cert(pem) => Ok(KeySource::Cert(Certificate::try_from_pem(pem)?)),
-            KeyMaterial::PublicKey(jwk) => Ok(KeySource::PublicKey(PublicKey::parse_from_jwk(jwk)?)),
+            KeyMaterial::PublicKey(jwk) => {
+                Ok(KeySource::PublicKey(PublicKey::parse_from_jwk(jwk)?))
+            }
         }
     }
 

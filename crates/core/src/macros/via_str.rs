@@ -172,7 +172,9 @@ macro_rules! impl_seaorm_via_str {
                 ::sea_orm::sea_query::ArrayType::String
             }
             fn column_type() -> ::sea_orm::sea_query::ColumnType {
-                ::sea_orm::sea_query::ColumnType::String(::sea_orm::sea_query::StringLen::N($max_len))
+                ::sea_orm::sea_query::ColumnType::String(::sea_orm::sea_query::StringLen::N(
+                    $max_len,
+                ))
             }
         }
 

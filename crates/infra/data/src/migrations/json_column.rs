@@ -20,19 +20,39 @@ use sea_orm_migration::sea_orm::{ConnectionTrait, DatabaseBackend};
 
 /// Turns a text column holding JSON into a JSON one; only Postgres needs it, SQLite keeps JSON as
 /// text.
-pub(crate) async fn text_to_json(manager: &SchemaManager<'_>, table: &str, column: &str) -> Result<(), DbErr> {
+pub(crate) async fn text_to_json(
+    manager: &SchemaManager<'_>,
+    table: &str,
+    column: &str,
+) -> Result<(), DbErr> {
     if manager.get_database_backend() != DatabaseBackend::Postgres {
         return Ok(());
     }
-    let sql = format!(r#"ALTER TABLE "{table}" ALTER COLUMN "{column}" TYPE jsonb USING "{column}"::jsonb"#);
-    manager.get_connection().execute_unprepared(&sql).await.map(|_| ())
+    let sql = format!(
+        r#"ALTER TABLE "{table}" ALTER COLUMN "{column}" TYPE jsonb USING "{column}"::jsonb"#
+    );
+    manager
+        .get_connection()
+        .execute_unprepared(&sql)
+        .await
+        .map(|_| ())
 }
 
 /// Undoes [`text_to_json`].
-pub(crate) async fn json_to_text(manager: &SchemaManager<'_>, table: &str, column: &str) -> Result<(), DbErr> {
+pub(crate) async fn json_to_text(
+    manager: &SchemaManager<'_>,
+    table: &str,
+    column: &str,
+) -> Result<(), DbErr> {
     if manager.get_database_backend() != DatabaseBackend::Postgres {
         return Ok(());
     }
-    let sql = format!(r#"ALTER TABLE "{table}" ALTER COLUMN "{column}" TYPE varchar USING "{column}"::text"#);
-    manager.get_connection().execute_unprepared(&sql).await.map(|_| ())
+    let sql = format!(
+        r#"ALTER TABLE "{table}" ALTER COLUMN "{column}" TYPE varchar USING "{column}"::text"#
+    );
+    manager
+        .get_connection()
+        .execute_unprepared(&sql)
+        .await
+        .map(|_| ())
 }

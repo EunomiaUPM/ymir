@@ -15,13 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_crypto::entities::did;
-use ymir_core::errors::Outcome;
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::CrudRepoTrait;
 use crate::repo::traits::wallet::DidRepoTrait;
 use async_trait::async_trait;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
+use ymir_core::errors::Outcome;
+use ymir_crypto::entities::did;
 
 #[async_trait]
 impl DidRepoTrait for SeaOrmRepo<did::Entity> {

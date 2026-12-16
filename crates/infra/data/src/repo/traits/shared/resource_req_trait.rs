@@ -15,13 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_gnap::entities::resource_req::Model;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
+use ymir_gnap::entities::resource_req::Model;
 
 /// What each received grant asks for, and what it got.
 #[async_trait]
 pub trait ResourceReqRepoTrait: CrudRepoTrait<Model, Model> + Send + Sync + 'static {}
 
 #[cfg(feature = "mock")]
-repo_mock!(ResourceReqRepoTrait<Model, Model> {});
+repo_mock!(ResourceReqRepoTrait < Model, Model > {});

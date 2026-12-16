@@ -15,20 +15,19 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! Process-wide infrastructure built once at the composition root and injected into every module.
 
 use std::sync::Arc;
 
-use ymir_core::errors::Outcome;
-use ymir_oauth::token_validator::OauthTokenValidatorTrait;
-use ymir_vault::VaultTrait;
 #[cfg(feature = "sea-orm")]
 use sea_orm::DatabaseConnection;
+use ymir_core::errors::Outcome;
 #[cfg(feature = "sea-orm")]
 use ymir_data::config::DatabaseConfigTrait;
 #[cfg(feature = "sea-orm")]
 use ymir_data::repo::sea_orm::connect_pool;
+use ymir_oauth::token_validator::OauthTokenValidatorTrait;
+use ymir_vault::VaultTrait;
 
 use crate::config::RootConfigTrait;
 
@@ -45,7 +44,10 @@ pub struct RootContext {
 
 impl RootContext {
     /// Builds the validator and, with `sea-orm`, opens the database with the credentials in the vault.
-    pub async fn connect(config: &impl RootConfigTrait, vault: Arc<dyn VaultTrait>) -> Outcome<Self> {
+    pub async fn connect(
+        config: &impl RootConfigTrait,
+        vault: Arc<dyn VaultTrait>,
+    ) -> Outcome<Self> {
         #[cfg(feature = "sea-orm")]
         let db = Self::open_database(config, &*vault).await?;
         Ok(Self {

@@ -15,21 +15,21 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_gnap::entities::received_grant as recv_grant;
-use ymir_core::entities::{participant, participant_relation};
-use crate::repo::traits::shared::ParticipantListFilter;
-use ymir_core::errors::{Errors, Outcome};
 use crate::repo::sea_orm::{KeysetPager, Like};
 use crate::repo::sea_orm::{SeaOrmRepo, overwrite};
 use crate::repo::traits::PagedRepoTrait;
+use crate::repo::traits::shared::ParticipantListFilter;
 use crate::repo::traits::shared::ParticipantRepoTrait;
 use crate::{ListPage, ListSort, Listed};
-use ymir_core::types::access::UserInfo;
-use ymir_core::types::ParticipantType;
-use ymir_core::types::access::Visibility;
 use async_trait::async_trait;
 use sea_orm::sea_query::{Condition, Expr, Func, OnConflict, Query};
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
+use ymir_core::entities::{participant, participant_relation};
+use ymir_core::errors::{Errors, Outcome};
+use ymir_core::types::ParticipantType;
+use ymir_core::types::access::UserInfo;
+use ymir_core::types::access::Visibility;
+use ymir_gnap::entities::received_grant as recv_grant;
 
 impl SeaOrmRepo<participant::Entity> {
     /// Participants `user` sees; see [`ParticipantRepoTrait`] for rules (a) to (d).
@@ -41,9 +41,7 @@ impl SeaOrmRepo<participant::Entity> {
             .cond_where(
                 Condition::any()
                     .add(participant_relation::Column::UserId.eq(user.id()))
-                    .add(
-                        participant_relation::Column::Visibility.ne(Visibility::Private),
-                    )
+                    .add(participant_relation::Column::Visibility.ne(Visibility::Private))
                     .add(participant_relation::Column::Role.like(Like::below(user.role()))),
             )
             .to_owned();
@@ -86,8 +84,7 @@ impl PagedRepoTrait for SeaOrmRepo<participant::Entity> {
             );
         }
         if let Some(id) = &filter.id_contains {
-            select =
-                select.filter(participant::Column::ParticipantId.like(Like::contains(id)));
+            select = select.filter(participant::Column::ParticipantId.like(Like::contains(id)));
         }
         if let Some(after) = filter.saved_after {
             select = select.filter(participant::Column::SavedAt.gte(after));

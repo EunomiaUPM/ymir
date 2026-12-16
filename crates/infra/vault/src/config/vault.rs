@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! Which vault keeps the agent's secrets. The connection to a HashiCorp Vault (`VAULT_ADDR`,
 //! `VAULT_TOKEN`, its TLS) keeps HashiCorp's own variables.
 

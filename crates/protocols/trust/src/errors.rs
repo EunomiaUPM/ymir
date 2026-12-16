@@ -26,11 +26,21 @@ use ymir_core::errors::{DomainError, ErrorClass, Errors};
 #[derive(Debug)]
 pub enum TrustError {
     /// The chain reaches no trust anchor, or breaks on the way.
-    Untrusted { why: String },
-    Revoked { subject: String, source: String },
-    RevocationUnknown { subject: String, why: String },
+    Untrusted {
+        why: String,
+    },
+    Revoked {
+        subject: String,
+        source: String,
+    },
+    RevocationUnknown {
+        subject: String,
+        why: String,
+    },
     /// Trusted, but not the kind of certificate asked for (an EU qualified one of an organisation).
-    NotQualified { why: String },
+    NotQualified {
+        why: String,
+    },
 }
 
 impl Display for TrustError {
@@ -90,11 +100,17 @@ impl TrustErrors for Errors {
     }
 
     fn cert_revoked(subject: &str, source: &str) -> Errors {
-        Errors::domain(TrustError::Revoked { subject: subject.to_string(), source: source.to_string() })
+        Errors::domain(TrustError::Revoked {
+            subject: subject.to_string(),
+            source: source.to_string(),
+        })
     }
 
     fn revocation_unknown(subject: &str, why: &str) -> Errors {
-        Errors::domain(TrustError::RevocationUnknown { subject: subject.to_string(), why: why.to_string() })
+        Errors::domain(TrustError::RevocationUnknown {
+            subject: subject.to_string(),
+            why: why.to_string(),
+        })
     }
 
     fn not_qualified(why: impl Into<String>) -> Errors {

@@ -15,17 +15,21 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::types::{VcFormat, VcType};
+use crate::vcs::EncodedVc;
 use chrono::{DateTime, Utc};
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use crate::types::{VcFormat, VcType};
-use crate::vcs::EncodedVc;
 
 /// A credential the wallet holds.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "vcs"))]
+#[cfg_attr(
+    feature = "sea-orm",
+    derive(DeriveEntityModel),
+    sea_orm(table_name = "vcs")
+)]
 pub struct Model {
     #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,

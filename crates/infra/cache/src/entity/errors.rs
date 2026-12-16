@@ -53,6 +53,8 @@ pub trait CacheErrors {
 
 impl CacheErrors for Errors {
     fn cache(reason: impl Into<String>) -> Errors {
-        Errors::domain(CacheError { reason: reason.into() })
+        Errors::domain(CacheError {
+            reason: reason.into(),
+        })
     }
 }

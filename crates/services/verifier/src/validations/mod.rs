@@ -27,5 +27,5 @@ mod vp;
 pub use gaiax::check_bindings;
 pub use presented_vc::{Binding, PresentedVc};
 pub use vc::verify_vc;
-pub use vp::validate_vp_holder;
 pub(crate) use vp::validate_nonce;
+pub use vp::validate_vp_holder;

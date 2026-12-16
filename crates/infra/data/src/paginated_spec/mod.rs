@@ -125,11 +125,10 @@ mod sort;
 
 pub use cursor::Cursor;
 pub use page::{
-    from_str_or_value, opt_from_str_or_value, Page, PaginationParams, DEFAULT_PAGE_LIMIT,
-    MAX_PAGE_LIMIT,
+    DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT, Page, PaginationParams, from_str_or_value,
+    opt_from_str_or_value,
 };
 pub use paginated::Paginated;
 #[cfg(feature = "sea-orm")]
 pub use sea_orm_ext::SelectCursorExt;
 pub use sort::Sort;
-

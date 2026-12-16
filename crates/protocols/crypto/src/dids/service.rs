@@ -15,10 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::impl_str_enum;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
+use ymir_core::impl_str_enum;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
@@ -55,4 +55,3 @@ impl_str_enum!(DidServiceType {
     FederatedCatalog => "FederatedCatalog",
     BitstringStatusList => "BitstringStatusList",
 });
-

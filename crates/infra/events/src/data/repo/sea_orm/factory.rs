@@ -22,13 +22,13 @@ use std::sync::Arc;
 use sea_orm::DatabaseConnection;
 
 use crate::data::DataFactoryTrait;
-use crate::data::repo::traits::{
-    EventDeadLetterRepoTrait, EventDeliveryRepoTrait, EventOutboxRepoTrait, EventStoreRepoTrait,
-    EventSubscriptionRepoTrait,
-};
 use crate::data::repo::sea_orm::{
     SeaOrmDeadLetterRepo, SeaOrmDeliveryRepo, SeaOrmEventRepo, SeaOrmOutboxRepo,
     SeaOrmSubscriptionRepo,
+};
+use crate::data::repo::traits::{
+    EventDeadLetterRepoTrait, EventDeliveryRepoTrait, EventOutboxRepoTrait, EventStoreRepoTrait,
+    EventSubscriptionRepoTrait,
 };
 
 /// Data factory over SeaORM repositories sharing one connection.

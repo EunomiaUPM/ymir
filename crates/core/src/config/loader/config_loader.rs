@@ -35,8 +35,9 @@ pub trait ConfigLoader: Default + Serialize + DeserializeOwned {
 
     /// Defaults, then `file` if any (relative to the working directory), then the environment.
     fn layered(file: Option<&str>) -> Outcome<Self> {
-        let vars = std::env::vars_os()
-            .filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)));
+        let vars = std::env::vars_os().filter_map(|(name, value)| {
+            Some((name.into_string().ok()?, value.into_string().ok()?))
+        });
         layers::layered(file, Self::ENV_PREFIX, vars)
     }
 }

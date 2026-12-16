@@ -95,6 +95,5 @@
 mod filter;
 mod spec;
 
-pub use filter::{validate_date_range, DateRange, FilterApplier, QueryFilter};
+pub use filter::{DateRange, FilterApplier, QueryFilter, validate_date_range};
 pub use spec::QuerySpec;
-

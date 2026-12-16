@@ -15,10 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_crypto::entities::key;
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::wallet::KeyRepoTrait;
 use async_trait::async_trait;
+use ymir_crypto::entities::key;
 
 #[async_trait]
 impl KeyRepoTrait for SeaOrmRepo<key::Entity> {}

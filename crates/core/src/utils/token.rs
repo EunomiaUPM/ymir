@@ -15,8 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::errors::{Errors, Outcome};
 use super::encode_url_safe_no_pad;
+use crate::errors::{Errors, Outcome};
 use chrono::Utc;
 use rand::Rng;
 use sha2::{Digest, Sha256};

@@ -121,7 +121,9 @@ async fn spawn<S: BootstrapServiceTrait>(
     composer: &AgentComposer,
 ) -> Outcome<WorkerSet> {
     let mut workers = WorkerSet::new(CancellationToken::new());
-    workers.spawn(Box::new(http_server::<S>(config, &*root.vault, composer).await?));
+    workers.spawn(Box::new(
+        http_server::<S>(config, &*root.vault, composer).await?,
+    ));
     #[cfg(feature = "grpc")]
     if let Some(grpc) = grpc_server::<S>(config, composer).await? {
         workers.spawn(Box::new(grpc));
@@ -179,7 +181,9 @@ async fn grpc_server<S: BootstrapServiceTrait>(
         return Ok(None);
     }
     let port = config.hosts().internal_port(Transport::Grpc);
-    Ok(Some(GrpcServer::bind(port, composer.grpc_routes(), descriptors).await?))
+    Ok(Some(
+        GrpcServer::bind(port, composer.grpc_routes(), descriptors).await?,
+    ))
 }
 
 fn unexpected(exit: WorkerExit) -> Outcome<()> {
@@ -188,5 +192,8 @@ fn unexpected(exit: WorkerExit) -> Outcome<()> {
         Err(e) => format!("failed: {e}"),
     };
     tracing::error!(worker = exit.name, "Worker {reason} unexpectedly");
-    Err(Errors::crazy(format!("Worker '{}' {reason} unexpectedly", exit.name)))
+    Err(Errors::crazy(format!(
+        "Worker '{}' {reason} unexpectedly",
+        exit.name
+    )))
 }

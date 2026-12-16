@@ -21,7 +21,6 @@ use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse};
 use axum::routing::get;
 
-
 /// The service's OpenAPI document and a Swagger UI page over it.
 pub struct OpenapiRouter {
     /// The OpenAPI document, as JSON.

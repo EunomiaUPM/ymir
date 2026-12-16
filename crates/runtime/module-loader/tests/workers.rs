@@ -15,18 +15,19 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! WorkerSet and the workers an AgentComposer collects, with stub workers that stop, fail,
 //! panic or ignore cancellation.
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use tokio_util::sync::CancellationToken;
 use ymir_core::errors::{Errors, Outcome};
 
-use ymir_module_loader::{AgentComposer, AgentModuleTrait, BackgroundWorker, ModuleGroup, WorkerSet};
+use ymir_module_loader::{
+    AgentComposer, AgentModuleTrait, BackgroundWorker, ModuleGroup, WorkerSet,
+};
 
 /// Runs until cancelled, recording that it saw the cancellation.
 struct UntilCancelled {

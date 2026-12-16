@@ -15,8 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::Outcome;
 use async_trait::async_trait;
+use ymir_core::errors::Outcome;
 
 /// The CRUD of every repository: `M` is the stored row, `P` what a new one is made from.
 #[async_trait]

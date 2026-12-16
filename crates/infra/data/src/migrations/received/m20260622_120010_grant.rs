@@ -34,7 +34,11 @@ impl MigrationTrait for Migration {
                             .primary_key(),
                     )
                     .col(ColumnDef::new(RecvGrants::Role).string().not_null())
-                    .col(ColumnDef::new(RecvGrants::Visibility).string_len(16).not_null())
+                    .col(
+                        ColumnDef::new(RecvGrants::Visibility)
+                            .string_len(16)
+                            .not_null(),
+                    )
                     .col(
                         ColumnDef::new(RecvGrants::ParticipantNick)
                             .string()
@@ -50,10 +54,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(RecvGrants::FinalExpiresAt).timestamp_with_time_zone())
                     .col(ColumnDef::new(RecvGrants::ManagingId).string().unique_key())
                     .col(ColumnDef::new(RecvGrants::ManagingTokenHash).string())
-                    .col(
-                        ColumnDef::new(RecvGrants::ManagingExpiresAt)
-                            .timestamp_with_time_zone(),
-                    )
+                    .col(ColumnDef::new(RecvGrants::ManagingExpiresAt).timestamp_with_time_zone())
                     .col(ColumnDef::new(RecvGrants::VcTypeConfig).json_binary())
                     .col(ColumnDef::new(RecvGrants::Status).string().not_null())
                     .col(

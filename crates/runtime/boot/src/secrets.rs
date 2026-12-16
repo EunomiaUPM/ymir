@@ -18,11 +18,11 @@
 //! The secrets the boot reads (the domain certificate of the HTTPS server), and the seed files
 //! `setup` puts into the vault by default.
 
+use ymir_core::types::{SecretPath, TextSecret};
+use ymir_crypto::dids::{IDENTITY_CERT, IDENTITY_PRIVATE_KEY, IDENTITY_PUBLIC_KEY};
 #[cfg(feature = "sea-orm")]
 use ymir_data::config::{DB_CREDENTIALS, DatabaseConfig};
 use ymir_module_loader::config::RootConfigTrait;
-use ymir_core::types::{SecretPath, TextSecret};
-use ymir_crypto::dids::{IDENTITY_CERT, IDENTITY_PRIVATE_KEY, IDENTITY_PUBLIC_KEY};
 use ymir_vault::SeedFile;
 
 /// The domain certificate of the HTTPS server, with its chain.

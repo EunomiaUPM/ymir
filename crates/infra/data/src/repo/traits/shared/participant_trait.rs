@@ -16,12 +16,12 @@
  */
 
 use super::ParticipantListFilter;
-use ymir_core::entities::participant::{Model, Plan};
-use ymir_core::errors::Outcome;
 use crate::repo::traits::{CrudRepoTrait, PagedRepoTrait};
-use ymir_core::types::access::UserInfo;
 use async_trait::async_trait;
 use chrono::Utc;
+use ymir_core::entities::participant::{Model, Plan};
+use ymir_core::errors::Outcome;
+use ymir_core::types::access::UserInfo;
 
 /// Peers known to the whole organisation, one row per `participant_id`. The CRUD and
 /// [`get_batch`](Self::get_batch) read them all, for system flows; anything for a user goes
@@ -31,7 +31,10 @@ use chrono::Utc;
 pub trait ParticipantRepoTrait:
     CrudRepoTrait<Model, Plan>
     + PagedRepoTrait<Filter = ParticipantListFilter, Item = Model>
-    + Send + Sync + 'static {
+    + Send
+    + Sync
+    + 'static
+{
     /// Every participant found among `ids`, whoever can see it.
     async fn get_batch(&self, ids: &[String]) -> Outcome<Vec<Model>>;
     /// The participant `id` if `user` sees it; missing-resource error otherwise.

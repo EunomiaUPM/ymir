@@ -28,7 +28,8 @@ pub mod trustlist;
 
 pub use anchors::{AnchorEntry, TrustAnchor};
 pub use cert::{
-    CertDecision, CertTrustTrait, CertificateInfo, ChainValidator, RevocationUnknown, TrustMode, TrustNotice,
+    CertDecision, CertTrustTrait, CertificateInfo, ChainValidator, RevocationUnknown, TrustMode,
+    TrustNotice,
 };
 pub use errors::{TrustError, TrustErrors};
 pub use revocation::{RevocationChecker, RevocationStatus};

@@ -45,4 +45,3 @@ impl_str_enum!(Cryptosuite {
     BbsRdfc2023 => "bbs-rdfc-2023",
     RsaSignature2018 => "RsaSignature2018",
 });
-

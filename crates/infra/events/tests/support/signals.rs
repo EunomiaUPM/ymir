@@ -19,7 +19,7 @@
 
 use std::time::Duration;
 
-use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 /// Channel a mock closure sends a label on when it is called.
 pub struct Signals {

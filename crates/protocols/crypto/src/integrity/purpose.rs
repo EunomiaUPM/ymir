@@ -40,4 +40,3 @@ impl_str_enum!(ProofPurpose {
     CapabilityInvocation => "capabilityInvocation",
     CapabilityDelegation => "capabilityDelegation",
 });
-

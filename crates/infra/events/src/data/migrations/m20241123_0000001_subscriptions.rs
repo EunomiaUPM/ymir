@@ -41,8 +41,16 @@ impl MigrationTrait for Migration {
                             .primary_key(),
                     )
                     .col(ColumnDef::new(Subscriptions::UserId).string().not_null())
-                    .col(ColumnDef::new(Subscriptions::UserRole).string_len(255).not_null())
-                    .col(ColumnDef::new(Subscriptions::Visibility).string_len(16).not_null())
+                    .col(
+                        ColumnDef::new(Subscriptions::UserRole)
+                            .string_len(255)
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(Subscriptions::Visibility)
+                            .string_len(16)
+                            .not_null(),
+                    )
                     .col(
                         ColumnDef::new(Subscriptions::CallbackAddress)
                             .string()

@@ -62,10 +62,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(SentGrants::FinalExpiresAt).timestamp_with_time_zone())
                     .col(ColumnDef::new(SentGrants::ManagingUri).string())
                     .col(ColumnDef::new(SentGrants::ManagingToken).string())
-                    .col(
-                        ColumnDef::new(SentGrants::ManagingExpiresAt)
-                            .timestamp_with_time_zone(),
-                    )
+                    .col(ColumnDef::new(SentGrants::ManagingExpiresAt).timestamp_with_time_zone())
                     .col(ColumnDef::new(SentGrants::VcTypeConfig).json_binary())
                     .col(ColumnDef::new(SentGrants::VcUri).string())
                     .col(ColumnDef::new(SentGrants::AsAssignedId).string())

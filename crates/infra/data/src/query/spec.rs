@@ -20,8 +20,8 @@
 use serde::{Deserialize, Serialize};
 use ymir_core::errors::Outcome;
 
-use crate::paginated_spec::{Page, Sort};
 use super::QueryFilter;
+use crate::paginated_spec::{Page, Sort};
 
 /// Unified query specification combining filters, pagination, and sort order.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -48,7 +48,6 @@ impl<F, S> QuerySpec<F, S> {
     pub fn new(filter: F, page: Page, sort: S) -> Self {
         Self { filter, page, sort }
     }
-
 
     /// Replaces the pagination configuration.
     pub fn with_page(mut self, page: Page) -> Self {

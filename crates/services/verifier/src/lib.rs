@@ -26,9 +26,9 @@ pub mod validations;
 
 use std::sync::Arc;
 
+pub use requested_vcs::RequestedVcs;
 #[cfg(feature = "mock")]
 pub use services::MockVerifierTrait;
-pub use requested_vcs::RequestedVcs;
 pub use services::VerifierTrait;
 
 /// Gives a module access to the verifier.

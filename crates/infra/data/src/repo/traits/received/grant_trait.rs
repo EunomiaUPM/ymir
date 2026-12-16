@@ -16,18 +16,21 @@
  */
 
 use super::RecvGrantListFilter;
-use ymir_gnap::entities::received_grant::{FinalRotation, Model, Plan};
-use ymir_core::errors::Outcome;
 use crate::repo::traits::{CrudRepoTrait, PagedRepoTrait};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use ymir_core::errors::Outcome;
+use ymir_gnap::entities::received_grant::{FinalRotation, Model, Plan};
 
 /// The grants this participant received, as AS.
 #[async_trait]
 pub trait RecvGrantRepoTrait:
     CrudRepoTrait<Model, Plan>
     + PagedRepoTrait<Filter = RecvGrantListFilter, Item = Model>
-    + Send + Sync + 'static {
+    + Send
+    + Sync
+    + 'static
+{
     /// The approved access-token grant whose unexpired final token hashes to `hash`.
     async fn get_valid_by_final_hash(&self, hash: &str, now: DateTime<Utc>) -> Outcome<Model>;
 

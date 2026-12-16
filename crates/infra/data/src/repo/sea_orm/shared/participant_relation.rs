@@ -19,12 +19,12 @@ use async_trait::async_trait;
 use sea_orm::sea_query::{Condition, OnConflict};
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 
+use crate::repo::sea_orm::Like;
+use crate::repo::sea_orm::{SeaOrmRepo, overwrite};
+use crate::repo::traits::shared::ParticipantRelationRepoTrait;
 use ymir_core::entities::participant_relation;
 use ymir_core::entities::participant_relation::{ANONYMOUS_USER_ID, Model};
 use ymir_core::errors::{Errors, Outcome};
-use crate::repo::sea_orm::{SeaOrmRepo, overwrite};
-use crate::repo::sea_orm::Like;
-use crate::repo::traits::shared::ParticipantRelationRepoTrait;
 use ymir_core::types::access::{RoleTrait, UserInfo, UserTrait, Visibility};
 
 #[async_trait]
@@ -62,9 +62,7 @@ impl ParticipantRelationRepoTrait for SeaOrmRepo<participant_relation::Entity> {
                 Condition::any()
                     .add(participant_relation::Column::UserId.eq(user.id()))
                     .add(participant_relation::Column::Role.like(Like::below(user.role())))
-                    .add(
-                        participant_relation::Column::Visibility.ne(Visibility::Private),
-                    ),
+                    .add(participant_relation::Column::Visibility.ne(Visibility::Private)),
             );
         }
         let relations = select

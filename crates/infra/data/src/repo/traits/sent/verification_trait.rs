@@ -15,11 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_oid4vc::entities::sent_verification::{Model, Plan};
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use ymir_core::errors::Outcome;
+use ymir_oid4vc::entities::sent_verification::{Model, Plan};
 
 /// The OpenID4VP requests this participant answers, as holder.
 #[async_trait]
@@ -39,12 +39,15 @@ pub trait SentVerificationRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 
 }
 
 #[cfg(feature = "mock")]
-repo_mock!(SentVerificationRepoTrait<Model, Plan> {
-    async fn get_latest_by_grant(&self, grant_id: &str) -> Outcome<Model>;
-    async fn get_all_by_grant(&self, grant_id: &str) -> Outcome<Vec<Model>>;
-    async fn expire_stale_pending(
-    &self,
-    created_before: DateTime<Utc>,
-    now: DateTime<Utc>,
-    ) -> Outcome<u64>;
-});
+repo_mock!(
+    SentVerificationRepoTrait < Model,
+    Plan > {
+        async fn get_latest_by_grant(&self, grant_id: &str) -> Outcome<Model>;
+        async fn get_all_by_grant(&self, grant_id: &str) -> Outcome<Vec<Model>>;
+        async fn expire_stale_pending(
+            &self,
+            created_before: DateTime<Utc>,
+            now: DateTime<Utc>,
+        ) -> Outcome<u64>;
+    }
+);

@@ -21,7 +21,7 @@
 
 use serde_json::json;
 
-use ymir_data::json_schema::{JsonSchemaCheck, JsonSchemaInference, JSON_SCHEMA_DIALECT};
+use ymir_data::json_schema::{JSON_SCHEMA_DIALECT, JsonSchemaCheck, JsonSchemaInference};
 
 /// Scalars get their type, and the schema names the 2020-12 dialect.
 #[test]

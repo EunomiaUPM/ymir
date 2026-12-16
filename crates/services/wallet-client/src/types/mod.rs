@@ -22,5 +22,7 @@ mod wallet_info;
 
 pub use did_search::DidSearch;
 pub use oid4vc_uri::Oid4vcUri;
-pub use presentation_choice::{HeldCredential, PresentRequest, PresentationChoice, PresentationPreview};
+pub use presentation_choice::{
+    HeldCredential, PresentRequest, PresentationChoice, PresentationPreview,
+};
 pub use wallet_info::WalletInfo;

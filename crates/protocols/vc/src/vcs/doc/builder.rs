@@ -18,11 +18,11 @@
 use super::{VcDocument, VcEvidence, VcIssuer, VcRefreshService, VcSchema};
 use crate::status::VcStatus;
 use crate::types::{VcType, W3cDataModelVersion};
-use ymir_core::utils::{Missing, Present};
-use ymir_core::types::OneOrMany;
 use chrono::{DateTime, Utc};
 use serde_json::Value;
 use std::marker::PhantomData;
+use ymir_core::types::OneOrMany;
+use ymir_core::utils::{Missing, Present};
 
 /// Builds a [`VcDocument`]; it does not compile without `id`, `issuer` and `credentialSubject`.
 #[derive(Debug, Clone)]
@@ -80,7 +80,10 @@ impl<ID, ISS, CS> VcDocumentBuilder<ID, ISS, CS> {
         self.state()
     }
 
-    pub fn credential_subject(mut self, credential_subject: Value) -> VcDocumentBuilder<ID, ISS, Present> {
+    pub fn credential_subject(
+        mut self,
+        credential_subject: Value,
+    ) -> VcDocumentBuilder<ID, ISS, Present> {
         self.credential_subject = Some(credential_subject);
         self.state()
     }

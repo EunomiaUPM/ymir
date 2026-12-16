@@ -27,8 +27,8 @@
 //! Handling or reaching lets the caller read **and act on** the record; seeing only lets it
 //! read. An unreachable record looks like a missing one.
 
-use crate::errors::{Errors, Outcome};
 use super::{RolePath, Visibility};
+use crate::errors::{Errors, Outcome};
 
 /// Something placed in the role tree: implement [`role`](Self::role) and get the comparisons
 /// over the tree and the checks over records assigned to a role.

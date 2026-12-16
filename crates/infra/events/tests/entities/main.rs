@@ -17,9 +17,9 @@
 
 //! Event bus domain logic that lives in structs: topics, subscription patterns and commands.
 
-#[path = "../support/payloads.rs"]
-mod payloads;
 mod commands;
 mod envelope;
+#[path = "../support/payloads.rs"]
+mod payloads;
 mod topic;
 mod topic_pattern;

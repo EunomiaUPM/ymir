@@ -15,10 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::types::access::{RolePath, Visibility};
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
-use crate::types::access::{RolePath, Visibility};
 
 /// `user_id` of the relations the gatekeeper creates for peers whose grant it approved: the
 /// peer was brought in by verification, not by a person.
@@ -31,7 +31,11 @@ pub const ANONYMOUS_USER_ID: &str = "anonymous";
 /// A user added a participant, under which role, and how visible it left it to the rest of
 /// the organisation. The participant's own data lives in `participants`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "participant_relations"))]
+#[cfg_attr(
+    feature = "sea-orm",
+    derive(DeriveEntityModel),
+    sea_orm(table_name = "participant_relations")
+)]
 pub struct Model {
     #[cfg_attr(feature = "sea-orm", sea_orm(primary_key, auto_increment = false))]
     pub user_id: String,

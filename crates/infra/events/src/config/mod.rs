@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! The `events` section of an agent's config and the identity of the node that emits.
 
 mod events;

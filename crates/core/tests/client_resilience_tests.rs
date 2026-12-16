@@ -25,8 +25,8 @@ use axum::Router;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::get;
-use ymir_core::errors::{Errors, PetitionFailure};
 use ymir_core::client::{ClientService, ClientTrait};
+use ymir_core::errors::{Errors, PetitionFailure};
 
 async fn serve(app: Router) -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -57,7 +57,11 @@ fn failure(err: &Errors) -> &PetitionFailure {
         Errors::PetitionError { failure, .. } => failure,
         // A 5xx comes as a third party's failure (1600), the petition error as its source.
         Errors::RelayedError { .. } => {
-            match err.base().source().and_then(|source| source.downcast_ref::<Errors>()) {
+            match err
+                .base()
+                .source()
+                .and_then(|source| source.downcast_ref::<Errors>())
+            {
                 Some(Errors::PetitionError { failure, .. }) => failure,
                 other => panic!("unexpected source {other:?}"),
             }

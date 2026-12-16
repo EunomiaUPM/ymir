@@ -16,18 +16,18 @@
  */
 
 use super::{DidDocument, DidType, JwkDid, VerificationMaterial, VerificationMethod, WebDid};
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-#[cfg(feature = "client")]
-use ymir_core::errors::PetitionFailure;
-use ymir_core::impl_serde_via_str;
-#[cfg(feature = "client")]
-use ymir_core::client::ClientTrait;
-use ymir_core::utils::decode_url_safe_no_pad;
-#[cfg(feature = "client")]
-use ymir_core::client::{ResponseExt, http_client};
 use serde_json::Value;
 use std::fmt::{Display, Formatter};
 use std::str::FromStr;
+#[cfg(feature = "client")]
+use ymir_core::client::ClientTrait;
+#[cfg(feature = "client")]
+use ymir_core::client::{ResponseExt, http_client};
+#[cfg(feature = "client")]
+use ymir_core::errors::PetitionFailure;
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::impl_serde_via_str;
+use ymir_core::utils::decode_url_safe_no_pad;
 
 /// A DID of a supported method (DID Core 1.1).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -49,10 +49,7 @@ impl Did {
                 [host] => (*host, None),
                 [host, path @ ..] => (*host, Some(path.join("/"))),
                 _ => {
-                    return Err(Errors::format(
-                        BadFormat::Received,
-                        "Invalid DID format",
-                    ));
+                    return Err(Errors::format(BadFormat::Received, "Invalid DID format"));
                 }
             };
             let (domain, port) = match host.split_once("%3A") {
@@ -65,9 +62,7 @@ impl Did {
 
             Ok(Did::Jwk(j))
         } else {
-            Err(Errors::not_impl(
-                format!("Did format {did} not supported"),
-            ))
+            Err(Errors::not_impl(format!("Did format {did} not supported")))
         }
     }
 
@@ -94,9 +89,10 @@ impl Did {
             #[cfg(feature = "client")]
             Did::Web(w) => Self::resolve_web(w).await,
             #[cfg(not(feature = "client"))]
-            Did::Web(w) => Err(Errors::not_impl(
-                format!("resolving {} needs the `client` feature of ymir-core", w.id()),
-            )),
+            Did::Web(w) => Err(Errors::not_impl(format!(
+                "resolving {} needs the `client` feature of ymir-core",
+                w.id()
+            ))),
         }
     }
 
@@ -136,7 +132,8 @@ impl Did {
                 "GET",
                 PetitionFailure::HttpStatus(res.status()),
                 "did:web resolution failed",
-            ).with_http_code(res.status()));
+            )
+            .with_http_code(res.status()));
         }
 
         let doc: DidDocument = res.parse_json().await?;

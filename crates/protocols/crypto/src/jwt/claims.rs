@@ -18,8 +18,8 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-use crate::integrity::{HasProofPurpose, ProofPurpose};
 use super::{HasJwtType, JwtType};
+use crate::integrity::{HasProofPurpose, ProofPurpose};
 use ymir_core::types::OneOrMany;
 
 /// A JWT payload: the registered claims (RFC 7519 §4.1, plus the IANA-registered `nonce`) and
@@ -108,7 +108,7 @@ impl<T> JwtClaims<T> {
         self
     }
 
-    pub fn with_sub(mut self, sub: impl Into<String>) -> Self {  
+    pub fn with_sub(mut self, sub: impl Into<String>) -> Self {
         self.sub = Some(sub.into());
         self
     }
@@ -158,7 +158,6 @@ impl<T> JwtClaims<T> {
             body,
         }
     }
-
 
     /// Whether `aud` names `audience`.
     pub fn has_audience(&self, audience: &str) -> bool {

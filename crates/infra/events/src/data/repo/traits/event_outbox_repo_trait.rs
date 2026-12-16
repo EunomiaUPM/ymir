@@ -23,7 +23,6 @@ use ymir_core::errors::Outcome;
 
 use crate::entities::OutboxRecord;
 
-
 /// Durable spool for events awaiting delivery to external message backbones such as Kafka.
 #[cfg_attr(feature = "mock", mockall::automock)]
 #[async_trait]

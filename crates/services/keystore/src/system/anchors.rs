@@ -38,10 +38,18 @@ pub const ANCHORS_KEY: &str = "/trust/anchors";
 pub const EU_LIST_KEY: &str = "/trust/eu-list";
 
 /// Reads both parameters into `anchors` (none without them) and says how many there are.
-pub async fn load_anchors(params: &dyn ParameterStoreTrait, anchors: &Live<Vec<TrustAnchor>>) -> Outcome<usize> {
+pub async fn load_anchors(
+    params: &dyn ParameterStoreTrait,
+    anchors: &Live<Vec<TrustAnchor>>,
+) -> Outcome<usize> {
     let keys = [Key::new(ANCHORS_KEY)?, Key::new(EU_LIST_KEY)?];
     let found = params.batch(&system_user(), &keys).await?;
-    let value_of = |key: &str| found.iter().find(|e| e.metadata.key.as_str() == key).map(|e| &e.value);
+    let value_of = |key: &str| {
+        found
+            .iter()
+            .find(|e| e.metadata.key.as_str() == key)
+            .map(|e| &e.value)
+    };
     let list = assemble(value_of(ANCHORS_KEY), value_of(EU_LIST_KEY));
     let count = list.len();
     anchors.set(list);
@@ -55,15 +63,18 @@ pub fn anchors_listeners(
     params: Arc<dyn ParameterStoreTrait>,
     anchors: Live<Vec<TrustAnchor>>,
 ) -> Vec<KeystoreListener> {
-    [("trust-anchors", ANCHORS_KEY), ("trust-eu-list", EU_LIST_KEY)]
-        .into_iter()
-        .map(|(name, key)| {
+    [
+        ("trust-anchors", ANCHORS_KEY),
+        ("trust-eu-list", EU_LIST_KEY),
+    ]
+    .into_iter()
+    .map(|(name, key)| {
+        let (params, anchors) = (params.clone(), anchors.clone());
+        KeystoreListener::new(name, bus.clone(), key, move || {
             let (params, anchors) = (params.clone(), anchors.clone());
-            KeystoreListener::new(name, bus.clone(), key, move || {
-                let (params, anchors) = (params.clone(), anchors.clone());
-                async move { load_anchors(&*params, &anchors).await.map(|_| ()) }
-            })
-            .also_on_delete()
+            async move { load_anchors(&*params, &anchors).await.map(|_| ()) }
         })
-        .collect()
+        .also_on_delete()
+    })
+    .collect()
 }

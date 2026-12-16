@@ -15,10 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_oid4vc::entities::issuance::{Model, Plan};
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
+use ymir_core::errors::Outcome;
+use ymir_oid4vc::entities::issuance::{Model, Plan};
 
 /// The credentials this participant issues (OpenID4VCI 1.0).
 #[async_trait]
@@ -31,7 +31,10 @@ pub trait IssuanceRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 'static 
 }
 
 #[cfg(feature = "mock")]
-repo_mock!(IssuanceRepoTrait<Model, Plan> {
-    async fn get_by_pre_auth_code(&self, code: &str) -> Outcome<Model>;
-    async fn get_by_token(&self, token: &str) -> Outcome<Model>;
-});
+repo_mock!(
+    IssuanceRepoTrait < Model,
+    Plan > {
+        async fn get_by_pre_auth_code(&self, code: &str) -> Outcome<Model>;
+        async fn get_by_token(&self, token: &str) -> Outcome<Model>;
+    }
+);

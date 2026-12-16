@@ -20,11 +20,11 @@ use std::marker::PhantomData;
 use chrono::{DateTime, Utc};
 
 use super::{VpPayload, VpPayloadV1};
-use ymir_crypto::jwt::JwtClaims;
 use crate::types::W3cDataModelVersion;
 use crate::vps::{PresentedCredential, VpDocument};
-use ymir_core::utils::{Missing, Present};
 use ymir_core::types::OneOrMany;
+use ymir_core::utils::{Missing, Present};
+use ymir_crypto::jwt::JwtClaims;
 
 /// Builds a VP's JWT claims; it does not compile without the presentation (`VP`), `aud` (`AUD`)
 /// and `nonce` (`NONCE`). `iss`, `sub` and `jti` come from the presentation.
@@ -56,7 +56,11 @@ impl<VP, AUD, NONCE> VpJwtClaimsBuilder<VP, AUD, NONCE> {
     ) -> VpJwtClaimsBuilder<Present, AUD, NONCE> {
         let version = self.w3c_data_model_version;
         let (id, holder) = (id.into(), holder.into());
-        self.claims = self.claims.with_iss(&holder).with_sub(&holder).with_jti(&id);
+        self.claims = self
+            .claims
+            .with_iss(&holder)
+            .with_sub(&holder)
+            .with_jti(&id);
         self.vp = Some(VpDocument {
             context: vec![version.context().into()],
             id,
@@ -114,7 +118,10 @@ impl VpJwtClaimsBuilder<Present, Present, Present> {
         let vp = self.vp.unwrap();
         match self.w3c_data_model_version {
             W3cDataModelVersion::V1 => {
-                let iat = self.claims.iat().and_then(|t| DateTime::from_timestamp(t, 0));
+                let iat = self
+                    .claims
+                    .iat()
+                    .and_then(|t| DateTime::from_timestamp(t, 0));
                 let claims = match iat {
                     Some(iat) => self.claims.with_nbf(iat),
                     None => self.claims,

@@ -17,9 +17,9 @@
 
 //! Structured stdout/`tracing` sink emitting canonical JSON envelopes for log collectors.
 
+use crate::config::StdoutEventsConfig;
 use async_trait::async_trait;
 use tracing::{debug, error, info, warn};
-use crate::config::StdoutEventsConfig;
 use ymir_core::errors::Outcome;
 
 use crate::entities::{EventEnvelope, EventSeverity};

@@ -20,8 +20,8 @@
 use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
 
-use crate::errors::Errors;
 use super::UserInfo;
+use crate::errors::Errors;
 
 /// Reads the [`UserInfo`] an auth middleware stored in the request extensions; without one the
 /// route was not authenticated and the request is rejected with a 401.

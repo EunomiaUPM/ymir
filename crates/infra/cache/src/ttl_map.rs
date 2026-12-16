@@ -32,7 +32,11 @@ pub struct TtlMap<K, V> {
 impl<K: Eq + Hash + Clone, V: Clone> TtlMap<K, V> {
     /// Entries live `ttl` unless inserted with their own; at most `max` of them.
     pub fn new(ttl: Duration, max: usize) -> Self {
-        Self { entries: Mutex::new(HashMap::new()), ttl, max: max.max(1) }
+        Self {
+            entries: Mutex::new(HashMap::new()),
+            ttl,
+            max: max.max(1),
+        }
     }
 
     /// With the map's lifetime; returns what was there and still alive.
@@ -47,7 +51,10 @@ impl<K: Eq + Hash + Clone, V: Clone> TtlMap<K, V> {
         if entries.len() >= self.max && !entries.contains_key(&key) {
             entries.retain(|_, (_, until)| *until > now);
             if entries.len() >= self.max {
-                let first = entries.iter().min_by_key(|(_, (_, until))| *until).map(|(k, _)| k.clone());
+                let first = entries
+                    .iter()
+                    .min_by_key(|(_, (_, until))| *until)
+                    .map(|(k, _)| k.clone());
                 if let Some(first) = first {
                     entries.remove(&first);
                 }

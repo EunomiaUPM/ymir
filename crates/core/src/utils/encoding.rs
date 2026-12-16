@@ -27,11 +27,11 @@
 //! }
 //! ```
 
+use crate::errors::{BadFormat, Errors, Outcome};
 use base64::Engine;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use bytes::Bytes;
 use serde::{Deserialize, Deserializer, Serializer};
-use crate::errors::{BadFormat, Errors, Outcome};
 
 // ===== Base64 ====================================================================================
 

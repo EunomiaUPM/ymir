@@ -154,7 +154,12 @@ impl Errors {
         lines.extend(self.resource_id().map(|id| format!("Resource ID: {id}")));
         lines.extend(self.path().map(|path| format!("Path: {path}")));
         lines.push(format!("Reason: {}", self.reason()));
-        lines.extend(self.base().source.as_ref().map(|source| format!("Source: {source:#}")));
+        lines.extend(
+            self.base()
+                .source
+                .as_ref()
+                .map(|source| format!("Source: {source:#}")),
+        );
         lines.extend(self.backtrace().map(|backtrace| backtrace.to_string()));
         error!("{}", lines.join("\n"));
     }

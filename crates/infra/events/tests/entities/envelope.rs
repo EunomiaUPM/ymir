@@ -19,14 +19,14 @@
 
 use std::sync::Arc;
 
-use ymir_events::config::{EventNodeIdentity, EventsConfig};
-use ymir_oauth::Owner;
-use ymir_core::types::access::Visibility;
 use crate::payloads::{VerificationAction, VerificationDirection, VerificationPayload};
+use ymir_core::types::access::Visibility;
+use ymir_events::config::{EventNodeIdentity, EventsConfig};
 use ymir_events::{
     EventAttestation, EventContext, EventEnvelope, EventPayloadTrait, EventSource,
     WebhookDeliveryFormat,
 };
+use ymir_oauth::Owner;
 
 fn test_owner() -> Owner {
     Owner::new(
@@ -125,11 +125,8 @@ fn webhook_delivery_format_parses_aliases() {
 #[test]
 fn context_attestation_populates_integrity_without_exposing_raw_material() {
     let raw_jwt = "eyJhbGciOiJFZERTQSJ9.super-secret-vp-claims.sig-bytes";
-    let attestation = EventAttestation::from_material_digest(
-        "jwt_vp_json",
-        "did:web:holder.example",
-        raw_jwt,
-    );
+    let attestation =
+        EventAttestation::from_material_digest("jwt_vp_json", "did:web:holder.example", raw_jwt);
     assert_eq!(attestation.format, "jwt_vp_json");
     assert_eq!(attestation.signer_did, "did:web:holder.example");
     assert!(attestation.signature.starts_with("sha256:"));

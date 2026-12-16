@@ -93,4 +93,3 @@ impl_str_enum!(Alg {
     Es256k => "ES256K",
     EdDsa => "EdDSA",
 });
-

@@ -33,11 +33,7 @@ impl MigrationTrait for Migration {
                 Table::create()
                     .table(KeystoreSecrets::Table)
                     .if_not_exists()
-                    .col(
-                        ColumnDef::new(KeystoreSecrets::UserId)
-                            .string()
-                            .not_null(),
-                    )
+                    .col(ColumnDef::new(KeystoreSecrets::UserId).string().not_null())
                     .col(ColumnDef::new(KeystoreSecrets::Key).string().not_null())
                     .primary_key(
                         Index::create()

@@ -27,9 +27,12 @@ mod trust_list;
 use ymir_core::types::access::{SYSTEM_USER_ID, UserInfo};
 
 pub use anchors::{ANCHORS_KEY, EU_LIST_KEY, anchors_listeners, load_anchors};
-pub use config_sections::{ConfigSections, SectionEdit, SectionView, TRUST_LIST_SECTION, section_key};
+pub use config_sections::{
+    ConfigSections, SectionEdit, SectionView, TRUST_LIST_SECTION, section_key,
+};
 pub use identity::{
-    CertificateUpload, EXAMPLE_FINGERPRINTS, IDENTITY_KEY, IdentityInfo, IdentityStore, KEEP_TEST_KEY,
+    CertificateUpload, EXAMPLE_FINGERPRINTS, IDENTITY_KEY, IdentityInfo, IdentityStore,
+    KEEP_TEST_KEY,
 };
 pub use listener::KeystoreListener;
 pub use trust_list::TrustListWorker;

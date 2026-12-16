@@ -24,10 +24,10 @@ use std::sync::Arc;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_core::types::access::{RoleTrait, SYSTEM_USER_ID, UserInfo};
 use ymir_core::config::editable::{EditableTrait, InvalidSectionErrors};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::types::Live;
+use ymir_core::types::access::{RoleTrait, SYSTEM_USER_ID, UserInfo};
 
 use crate::entities::{EditParameterCommand, Entry, Key, NewParameterCommand, Version};
 use crate::services::parameters::ParameterStoreTrait;
@@ -68,7 +68,10 @@ pub struct ConfigSections {
 
 impl ConfigSections {
     pub fn new(params: Arc<dyn ParameterStoreTrait>) -> Self {
-        Self { params, sections: BTreeMap::new() }
+        Self {
+            params,
+            sections: BTreeMap::new(),
+        }
     }
 
     /// Adds `live` as the section `name` (a key segment: letters, digits, `_`, `-`, `.`).
@@ -76,7 +79,13 @@ impl ConfigSections {
     where
         T: EditableTrait + Serialize + DeserializeOwned + Send + Sync + 'static,
     {
-        self.sections.insert(name.to_string(), Arc::new(Section { name: name.to_string(), live }));
+        self.sections.insert(
+            name.to_string(),
+            Arc::new(Section {
+                name: name.to_string(),
+                live,
+            }),
+        );
         self
     }
 
@@ -88,11 +97,21 @@ impl ConfigSections {
             let key = section_key(name)?;
             if overwrite {
                 let description = format!("Config section {name}");
-                self.params.upsert(&system_user(), &key, section.current()?, &description, SYSTEM_USER_ID).await?;
+                self.params
+                    .upsert(
+                        &system_user(),
+                        &key,
+                        section.current()?,
+                        &description,
+                        SYSTEM_USER_ID,
+                    )
+                    .await?;
                 tracing::info!(section = %name, "Config section saved from the config file");
                 continue;
             }
-            let Some(saved) = self.saved(&key).await? else { continue };
+            let Some(saved) = self.saved(&key).await? else {
+                continue;
+            };
             let from_file = section.current()?;
             match section.put(saved.value.clone()) {
                 Ok(()) if saved.value != from_file => tracing::warn!(
@@ -100,7 +119,9 @@ impl ConfigSections {
                     "The config file differs from the saved section; using the saved one (--overwrite-config takes the file's)"
                 ),
                 Ok(()) => {}
-                Err(e) => tracing::warn!(section = %name, error = %e, "Saved section not valid; using the config file"),
+                Err(e) => {
+                    tracing::warn!(section = %name, error = %e, "Saved section not valid; using the config file")
+                }
             }
         }
         Ok(())
@@ -115,8 +136,14 @@ impl ConfigSections {
     pub async fn view(&self, user: &UserInfo, name: &str) -> Outcome<SectionView> {
         user.require_root()?;
         let section = self.section(name)?;
-        let version = self.saved(&section_key(name)?).await?.map(|saved| saved.metadata.version.value());
-        Ok(SectionView { value: section.current()?, version })
+        let version = self
+            .saved(&section_key(name)?)
+            .await?
+            .map(|saved| saved.metadata.version.value());
+        Ok(SectionView {
+            value: section.current()?,
+            version,
+        })
     }
 
     /// Validates, puts the new value in use and saves it; answers its version. In use first, so
@@ -131,12 +158,25 @@ impl ConfigSections {
         let description = Some(format!("Config section {name}"));
         let saved = match edit.expected_version {
             None => {
-                let cmd = NewParameterCommand { key, value: edit.value, description };
-                self.params.create(&system_user(), &cmd).await.map(|entry| entry.metadata.version)
+                let cmd = NewParameterCommand {
+                    key,
+                    value: edit.value,
+                    description,
+                };
+                self.params
+                    .create(&system_user(), &cmd)
+                    .await
+                    .map(|entry| entry.metadata.version)
             }
             Some(expected) => {
-                let cmd = EditParameterCommand { value: edit.value, expected_version: Version::new(expected), description };
-                self.params.update(&system_user(), &key, &cmd, user.id()).await
+                let cmd = EditParameterCommand {
+                    value: edit.value,
+                    expected_version: Version::new(expected),
+                    description,
+                };
+                self.params
+                    .update(&system_user(), &key, &cmd, user.id())
+                    .await
             }
         };
         let version = match saved {
@@ -153,13 +193,16 @@ impl ConfigSections {
     }
 
     fn section(&self, name: &str) -> Outcome<&Arc<dyn SectionTrait>> {
-        self.sections
-            .get(name)
-            .ok_or_else(|| Errors::missing_resource(name, format!("No editable config section '{name}'")))
+        self.sections.get(name).ok_or_else(|| {
+            Errors::missing_resource(name, format!("No editable config section '{name}'"))
+        })
     }
 
     async fn saved(&self, key: &Key) -> Outcome<Option<Entry<Value>>> {
-        let found = self.params.batch(&system_user(), std::slice::from_ref(key)).await?;
+        let found = self
+            .params
+            .batch(&system_user(), std::slice::from_ref(key))
+            .await?;
         Ok(found.into_iter().next())
     }
 }
@@ -181,7 +224,9 @@ struct Section<T> {
 impl<T: EditableTrait> Section<T> {
     /// The section's rules, as an [`InvalidSectionError`](ymir_core::config::editable::InvalidSectionError) naming it.
     fn validate(&self, value: &T) -> Outcome<()> {
-        value.validate().map_err(|e| Errors::invalid_section(format!("{}: {}", self.name, e.reason())))
+        value
+            .validate()
+            .map_err(|e| Errors::invalid_section(format!("{}: {}", self.name, e.reason())))
     }
 }
 
@@ -194,8 +239,9 @@ where
     }
 
     fn put(&self, value: Value) -> Outcome<()> {
-        let value: T = serde_json::from_value(value)
-            .map_err(|e| Errors::format(BadFormat::Received, format!("{}: {e}", self.name)).with_source(e))?;
+        let value: T = serde_json::from_value(value).map_err(|e| {
+            Errors::format(BadFormat::Received, format!("{}: {e}", self.name)).with_source(e)
+        })?;
         self.validate(&value)?;
         self.live.set(value);
         Ok(())

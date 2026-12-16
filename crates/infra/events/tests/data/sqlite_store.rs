@@ -18,21 +18,23 @@
 //! End-to-end SeaORM tests against SQLite in-memory:
 //! migrations, v2 event filters, per-reader `event_read_states`, webhook formats, and outbox.
 
+use crate::support::payloads::{
+    DataAccessPayload, GrantAction, GrantDirection, IdentityGrantPayload,
+};
 use chrono::{Duration, Utc};
 use sea_orm::{Database, DatabaseConnection};
 use sea_orm_migration::{MigrationTrait, MigratorTrait};
-use ymir_oauth::{Owner, OwnerScope};
-use ymir_data::paginated_spec::{Page, Sort};
 use ymir_core::types::access::Visibility;
+use ymir_data::paginated_spec::{Page, Sort};
+use ymir_events::data::DataFactoryTrait;
 use ymir_events::data::migrations::get_events_migrations;
 use ymir_events::data::repo::sea_orm::SeaOrmDataFactory;
-use ymir_events::data::DataFactoryTrait;
 use ymir_events::entities::CreateSubscriptionDto;
-use ymir_events::entities::{OutboxRecord, OutboxStatus};
 use ymir_events::entities::EventFilter;
 use ymir_events::entities::WebhookDeliveryFormat;
-use crate::support::payloads::{DataAccessPayload, GrantAction, GrantDirection, IdentityGrantPayload};
+use ymir_events::entities::{OutboxRecord, OutboxStatus};
 use ymir_events::{EventContext, EventPayloadTrait, EventSource};
+use ymir_oauth::{Owner, OwnerScope};
 
 struct TestMigrator;
 
@@ -114,7 +116,10 @@ async fn per_reader_read_state_is_isolated_between_users_on_immutable_events() {
     let alice = Some("user-alice".to_string());
     let bob = Some("user-bob".to_string());
 
-    assert_eq!(event_repo.count_unread(&all, alice.clone()).await.unwrap(), 2);
+    assert_eq!(
+        event_repo.count_unread(&all, alice.clone()).await.unwrap(),
+        2
+    );
     assert_eq!(event_repo.count_unread(&all, bob.clone()).await.unwrap(), 2);
 
     // Alice marks one event read; Bob's unread count must remain untouched.
@@ -131,7 +136,10 @@ async fn per_reader_read_state_is_isolated_between_users_on_immutable_events() {
         .unwrap();
     assert_eq!(repeated, 0);
 
-    assert_eq!(event_repo.count_unread(&all, alice.clone()).await.unwrap(), 1);
+    assert_eq!(
+        event_repo.count_unread(&all, alice.clone()).await.unwrap(),
+        1
+    );
     assert_eq!(event_repo.count_unread(&all, bob.clone()).await.unwrap(), 2);
 
     let fetched_alice = event_repo
@@ -154,7 +162,13 @@ async fn per_reader_read_state_is_isolated_between_users_on_immutable_events() {
         ..Default::default()
     };
     let (items, total) = event_repo
-        .list_events(&all, &unread_for_alice, alice.clone(), &Page::default(), &Sort::CreatedAtDesc)
+        .list_events(
+            &all,
+            &unread_for_alice,
+            alice.clone(),
+            &Page::default(),
+            &Sort::CreatedAtDesc,
+        )
         .await
         .unwrap();
     assert_eq!(total, 1);
@@ -166,12 +180,21 @@ async fn per_reader_read_state_is_isolated_between_users_on_immutable_events() {
         ..Default::default()
     };
     let (items, total) = event_repo
-        .list_events(&all, &by_transfer, bob.clone(), &Page::default(), &Sort::CreatedAtDesc)
+        .list_events(
+            &all,
+            &by_transfer,
+            bob.clone(),
+            &Page::default(),
+            &Sort::CreatedAtDesc,
+        )
         .await
         .unwrap();
     assert_eq!(total, 1);
     assert_eq!(items[0].envelope.id, access.id);
-    assert_eq!(items[0].envelope.source.dataspace_id.as_deref(), Some("ds-test"));
+    assert_eq!(
+        items[0].envelope.source.dataspace_id.as_deref(),
+        Some("ds-test")
+    );
 }
 
 #[tokio::test]
@@ -204,7 +227,10 @@ async fn subscription_persists_delivery_format_and_topic_pattern() {
         .await
         .unwrap();
     assert_eq!(matched.len(), 1);
-    assert_eq!(matched[0].delivery_format, WebhookDeliveryFormat::PayloadOnly);
+    assert_eq!(
+        matched[0].delivery_format,
+        WebhookDeliveryFormat::PayloadOnly
+    );
 }
 
 #[tokio::test]
@@ -252,6 +278,9 @@ async fn outbox_repository_handles_enqueue_reschedule_delivery_and_dlq() {
     assert_eq!(due_after[0].id, "ob-2");
     assert_eq!(due_after[0].attempts, 2);
 
-    outbox.mark_dead_letter("ob-2", 3, "permanent").await.unwrap();
+    outbox
+        .mark_dead_letter("ob-2", 3, "permanent")
+        .await
+        .unwrap();
     assert!(outbox.get_due_pending(now, 10).await.unwrap().is_empty());
 }

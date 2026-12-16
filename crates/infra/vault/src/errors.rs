@@ -53,6 +53,8 @@ pub trait VaultErrors {
 
 impl VaultErrors for Errors {
     fn vault(reason: impl Into<String>) -> Errors {
-        Errors::domain(VaultError { reason: reason.into() })
+        Errors::domain(VaultError {
+            reason: reason.into(),
+        })
     }
 }

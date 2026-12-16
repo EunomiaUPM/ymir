@@ -15,15 +15,17 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::fmt;
 use async_trait::async_trait;
 use serde::de::DeserializeOwned;
+use std::fmt;
 
-use super::{HasJwtType, JwtCheck, JwtClaims, JwtHeader, JwtHeaderTrait, JwtKey, JwtType, KeyTrust};
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::integrity::HasProofPurpose;
+use super::{
+    HasJwtType, JwtCheck, JwtClaims, JwtHeader, JwtHeaderTrait, JwtKey, JwtType, KeyTrust,
+};
 use crate::dids::Did;
+use crate::integrity::HasProofPurpose;
 use crate::{Verifiable, Verified};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::utils::decode_url_safe_no_pad;
 
 /// A compact JWS whose claims read as `JwtClaims<T>`; `T = Value` when the shape is not known.
@@ -42,10 +44,7 @@ impl<T: DeserializeOwned> Jwt<T> {
         let raw = jwt.to_string();
         let parts: Vec<&str> = raw.split('.').collect();
         if parts.len() != 3 {
-            return Err(Errors::format(
-                BadFormat::Received,
-                "JWT has wrong format",
-            ));
+            return Err(Errors::format(BadFormat::Received, "JWT has wrong format"));
         }
 
         let header_bytes = decode_url_safe_no_pad(parts[0])?;
@@ -55,11 +54,13 @@ impl<T: DeserializeOwned> Jwt<T> {
         let header: JwtHeader = serde_json::from_slice(&header_bytes).map_err(|e| {
             Errors::format(BadFormat::Received, "JWT header is not valid").with_source(e)
         })?;
-        let claims: JwtClaims<T> = serde_json::from_slice(&payload_bytes)
-            .map_err(|e| {
-                Errors::format(BadFormat::Received, "JWT claims do not have the expected shape")
-                    .with_source(e)
-            })?;
+        let claims: JwtClaims<T> = serde_json::from_slice(&payload_bytes).map_err(|e| {
+            Errors::format(
+                BadFormat::Received,
+                "JWT claims do not have the expected shape",
+            )
+            .with_source(e)
+        })?;
         let signing_input_len = parts[0].len() + 1 + parts[1].len();
 
         Ok(Self {
@@ -82,9 +83,15 @@ impl<T: HasJwtType> HasJwtType for Jwt<T> {
     const TYP: JwtType = T::TYP;
     const CTY: Option<&'static str> = T::CTY;
 
-    fn jwt_type(&self) -> JwtType { self.claims.jwt_type() }
-    fn content_type(&self) -> Option<&'static str> { self.claims.content_type() }
-    fn accepts_typ(typ: Option<&JwtType>) -> bool { T::accepts_typ(typ) }
+    fn jwt_type(&self) -> JwtType {
+        self.claims.jwt_type()
+    }
+    fn content_type(&self) -> Option<&'static str> {
+        self.claims.content_type()
+    }
+    fn accepts_typ(typ: Option<&JwtType>) -> bool {
+        T::accepts_typ(typ)
+    }
 }
 
 impl<T> Jwt<T> {
@@ -102,7 +109,6 @@ impl<T> Jwt<T> {
         &self.raw
     }
 }
-
 
 impl<T> Verified<Jwt<T>> {
     pub fn claims(&self) -> &JwtClaims<T> {
@@ -129,10 +135,15 @@ where
     async fn check(&self, ctx: &JwtCheck) -> Outcome<()> {
         let header = self.header();
         if !T::accepts_typ(header.typ.as_ref()) {
-            let got = header.typ.as_ref().map(ToString::to_string).unwrap_or_default();
-            return Err(Errors::security(
-                format!("JWT typ '{got}' is not the expected '{}'", T::TYP),
-            ));
+            let got = header
+                .typ
+                .as_ref()
+                .map(ToString::to_string)
+                .unwrap_or_default();
+            return Err(Errors::security(format!(
+                "JWT typ '{got}' is not the expected '{}'",
+                T::TYP
+            )));
         }
 
         let key = match (&ctx.trust, header.key()) {
@@ -153,7 +164,9 @@ where
         if let Some(expected) = &ctx.audience
             && !self.claims.has_audience(expected)
         {
-            return Err(Errors::unauthorized(format!("audience mismatch: expected '{expected}'")));
+            return Err(Errors::unauthorized(format!(
+                "audience mismatch: expected '{expected}'"
+            )));
         }
         Ok(())
     }

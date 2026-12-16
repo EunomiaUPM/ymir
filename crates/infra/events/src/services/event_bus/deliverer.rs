@@ -50,7 +50,12 @@ impl Deliverer {
         dlq_repo: Arc<dyn EventDeadLetterRepoTrait>,
         policy: RetryPolicy,
     ) -> Self {
-        Self { dispatcher, delivery_repo, dlq_repo, policy }
+        Self {
+            dispatcher,
+            delivery_repo,
+            dlq_repo,
+            policy,
+        }
     }
 
     pub(super) fn dispatcher(&self) -> Arc<EventDispatcher> {
@@ -78,7 +83,10 @@ impl Deliverer {
         let failure = match answer {
             Ok(status) if status.is_success() => {
                 info!(delivery_id, attempt, status = %status, "Webhook delivered");
-                let _ = self.delivery_repo.mark_delivered(delivery_id, attempt, status.as_u16()).await;
+                let _ = self
+                    .delivery_repo
+                    .mark_delivered(delivery_id, attempt, status.as_u16())
+                    .await;
                 return;
             }
             Ok(status) => Failure {
@@ -86,7 +94,11 @@ impl Deliverer {
                 status_code: Some(status.as_u16()),
                 retryable: RetryPolicy::is_retryable_status(status.as_u16()),
             },
-            Err(message) => Failure { message, status_code: None, retryable: true },
+            Err(message) => Failure {
+                message,
+                status_code: None,
+                retryable: true,
+            },
         };
         self.failed(delivery_id, attempt, event, sub, failure).await;
     }
@@ -105,7 +117,13 @@ impl Deliverer {
             .then(|| self.policy.calculate_next_retry(attempt));
         let _ = self
             .delivery_repo
-            .record_failed_attempt(delivery_id, attempt, next_retry, &failure.message, failure.status_code)
+            .record_failed_attempt(
+                delivery_id,
+                attempt,
+                next_retry,
+                &failure.message,
+                failure.status_code,
+            )
             .await;
         match next_retry {
             Some(next_retry) => {
@@ -113,7 +131,8 @@ impl Deliverer {
             }
             None => {
                 error!(delivery_id, attempt, error = %failure.message, "Webhook gave up, moving to the dead letter queue");
-                self.dead_letter(delivery_id, attempt, event, sub, failure.message).await;
+                self.dead_letter(delivery_id, attempt, event, sub, failure.message)
+                    .await;
             }
         }
     }

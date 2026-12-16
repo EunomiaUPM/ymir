@@ -19,13 +19,13 @@
 
 use std::sync::Arc;
 
+use crate::config::{KafkaEventsConfig, KafkaFailureMode};
 use async_trait::async_trait;
 use chrono::Utc;
 use opentelemetry::KeyValue;
 use tokio::sync::Semaphore;
 use tracing::warn;
 use uuid::Uuid;
-use crate::config::{KafkaEventsConfig, KafkaFailureMode};
 use ymir_core::errors::Outcome;
 
 use crate::data::repo::traits::EventOutboxRepoTrait;
@@ -33,7 +33,9 @@ use crate::entities::{DeliveryClass, EventEnvelope};
 use crate::entities::{OutboxRecord, OutboxStatus};
 use crate::services::event_sink::EventSinkTrait;
 
-use super::{KAFKA_FAILED, KAFKA_SENT, KAFKA_SPOOLED, KafkaMessage, KafkaProducerTrait, KafkaRouting};
+use super::{
+    KAFKA_FAILED, KAFKA_SENT, KAFKA_SPOOLED, KafkaMessage, KafkaProducerTrait, KafkaRouting,
+};
 
 /// Non-blocking Kafka event sink supporting `BestEffortWithMetrics` and `OutboxRelay`.
 #[derive(Clone)]
@@ -95,8 +97,15 @@ impl KafkaEventSink {
                     error = %err.reason(),
                     "Kafka event delivery failed"
                 );
-                Self::maybe_spool_outbox(failure_mode, outbox_repo, envelope, &topic, &key, err.reason())
-                    .await;
+                Self::maybe_spool_outbox(
+                    failure_mode,
+                    outbox_repo,
+                    envelope,
+                    &topic,
+                    &key,
+                    err.reason(),
+                )
+                .await;
                 Err(err)
             }
         }

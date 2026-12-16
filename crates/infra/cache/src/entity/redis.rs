@@ -53,7 +53,10 @@ impl<D> RedisCache<D> {
     /// Opens a connection to `url` (`redis://user:password@host:port`).
     pub async fn connect(url: &str, namespace: &str, entity: &str, ttl: Duration) -> Outcome<Self> {
         let client = redis::Client::open(url).map_err(failed)?;
-        let conn = client.get_multiplexed_async_connection().await.map_err(failed)?;
+        let conn = client
+            .get_multiplexed_async_connection()
+            .await
+            .map_err(failed)?;
         Ok(Self::new(conn, namespace, entity, ttl))
     }
 
@@ -70,7 +73,10 @@ impl<D> RedisCache<D> {
     }
 
     fn relation_key(&self, parent: &str, parent_id: &Urn) -> String {
-        format!("{}:{}:{}:{}", self.namespace, self.entity, parent, parent_id)
+        format!(
+            "{}:{}:{}:{}",
+            self.namespace, self.entity, parent, parent_id
+        )
     }
 
     fn conn(&self) -> MultiplexedConnection {
@@ -89,8 +95,12 @@ fn bounds(limit: Option<u64>, page: Option<u64>) -> (isize, isize) {
 
 impl<D: DeserializeOwned> RedisCache<D> {
     async fn one(&self, key: String) -> Outcome<Option<D>> {
-        let json: Option<String> =
-            redis::cmd("JSON.GET").arg(key).arg("$").query_async(&mut self.conn()).await.map_err(failed)?;
+        let json: Option<String> = redis::cmd("JSON.GET")
+            .arg(key)
+            .arg("$")
+            .query_async(&mut self.conn())
+            .await
+            .map_err(failed)?;
         match json {
             Some(json) => Ok(serde_json::from_str::<Vec<D>>(&json)?.pop()),
             None => Ok(None),
@@ -101,8 +111,12 @@ impl<D: DeserializeOwned> RedisCache<D> {
         if keys.is_empty() {
             return Ok(vec![]);
         }
-        let found: Vec<Option<String>> =
-            redis::cmd("JSON.MGET").arg(&keys).arg("$").query_async(&mut self.conn()).await.map_err(failed)?;
+        let found: Vec<Option<String>> = redis::cmd("JSON.MGET")
+            .arg(&keys)
+            .arg("$")
+            .query_async(&mut self.conn())
+            .await
+            .map_err(failed)?;
         let mut entities = Vec::with_capacity(found.len());
         for json in found.into_iter().flatten() {
             entities.extend(serde_json::from_str::<Vec<D>>(&json)?.pop());
@@ -149,12 +163,19 @@ where
     }
 
     async fn delete_single(&self, id: &Urn) -> Outcome<()> {
-        redis::cmd("DEL").arg(self.key(id)).query_async::<()>(&mut self.conn()).await.map_err(failed)
+        redis::cmd("DEL")
+            .arg(self.key(id))
+            .query_async::<()>(&mut self.conn())
+            .await
+            .map_err(failed)
     }
 
     async fn get_main(&self, key: &str) -> Outcome<Option<D>> {
-        let target: Option<String> =
-            redis::cmd("GET").arg(self.main_key(key)).query_async(&mut self.conn()).await.map_err(failed)?;
+        let target: Option<String> = redis::cmd("GET")
+            .arg(self.main_key(key))
+            .query_async(&mut self.conn())
+            .await
+            .map_err(failed)?;
         match target {
             Some(target) => self.one(target).await,
             None => Ok(None),
@@ -211,7 +232,8 @@ where
         limit: Option<u64>,
         page: Option<u64>,
     ) -> Outcome<Vec<D>> {
-        self.range(self.relation_key(parent_name, parent_id), limit, page).await
+        self.range(self.relation_key(parent_name, parent_id), limit, page)
+            .await
     }
 
     async fn add_to_relation(

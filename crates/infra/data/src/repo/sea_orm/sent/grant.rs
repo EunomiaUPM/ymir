@@ -20,18 +20,18 @@ use chrono::{DateTime, Utc};
 use sea_orm::sea_query::{Condition, Expr, Func};
 use sea_orm::{ActiveValue, ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder};
 
+use crate::repo::sea_orm::SeaOrmRepo;
+use crate::repo::sea_orm::{KeysetPager, Like};
+use crate::repo::traits::PagedRepoTrait;
+use crate::repo::traits::sent::SentGrantListFilter;
+use crate::repo::traits::sent::SentGrantRepoTrait;
+use crate::{ListPage, ListSort, Listed};
+use ymir_core::errors::{Errors, Outcome};
+use ymir_core::types::access::{RoleTrait, UserInfo, Visibility};
+use ymir_gnap::GrantStatus;
 use ymir_gnap::entities::sent_grant as grant;
 use ymir_gnap::entities::sent_grant::Model;
-use crate::repo::traits::sent::SentGrantListFilter;
-use ymir_core::errors::{Errors, Outcome};
-use crate::repo::sea_orm::{KeysetPager, Like};
-use crate::repo::sea_orm::SeaOrmRepo;
-use crate::repo::traits::PagedRepoTrait;
-use crate::repo::traits::sent::SentGrantRepoTrait;
-use ymir_gnap::GrantStatus;
 use ymir_gnap::grant_request::GrantKind;
-use crate::{ListPage, ListSort, Listed};
-use ymir_core::types::access::{RoleTrait, UserInfo, Visibility};
 
 impl SeaOrmRepo<grant::Entity> {
     /// Grants `user` sees: its own, those requested under a role below its own, and any not
@@ -52,7 +52,11 @@ impl PagedRepoTrait for SeaOrmRepo<grant::Entity> {
     type Filter = SentGrantListFilter;
     type Item = Model;
 
-    async fn find_page(&self, filter: &SentGrantListFilter, page: &ListPage) -> Outcome<Listed<Model>> {
+    async fn find_page(
+        &self,
+        filter: &SentGrantListFilter,
+        page: &ListPage,
+    ) -> Outcome<Listed<Model>> {
         let mut select = grant::Entity::find()
             .filter(grant::Column::Kind.eq(filter.kind.clone()))
             .filter(Self::visible_to(&filter.tenant));

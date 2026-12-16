@@ -20,9 +20,9 @@
 use std::fmt::{Display, Formatter};
 use std::str::FromStr;
 
+use crate::config::EventSeverityLevel;
 use opentelemetry::logs::Severity as OtelSeverity;
 use serde::{Deserialize, Serialize};
-use crate::config::EventSeverityLevel;
 
 /// High-level dataspace taxonomy of an event.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -89,7 +89,9 @@ impl FromStr for EventCategory {
 }
 
 /// Ordered event severity aligned with `EventSeverityLevel` and OTel Logs.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+)]
 pub enum EventSeverity {
     Debug,
     #[default]

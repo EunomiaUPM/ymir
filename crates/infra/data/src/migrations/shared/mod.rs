@@ -53,4 +53,3 @@ pub fn issuance() -> Vec<Box<dyn MigrationTrait>> {
         Box::new(m20261211_120005_issuances::Migration),
     ]
 }
-

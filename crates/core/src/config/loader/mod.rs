@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! Loads an agent's config in three layers (its defaults, then the YAML file, then the environment)
 //! and logs it; [`ConfigError`] (5300) when a variable matches no key.
 

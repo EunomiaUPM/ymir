@@ -15,15 +15,19 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::keys::{Crv, Kty};
 use chrono::{DateTime, Utc};
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
-use crate::keys::{Crv, Kty};
 
 /// A key of the wallet; its PEM lives in the vault.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "keys"))]
+#[cfg_attr(
+    feature = "sea-orm",
+    derive(DeriveEntityModel),
+    sea_orm(table_name = "keys")
+)]
 pub struct Model {
     #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,

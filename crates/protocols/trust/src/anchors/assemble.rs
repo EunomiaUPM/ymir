@@ -28,7 +28,9 @@ pub fn assemble(manual: Option<&Value>, eu_list: Option<&Value>) -> Vec<TrustAnc
     if let Some(value) = eu_list {
         match serde_json::from_value::<StoredTrustList>(value.clone()) {
             Ok(list) => anchors.extend(TrustAnchor::from_entries(list.anchors)),
-            Err(e) => warn!(error = %e, "EU trusted lists kept are not readable; no anchors from them"),
+            Err(e) => {
+                warn!(error = %e, "EU trusted lists kept are not readable; no anchors from them")
+            }
         }
     }
     anchors

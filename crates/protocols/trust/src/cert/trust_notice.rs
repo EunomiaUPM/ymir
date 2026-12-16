@@ -38,8 +38,14 @@ impl TrustNotice {
             Err(e) => Err(e),
         };
         match anchor {
-            Ok(anchor) => Self { trusted_by: Some(anchor), untrusted: None },
-            Err(e) => Self { trusted_by: None, untrusted: Some(e.reason().to_string()) },
+            Ok(anchor) => Self {
+                trusted_by: Some(anchor),
+                untrusted: None,
+            },
+            Err(e) => Self {
+                trusted_by: None,
+                untrusted: Some(e.reason().to_string()),
+            },
         }
     }
 }

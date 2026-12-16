@@ -17,15 +17,14 @@
 
 //! Secret store.
 
-
-use crate::entities::{EditSecretCommand, NewSecretCommand};
-use crate::entities::{Metadata, SecretEntry};
 use crate::entities::PrefixFilter;
-use crate::entities::{Key, KeyPrefix};
 use crate::entities::SecretValue;
 use crate::entities::Version;
-use ymir_core::types::access::UserInfo;
+use crate::entities::{EditSecretCommand, NewSecretCommand};
+use crate::entities::{Key, KeyPrefix};
+use crate::entities::{Metadata, SecretEntry};
 use ymir_core::errors::Outcome;
+use ymir_core::types::access::UserInfo;
 
 /// Per-user secrets: credentials connectors and services resolve at runtime.
 #[async_trait::async_trait]
@@ -37,12 +36,8 @@ pub trait SecretStoreTrait: Send + Sync {
     async fn read(&self, user: &UserInfo, key: &Key) -> Outcome<SecretEntry>;
 
     /// Replaces the value; fails when `expected_version` is stale.
-    async fn update(
-        &self,
-        user: &UserInfo,
-        key: &Key,
-        cmd: &EditSecretCommand,
-    ) -> Outcome<Version>;
+    async fn update(&self, user: &UserInfo, key: &Key, cmd: &EditSecretCommand)
+    -> Outcome<Version>;
 
     async fn delete(&self, user: &UserInfo, key: &Key) -> Outcome<()>;
 
@@ -55,11 +50,7 @@ pub trait SecretStoreTrait: Send + Sync {
     /// Creates the secret or overwrites it whatever its version, as the caller's.
     async fn upsert(&self, user: &UserInfo, key: &Key, value: SecretValue) -> Outcome<()>;
 
-    async fn list_by_prefix(
-        &self,
-        user: &UserInfo,
-        prefix: &KeyPrefix,
-    ) -> Outcome<Vec<Metadata>> {
+    async fn list_by_prefix(&self, user: &UserInfo, prefix: &KeyPrefix) -> Outcome<Vec<Metadata>> {
         self.list(user, &PrefixFilter::from(prefix)).await
     }
 }

@@ -24,30 +24,30 @@ use urlencoding;
 
 use crate::IssuerTrait;
 use crate::http::IssuerRoutes;
-use ymir_crypto::capabilities::{Signer, Verifier};
+use ymir_cache::TtlMap;
 use ymir_core::config::address::{AddressConfigTrait, ApiAddress, HostSetConfigTrait, Transport};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::Live;
+use ymir_core::types::access::RolePath;
+use ymir_core::utils::{create_opaque_token, ensure_active};
+use ymir_crypto::Verified;
+use ymir_crypto::capabilities::{Signer, Verifier};
+use ymir_crypto::dids::{IDENTITY_PRIVATE_KEY, Identity};
+use ymir_crypto::jwt::{Jwt, JwtCheck, JwtClaims, JwtHeaderTrait};
+use ymir_crypto::keys::{PrivateKey, SigningCtx};
 use ymir_oid4vc::entities::issuance;
 use ymir_oid4vc::errors::CredentialErrorCode::{
     InvalidCredentialRequest, InvalidNonce, InvalidProof, UnknownCredentialConfiguration,
 };
-use ymir_cache::TtlMap;
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_core::types::Live;
 use ymir_oid4vc::errors::CredentialErrors;
-use ymir_vault::VaultTrait;
 use ymir_oid4vc::issuance::metadata::{AuthServerMetadata, IssuerMetadata};
+use ymir_oid4vc::issuance::{BuildCtx, ValidatedCredentialRequest};
 use ymir_oid4vc::issuance::{
     CredentialOffer, CredentialOfferPassing, CredentialRequest, DidPossession, TokenResponse,
 };
-use ymir_crypto::jwt::{Jwt, JwtCheck, JwtClaims, JwtHeaderTrait};
-use ymir_crypto::keys::{PrivateKey, SigningCtx};
-use ymir_core::types::access::RolePath;
-use ymir_oid4vc::issuance::{BuildCtx, ValidatedCredentialRequest};
-use ymir_vc::vcs::VcPayload;
+use ymir_vault::VaultTrait;
 use ymir_vc::types::{VcType, VcTypeConfig};
-use ymir_crypto::dids::{IDENTITY_PRIVATE_KEY, Identity};
-use ymir_core::utils::{create_opaque_token, ensure_active};
-use ymir_crypto::Verified;
+use ymir_vc::vcs::VcPayload;
 
 /// How long a nonce of the Nonce Endpoint is good for.
 const NONCE_LIFETIME: Duration = Duration::from_secs(300);
@@ -65,11 +65,7 @@ pub struct IssuerService {
 }
 
 impl IssuerService {
-    pub fn new(
-        address: ApiAddress,
-        vault: Arc<dyn VaultTrait>,
-        identity: Live<Identity>,
-    ) -> Self {
+    pub fn new(address: ApiAddress, vault: Arc<dyn VaultTrait>, identity: Live<Identity>) -> Self {
         Self {
             address,
             vault,
@@ -108,7 +104,10 @@ impl IssuerTrait for IssuerService {
         if vc_configs.is_empty() {
             let reason = match left_out.is_empty() {
                 true => "No credential requested".to_string(),
-                false => format!("None of the requested credentials can be issued: {}", left_out.join(", ")),
+                false => format!(
+                    "None of the requested credentials can be issued: {}",
+                    left_out.join(", ")
+                ),
             };
             return Err(Errors::format(BadFormat::Received, reason));
         }
@@ -135,11 +134,7 @@ impl IssuerTrait for IssuerService {
     fn get_cred_offer_data(&self, model: &issuance::Model) -> CredentialOffer {
         info!("Retrieving credential offer data");
 
-        CredentialOffer::pre_authorized(
-            self.host(),
-            &model.pre_auth_code,
-            &model.vc_type_config,
-        )
+        CredentialOffer::pre_authorized(self.host(), &model.pre_auth_code, &model.vc_type_config)
     }
 
     fn generate_issuing_uri(&self, offer_type: CredentialOfferPassing) -> Outcome<String> {
@@ -147,7 +142,8 @@ impl IssuerTrait for IssuerService {
 
         match offer_type {
             CredentialOfferPassing::ByReference(id) => {
-                let credential_offer_endpoint = format!("{issuer_url}{}?id={id}", IssuerRoutes::CREDENTIAL_OFFER);
+                let credential_offer_endpoint =
+                    format!("{issuer_url}{}?id={id}", IssuerRoutes::CREDENTIAL_OFFER);
                 let encoded = urlencoding::encode(&credential_offer_endpoint);
 
                 let uri = format!(
@@ -217,7 +213,10 @@ impl IssuerTrait for IssuerService {
             .map_err(|e| invalid_proof(e.reason()))?;
         validate_did_possession(&proof, |nonce| self.take_nonce(nonce))?;
 
-        Ok(ValidatedCredentialRequest { holder: proof.kid()?.did().clone(), config: vc_config })
+        Ok(ValidatedCredentialRequest {
+            holder: proof.kid()?.did().clone(),
+            config: vc_config,
+        })
     }
 
     async fn sign_claims(&self, claims: &JwtClaims<VcPayload>) -> Outcome<Jwt<VcPayload>> {
@@ -226,7 +225,11 @@ impl IssuerTrait for IssuerService {
         let identity = self.identity.get();
         // The agent always signs with its identity key; the key ref only names it in the wallet.
         let key = PrivateKey::try_from(self.vault.read(&IDENTITY_PRIVATE_KEY).await?)?;
-        let sig_ctx = SigningCtx::new(identity.did().clone(), key, identity.key_ref().fragment().to_string());
+        let sig_ctx = SigningCtx::new(
+            identity.did().clone(),
+            key,
+            identity.key_ref().fragment().to_string(),
+        );
 
         Signer::sign_enveloped(&sig_ctx, claims)
     }
@@ -242,17 +245,30 @@ impl IssuerService {
 
     /// `<host><api path>/issuer`, where the issuer's routes hang.
     fn issuer_url(&self) -> String {
-        format!("{}{}", self.address.base_url(Transport::Http), IssuerRoutes::PREFIX)
+        format!(
+            "{}{}",
+            self.address.base_url(Transport::Http),
+            IssuerRoutes::PREFIX
+        )
     }
 }
 
 // ===== Free helpers ==========================================================
 
 /// The configuration asked for, which must be one of those offered.
-fn requested_config(issuance: &issuance::Model, cred_req: &CredentialRequest) -> Outcome<VcTypeConfig> {
-    let vc_config = cred_req.credential_configuration_id.clone().ok_or_else(|| {
-        Errors::credential_request(InvalidCredentialRequest, "Credential configuration id missing")
-    })?;
+fn requested_config(
+    issuance: &issuance::Model,
+    cred_req: &CredentialRequest,
+) -> Outcome<VcTypeConfig> {
+    let vc_config = cred_req
+        .credential_configuration_id
+        .clone()
+        .ok_or_else(|| {
+            Errors::credential_request(
+                InvalidCredentialRequest,
+                "Credential configuration id missing",
+            )
+        })?;
     if !issuance.vc_type_config.contains(&vc_config) {
         return Err(Errors::credential_request(
             UnknownCredentialConfiguration,
@@ -270,7 +286,11 @@ fn proof_jwt(cred_req: CredentialRequest) -> Outcome<Jwt<DidPossession>> {
     let jwt = match proofs.jwt.as_deref() {
         Some([jwt]) => jwt.clone(),
         Some(_) => return Err(invalid_proof("One JWT proof expected")),
-        None => return Err(invalid_proof("Proof method does not match with requested one")),
+        None => {
+            return Err(invalid_proof(
+                "Proof method does not match with requested one",
+            ));
+        }
     };
     Jwt::<DidPossession>::parse(&jwt).map_err(|e| invalid_proof(e.reason()))
 }
@@ -296,7 +316,10 @@ fn validate_did_possession(
         None => return Err(invalid_proof("Proof lacks the c_nonce")),
     }
 
-    let iat = proof.claims().iat().ok_or_else(|| invalid_proof("Proof lacks iat"))?;
+    let iat = proof
+        .claims()
+        .iat()
+        .ok_or_else(|| invalid_proof("Proof lacks iat"))?;
     ensure_active(iat).map_err(|e| invalid_proof(e.reason()))?;
 
     if let Some(iss) = proof.claims().iss() {

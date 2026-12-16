@@ -15,18 +15,22 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::GrantStatus;
+use crate::grant_request::GrantKind;
 use chrono::{DateTime, Utc};
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use ymir_core::types::access::{RolePath, Visibility};
-use crate::GrantStatus;
-use crate::grant_request::GrantKind;
 use ymir_vc::types::VcTypeConfig;
 
 /// A grant this participant received, as AS.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "received_grants"))]
+#[cfg_attr(
+    feature = "sea-orm",
+    derive(DeriveEntityModel),
+    sea_orm(table_name = "received_grants")
+)]
 pub struct Model {
     #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,

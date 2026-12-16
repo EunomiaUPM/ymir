@@ -32,7 +32,10 @@ pub(crate) struct SigInput {
 
 impl SigInput {
     pub(super) fn param(&self, name: &str) -> Option<&str> {
-        self.params.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
+        self.params
+            .iter()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| v.as_str())
     }
 }
 
@@ -49,7 +52,10 @@ pub(crate) fn parse_signature_input(value: &str) -> Outcome<Vec<SigInput>> {
         if at == bytes.len() {
             break;
         }
-        let eq = value[at..].find('=').ok_or_else(|| bad("member without `=`"))? + at;
+        let eq = value[at..]
+            .find('=')
+            .ok_or_else(|| bad("member without `=`"))?
+            + at;
         let label = value[at..eq].trim().to_string();
         at = eq + 1;
         if bytes.get(at) != Some(&b'(') {
@@ -68,7 +74,9 @@ pub(crate) fn parse_signature_input(value: &str) -> Outcome<Vec<SigInput>> {
                     break;
                 }
                 Some(b'"') => {
-                    let end = value[at + 1..].find('"').ok_or_else(|| bad("unclosed string"))?;
+                    let end = value[at + 1..]
+                        .find('"')
+                        .ok_or_else(|| bad("unclosed string"))?;
                     components.push(value[at + 1..at + 1 + end].to_string());
                     at += end + 2;
                     if bytes.get(at) == Some(&b';') {
@@ -81,18 +89,24 @@ pub(crate) fn parse_signature_input(value: &str) -> Outcome<Vec<SigInput>> {
         let mut params = Vec::new();
         while bytes.get(at) == Some(&b';') {
             at += 1;
-            let key_end = value[at..].find(['=', ';', ',']).map_or(value.len(), |e| e + at);
+            let key_end = value[at..]
+                .find(['=', ';', ','])
+                .map_or(value.len(), |e| e + at);
             let key = value[at..key_end].trim().to_string();
             at = key_end;
             let param = match bytes.get(at) {
                 Some(b'=') if bytes.get(at + 1) == Some(&b'"') => {
-                    let end = value[at + 2..].find('"').ok_or_else(|| bad("unclosed string"))?;
+                    let end = value[at + 2..]
+                        .find('"')
+                        .ok_or_else(|| bad("unclosed string"))?;
                     let quoted = value[at + 2..at + 2 + end].to_string();
                     at += end + 3;
                     quoted
                 }
                 Some(b'=') => {
-                    let end = value[at + 1..].find([';', ',']).map_or(value.len(), |e| e + at + 1);
+                    let end = value[at + 1..]
+                        .find([';', ','])
+                        .map_or(value.len(), |e| e + at + 1);
                     let bare = value[at + 1..end].trim().to_string();
                     at = end;
                     bare
@@ -102,7 +116,12 @@ pub(crate) fn parse_signature_input(value: &str) -> Outcome<Vec<SigInput>> {
             params.push((key, param));
         }
         let signature_params = value[start..at].trim().to_string();
-        inputs.push(SigInput { label, components, signature_params, params });
+        inputs.push(SigInput {
+            label,
+            components,
+            signature_params,
+            params,
+        });
     }
     Ok(inputs)
 }
@@ -119,9 +138,9 @@ pub(super) fn signature_value(value: &str, label: &str) -> Outcome<Vec<u8>> {
         .strip_prefix(':')
         .and_then(|e| e.strip_suffix(':'))
         .ok_or_else(|| Errors::format(BadFormat::Received, "Signature is not a byte sequence"))?;
-    STANDARD.decode(encoded).map_err(|e| {
-        Errors::format(BadFormat::Received, "Signature is not base64").with_source(e)
-    })
+    STANDARD
+        .decode(encoded)
+        .map_err(|e| Errors::format(BadFormat::Received, "Signature is not base64").with_source(e))
 }
 
 /// Fails unless the `sha-256` member of `content-digest` (RFC 9530) is the body's digest.

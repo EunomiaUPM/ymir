@@ -20,17 +20,17 @@
 use std::sync::Arc;
 
 use crate::support::scopes::TestUsers;
-use ymir_keystore::data::repo::traits::MockSecretRepoTrait;
 use ymir_core::errors::Errors;
-use ymir_keystore::{EntryKind, KeystoreErrors};
-use ymir_keystore::entities::{EditSecretCommand, NewSecretCommand};
-use ymir_keystore::entities::SecretEntry;
-use ymir_keystore::entities::PrefixFilter;
+use ymir_keystore::data::repo::traits::MockSecretRepoTrait;
 use ymir_keystore::entities::Key;
+use ymir_keystore::entities::PrefixFilter;
+use ymir_keystore::entities::SecretEntry;
 use ymir_keystore::entities::SecretValue;
 use ymir_keystore::entities::Version;
-use ymir_keystore::services::secrets::SecretStoreTrait;
+use ymir_keystore::entities::{EditSecretCommand, NewSecretCommand};
 use ymir_keystore::services::secrets::SecretStore;
+use ymir_keystore::services::secrets::SecretStoreTrait;
+use ymir_keystore::{EntryKind, KeystoreErrors};
 
 use crate::support::fixtures::metadata;
 
@@ -94,7 +94,9 @@ async fn get_all_foreign_tenant_query_rejected_with_forbidden() {
         user_id: Some("tenant-foreign".to_string()),
     };
 
-    let result = svc.list(&TestUsers::user("tenant-1", "/admin/tenant-1"), &filter).await;
+    let result = svc
+        .list(&TestUsers::user("tenant-1", "/admin/tenant-1"), &filter)
+        .await;
     assert!(result.is_err());
 }
 
@@ -109,9 +111,13 @@ async fn edit_foreign_tenant_returns_not_found_without_mutating() {
 
     let svc = make_service(repo);
     assert!(
-        svc.update(&TestUsers::user("tenant-2", "/admin/tenant-2"), &key, &make_edit_cmd())
-            .await
-            .is_err()
+        svc.update(
+            &TestUsers::user("tenant-2", "/admin/tenant-2"),
+            &key,
+            &make_edit_cmd()
+        )
+        .await
+        .is_err()
     );
 }
 
@@ -183,7 +189,10 @@ async fn admin_can_query_cross_tenant() {
 
     let svc = make_service(repo);
     let result = svc
-        .list(&TestUsers::user("admin-tenant", "/admin"), &PrefixFilter::default())
+        .list(
+            &TestUsers::user("admin-tenant", "/admin"),
+            &PrefixFilter::default(),
+        )
         .await;
     assert!(result.is_ok());
 }
@@ -205,7 +214,10 @@ async fn root_creates_its_own_secrets() {
 
     let svc = make_service(repo);
     let cmd = make_new_cmd(key);
-    let entry = svc.create(&TestUsers::user("admin-tenant", "/admin"), &cmd).await.unwrap();
+    let entry = svc
+        .create(&TestUsers::user("admin-tenant", "/admin"), &cmd)
+        .await
+        .unwrap();
     assert_eq!(entry.metadata.user_id, "admin-tenant");
 }
 

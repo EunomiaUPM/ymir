@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use super::{HostConfig, HostSetConfig, HostConfigTrait, Transport};
+use super::{HostConfig, HostConfigTrait, HostSetConfig, Transport};
 
 /// Shared behavior for component matrices managing multi-transport endpoints.
 pub trait HostSetConfigTrait {

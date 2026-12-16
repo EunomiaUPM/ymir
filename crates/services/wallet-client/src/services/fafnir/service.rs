@@ -26,18 +26,20 @@ use ymir_core::errors::{BadFormat, ErrorInfo, Errors, Outcome};
 use ymir_core::types::Live;
 use ymir_core::utils::json_headers;
 use ymir_crypto::dids::{DidBuilder, DidService, Identity};
+use ymir_crypto::dids::{IDENTITY_CERT, IDENTITY_PRIVATE_KEY};
 use ymir_crypto::entities::{did, key};
-use ymir_vc::entities::vc;
 #[cfg(feature = "gaiax")]
 use ymir_gaiax::ComplianceRequest;
 use ymir_oid4vc::issuance::CredentialOffer;
 use ymir_oid4vc::verification::{ResolvedRequest, UNTRUSTED_REQUEST};
-use ymir_crypto::dids::{IDENTITY_CERT, IDENTITY_PRIVATE_KEY};
 use ymir_vault::VaultTrait;
+use ymir_vc::entities::vc;
 
 use super::FafnirConfig;
 use crate::config::{DidConfig, DidConfigTrait, WalletConfigTrait};
-use crate::types::{DidSearch, Oid4vcUri, PresentRequest, PresentationChoice, PresentationPreview, WalletInfo};
+use crate::types::{
+    DidSearch, Oid4vcUri, PresentRequest, PresentationChoice, PresentationPreview, WalletInfo,
+};
 use crate::{WalletErrors, WalletTrait};
 
 /// Id in the wallet of the agent's own key (it goes in URL paths, so it is not the vault path).
@@ -56,13 +58,22 @@ pub struct FafnirService {
 impl FafnirService {
     /// Takes the wallet's default DID as the identity; when it has none, registers the key and
     /// certificate of the vault as the first one.
-    pub async fn new(config: FafnirConfig, vault: Arc<dyn VaultTrait>, services: Vec<DidService>) -> Outcome<Self> {
+    pub async fn new(
+        config: FafnirConfig,
+        vault: Arc<dyn VaultTrait>,
+        services: Vec<DidService>,
+    ) -> Outcome<Self> {
         let base = match Self::default_did(&config).await? {
             Some(model) => model,
             None => Self::register(&config, &*vault, &services, IDENTITY_KEY_ID).await?,
         };
         let identity = Live::new(base.identity()?);
-        Ok(Self { config, identity, services, vault })
+        Ok(Self {
+            config,
+            identity,
+            services,
+            vault,
+        })
     }
 
     /// The wallet's default DID; none when it has none yet (it answers 404).
@@ -92,8 +103,13 @@ impl FafnirService {
             }
         };
 
-        let key_plan = key::Plan { id: key_id.to_string(), alias: "base".to_string(), pem: key_data.pem().to_string() };
-        let key_model: key::Model = Self::post(config, &["keys", "new"], HttpBody::json(&key_plan)?).await?;
+        let key_plan = key::Plan {
+            id: key_id.to_string(),
+            alias: "base".to_string(),
+            pem: key_data.pem().to_string(),
+        };
+        let key_model: key::Model =
+            Self::post(config, &["keys", "new"], HttpBody::json(&key_plan)?).await?;
 
         let builder = match config.did_config() {
             DidConfig::Jwk => DidBuilder::new_jwk(key_data.pem()),
@@ -102,7 +118,9 @@ impl FafnirService {
                 web_config.path.as_deref(),
                 web_config.port.as_deref(),
             ),
-            DidConfig::Other(did) => return Err(Errors::not_impl(format!("did type {did} not supported"))),
+            DidConfig::Other(did) => {
+                return Err(Errors::not_impl(format!("did type {did} not supported")));
+            }
         };
         let did_plan = did::Plan {
             alias: "base".to_string(),
@@ -207,7 +225,8 @@ impl WalletTrait for FafnirService {
 
     async fn add_key_to_did(&self, search: DidSearch, key_id: String) -> Outcome<did::Model> {
         let id = self.resolve_to_id(&search).await?;
-        let model = Self::post(&self.config, &["dids", &id, "key", &key_id], HttpBody::None).await?;
+        let model =
+            Self::post(&self.config, &["dids", &id, "key", &key_id], HttpBody::None).await?;
         self.maybe_update_identity(&model).await?;
         Ok(model)
     }
@@ -215,7 +234,9 @@ impl WalletTrait for FafnirService {
     async fn remove_key_from_did(&self, search: DidSearch, key_id: String) -> Outcome<did::Model> {
         let id = self.resolve_to_id(&search).await?;
         let url = self.config.wallet_endpoint(&["dids", &id, "key", &key_id]);
-        let res = http_client().delete(&url, Some(json_headers()), HttpBody::None).await?;
+        let res = http_client()
+            .delete(&url, Some(json_headers()), HttpBody::None)
+            .await?;
         let model = Self::parse_or_fail(res, &url, "DELETE").await?;
         self.maybe_update_identity(&model).await?;
         Ok(model)
@@ -223,7 +244,12 @@ impl WalletTrait for FafnirService {
 
     async fn set_default_key(&self, search: DidSearch, key_id: String) -> Outcome<did::Model> {
         let id = self.resolve_to_id(&search).await?;
-        let model = Self::post(&self.config, &["dids", &id, "key", "default", &key_id], HttpBody::None).await?;
+        let model = Self::post(
+            &self.config,
+            &["dids", &id, "key", "default", &key_id],
+            HttpBody::None,
+        )
+        .await?;
         self.maybe_update_identity(&model).await?;
         Ok(model)
     }
@@ -261,7 +287,9 @@ impl WalletTrait for FafnirService {
 
     async fn accept_oid4vci(&self, offer: &CredentialOffer) -> Outcome<()> {
         let url = self.config.wallet_endpoint(&["vci", "accept_offer"]);
-        let res = protocol_client().post(&url, Some(json_headers()), HttpBody::json(offer)?).await?;
+        let res = protocol_client()
+            .post(&url, Some(json_headers()), HttpBody::json(offer)?)
+            .await?;
         Self::check_or_fail(res, &url, "POST").await
     }
 
@@ -287,11 +315,20 @@ impl WalletTrait for FafnirService {
         Self::parse_or_fail(res, &url, "POST").await
     }
 
-    async fn present_oid4vp(&self, uri: &str, choice: Option<PresentationChoice>) -> Outcome<Option<String>> {
+    async fn present_oid4vp(
+        &self,
+        uri: &str,
+        choice: Option<PresentationChoice>,
+    ) -> Outcome<Option<String>> {
         info!(uri, "Wallet answers an OID4VP request");
         let url = self.config.wallet_endpoint(&["vp", "present"]);
-        let body = HttpBody::json(&PresentRequest { uri: uri.to_string(), choice })?;
-        let res = protocol_client().post(&url, Some(json_headers()), body).await?;
+        let body = HttpBody::json(&PresentRequest {
+            uri: uri.to_string(),
+            choice,
+        })?;
+        let res = protocol_client()
+            .post(&url, Some(json_headers()), body)
+            .await?;
         Self::redirect_or_fail(res, &url, "POST").await
     }
 
@@ -307,7 +344,9 @@ impl WalletTrait for FafnirService {
     async fn request_compliance(&self, request: &ComplianceRequest) -> Outcome<vc::Model> {
         info!(url = %request.url, "Wallet asks for a compliance credential");
         let url = self.config.wallet_endpoint(&["compliance", "request"]);
-        let res = protocol_client().post(&url, Some(json_headers()), HttpBody::json(request)?).await?;
+        let res = protocol_client()
+            .post(&url, Some(json_headers()), HttpBody::json(request)?)
+            .await?;
         Self::parse_or_fail(res, &url, "POST").await
     }
 }
@@ -319,7 +358,11 @@ impl FafnirService {
         Self::parse_or_fail(res, &url, "GET").await
     }
 
-    async fn post<T: DeserializeOwned>(config: &FafnirConfig, segments: &[&str], body: HttpBody) -> Outcome<T> {
+    async fn post<T: DeserializeOwned>(
+        config: &FafnirConfig,
+        segments: &[&str],
+        body: HttpBody,
+    ) -> Outcome<T> {
         let url = config.wallet_endpoint(segments);
         let res = http_client().post(&url, Some(json_headers()), body).await?;
         Self::parse_or_fail(res, &url, "POST").await
@@ -327,17 +370,27 @@ impl FafnirService {
 
     async fn delete(&self, segments: &[&str]) -> Outcome<()> {
         let url = self.config.wallet_endpoint(segments);
-        let res = http_client().delete(&url, Some(json_headers()), HttpBody::None).await?;
+        let res = http_client()
+            .delete(&url, Some(json_headers()), HttpBody::None)
+            .await?;
         Self::check_or_fail(res, &url, "DELETE").await
     }
 
     /// Sends an [`Oid4vcUri`] to a protocol endpoint (they wait on the other party).
     async fn post_uri(url: &str, uri: &str) -> Outcome<Response> {
-        let body = HttpBody::json(&Oid4vcUri { uri: uri.to_string() })?;
-        protocol_client().post(url, Some(json_headers()), body).await
+        let body = HttpBody::json(&Oid4vcUri {
+            uri: uri.to_string(),
+        })?;
+        protocol_client()
+            .post(url, Some(json_headers()), body)
+            .await
     }
 
-    async fn parse_or_fail<T: DeserializeOwned>(res: Response, url: &str, method: &str) -> Outcome<T> {
+    async fn parse_or_fail<T: DeserializeOwned>(
+        res: Response,
+        url: &str,
+        method: &str,
+    ) -> Outcome<T> {
         if !res.status().is_success() {
             return Err(Self::wallet_error(res, url, method).await);
         }

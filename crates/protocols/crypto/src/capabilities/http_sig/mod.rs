@@ -26,8 +26,8 @@ use http::{HeaderMap, HeaderValue};
 use rand::Rng;
 use rand::distributions::Alphanumeric;
 
-use ymir_core::errors::{Errors, Outcome};
 use crate::keys::{KeyMaterial, KeySource, PrivateKey};
+use ymir_core::errors::{Errors, Outcome};
 
 use base::signature_base;
 use checks::{check_clock_skew, check_nonce, keyid, signing_alg, unix_now, verifying_alg};
@@ -78,7 +78,11 @@ impl HttpSig {
             components.push("authorization");
         }
 
-        let list = components.iter().map(|c| format!("\"{c}\"")).collect::<Vec<_>>().join(" ");
+        let list = components
+            .iter()
+            .map(|c| format!("\"{c}\""))
+            .collect::<Vec<_>>()
+            .join(" ");
         let signature_params = format!(
             "({list});created={};keyid=\"{keyid}\";nonce=\"{}\";tag=\"gnap\"",
             unix_now(),
@@ -89,8 +93,16 @@ impl HttpSig {
         let signature = key.key.sign_bytes(base.as_bytes(), alg)?;
 
         headers.remove("authorization");
-        insert(&mut headers, "signature-input", &format!("{LABEL}={signature_params}"))?;
-        insert(&mut headers, "signature", &format!("{LABEL}=:{}:", STANDARD.encode(signature)))?;
+        insert(
+            &mut headers,
+            "signature-input",
+            &format!("{LABEL}={signature_params}"),
+        )?;
+        insert(
+            &mut headers,
+            "signature",
+            &format!("{LABEL}=:{}:", STANDARD.encode(signature)),
+        )?;
         Ok(headers)
     }
 
@@ -104,7 +116,9 @@ impl HttpSig {
             .ok_or_else(|| Errors::security("No signature with tag=\"gnap\""))?;
 
         if input.param("alg").is_some() {
-            return Err(Errors::security("The signature must not carry `alg` (RFC 9635 §7.3.1)"));
+            return Err(Errors::security(
+                "The signature must not carry `alg` (RFC 9635 §7.3.1)",
+            ));
         }
         let created = input
             .param("created")
@@ -114,7 +128,9 @@ impl HttpSig {
 
         let keyid = keyid(material)?;
         if input.param("keyid") != Some(keyid.as_str()) {
-            return Err(Errors::security("Signature `keyid` does not match the client key"));
+            return Err(Errors::security(
+                "Signature `keyid` does not match the client key",
+            ));
         }
 
         let mut required = vec!["@method", "@target-uri"];
@@ -124,8 +140,13 @@ impl HttpSig {
         if headers.contains_key("authorization") {
             required.push("authorization");
         }
-        if let Some(missing) = required.iter().find(|c| !input.components.iter().any(|i| i == *c)) {
-            return Err(Errors::security(format!("Signature does not cover `{missing}`")));
+        if let Some(missing) = required
+            .iter()
+            .find(|c| !input.components.iter().any(|i| i == *c))
+        {
+            return Err(Errors::security(format!(
+                "Signature does not cover `{missing}`"
+            )));
         }
         if input.components.iter().any(|c| c == "content-digest") {
             check_digest(&header(headers, "content-digest")?, req.body)?;

@@ -15,10 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_gnap::entities::sent_interaction::{Model, Plan};
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
+use ymir_core::errors::Outcome;
+use ymir_gnap::entities::sent_interaction::{Model, Plan};
 
 /// The interactions of the grants this participant asked for, as client.
 #[async_trait]
@@ -28,6 +28,9 @@ pub trait SentInteractionRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + '
 }
 
 #[cfg(feature = "mock")]
-repo_mock!(SentInteractionRepoTrait<Model, Plan> {
-    async fn get_latest_by_grant(&self, grant_id: &str) -> Outcome<Model>;
-});
+repo_mock!(
+    SentInteractionRepoTrait < Model,
+    Plan > {
+        async fn get_latest_by_grant(&self, grant_id: &str) -> Outcome<Model>;
+    }
+);

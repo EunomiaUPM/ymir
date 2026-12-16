@@ -21,15 +21,15 @@ use std::collections::HashMap;
 use std::str::FromStr;
 
 use chrono::{DateTime, Utc};
-use sea_orm::entity::prelude::*;
 use sea_orm::ActiveValue;
+use sea_orm::entity::prelude::*;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_oauth::Owner;
 use ymir_core::types::Secret;
 use ymir_core::types::access::{RolePath, Visibility};
+use ymir_oauth::Owner;
 
-use crate::entities::{SubscriptionRecord, WebhookDeliveryFormat};
 use crate::entities::TopicPattern;
+use crate::entities::{SubscriptionRecord, WebhookDeliveryFormat};
 
 /// `subscriptions` row.
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]

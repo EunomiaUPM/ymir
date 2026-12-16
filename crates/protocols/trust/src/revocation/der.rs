@@ -39,13 +39,23 @@ impl<'a> Tlv<'a> {
             if n == 0 || n > 4 || rest.len() < n {
                 return None;
             }
-            (rest[..n].iter().fold(0usize, |acc, b| (acc << 8) | *b as usize), &rest[n..])
+            (
+                rest[..n]
+                    .iter()
+                    .fold(0usize, |acc, b| (acc << 8) | *b as usize),
+                &rest[n..],
+            )
         };
         if rest.len() < len {
             return None;
         }
         let header = input.len() - rest.len();
-        Some(Self { tag, content: &rest[..len], raw: &input[..header + len], rest: &rest[len..] })
+        Some(Self {
+            tag,
+            content: &rest[..len],
+            raw: &input[..header + len],
+            rest: &rest[len..],
+        })
     }
 }
 
@@ -56,7 +66,11 @@ pub(super) fn der(tag: u8, content: &[u8]) -> Vec<u8> {
     if len < 0x80 {
         out.push(len as u8);
     } else {
-        let bytes: Vec<u8> = len.to_be_bytes().into_iter().skip_while(|b| *b == 0).collect();
+        let bytes: Vec<u8> = len
+            .to_be_bytes()
+            .into_iter()
+            .skip_while(|b| *b == 0)
+            .collect();
         out.push(0x80 | bytes.len() as u8);
         out.extend(bytes);
     }

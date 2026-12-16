@@ -15,10 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use async_trait::async_trait;
 use ymir_core::entities::participant_relation::Model;
 use ymir_core::errors::Outcome;
 use ymir_core::types::access::UserInfo;
-use async_trait::async_trait;
 
 /// Which user added which participant, under which role and with what visibility. Keyed by
 /// `(user_id, participant_id)`, so it has no `CrudRepoTrait` (single-key ids) nor `Plan`.

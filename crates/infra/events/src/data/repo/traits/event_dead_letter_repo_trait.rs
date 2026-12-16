@@ -18,13 +18,12 @@
 //! Dead letter queue repository.
 
 use async_trait::async_trait;
-use ymir_oauth::OwnerScope;
 use ymir_core::errors::Outcome;
+use ymir_oauth::OwnerScope;
 
-use crate::entities::DeadLetterRecord;
 use crate::entities::DeadLetterFilter;
+use crate::entities::DeadLetterRecord;
 use ymir_data::paginated_spec::{Page, Sort};
-
 
 /// Persistence of deliveries that gave up, until they are replayed or purged.
 #[cfg_attr(feature = "mock", mockall::automock)]

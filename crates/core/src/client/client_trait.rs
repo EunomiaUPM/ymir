@@ -21,8 +21,8 @@ use async_trait::async_trait;
 use http::HeaderMap;
 use reqwest::{Method, Response};
 
-use crate::errors::Outcome;
 use super::{HttpBody, StreamBody};
+use crate::errors::Outcome;
 
 /// Abstract Asynchronous HTTP Client interface.
 ///
@@ -50,7 +50,8 @@ pub trait ClientTrait: Send + Sync {
     ) -> Outcome<Response>;
 
     async fn get(&self, url: &str, headers: Option<HeaderMap>) -> Outcome<Response> {
-        self.request(Method::GET, url, headers, HttpBody::None).await
+        self.request(Method::GET, url, headers, HttpBody::None)
+            .await
     }
 
     async fn post(

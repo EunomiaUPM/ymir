@@ -62,7 +62,10 @@ pub trait GnapErrors {
 
 impl GnapErrors for Errors {
     fn gnap(code: ErrorCode, reason: impl Into<String>) -> Errors {
-        Errors::domain(GnapError { code, reason: reason.into() })
+        Errors::domain(GnapError {
+            code,
+            reason: reason.into(),
+        })
     }
 }
 
@@ -74,7 +77,9 @@ impl From<&Errors> for ErrorCode {
             | Errors::FeatureNotImplError { .. }
             | Errors::MissingResourceError { .. } => Self::InvalidRequest,
             Errors::UnauthorizedError { .. } | Errors::SecurityError { .. } => Self::InvalidClient,
-            Errors::ForbiddenError { .. } | Errors::MissingActionError { .. } => Self::RequestDenied,
+            Errors::ForbiddenError { .. } | Errors::MissingActionError { .. } => {
+                Self::RequestDenied
+            }
             Errors::ParseError { .. }
             | Errors::DatabaseError { .. }
             | Errors::ReadError { .. }

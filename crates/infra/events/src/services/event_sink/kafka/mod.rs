@@ -28,9 +28,9 @@ use std::sync::LazyLock;
 use opentelemetry::global;
 use opentelemetry::metrics::Counter;
 
-pub use kafka_producer_trait::{KafkaMessage, KafkaProducerTrait};
 #[cfg(feature = "mock")]
 pub use kafka_producer_trait::MockKafkaProducerTrait;
+pub use kafka_producer_trait::{KafkaMessage, KafkaProducerTrait};
 pub use outbox_worker::KafkaOutboxWorker;
 pub use rdkafka_producer::RdkafkaProducerAdapter;
 pub use routing::KafkaRouting;

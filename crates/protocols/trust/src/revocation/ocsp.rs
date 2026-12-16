@@ -36,26 +36,49 @@ const OCSP_SIGNING: &str = "1.3.6.1.5.5.7.3.9";
 
 /// Asks `url` about `cert` (a SHA-1 CertID, the one responders take) and checks the answer.
 pub(super) async fn ask(cert: &Certificate, issuer: &Certificate, url: &str) -> Outcome<Answer> {
-    let (_, leaf) = X509Certificate::from_der(cert.der()).map_err(|e| bad("Certificate not readable", e))?;
-    let (_, up) = X509Certificate::from_der(issuer.der()).map_err(|e| bad("Issuer not readable", e))?;
+    let (_, leaf) =
+        X509Certificate::from_der(cert.der()).map_err(|e| bad("Certificate not readable", e))?;
+    let (_, up) =
+        X509Certificate::from_der(issuer.der()).map_err(|e| bad("Issuer not readable", e))?;
     // OCSPRequest { TBSRequest { requestList { Request { CertID } } } }
     let cert_id = der(0x30, &cert_id(&leaf, &up));
     let request = der(0x30, &der(0x30, &der(0x30, &der(0x30, &cert_id))));
     let mut headers = HeaderMap::new();
-    headers.insert(CONTENT_TYPE, HeaderValue::from_static("application/ocsp-request"));
-    let response = http_client().post(url, Some(headers), HttpBody::Bytes(request)).await?;
+    headers.insert(
+        CONTENT_TYPE,
+        HeaderValue::from_static("application/ocsp-request"),
+    );
+    let response = http_client()
+        .post(url, Some(headers), HttpBody::Bytes(request))
+        .await?;
     if !response.status().is_success() {
         return Err(Errors::read(url, format!("answered {}", response.status())));
     }
-    let body = response.bytes().await.map_err(|e| Errors::read(url, "not read").with_source(e))?;
+    let body = response
+        .bytes()
+        .await
+        .map_err(|e| Errors::read(url, "not read").with_source(e))?;
     read_response(&body, &leaf, &up)
 }
 
 /// CertID ::= SEQUENCE { hashAlgorithm, issuerNameHash, issuerKeyHash, serialNumber }.
 fn cert_id(leaf: &X509Certificate, up: &X509Certificate) -> Vec<u8> {
-    let sha1_alg = der(0x30, &[&der(0x06, &[0x2B, 0x0E, 0x03, 0x02, 0x1A])[..], &[0x05, 0x00]].concat());
+    let sha1_alg = der(
+        0x30,
+        &[
+            &der(0x06, &[0x2B, 0x0E, 0x03, 0x02, 0x1A])[..],
+            &[0x05, 0x00],
+        ]
+        .concat(),
+    );
     let name_hash = Sha1::digest(leaf.issuer().as_raw());
-    [sha1_alg, der(0x04, &name_hash), der(0x04, &issuer_key_hash(up)), der(0x02, leaf.raw_serial())].concat()
+    [
+        sha1_alg,
+        der(0x04, &name_hash),
+        der(0x04, &issuer_key_hash(up)),
+        der(0x02, leaf.raw_serial()),
+    ]
+    .concat()
 }
 
 fn issuer_key_hash(up: &X509Certificate) -> Vec<u8> {
@@ -71,7 +94,10 @@ fn read_response(body: &[u8], leaf: &X509Certificate, up: &X509Certificate) -> O
     let outer = Tlv::read(body).ok_or_else(malformed)?;
     let status = Tlv::read(outer.content).ok_or_else(malformed)?;
     if status.content != [0] {
-        return Err(Errors::read("ocsp", format!("responder status {:?}", status.content)));
+        return Err(Errors::read(
+            "ocsp",
+            format!("responder status {:?}", status.content),
+        ));
     }
     let bytes = Tlv::read(status.rest).ok_or_else(malformed)?; // [0] responseBytes
     let bytes = Tlv::read(bytes.content).ok_or_else(malformed)?; // SEQUENCE
@@ -92,7 +118,8 @@ fn read_response(body: &[u8], leaf: &X509Certificate, up: &X509Certificate) -> O
 fn check_signer(tbs: &Tlv, alg: &Tlv, sig: &Tlv, up: &X509Certificate) -> Outcome<()> {
     let (_, alg) = AlgorithmIdentifier::from_der(alg.raw).map_err(|_| malformed())?;
     let (_, signature) = BitString::from_der(sig.raw).map_err(|_| malformed())?;
-    let signed_with = |spki: &SubjectPublicKeyInfo| verify_signature(spki, &alg, &signature, tbs.raw).is_ok();
+    let signed_with =
+        |spki: &SubjectPublicKeyInfo| verify_signature(spki, &alg, &signature, tbs.raw).is_ok();
     if signed_with(up.public_key()) {
         return Ok(());
     }
@@ -109,15 +136,26 @@ fn check_signer(tbs: &Tlv, alg: &Tlv, sig: &Tlv, up: &X509Certificate) -> Outcom
             list = item.rest;
         }
     }
-    Err(Errors::security("OCSP response not signed by the issuer or its responder"))
+    Err(Errors::security(
+        "OCSP response not signed by the issuer or its responder",
+    ))
 }
 
 /// A responder certificate the issuer signed for OCSPSigning, valid now.
 fn delegated(responder: &X509Certificate, up: &X509Certificate) -> bool {
     let signed = responder.verify_signature(Some(up.public_key())).is_ok();
-    let for_ocsp = responder.extended_key_usage().ok().flatten().is_some_and(|eku| {
-        eku.value.ocsp_signing || eku.value.other.iter().any(|o| o.to_id_string() == OCSP_SIGNING)
-    });
+    let for_ocsp = responder
+        .extended_key_usage()
+        .ok()
+        .flatten()
+        .is_some_and(|eku| {
+            eku.value.ocsp_signing
+                || eku
+                    .value
+                    .other
+                    .iter()
+                    .any(|o| o.to_id_string() == OCSP_SIGNING)
+        });
     signed && for_ocsp && responder.validity().is_valid()
 }
 
@@ -141,7 +179,10 @@ fn single_response(tbs: &[u8], leaf: &X509Certificate, up: &X509Certificate) -> 
         }
         list = single.rest;
     }
-    Err(Errors::read("ocsp", "the response says nothing of this certificate"))
+    Err(Errors::read(
+        "ocsp",
+        "the response says nothing of this certificate",
+    ))
 }
 
 /// SingleResponse ::= SEQUENCE { certID, certStatus, thisUpdate, [0] nextUpdate?, … }, if it is
@@ -158,27 +199,45 @@ fn read_single(single: &[u8], key_hash: &[u8], serial: &[u8]) -> Option<Outcome<
     }
     let status = Tlv::read(id.rest)?;
     let this = Tlv::read(status.rest)?;
-    let this_update = ASN1Time::from_der(this.raw).ok().map(|(_, t)| t.timestamp());
+    let this_update = ASN1Time::from_der(this.raw)
+        .ok()
+        .map(|(_, t)| t.timestamp());
     let next = Tlv::read(this.rest)
         .filter(|field| field.tag == 0xA0)
-        .and_then(|field| ASN1Time::from_der(field.content).ok().map(|(_, t)| t.timestamp()));
+        .and_then(|field| {
+            ASN1Time::from_der(field.content)
+                .ok()
+                .map(|(_, t)| t.timestamp())
+        });
     if this_update.is_none_or(|t| t > now() + SKEW) {
-        return Some(Err(Errors::security("OCSP answer without a current thisUpdate")));
+        return Some(Err(Errors::security(
+            "OCSP answer without a current thisUpdate",
+        )));
     }
     if next.is_some_and(|t| t < now() - SKEW) {
-        return Some(Err(Errors::security("OCSP answer out of date: its nextUpdate has passed")));
+        return Some(Err(Errors::security(
+            "OCSP answer out of date: its nextUpdate has passed",
+        )));
     }
     if next.is_none() && this_update.is_some_and(|t| t < now() - DEFAULT_TTL - SKEW) {
-        return Some(Err(Errors::security("OCSP answer without nextUpdate and over an hour old")));
+        return Some(Err(Errors::security(
+            "OCSP answer without nextUpdate and over an hour old",
+        )));
     }
     let until = next.unwrap_or(now() + DEFAULT_TTL);
     let status = match status.tag {
-        0x80 => RevocationStatus::Good { source: "ocsp", until: next },
+        0x80 => RevocationStatus::Good {
+            source: "ocsp",
+            until: next,
+        },
         0xA1 => RevocationStatus::Revoked {
             source: "ocsp",
-            at: Tlv::read(status.content).and_then(|t| ASN1Time::from_der(t.raw).ok().map(|(_, t)| t.timestamp())),
+            at: Tlv::read(status.content)
+                .and_then(|t| ASN1Time::from_der(t.raw).ok().map(|(_, t)| t.timestamp())),
         },
-        _ => RevocationStatus::Unknown { why: "the responder does not know it".to_string() },
+        _ => RevocationStatus::Unknown {
+            why: "the responder does not know it".to_string(),
+        },
     };
     Some(Ok(Answer { status, until }))
 }

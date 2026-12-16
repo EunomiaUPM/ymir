@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! Where an agent is served, and each peer it calls: [`ApiAddress`] (hosts and API version).
 
 mod address_trait;

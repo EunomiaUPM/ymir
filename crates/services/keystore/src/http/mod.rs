@@ -121,6 +121,7 @@ fn caller(req: &Request) -> AppResult<UserInfo> {
 /// System scope: only the root, acting as the `system` owner (the agent's own entries).
 async fn as_system(mut req: Request, next: Next) -> AppResult<Response> {
     caller(&req)?.require_root()?;
-    req.extensions_mut().insert(ymir_oauth::acting_as(SYSTEM_USER_ID));
+    req.extensions_mut()
+        .insert(ymir_oauth::acting_as(SYSTEM_USER_ID));
     Ok(next.run(req).await)
 }

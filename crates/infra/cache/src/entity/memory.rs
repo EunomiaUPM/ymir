@@ -61,7 +61,9 @@ impl<D: Clone + Send + Sync + 'static> MemoryCache<D> {
             Some((first, last)) => ids.skip(first).take(last + 1 - first).collect(),
             None => ids.collect(),
         };
-        ids.into_iter().filter_map(|id| self.entries.get(id)).collect()
+        ids.into_iter()
+            .filter_map(|id| self.entries.get(id))
+            .collect()
     }
 
     /// Adds to `set`, first dropping the expired ids when it is full.
@@ -138,7 +140,9 @@ impl<D: Clone + Send + Sync + 'static> LookupCacheTrait<D> for MemoryCache<D> {
         score: f64,
     ) -> Outcome<()> {
         let mut relations = lock(&self.relations);
-        let children = relations.entry((parent_name.to_string(), parent_id.clone())).or_default();
+        let children = relations
+            .entry((parent_name.to_string(), parent_id.clone()))
+            .or_default();
         self.rank(children, child_id, score);
         Ok(())
     }

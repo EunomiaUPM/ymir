@@ -33,12 +33,18 @@ fn reads_a_presentation_or_a_refusal_from_the_form() {
     assert!(refused.refusal().is_some());
     assert!(matches!(
         refused,
-        DirectPostPayload::Refusal { error: AuthorizationErrorCode::AccessDenied, .. }
+        DirectPostPayload::Refusal {
+            error: AuthorizationErrorCode::AccessDenied,
+            ..
+        }
     ));
 
     let bare: DirectPostPayload = serde_urlencoded::from_str("error=access_denied").unwrap();
     let error = bare.refusal().unwrap();
-    assert_eq!(error.downcast::<AuthorizationError>().unwrap().code, AuthorizationErrorCode::AccessDenied);
+    assert_eq!(
+        error.downcast::<AuthorizationError>().unwrap().code,
+        AuthorizationErrorCode::AccessDenied
+    );
 }
 
 /// Without a redirect the body is an empty object, as the spec allows.

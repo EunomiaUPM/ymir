@@ -19,10 +19,10 @@ use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use sea_orm::{ActiveValue, ColumnTrait, EntityTrait, QueryFilter, QueryOrder};
 
-use ymir_oid4vc::entities::sent_verification as verification;
-use ymir_core::errors::{Errors, Outcome};
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::sent::SentVerificationRepoTrait;
+use ymir_core::errors::{Errors, Outcome};
+use ymir_oid4vc::entities::sent_verification as verification;
 use ymir_oid4vc::verification::VerificationStatus;
 
 #[async_trait]

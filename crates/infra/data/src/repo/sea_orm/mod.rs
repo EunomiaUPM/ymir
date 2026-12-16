@@ -34,12 +34,12 @@ mod shared;
 mod wallet;
 
 pub use like::Like;
+pub use listing::KeysetPager;
 #[cfg(feature = "api")]
 pub(crate) use listing::keyset_condition;
-pub use listing::KeysetPager;
 #[cfg(feature = "oauth")]
 pub use owner_scope_ext::OwnerScopeExt;
 pub use pool::connect_pool;
+pub use repo::SeaOrmRepo;
 #[cfg(feature = "shared")]
 pub(crate) use repo::overwrite;
-pub use repo::SeaOrmRepo;

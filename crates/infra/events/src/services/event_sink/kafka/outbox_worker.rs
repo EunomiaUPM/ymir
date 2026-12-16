@@ -23,8 +23,8 @@ use std::time::Duration;
 use async_trait::async_trait;
 use chrono::Utc;
 use opentelemetry::KeyValue;
-use tracing::{debug, info, warn};
 use tokio_util::sync::CancellationToken;
+use tracing::{debug, info, warn};
 use ymir_core::errors::Outcome;
 use ymir_module_loader::BackgroundWorker;
 
@@ -103,11 +103,17 @@ impl KafkaOutboxWorker {
         match self.producer.produce(msg).await {
             Ok(()) => {
                 KAFKA_SENT.add(1, &[KeyValue::new("kafka.topic", record.destination)]);
-                let _ = self.outbox_repo.mark_delivered(&record.id, next_attempt).await;
+                let _ = self
+                    .outbox_repo
+                    .mark_delivered(&record.id, next_attempt)
+                    .await;
                 true
             }
             Err(err) => {
-                KAFKA_FAILED.add(1, &[KeyValue::new("kafka.topic", record.destination.clone())]);
+                KAFKA_FAILED.add(
+                    1,
+                    &[KeyValue::new("kafka.topic", record.destination.clone())],
+                );
                 if next_attempt >= self.max_attempts {
                     let _ = self
                         .outbox_repo
@@ -132,11 +138,11 @@ impl BackgroundWorker for KafkaOutboxWorker {
         "kafka-event-outbox"
     }
 
-    async fn run(
-        self: Box<Self>,
-        token: CancellationToken,
-    ) -> Outcome<()> {
-        info!(interval_secs = self.poll_interval.as_secs(), "Kafka outbox worker started");
+    async fn run(self: Box<Self>, token: CancellationToken) -> Outcome<()> {
+        info!(
+            interval_secs = self.poll_interval.as_secs(),
+            "Kafka outbox worker started"
+        );
         loop {
             tokio::select! {
                 _ = token.cancelled() => {

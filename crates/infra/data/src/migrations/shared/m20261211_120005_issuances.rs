@@ -25,19 +25,31 @@ pub struct Migration;
 #[async_trait::async_trait]
 impl MigrationTrait for Migration {
     async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
-        let rename = Table::rename().table(Alias::new("issuance"), Issuances::Table).to_owned();
+        let rename = Table::rename()
+            .table(Alias::new("issuance"), Issuances::Table)
+            .to_owned();
         manager.rename_table(rename).await?;
-        let drop = Table::alter().table(Issuances::Table).drop_column(Issuances::Nonce).to_owned();
+        let drop = Table::alter()
+            .table(Issuances::Table)
+            .drop_column(Issuances::Nonce)
+            .to_owned();
         manager.alter_table(drop).await
     }
 
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         let add = Table::alter()
             .table(Issuances::Table)
-            .add_column(ColumnDef::new(Issuances::Nonce).string().not_null().default(""))
+            .add_column(
+                ColumnDef::new(Issuances::Nonce)
+                    .string()
+                    .not_null()
+                    .default(""),
+            )
             .to_owned();
         manager.alter_table(add).await?;
-        let rename = Table::rename().table(Issuances::Table, Alias::new("issuance")).to_owned();
+        let rename = Table::rename()
+            .table(Issuances::Table, Alias::new("issuance"))
+            .to_owned();
         manager.rename_table(rename).await
     }
 }

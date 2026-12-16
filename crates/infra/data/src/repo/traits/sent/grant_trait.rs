@@ -16,18 +16,21 @@
  */
 
 use super::SentGrantListFilter;
-use ymir_gnap::entities::sent_grant::{Model, Plan};
-use ymir_core::errors::Outcome;
 use crate::repo::traits::{CrudRepoTrait, PagedRepoTrait};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use ymir_core::errors::Outcome;
+use ymir_gnap::entities::sent_grant::{Model, Plan};
 
 /// The grants this participant asked peers for, as client.
 #[async_trait]
 pub trait SentGrantRepoTrait:
     CrudRepoTrait<Model, Plan>
     + PagedRepoTrait<Filter = SentGrantListFilter, Item = Model>
-    + Send + Sync + 'static {
+    + Send
+    + Sync
+    + 'static
+{
     /// `user_id`'s latest approved access-token grant with `participant_id`, expired or not.
     async fn get_active_access(
         &self,

@@ -17,9 +17,9 @@
 
 use async_trait::async_trait;
 
-use ymir_gnap::entities::received_interaction::{Model, Plan};
-use ymir_core::errors::Outcome;
 use crate::repo::traits::CrudRepoTrait;
+use ymir_core::errors::Outcome;
+use ymir_gnap::entities::received_interaction::{Model, Plan};
 
 /// The interactions of the grants this participant received, as AS.
 #[async_trait]
@@ -32,7 +32,10 @@ pub trait RecvInteractionRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync {
 }
 
 #[cfg(feature = "mock")]
-repo_mock!(RecvInteractionRepoTrait<Model, Plan> {
-    async fn get_by_continuation_id(&self, continuation_id: &str) -> Outcome<Model>;
-    async fn get_latest_by_grant(&self, grant_id: &str) -> Outcome<Model>;
-});
+repo_mock!(
+    RecvInteractionRepoTrait < Model,
+    Plan > {
+        async fn get_by_continuation_id(&self, continuation_id: &str) -> Outcome<Model>;
+        async fn get_latest_by_grant(&self, grant_id: &str) -> Outcome<Model>;
+    }
+);

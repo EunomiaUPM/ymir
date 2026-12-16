@@ -62,13 +62,19 @@ fn db_error(what: &'static str) -> impl FnOnce(sea_orm::DbErr) -> Errors {
 impl SecretMetadataRepoTrait for SeaOrmSecretRepo {
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn get_all(&self, filter: &PrefixFilter) -> Outcome<Vec<Metadata>> {
-        let rows = Self::filtered(filter).all(&self.db).await.map_err(db_error("Error reading secrets"))?;
+        let rows = Self::filtered(filter)
+            .all(&self.db)
+            .await
+            .map_err(db_error("Error reading secrets"))?;
         Self::metadata(rows)
     }
 
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn count(&self, filter: &PrefixFilter) -> Outcome<u64> {
-        Self::filtered(filter).count(&self.db).await.map_err(db_error("Error counting secrets"))
+        Self::filtered(filter)
+            .count(&self.db)
+            .await
+            .map_err(db_error("Error counting secrets"))
     }
 
     #[tracing::instrument(level = "debug", skip_all, err)]
@@ -94,14 +100,20 @@ impl SecretMetadataRepoTrait for SeaOrmSecretRepo {
     }
 
     #[tracing::instrument(level = "debug", skip_all, err)]
-    async fn create(&self, user_id: &str, key: &Key, description: Option<String>) -> Outcome<Metadata> {
+    async fn create(
+        &self,
+        user_id: &str,
+        key: &Key,
+        description: Option<String>,
+    ) -> Outcome<Metadata> {
         if self.get_by_key(user_id, key).await?.is_some() {
             return Err(Errors::entry_already_exists(EntryKind::Secret, key));
         }
-        let model = secret::Entity::insert(secret::ActiveModel::new_secret(user_id, key, description))
-            .exec_with_returning(&self.db)
-            .await
-            .map_err(db_error("Error creating a secret"))?;
+        let model =
+            secret::Entity::insert(secret::ActiveModel::new_secret(user_id, key, description))
+                .exec_with_returning(&self.db)
+                .await
+                .map_err(db_error("Error creating a secret"))?;
         model.into_metadata()
     }
 
@@ -114,8 +126,14 @@ impl SecretMetadataRepoTrait for SeaOrmSecretRepo {
         description: Option<String>,
     ) -> Outcome<Metadata> {
         let mut update = secret::Entity::update_many()
-            .col_expr(secret::Column::Version, Expr::value(expected.next().value() as i64))
-            .col_expr(secret::Column::UpdatedAt, Expr::value(Utc::now().fixed_offset()))
+            .col_expr(
+                secret::Column::Version,
+                Expr::value(expected.next().value() as i64),
+            )
+            .col_expr(
+                secret::Column::UpdatedAt,
+                Expr::value(Utc::now().fixed_offset()),
+            )
             .col_expr(secret::Column::UpdatedBy, Expr::value(user_id.to_string()));
         if let Some(description) = description {
             update = update.col_expr(secret::Column::Description, Expr::value(description));

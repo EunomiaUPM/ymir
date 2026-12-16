@@ -18,8 +18,8 @@
 use super::interact::InteractResponse;
 use super::{Continuation, CredentialResponse, ErrorResponse, SubjectResponse};
 use crate::access_token::{AccessToken, TokenManagement};
-use ymir_vc::types::VcTypeConfig;
 use serde::{Deserialize, Serialize};
+use ymir_vc::types::VcTypeConfig;
 
 /// RFC 9635 §3. Untagged: tried in order; `Error` first, as an error may also carry `continue`.
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -71,13 +71,24 @@ pub enum GrantResponseKind {
 
 impl GrantResponse {
     /// Waiting for the interaction (§3.3).
-    pub fn pending(r#continue: Continuation, interact: InteractResponse, instance_id: Option<String>) -> Self {
-        GrantResponse::Pending(PendingResponse { r#continue, interact, instance_id })
+    pub fn pending(
+        r#continue: Continuation,
+        interact: InteractResponse,
+        instance_id: Option<String>,
+    ) -> Self {
+        GrantResponse::Pending(PendingResponse {
+            r#continue,
+            interact,
+            instance_id,
+        })
     }
 
     /// Still being decided; the client continues later (§3.1).
     pub fn processing(r#continue: Continuation, instance_id: Option<String>) -> Self {
-        GrantResponse::Processing(ProcessingResponse { r#continue, instance_id })
+        GrantResponse::Processing(ProcessingResponse {
+            r#continue,
+            instance_id,
+        })
     }
 
     /// An error: a bare code, or an [`ErrorResponse`] with description or `continue` (§3.6).
@@ -92,9 +103,7 @@ impl GrantResponse {
         manage: TokenManagement,
         r#continue: Option<Continuation>,
     ) -> Self {
-        let access_token = access_token
-            .with_expires_in(expires_in)
-            .with_manage(manage);
+        let access_token = access_token.with_expires_in(expires_in).with_manage(manage);
         GrantResponse::Approved(ApprovedResponse {
             r#continue,
             kind: GrantResponseKind::AccessToken { access_token },

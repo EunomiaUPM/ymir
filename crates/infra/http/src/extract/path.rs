@@ -46,16 +46,10 @@ impl PathId {
     /// The id behind `segment`; bad-format error if it is not base64url or not UTF-8 text.
     pub fn decode(segment: &str) -> Outcome<String> {
         let bytes = decode_url_safe_no_pad(segment).map_err(|e| {
-            Errors::format(
-                BadFormat::Received,
-                "path id is not base64url",
-            ).with_source(e)
+            Errors::format(BadFormat::Received, "path id is not base64url").with_source(e)
         })?;
         String::from_utf8(bytes).map_err(|e| {
-            Errors::format(
-                BadFormat::Received,
-                "path id is not UTF-8 text",
-            ).with_source(e)
+            Errors::format(BadFormat::Received, "path id is not UTF-8 text").with_source(e)
         })
     }
 
@@ -70,9 +64,7 @@ impl<S: Send + Sync> FromRequestParts<S> for PathId {
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let Path(segment) = Path::<String>::from_request_parts(parts, state)
             .await
-            .map_err(|e| {
-                Errors::format(BadFormat::Received, "missing path id").with_source(e)
-            })?;
+            .map_err(|e| Errors::format(BadFormat::Received, "missing path id").with_source(e))?;
         Ok(Self(Self::decode(&segment)?))
     }
 }

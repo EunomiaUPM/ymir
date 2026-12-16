@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! The wallet and DID sections of an agent's config.
 
 mod did;

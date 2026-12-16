@@ -20,13 +20,13 @@
 use std::str::FromStr;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use crate::config::NodeIdentitySnapshot;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use urn::Urn;
 use uuid::Uuid;
-use crate::config::NodeIdentitySnapshot;
-use ymir_oauth::Owner;
 use ymir_http::telemetry::TraceParent;
+use ymir_oauth::Owner;
 
 use crate::entities::{
     DeliveryClass, EntityRef, EventActor, EventAttestation, EventCategory, EventCorrelation,

@@ -36,7 +36,10 @@ impl From<ErrorCode> for ErrorResponse {
 
 impl ErrorResponse {
     pub fn new(code: ErrorCode) -> Self {
-        Self { error: ErrorValue::Code(code), r#continue: None }
+        Self {
+            error: ErrorValue::Code(code),
+            r#continue: None,
+        }
     }
 
     pub fn with_description(self, description: impl Into<String>) -> Self {
@@ -44,7 +47,10 @@ impl ErrorResponse {
             ErrorValue::Code(code) | ErrorValue::Object { code, .. } => code,
         };
         let description = Some(description.into());
-        Self { error: ErrorValue::Object { code, description }, ..self }
+        Self {
+            error: ErrorValue::Object { code, description },
+            ..self
+        }
     }
 }
 

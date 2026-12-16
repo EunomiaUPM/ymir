@@ -33,7 +33,8 @@ use ymir_module_loader::BackgroundWorker;
 use ymir_oauth::OwnerScope;
 
 use crate::data::repo::traits::{
-    EventDeadLetterRepoTrait, EventDeliveryRepoTrait, EventStoreRepoTrait, EventSubscriptionRepoTrait,
+    EventDeadLetterRepoTrait, EventDeliveryRepoTrait, EventStoreRepoTrait,
+    EventSubscriptionRepoTrait,
 };
 use crate::entities::{EventDeliveryRecord, EventEnvelope, SubscriptionRecord};
 use crate::services::event_bus::deliverer::Deliverer;
@@ -71,13 +72,22 @@ impl RetryWorker {
         policy: RetryPolicy,
     ) -> Self {
         let deliverer = Deliverer::new(dispatcher, delivery_repo.clone(), dlq_repo, policy.clone());
-        Self { event_repo, subscription_repo, delivery_repo, deliverer, policy }
+        Self {
+            event_repo,
+            subscription_repo,
+            delivery_repo,
+            deliverer,
+            policy,
+        }
     }
 
     /// Retries up to 50 due deliveries and returns how many it processed.
     #[tracing::instrument(level = "info", skip_all, err)]
     pub async fn process_batch(&self) -> Outcome<usize> {
-        let due = self.delivery_repo.get_due_retries(Utc::now(), BATCH).await?;
+        let due = self
+            .delivery_repo
+            .get_due_retries(Utc::now(), BATCH)
+            .await?;
         if due.is_empty() {
             return Ok(0);
         }
@@ -98,7 +108,9 @@ impl RetryWorker {
         let Some(sub) = self.subscription_of(&delivery).await else {
             return;
         };
-        self.deliverer.attempt(&delivery.id, delivery.attempts + 1, &event, &sub).await;
+        self.deliverer
+            .attempt(&delivery.id, delivery.attempts + 1, &event, &sub)
+            .await;
     }
 
     /// The event to send; `None` if it cannot be loaded now or will never be.
@@ -110,7 +122,11 @@ impl RetryWorker {
             self.give_up(delivery).await;
             return None;
         };
-        match self.event_repo.get_event_by_id(&OwnerScope::All, &urn, None).await {
+        match self
+            .event_repo
+            .get_event_by_id(&OwnerScope::All, &urn, None)
+            .await
+        {
             Ok(Some(stored)) => Some(stored.envelope),
             Ok(None) => {
                 warn!(delivery_id = %delivery.id, event_id = %delivery.event_id, "Event gone; giving up");
@@ -126,7 +142,11 @@ impl RetryWorker {
 
     /// The active subscription to deliver to; `None` if it cannot be loaded now or will never be.
     async fn subscription_of(&self, delivery: &EventDeliveryRecord) -> Option<SubscriptionRecord> {
-        match self.subscription_repo.get_subscription(&OwnerScope::All, &delivery.subscription_id).await {
+        match self
+            .subscription_repo
+            .get_subscription(&OwnerScope::All, &delivery.subscription_id)
+            .await
+        {
             Ok(Some(sub)) if sub.active => Some(sub),
             Ok(Some(_)) => {
                 warn!(delivery_id = %delivery.id, sub_id = %delivery.subscription_id, "Subscription inactive; giving up");

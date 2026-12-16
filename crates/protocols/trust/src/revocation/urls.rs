@@ -35,16 +35,18 @@ pub(super) fn urls(cert: &Certificate, kind: UrlKind) -> Vec<String> {
         match (ext.parsed_extension(), &kind) {
             (ParsedExtension::AuthorityInfoAccess(aia), UrlKind::Ocsp) => {
                 for desc in &aia.accessdescs {
-                    if let (true, GeneralName::URI(uri)) =
-                        (desc.access_method.to_id_string() == OCSP_ACCESS, &desc.access_location)
-                    {
+                    if let (true, GeneralName::URI(uri)) = (
+                        desc.access_method.to_id_string() == OCSP_ACCESS,
+                        &desc.access_location,
+                    ) {
                         found.push(uri.to_string());
                     }
                 }
             }
             (ParsedExtension::CRLDistributionPoints(points), UrlKind::Crl) => {
                 for point in points.iter() {
-                    if let Some(DistributionPointName::FullName(names)) = &point.distribution_point {
+                    if let Some(DistributionPointName::FullName(names)) = &point.distribution_point
+                    {
                         for name in names {
                             if let GeneralName::URI(uri) = name {
                                 found.push(uri.to_string());

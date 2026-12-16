@@ -33,12 +33,18 @@ pub struct JwtCheck {
 impl JwtCheck {
     /// The key comes from the signer's DID Document.
     pub fn did(audience: Option<String>) -> Self {
-        Self { trust: KeyTrust::Did, audience }
+        Self {
+            trust: KeyTrust::Did,
+            audience,
+        }
     }
 
     /// The key comes from an issuer's JWKS.
     pub fn jwks(source: Arc<dyn JwksSource>, audience: Option<String>) -> Self {
-        Self { trust: KeyTrust::Jwks(source), audience }
+        Self {
+            trust: KeyTrust::Jwks(source),
+            audience,
+        }
     }
 }
 

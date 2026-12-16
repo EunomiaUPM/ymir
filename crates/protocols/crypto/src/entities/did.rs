@@ -15,16 +15,20 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::dids::{Did, DidBuilder, DidDocument, DidService, DidType, Identity};
+use crate::keys::KeyRef;
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use ymir_core::errors::Outcome;
-use crate::dids::{Did, DidBuilder, DidDocument, DidService, DidType, Identity};
-use crate::keys::KeyRef;
 
 /// A DID of the wallet.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "dids"))]
+#[cfg_attr(
+    feature = "sea-orm",
+    derive(DeriveEntityModel),
+    sea_orm(table_name = "dids")
+)]
 pub struct Model {
     #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,
@@ -43,7 +47,11 @@ pub struct Model {
 impl Model {
     /// The identity this DID gives: the DID, its document and its default key.
     pub fn identity(&self) -> Outcome<Identity> {
-        Ok(Identity::new(Did::parse(&self.did)?, self.did_document.clone(), self.default_key.clone()))
+        Ok(Identity::new(
+            Did::parse(&self.did)?,
+            self.did_document.clone(),
+            self.default_key.clone(),
+        ))
     }
 }
 

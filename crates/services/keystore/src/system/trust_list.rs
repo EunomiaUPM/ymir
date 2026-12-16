@@ -50,9 +50,18 @@ pub struct TrustListWorker {
 
 impl TrustListWorker {
     /// `filter` is the one added to the [`ConfigSections`](crate::ConfigSections) as [`TRUST_LIST_SECTION`].
-    pub fn new(bus: EventBus, params: Arc<dyn ParameterStoreTrait>, filter: Live<TrustListConfig>) -> Outcome<Self> {
+    pub fn new(
+        bus: EventBus,
+        params: Arc<dyn ParameterStoreTrait>,
+        filter: Live<TrustListConfig>,
+    ) -> Outcome<Self> {
         let section = section_key(TRUST_LIST_SECTION)?.as_str().to_string();
-        Ok(Self { bus, params, filter, section })
+        Ok(Self {
+            bus,
+            params,
+            filter,
+            section,
+        })
     }
 
     /// Reads, clears or keeps the lists (`force` ignores the age of what is kept). Logs instead of
@@ -83,12 +92,17 @@ impl TrustListWorker {
         }
         match self.save(&list).await {
             Ok(()) => tracing::info!(count, countries = ?filter.countries, "EU trusted lists kept"),
-            Err(e) => tracing::warn!(error = %e, "EU trusted lists not saved; the anchors kept stay"),
+            Err(e) => {
+                tracing::warn!(error = %e, "EU trusted lists not saved; the anchors kept stay")
+            }
         }
     }
 
     async fn stored(&self) -> Outcome<Option<StoredTrustList>> {
-        let found = self.params.batch(&system_user(), &[Key::new(EU_LIST_KEY)?]).await?;
+        let found = self
+            .params
+            .batch(&system_user(), &[Key::new(EU_LIST_KEY)?])
+            .await?;
         match found.into_iter().next() {
             None => Ok(None),
             Some(entry) => Ok(serde_json::from_value(entry.value).ok()),
@@ -100,7 +114,9 @@ impl TrustListWorker {
         let key = Key::new(EU_LIST_KEY)?;
         let value = serde_json::to_value(list)?;
         let description = "Anchors from the EU trusted lists";
-        self.params.upsert(&system_user(), &key, value, description, SYSTEM_USER_ID).await?;
+        self.params
+            .upsert(&system_user(), &key, value, description, SYSTEM_USER_ID)
+            .await?;
         Ok(())
     }
 }

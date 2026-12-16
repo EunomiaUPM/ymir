@@ -21,8 +21,8 @@ use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use urn::Urn;
 use ymir_core::errors::Outcome;
-use ymir_oauth::OwnerScope;
 use ymir_data::paginated_spec::{Page, Sort};
+use ymir_oauth::OwnerScope;
 
 use crate::entities::EventEnvelope;
 use crate::entities::EventFilter;
@@ -43,7 +43,6 @@ impl StoredEvent {
         }
     }
 }
-
 
 /// Append-only store of canonical v2 events with separated reader state.
 #[cfg_attr(feature = "mock", mockall::automock)]

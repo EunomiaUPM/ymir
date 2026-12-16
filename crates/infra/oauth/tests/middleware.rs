@@ -26,16 +26,16 @@ use axum::http::header::AUTHORIZATION;
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::get;
-use axum::{middleware, Json, Router};
+use axum::{Json, Router, middleware};
 use serde_json::Map;
 use tower::ServiceExt;
 use ymir_core::errors::{Errors, Outcome};
 
-use ymir_oauth::OauthHttpMiddleware;
 use ymir_core::types::access::USER_TOKEN_HEADER;
+use ymir_oauth::OauthHttpMiddleware;
 
-use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 use ymir_core::types::access::{RolePath, RoleTrait, UserInfo};
+use ymir_oauth::token_validator::OauthTokenValidatorTrait;
 
 /// Accepts one root and one regular user token; anything else is unauthorized.
 struct StubValidator;
@@ -117,8 +117,14 @@ async fn bearer_is_trimmed_and_non_bearer_rejected() {
     assert!(OauthHttpMiddleware::bearer(&basic_headers).is_err());
 
     let mut lowercase = HeaderMap::new();
-    lowercase.insert(AUTHORIZATION, HeaderValue::from_static("bearer secret_jwt_token"));
-    assert_eq!(OauthHttpMiddleware::bearer(&lowercase).unwrap(), "secret_jwt_token");
+    lowercase.insert(
+        AUTHORIZATION,
+        HeaderValue::from_static("bearer secret_jwt_token"),
+    );
+    assert_eq!(
+        OauthHttpMiddleware::bearer(&lowercase).unwrap(),
+        "secret_jwt_token"
+    );
 
     let mut blank_bearer = HeaderMap::new();
     blank_bearer.insert(AUTHORIZATION, HeaderValue::from_static("Bearer   "));
@@ -183,7 +189,10 @@ async fn query_tokens_are_ignored() {
         .uri("/protected?token=valid_user_token")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(app().oneshot(req).await.unwrap().status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        app().oneshot(req).await.unwrap().status(),
+        StatusCode::UNAUTHORIZED
+    );
 }
 
 /// The user's token forwarded by the proxy wins over `Authorization`, which stays for the
@@ -196,7 +205,10 @@ async fn user_token_header_wins_over_authorization() {
         .header(AUTHORIZATION, "Bearer valid_root_token")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(json(app().oneshot(both).await.unwrap()).await["user_id"], "ana");
+    assert_eq!(
+        json(app().oneshot(both).await.unwrap()).await["user_id"],
+        "ana"
+    );
 
     let blank = Request::builder()
         .uri("/protected")
@@ -204,5 +216,8 @@ async fn user_token_header_wins_over_authorization() {
         .header(AUTHORIZATION, "Bearer valid_root_token")
         .body(Body::empty())
         .unwrap();
-    assert_eq!(json(app().oneshot(blank).await.unwrap()).await["user_id"], "root");
+    assert_eq!(
+        json(app().oneshot(blank).await.unwrap()).await["user_id"],
+        "root"
+    );
 }

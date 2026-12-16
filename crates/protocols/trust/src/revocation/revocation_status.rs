@@ -19,8 +19,14 @@
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RevocationStatus {
     /// Not revoked, by `source` (`ocsp` or `crl`), until `until` (Unix time) at least.
-    Good { source: &'static str, until: Option<i64> },
-    Revoked { source: &'static str, at: Option<i64> },
+    Good {
+        source: &'static str,
+        until: Option<i64>,
+    },
+    Revoked {
+        source: &'static str,
+        at: Option<i64>,
+    },
     /// Not known: no responder or CRL, or none answered.
     Unknown { why: String },
 }

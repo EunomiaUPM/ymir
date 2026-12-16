@@ -25,22 +25,22 @@
 use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
+use axum::Router;
 use axum::body::Body;
 use axum::extract::MatchedPath;
 use axum::middleware::Next;
 use axum::response::Response as AxumResponse;
-use axum::Router;
 use http::HeaderValue;
 use http::{HeaderMap, Request, Response};
 use opentelemetry::metrics::Histogram;
 use opentelemetry::propagation::Extractor;
 use opentelemetry::trace::TraceContextExt;
-use opentelemetry::{global, KeyValue};
+use opentelemetry::{KeyValue, global};
 use tower_http::trace::{
     GrpcMakeClassifier, HttpMakeClassifier, MakeSpan, OnRequest, OnResponse, TraceLayer,
 };
-use tracing::field::Empty;
 use tracing::Span;
+use tracing::field::Empty;
 use tracing_opentelemetry::OpenTelemetrySpanExt;
 use uuid::Uuid;
 
@@ -218,7 +218,9 @@ impl HttpTracing {
 
     fn is_sane_id(id: &str) -> bool {
         (1..=64).contains(&id.len())
-            && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+            && id
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
     }
 
     /// Layer for the composed axum router; `Router::layer` runs after routing, so

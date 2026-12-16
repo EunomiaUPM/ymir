@@ -39,10 +39,16 @@ impl Cursor {
     /// The keyset a cursor stands for; anything malformed is a 400.
     pub fn decode(cursor: &str) -> Outcome<Keyset> {
         let invalid = || Errors::format(BadFormat::Received, "invalid cursor");
-        let bytes = URL_SAFE_NO_PAD.decode(cursor).map_err(|e| invalid().with_source(e))?;
+        let bytes = URL_SAFE_NO_PAD
+            .decode(cursor)
+            .map_err(|e| invalid().with_source(e))?;
         let text = String::from_utf8(bytes).map_err(|e| invalid().with_source(e))?;
         let (timestamp, id) = text.split_once('#').ok_or_else(invalid)?;
-        let timestamp = DateTime::parse_from_rfc3339(timestamp).map_err(|e| invalid().with_source(e))?;
-        Ok(Keyset { timestamp: timestamp.with_timezone(&Utc), id: id.to_string() })
+        let timestamp =
+            DateTime::parse_from_rfc3339(timestamp).map_err(|e| invalid().with_source(e))?;
+        Ok(Keyset {
+            timestamp: timestamp.with_timezone(&Utc),
+            id: id.to_string(),
+        })
     }
 }

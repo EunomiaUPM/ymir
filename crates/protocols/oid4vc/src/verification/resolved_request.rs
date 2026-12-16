@@ -45,15 +45,23 @@ pub enum VerifierProof {
 
 impl ResolvedRequest {
     /// A verified Request Object, signed by the DID its reference names.
-    pub fn signed(request: &Verified<Jwt<RequestObjectPayload>>, reference: &RequestReference) -> Outcome<Self> {
+    pub fn signed(
+        request: &Verified<Jwt<RequestObjectPayload>>,
+        reference: &RequestReference,
+    ) -> Outcome<Self> {
         Ok(Self {
             request: AuthorizationRequest::from_request_object(request, reference)?,
-            verifier: VerifierProof::SignedBy { did: reference.did().to_string() },
+            verifier: VerifierProof::SignedBy {
+                did: reference.did().to_string(),
+            },
         })
     }
 
     /// A request by value, which nobody signs.
     pub fn by_value(uri: &str) -> Outcome<Self> {
-        Ok(Self { request: AuthorizationRequest::parse(uri)?, verifier: VerifierProof::Unsigned })
+        Ok(Self {
+            request: AuthorizationRequest::parse(uri)?,
+            verifier: VerifierProof::Unsigned,
+        })
     }
 }

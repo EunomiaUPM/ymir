@@ -25,11 +25,11 @@ use urn::Urn;
 use ymir_core::types::Secret;
 use ymir_core::types::access::Visibility;
 
-use crate::entities::{
-    DeliveryClass, EntityRef, EventActor, EventCategory, EventEnvelope, EventOutcome, EventSeverity,
-    EventSource, FlowRefs,
-};
 use crate::entities::WebhookDeliveryFormat;
+use crate::entities::{
+    DeliveryClass, EntityRef, EventActor, EventCategory, EventEnvelope, EventOutcome,
+    EventSeverity, EventSource, FlowRefs,
+};
 
 /// New webhook subscription of the caller; private unless `visibility` says otherwise.
 #[derive(Debug, Clone, Serialize, Deserialize)]

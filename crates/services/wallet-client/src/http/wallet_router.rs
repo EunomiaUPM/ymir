@@ -27,8 +27,8 @@ use serde::Deserialize;
 use ymir_core::errors::AppResult;
 use ymir_crypto::dids::{DidBuilder, DidDocument, DidService};
 use ymir_crypto::entities::{did, key};
-use ymir_vc::entities::vc;
 use ymir_http::extract::Extract;
+use ymir_vc::entities::vc;
 
 use super::WalletRoutes;
 use crate::WalletModuleTrait;
@@ -71,7 +71,10 @@ impl WalletRouter {
             .route(WalletRoutes::KEY, post(Self::register_key))
             .route(WalletRoutes::KEYS, get(Self::get_wallet_keys))
             .route(WalletRoutes::KEY_BY_ID, delete(Self::delete_key))
-            .route(WalletRoutes::DID, get(Self::get_wallet_did).post(Self::register_did))
+            .route(
+                WalletRoutes::DID,
+                get(Self::get_wallet_did).post(Self::register_did),
+            )
             .route(WalletRoutes::DID_BY_ID, delete(Self::delete_did))
             .route(WalletRoutes::DID_DEFAULT, post(Self::set_default_did))
             .route(
@@ -79,7 +82,10 @@ impl WalletRouter {
                 post(Self::add_key_to_did).delete(Self::remove_key_from_did),
             )
             .route(WalletRoutes::DID_DEFAULT_KEY, post(Self::set_default_key))
-            .route(WalletRoutes::CREDENTIAL_BY_ID, delete(Self::delete_credential))
+            .route(
+                WalletRoutes::CREDENTIAL_BY_ID,
+                delete(Self::delete_credential),
+            )
             .route(WalletRoutes::INFO, get(Self::get_wallet_info))
             .route(WalletRoutes::VCS, get(Self::get_wallet_credentials))
             .route(WalletRoutes::OID4VCI, post(Self::process_oid4vci))

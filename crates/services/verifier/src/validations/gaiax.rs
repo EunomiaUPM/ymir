@@ -52,7 +52,9 @@ pub(super) fn bind_to_holder(
         ));
     }
     if matches!(vc.binding, Binding::Linked(_)) && !vc.is(&LINKED_TYPES) {
-        return Err(Errors::security("VC credentialSubject does not match holder"));
+        return Err(Errors::security(
+            "VC credentialSubject does not match holder",
+        ));
     }
     Ok(vc)
 }
@@ -65,7 +67,9 @@ pub fn check_bindings(vcs: &[PresentedVc]) -> Outcome<()> {
         .filter(|p| !matches!(p.binding, Binding::Linked(_)) && p.is(&[gx::LEGAL_PERSON]))
         .collect();
     for vc in vcs {
-        let Binding::Linked(subject) = &vc.binding else { continue };
+        let Binding::Linked(subject) = &vc.binding else {
+            continue;
+        };
         let tied = if vc.is(&[gx::LABEL, gx::PARTICIPANT_COMPLIANCE]) {
             // TODO: the LegalPerson has to come in the presentation; it is not fetched from an https id (plan row 44).
             let digests = listed_digests(vc);
@@ -74,14 +78,19 @@ pub fn check_bindings(vcs: &[PresentedVc]) -> Outcome<()> {
             })
         } else {
             persons.iter().any(|lp| {
-                ids(lp.vc.claims().vc_doc().credential_subject.get("gx:registrationNumber"))
-                    .contains(&subject.as_str())
+                ids(lp
+                    .vc
+                    .claims()
+                    .vc_doc()
+                    .credential_subject
+                    .get("gx:registrationNumber"))
+                .contains(&subject.as_str())
             })
         };
         if !tied {
-            return Err(Errors::security(
-                format!("Credential {subject} is not tied to the holder by a legal person"),
-            ));
+            return Err(Errors::security(format!(
+                "Credential {subject} is not tied to the holder by a legal person"
+            )));
         }
     }
     Ok(())
@@ -90,7 +99,9 @@ pub fn check_bindings(vcs: &[PresentedVc]) -> Outcome<()> {
 /// The `digestSRI` of each credential a label lists.
 fn listed_digests(label: &PresentedVc) -> Vec<String> {
     let subject = &label.vc.claims().vc_doc().credential_subject;
-    let entries = subject.get("gx:compliantCredentials").and_then(Value::as_array);
+    let entries = subject
+        .get("gx:compliantCredentials")
+        .and_then(Value::as_array);
     entries
         .into_iter()
         .flatten()

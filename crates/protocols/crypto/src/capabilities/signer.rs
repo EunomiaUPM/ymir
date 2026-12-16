@@ -15,15 +15,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use crate::integrity::{Canon, HasProofPurpose, Proof, ProofOptions, ProofPurpose, Proofed};
 use crate::dids::Kid;
+use crate::integrity::{Canon, HasProofPurpose, Proof, ProofOptions, ProofPurpose, Proofed};
 use crate::jwt::{HasJwtType, Jwt, JwtClaims, JwtHeader, JwtKey, JwtType};
 use crate::keys::{PrivateKey, SigningCtx};
-use ymir_core::types::OneOrMany;
+use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
-use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::OneOrMany;
 
 /// Signs documents: with an embedded Data Integrity proof or as a JWT.
 pub struct Signer;
@@ -41,7 +41,9 @@ impl Signer {
         let key = sig_ctx.key();
 
         let PrivateKey::Ed25519 { .. } = key else {
-            return Err(Errors::not_impl("Data Integrity proofs are only signed with Ed25519"));
+            return Err(Errors::not_impl(
+                "Data Integrity proofs are only signed with Ed25519",
+            ));
         };
 
         let cryptosuite = key.cryptosuite()?;
@@ -84,10 +86,7 @@ impl Signer {
         T: Serialize + HasProofPurpose,
     {
         if sigs_ctx.is_empty() {
-            return Err(Errors::format(
-                BadFormat::Sent,
-                "Empty signature context",
-            ));
+            return Err(Errors::format(BadFormat::Sent, "Empty signature context"));
         }
 
         let canon = Canon::new(&document)?;
@@ -108,8 +107,11 @@ impl Signer {
     {
         let kid = Kid::new(sig_ctx.did().clone(), sig_ctx.keys_frag());
         let typ = value.jwt_type();
-        let iss = matches!(typ, JwtType::Vc | JwtType::VcLd | JwtType::Vp | JwtType::VpLd)
-            .then(|| sig_ctx.did().id().to_string());
+        let iss = matches!(
+            typ,
+            JwtType::Vc | JwtType::VcLd | JwtType::Vp | JwtType::VpLd
+        )
+        .then(|| sig_ctx.did().id().to_string());
         let header = JwtHeader {
             alg: sig_ctx.key().alg(),
             typ: Some(typ),

@@ -59,9 +59,9 @@ pub fn registration_number(cert: &Certificate, vc_type: &VcType) -> Outcome<Cert
     } else if [gx::LOCAL_REGISTRATION_NUMBER, gx::COUNTRY_COMPANY_NUMBER].contains(vc_type) {
         &["NTR"]
     } else {
-        return Err(Errors::not_impl(
-            format!("VC type {vc_type} cannot be derived from certificate"),
-        ));
+        return Err(Errors::not_impl(format!(
+            "VC type {vc_type} cannot be derived from certificate"
+        )));
     };
 
     // `<3-letter prefix><2-letter country>-<number>`; ASCII, so the byte slices below are safe.
@@ -102,14 +102,21 @@ pub fn registration_number(cert: &Certificate, vc_type: &VcType) -> Outcome<Cert
         format!("{prefix_country}{identifier}")
     };
 
-    Ok(CertNumber { code, country: cert_country })
+    Ok(CertNumber {
+        code,
+        country: cert_country,
+    })
 }
 
 /// Every number `cert` gives, with its type ([`FROM_CERTIFICATE`] order).
 pub fn registration_numbers(cert: &Certificate) -> Vec<(VcType, String)> {
     FROM_CERTIFICATE
         .into_iter()
-        .filter_map(|t| registration_number(cert, &t).ok().map(|number| (t, number.code)))
+        .filter_map(|t| {
+            registration_number(cert, &t)
+                .ok()
+                .map(|number| (t, number.code))
+        })
         .collect()
 }
 

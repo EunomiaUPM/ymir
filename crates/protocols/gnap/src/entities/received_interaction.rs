@@ -15,22 +15,26 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use chrono::{DateTime, Utc};
-#[cfg(feature = "sea-orm")]
-use sea_orm::entity::prelude::*;
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
-use serde_json::Value;
-use ymir_core::utils::create_opaque_token;
-use ymir_crypto::keys::KeyMaterial;
 use crate::finish::InteractionSecrets;
 use crate::grant_request::interact::{FinishMethod, HashMethod, InteractStart};
 use crate::grant_response::interact::InteractResponse;
 use crate::grant_response::{Continuation, GrantResponse};
+use chrono::{DateTime, Utc};
+#[cfg(feature = "sea-orm")]
+use sea_orm::entity::prelude::*;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use uuid::Uuid;
+use ymir_core::utils::create_opaque_token;
+use ymir_crypto::keys::KeyMaterial;
 
 /// The interaction of a grant this participant received, as AS.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "received_interactions"))]
+#[cfg_attr(
+    feature = "sea-orm",
+    derive(DeriveEntityModel),
+    sea_orm(table_name = "received_interactions")
+)]
 pub struct Model {
     #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,
@@ -111,7 +115,10 @@ impl Model {
     }
 
     fn continuation(&self) -> Continuation {
-        Continuation::new(self.continuation_endpoint.clone(), self.continuation_token.clone())
+        Continuation::new(
+            self.continuation_endpoint.clone(),
+            self.continuation_token.clone(),
+        )
     }
 }
 

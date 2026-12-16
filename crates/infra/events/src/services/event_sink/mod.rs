@@ -29,16 +29,16 @@ mod stdout_json;
 
 pub use async_telemetry::{AsyncTelemetrySink, TelemetryFlushWorker};
 pub use composite::{BuiltEventPipeline, CompositeEventSink, EventPipelineBuilder};
-pub use event_sink_trait::{EventSinkTrait, TypedEventSink};
 #[cfg(feature = "mock")]
 pub use event_sink_trait::MockEventSinkTrait;
+pub use event_sink_trait::{EventSinkTrait, TypedEventSink};
+#[cfg(all(feature = "kafka", feature = "mock"))]
+pub use kafka::MockKafkaProducerTrait;
 #[cfg(feature = "kafka")]
 pub use kafka::{
     KafkaEventSink, KafkaMessage, KafkaOutboxWorker, KafkaProducerTrait, KafkaRouting,
     RdkafkaProducerAdapter,
 };
-#[cfg(all(feature = "kafka", feature = "mock"))]
-pub use kafka::MockKafkaProducerTrait;
 pub use noop::NoopEventSink;
 pub use otlp::OtlpEventSink;
 pub use remote_bus::RemoteBusSink;

@@ -15,20 +15,20 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use super::{Alg, Crv, Cryptosuite, Kty, PublicKey};
-use ymir_core::errors::{BadFormat, Errors, Outcome};
 use super::KeyPem;
-use ed25519_dalek::ed25519::signature::rand_core::OsRng;
+use super::{Alg, Crv, Cryptosuite, Kty, PublicKey};
 use ed25519_dalek::SigningKey as Ed25519SigningKey;
+use ed25519_dalek::ed25519::signature::rand_core::OsRng;
 use rsa::RsaPrivateKey;
 use rsa::pkcs1v15::SigningKey as PkcsSigningKey;
-use rsa::pkcs8::DecodePrivateKey;
 use rsa::pkcs8::AssociatedOid;
+use rsa::pkcs8::DecodePrivateKey;
 use rsa::pss::SigningKey as PssSigningKey;
 use rsa::signature::Signer;
 use rsa::signature::{RandomizedSigner, SignatureEncoding};
 use serde_json::Value;
 use sha2::{Sha256, Sha384, Sha512};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 /// A private key that ymir can sign with.
 pub enum PrivateKey {
@@ -66,9 +66,9 @@ impl PrivateKey {
             (Kty::Okp, Some(Crv::Ed25519)) => Ok(PrivateKey::Ed25519 {
                 sk: from_pem(pem, "Ed25519")?,
             }),
-            _ => Err(Errors::not_impl(
-                format!("Unsupported key/alg combination: kty={kty}, crv={crv:?}"),
-            )),
+            _ => Err(Errors::not_impl(format!(
+                "Unsupported key/alg combination: kty={kty}, crv={crv:?}"
+            ))),
         }
     }
     pub fn kty(&self) -> Kty {
@@ -94,9 +94,7 @@ impl PrivateKey {
     pub fn cryptosuite(&self) -> Outcome<Cryptosuite> {
         match self {
             Self::Ed25519 { .. } => Ok(Cryptosuite::EddsaJcs2022),
-            Self::Rsa { .. } => Err(Errors::not_impl(
-                "RSA does not have an active cryptosuite",
-            )),
+            Self::Rsa { .. } => Err(Errors::not_impl("RSA does not have an active cryptosuite")),
         }
     }
 

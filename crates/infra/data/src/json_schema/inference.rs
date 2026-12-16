@@ -18,7 +18,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use chrono::{DateTime, NaiveDate};
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 use super::JSON_SCHEMA_DIALECT;
 
@@ -129,9 +129,10 @@ impl Shape {
             }
         }
         if let Some(items) = &self.items
-            && !items.types.is_empty() {
-                schema.insert("items".into(), Value::Object(items.schema()));
-            }
+            && !items.types.is_empty()
+        {
+            schema.insert("items".into(), Value::Object(items.schema()));
+        }
         schema
     }
 

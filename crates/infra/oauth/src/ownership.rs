@@ -40,7 +40,6 @@ use ymir_core::types::access::Visibility;
 
 use ymir_core::types::access::{RolePath, RoleTrait, SYSTEM_USER_ID, UserInfo, UserTrait};
 
-
 /// Owner of a record: who created it, under which role, and who else sees it. As the author of
 /// the record it is a [`UserTrait`] too, e.g. to ask what a subscription's owner sees.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -52,7 +51,11 @@ pub struct Owner {
 
 impl Owner {
     pub fn new(user_id: impl Into<String>, role: RolePath, visibility: Visibility) -> Self {
-        Self { user_id: user_id.into(), role, visibility }
+        Self {
+            user_id: user_id.into(),
+            role,
+            visibility,
+        }
     }
 
     /// A record `user` creates: theirs, under their role, seen by nobody else.
@@ -143,7 +146,6 @@ macro_rules! impl_owned {
     };
 }
 
-
 /// Role of [`acting_as`] users: any non-root path, so they never reach beyond their own records.
 const ACTING_ROLE: &str = "/admin/acting";
 
@@ -153,7 +155,6 @@ pub fn acting_as(user_id: &str) -> UserInfo {
     let role: RolePath = ACTING_ROLE.parse().expect("valid acting role path");
     UserInfo::new(user_id, None, role, Map::new())
 }
-
 
 /// The rules over owned records, for every [`UserTrait`].
 pub trait OwnershipTrait: UserTrait {
@@ -189,7 +190,6 @@ pub trait OwnershipTrait: UserTrait {
 
 impl<T: UserTrait + ?Sized> OwnershipTrait for T {}
 
-
 /// Which owned records a query covers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OwnerScope {
@@ -209,7 +209,10 @@ impl OwnerScope {
         if user.is_root() {
             return Self::All;
         }
-        Self::Acting { user_id: user.id().to_string(), role: user.role().clone() }
+        Self::Acting {
+            user_id: user.id().to_string(),
+            role: user.role().clone(),
+        }
     }
 
     /// The records `user` may read; every record for the root.
@@ -217,7 +220,10 @@ impl OwnerScope {
         if user.is_root() {
             return Self::All;
         }
-        Self::Seeing { user_id: user.id().to_string(), role: user.role().clone() }
+        Self::Seeing {
+            user_id: user.id().to_string(),
+            role: user.role().clone(),
+        }
     }
 
     /// The records of `user_id` alone.
@@ -230,10 +236,14 @@ impl OwnerScope {
         match self {
             Self::All => true,
             Self::OwnedBy(owner) => owner == user_id,
-            Self::Acting { user_id: me, role: my_role } => acts(me, my_role, user_id, role),
-            Self::Seeing { user_id: me, role: my_role } => {
-                *visibility != Visibility::Private || acts(me, my_role, user_id, role)
-            }
+            Self::Acting {
+                user_id: me,
+                role: my_role,
+            } => acts(me, my_role, user_id, role),
+            Self::Seeing {
+                user_id: me,
+                role: my_role,
+            } => *visibility != Visibility::Private || acts(me, my_role, user_id, role),
         }
     }
 

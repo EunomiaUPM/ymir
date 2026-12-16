@@ -39,7 +39,9 @@ impl FileVault {
 
     /// The file of `path`, which must stay inside the store: no `.` or `..` segments.
     fn file(&self, path: &str) -> Outcome<PathBuf> {
-        let leaves = path.split(['/', '\\']).any(|segment| segment == "." || segment == "..");
+        let leaves = path
+            .split(['/', '\\'])
+            .any(|segment| segment == "." || segment == "..");
         if leaves {
             return Err(Errors::vault(format!("Vault path {path} leaves the store")));
         }
@@ -61,8 +63,11 @@ impl VaultTrait for FileVault {
         let file = self.file(path)?;
         if let Some(parent) = file.parent() {
             std::fs::create_dir_all(parent).map_err(|e| {
-                Errors::write(parent.display().to_string(), "Unable to create the vault folder")
-                    .with_source(e)
+                Errors::write(
+                    parent.display().to_string(),
+                    "Unable to create the vault folder",
+                )
+                .with_source(e)
             })?;
         }
         write_json(file, &secret)

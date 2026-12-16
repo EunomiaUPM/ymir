@@ -43,7 +43,10 @@ pub struct ChainValidator {
 impl ChainValidator {
     /// Reads `anchors` on every check, so a new list is used as soon as it is set.
     pub fn new(anchors: Live<Vec<TrustAnchor>>) -> Self {
-        Self { anchors, revocation: None }
+        Self {
+            anchors,
+            revocation: None,
+        }
     }
 
     /// Also asks whether each link below the anchor is revoked.
@@ -83,9 +86,10 @@ impl CertTrustTrait for ChainValidator {
         let anchors = self.anchors.get();
         // A participant is never an authority: a self-signed certificate set as anchor does not pass.
         if anchors.iter().any(|a| a.cert.der() == leaf.der()) {
-            return Err(Errors::untrusted(
-                format!("{} is a trust anchor itself, not a certificate one issued", leaf.subject()),
-            ));
+            return Err(Errors::untrusted(format!(
+                "{} is a trust anchor itself, not a certificate one issued",
+                leaf.subject()
+            )));
         }
 
         let mut path = vec![leaf.subject()];
@@ -104,23 +108,31 @@ impl CertTrustTrait for ChainValidator {
                 return Ok(decision);
             }
             let up = signed_by(&current, chain[1..].iter().map(|c| (c, c)))?.ok_or_else(|| {
-                Errors::untrusted(format!("{} does not reach a trust anchor", current.subject()))
+                Errors::untrusted(format!(
+                    "{} does not reach a trust anchor",
+                    current.subject()
+                ))
             })?;
             if up.der() == current.der() {
-                return Err(Errors::untrusted(
-                    format!("{} is self-signed and not a trust anchor", current.subject()),
-                ));
+                return Err(Errors::untrusted(format!(
+                    "{} is self-signed and not a trust anchor",
+                    current.subject()
+                )));
             }
             if !up.is_ca() || !up.can_sign_certs() {
-                return Err(Errors::untrusted(
-                    format!("{} is not a certification authority", up.subject()),
-                ));
+                return Err(Errors::untrusted(format!(
+                    "{} is not a certification authority",
+                    up.subject()
+                )));
             }
             path.push(up.subject());
             links.push(up.clone());
             current = up.clone();
         }
-        Err(Errors::untrusted(format!("{}: certificate chain too long", leaf.subject())))
+        Err(Errors::untrusted(format!(
+            "{}: certificate chain too long",
+            leaf.subject()
+        )))
     }
 }
 

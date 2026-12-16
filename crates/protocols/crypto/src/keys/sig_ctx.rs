@@ -15,8 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::dids::Did;
 use super::PrivateKey;
+use crate::dids::Did;
 
 /// What signs: the DID, its private key and the fragment of its verification method.
 pub struct SigningCtx {

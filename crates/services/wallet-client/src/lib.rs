@@ -28,10 +28,10 @@ mod wallet_module_trait;
 use std::sync::Arc;
 
 pub use errors::{WalletError, WalletErrors};
-pub use wallet_module_trait::WalletModuleTrait;
 #[cfg(feature = "mock")]
 pub use services::MockWalletTrait;
 pub use services::WalletTrait;
+pub use wallet_module_trait::WalletModuleTrait;
 
 /// Gives a module access to the wallet.
 pub trait HasWallet {

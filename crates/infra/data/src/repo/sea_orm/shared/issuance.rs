@@ -15,13 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_oid4vc::entities::issuance;
-use ymir_oid4vc::entities::issuance::Model;
-use ymir_core::errors::Outcome;
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::shared::IssuanceRepoTrait;
 use async_trait::async_trait;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
+use ymir_core::errors::Outcome;
+use ymir_oid4vc::entities::issuance;
+use ymir_oid4vc::entities::issuance::Model;
 
 #[async_trait]
 impl IssuanceRepoTrait for SeaOrmRepo<issuance::Entity> {

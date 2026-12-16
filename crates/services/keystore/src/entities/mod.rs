@@ -28,7 +28,9 @@ mod version;
 
 pub use audit_payload::KeystoreAuditPayload;
 pub(crate) use audit_payload::PARAMETER_TOPICS;
-pub use commands::{EditParameterCommand, EditSecretCommand, NewParameterCommand, NewSecretCommand};
+pub use commands::{
+    EditParameterCommand, EditSecretCommand, NewParameterCommand, NewSecretCommand,
+};
 pub use entry::{Entry, SecretEntry};
 pub use filters::PrefixFilter;
 pub use key::{Key, KeyPrefix};

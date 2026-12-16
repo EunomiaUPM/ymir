@@ -15,14 +15,14 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use async_trait::async_trait;
 use super::{Canon, HasProofPurpose, Proof};
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_core::types::OneOrMany;
-use crate::{Verifiable, Verified};
-use serde::{Deserialize, Serialize};
 use crate::capabilities::Verifier;
 use crate::dids::Did;
+use crate::{Verifiable, Verified};
+use async_trait::async_trait;
+use serde::{Deserialize, Serialize};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::OneOrMany;
 
 /// A document paired with one or more Data Integrity proofs over it.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -47,13 +47,14 @@ impl<T> Proofed<T> {
 }
 
 impl<T> Verified<Proofed<T>> {
-    pub fn doc(&self) -> &T { &self.document }
+    pub fn doc(&self) -> &T {
+        &self.document
+    }
     /// The DIDs that signed it, one per proof.
     pub fn signer_dids(&self) -> impl Iterator<Item = &Did> + '_ {
         self.proof.iter().map(|p| p.data.verification_method.did())
     }
 }
-
 
 impl<T: Serialize> Proofed<T> {
     pub fn canon(&self) -> Outcome<Canon> {
@@ -84,4 +85,3 @@ where
         Ok(())
     }
 }
-

@@ -18,11 +18,11 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::JwtKey;
 use super::JwtType;
-use ymir_core::errors::Outcome;
 use crate::dids::Kid;
 use crate::keys::Alg;
-use super::JwtKey;
+use ymir_core::errors::Outcome;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct JwtHeader {

@@ -20,8 +20,8 @@ use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::fmt::{Display, Formatter};
 
-use super::access::AccessTokenRequest;
 use super::CredentialRequest;
+use super::access::AccessTokenRequest;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(untagged)]
@@ -36,7 +36,10 @@ pub enum GrantRequestKind {
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "sea-orm", derive(DeriveActiveEnum, EnumIter))]
-#[cfg_attr(feature = "sea-orm", sea_orm(rs_type = "String", db_type = "String(StringLen::N(16))"))]
+#[cfg_attr(
+    feature = "sea-orm",
+    sea_orm(rs_type = "String", db_type = "String(StringLen::N(16))")
+)]
 pub enum GrantKind {
     #[cfg_attr(feature = "sea-orm", sea_orm(string_value = "AccessToken"))]
     AccessToken,

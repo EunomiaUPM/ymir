@@ -30,7 +30,10 @@ pub(crate) fn signature_base(
 ) -> Outcome<String> {
     let mut lines = Vec::with_capacity(components.len() + 1);
     for name in components {
-        lines.push(format!("\"{name}\": {}", component_value(name, req, headers)?));
+        lines.push(format!(
+            "\"{name}\": {}",
+            component_value(name, req, headers)?
+        ));
     }
     lines.push(format!("\"@signature-params\": {signature_params}"));
     Ok(lines.join("\n"))
@@ -51,7 +54,9 @@ fn component_value(name: &str, req: &SignedRequest, headers: &HeaderMap) -> Outc
             None => url.path,
         },
         derived if derived.starts_with('@') => {
-            return Err(Errors::security(format!("Unsupported component `{derived}`")));
+            return Err(Errors::security(format!(
+                "Unsupported component `{derived}`"
+            )));
         }
         field => {
             let values: Vec<&str> = headers
@@ -64,7 +69,9 @@ fn component_value(name: &str, req: &SignedRequest, headers: &HeaderMap) -> Outc
                         .with_source(e)
                 })?;
             if values.is_empty() {
-                return Err(Errors::security(format!("Signed header `{field}` is missing")));
+                return Err(Errors::security(format!(
+                    "Signed header `{field}` is missing"
+                )));
             }
             values.join(", ")
         }
@@ -83,7 +90,10 @@ struct UrlParts {
 impl UrlParts {
     fn of(url: &str) -> Outcome<Self> {
         let (scheme, rest) = url.split_once("://").ok_or_else(|| {
-            Errors::format(BadFormat::Unknown, format!("`{url}` is not an absolute URL"))
+            Errors::format(
+                BadFormat::Unknown,
+                format!("`{url}` is not an absolute URL"),
+            )
         })?;
         let scheme = scheme.to_ascii_lowercase();
         let (authority, path_query) = match rest.find(['/', '?']) {
@@ -108,6 +118,11 @@ impl UrlParts {
             true => "/".to_string(),
             false => path.to_string(),
         };
-        Ok(Self { scheme, authority, path, query })
+        Ok(Self {
+            scheme,
+            authority,
+            path,
+            query,
+        })
     }
 }

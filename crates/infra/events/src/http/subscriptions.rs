@@ -23,17 +23,17 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
-use ymir_oauth::{Owner, OwnerScope};
+use ymir_core::errors::{AppResult, Errors};
 use ymir_core::types::access::UserInfo;
 use ymir_data::paginated_spec::{Cursor, Paginated};
 use ymir_data::query::QuerySpec;
-use ymir_core::errors::{AppResult, Errors};
+use ymir_oauth::{Owner, OwnerScope};
 
 use crate::data::repo::traits::EventSubscriptionRepoTrait;
-use crate::entities::{CreateSubscriptionDto, UpdateSubscriptionDto};
 use crate::entities::SubscriptionFilter;
-use crate::services::event_bus::SubscriptionView;
+use crate::entities::{CreateSubscriptionDto, UpdateSubscriptionDto};
 use crate::http::SubscriptionRoutes;
+use crate::services::event_bus::SubscriptionView;
 
 /// Query string of the subscription listing.
 pub type SubscriptionsQuery = QuerySpec<SubscriptionFilter>;
@@ -51,7 +51,10 @@ impl SubscriptionsRouter {
 
     pub fn router(self) -> Router {
         Router::new()
-            .route(SubscriptionRoutes::ROOT, get(Self::handle_list).post(Self::handle_create))
+            .route(
+                SubscriptionRoutes::ROOT,
+                get(Self::handle_list).post(Self::handle_create),
+            )
             .route(
                 SubscriptionRoutes::BY_ID,
                 get(Self::handle_get)

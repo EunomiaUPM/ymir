@@ -39,7 +39,10 @@ pub struct RevocationChecker {
 impl Default for RevocationChecker {
     fn default() -> Self {
         let ttl = Duration::from_secs(DEFAULT_TTL as u64);
-        Self { answers: TtlMap::new(ttl, MAX_KEPT), crls: TtlMap::new(ttl, MAX_KEPT) }
+        Self {
+            answers: TtlMap::new(ttl, MAX_KEPT),
+            crls: TtlMap::new(ttl, MAX_KEPT),
+        }
     }
 }
 
@@ -48,7 +51,11 @@ impl RevocationChecker {
     pub async fn status(&self, cert: &Certificate, issuer: &Certificate) -> RevocationStatus {
         let key = match cache_key(cert, issuer) {
             Ok(key) => key,
-            Err(e) => return RevocationStatus::Unknown { why: e.reason().to_string() },
+            Err(e) => {
+                return RevocationStatus::Unknown {
+                    why: e.reason().to_string(),
+                };
+            }
         };
         if let Some(status) = self.answers.get(&key) {
             return status;
@@ -72,12 +79,21 @@ impl RevocationChecker {
         if whys.is_empty() {
             whys.push("it names no OCSP responder and no CRL".to_string());
         }
-        let unknown = RevocationStatus::Unknown { why: whys.join("; ") };
-        self.keep(key, Answer { status: unknown, until: now() + UNKNOWN_TTL })
+        let unknown = RevocationStatus::Unknown {
+            why: whys.join("; "),
+        };
+        self.keep(
+            key,
+            Answer {
+                status: unknown,
+                until: now() + UNKNOWN_TTL,
+            },
+        )
     }
 
     fn keep(&self, key: String, answer: Answer) -> RevocationStatus {
-        self.answers.insert_for(key, answer.status.clone(), lasting(answer.until));
+        self.answers
+            .insert_for(key, answer.status.clone(), lasting(answer.until));
         answer.status
     }
 
@@ -88,14 +104,17 @@ impl RevocationChecker {
             None => fetch(url).await?,
         };
         let answer = crl::read(&der, cert, issuer)?;
-        self.crls.insert_for(url.to_string(), der, lasting(answer.until));
+        self.crls
+            .insert_for(url.to_string(), der, lasting(answer.until));
         Ok(answer)
     }
 }
 
 fn cache_key(cert: &Certificate, issuer: &Certificate) -> Outcome<String> {
-    let (_, leaf) = X509Certificate::from_der(cert.der()).map_err(|e| bad("Certificate not readable", e))?;
-    let (_, up) = X509Certificate::from_der(issuer.der()).map_err(|e| bad("Issuer not readable", e))?;
+    let (_, leaf) =
+        X509Certificate::from_der(cert.der()).map_err(|e| bad("Certificate not readable", e))?;
+    let (_, up) =
+        X509Certificate::from_der(issuer.der()).map_err(|e| bad("Issuer not readable", e))?;
     let key_hash = Sha1::digest(&up.public_key().subject_public_key.data);
     Ok(format!("{:x}:{}", key_hash, leaf.raw_serial_as_string()))
 }

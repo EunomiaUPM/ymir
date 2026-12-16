@@ -15,9 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::{Errors, Outcome};
 use super::HashAlg;
 use serde::Serialize;
+use ymir_core::errors::{Errors, Outcome};
 
 /// The JCS form of a value; only [`Canon::new`] builds one, so its bytes are canonical.
 pub struct Canon {

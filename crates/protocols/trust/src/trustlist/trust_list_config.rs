@@ -57,10 +57,14 @@ impl EditableTrait for TrustListConfig {
             return Ok(());
         }
         if !self.lotl_url.starts_with("https://") || self.countries.is_empty() {
-            return Err(Errors::invalid_section("trust_list needs an https LOTL URL and at least one country"));
+            return Err(Errors::invalid_section(
+                "trust_list needs an https LOTL URL and at least one country",
+            ));
         }
         if self.service_types.is_empty() {
-            return Err(Errors::invalid_section("trust_list needs at least one service type"));
+            return Err(Errors::invalid_section(
+                "trust_list needs at least one service type",
+            ));
         }
         Ok(())
     }

@@ -20,9 +20,9 @@
 use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
-use ymir_oauth::Owner;
-use ymir_core::types::Secret;
 use serde::{Deserialize, Serialize};
+use ymir_core::types::Secret;
+use ymir_oauth::Owner;
 
 use crate::data::repo::traits::StoredEvent;
 use crate::entities::DeadLetterRecord;

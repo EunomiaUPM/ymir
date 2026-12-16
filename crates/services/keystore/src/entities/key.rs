@@ -45,25 +45,25 @@ impl Key {
     /// `a-z A-Z 0-9 _ - .`.
     pub fn validate(key: &str) -> Outcome<()> {
         if !key.starts_with('/') {
-            return Err(Errors::validation(
-                format!("invalid key '{key}': must start with '/'"),
-            ));
+            return Err(Errors::validation(format!(
+                "invalid key '{key}': must start with '/'"
+            )));
         }
         if key.len() == 1 {
-            return Err(Errors::validation(
-                format!("invalid key '{key}': must have at least one segment"),
-            ));
+            return Err(Errors::validation(format!(
+                "invalid key '{key}': must have at least one segment"
+            )));
         }
         if key.ends_with('/') {
-            return Err(Errors::validation(
-                format!("invalid key '{key}': must not end with '/'"),
-            ));
+            return Err(Errors::validation(format!(
+                "invalid key '{key}': must not end with '/'"
+            )));
         }
         for segment in key[1..].split('/') {
             if segment.is_empty() {
-                return Err(Errors::validation(
-                    format!("invalid key '{key}': empty segment (double slash)"),
-                ));
+                return Err(Errors::validation(format!(
+                    "invalid key '{key}': empty segment (double slash)"
+                )));
             }
             if segment == "." || segment == ".." {
                 return Err(Errors::validation(format!(
@@ -74,11 +74,9 @@ impl Key {
                 .chars()
                 .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-' || c == '.')
             {
-                return Err(Errors::validation(
-                    format!(
-                        "invalid key '{key}': segment '{segment}' contains invalid characters (allowed: a-z A-Z 0-9 _ - .)"
-                    ),
-                ));
+                return Err(Errors::validation(format!(
+                    "invalid key '{key}': segment '{segment}' contains invalid characters (allowed: a-z A-Z 0-9 _ - .)"
+                )));
             }
         }
         Ok(())

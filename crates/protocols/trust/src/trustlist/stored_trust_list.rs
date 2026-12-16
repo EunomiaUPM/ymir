@@ -69,7 +69,10 @@ impl StoredTrustList {
 
     /// The LOTL of `filter`, then each country's list. A country that fails keeps what `previous`
     /// had of it, if `previous` chose services the same way; otherwise it gives no anchors.
-    pub async fn read(filter: &TrustListConfig, previous: Option<&StoredTrustList>) -> Outcome<Self> {
+    pub async fn read(
+        filter: &TrustListConfig,
+        previous: Option<&StoredTrustList>,
+    ) -> Outcome<Self> {
         let lotl = TrustList::parse(&fetch(&filter.lotl_url).await?)?;
         let kept = previous.filter(|p| p.filter.selects_like(filter));
         let mut lists = Vec::new();
@@ -77,7 +80,10 @@ impl StoredTrustList {
         for country in &filter.countries {
             let read = match lotl.pointer(country) {
                 Some(pointer) => read_country(country, pointer.url.clone(), filter).await,
-                None => Err(Errors::missing_resource(country.clone(), format!("The LOTL has no list for {country}"))),
+                None => Err(Errors::missing_resource(
+                    country.clone(),
+                    format!("The LOTL has no list for {country}"),
+                )),
             };
             match read {
                 Ok(country_list) => {
@@ -88,16 +94,30 @@ impl StoredTrustList {
                     tracing::warn!(error = %e, country = %country, kept = kept.is_some(), "Trusted list not read");
                     if let Some(p) = kept {
                         lists.extend(p.lists.iter().filter(|l| l.country == *country).cloned());
-                        anchors.extend(p.anchors.iter().filter(|a| a.country.as_deref() == Some(country)).cloned());
+                        anchors.extend(
+                            p.anchors
+                                .iter()
+                                .filter(|a| a.country.as_deref() == Some(country))
+                                .cloned(),
+                        );
                     }
                 }
             }
         }
-        Ok(Self { source: filter.lotl_url.clone(), fetched_at: Utc::now(), filter: filter.clone(), lists, anchors })
+        Ok(Self {
+            source: filter.lotl_url.clone(),
+            fetched_at: Utc::now(),
+            filter: filter.clone(),
+            lists,
+            anchors,
+        })
     }
 
     fn is_young(&self) -> bool {
-        Utc::now().signed_duration_since(self.fetched_at).to_std().is_ok_and(|age| age < DAY)
+        Utc::now()
+            .signed_duration_since(self.fetched_at)
+            .to_std()
+            .is_ok_and(|age| age < DAY)
     }
 }
 
@@ -108,10 +128,17 @@ struct CountryList {
 }
 
 /// The list at `url`, refused unless it is the one of `country`.
-async fn read_country(country: &str, url: String, filter: &TrustListConfig) -> Outcome<CountryList> {
+async fn read_country(
+    country: &str,
+    url: String,
+    filter: &TrustListConfig,
+) -> Outcome<CountryList> {
     let list = TrustList::parse(&fetch(&url).await?)?;
     if list.country != country {
-        return Err(Errors::security(format!("The list at {url} is of {}, not of {country}", list.country)));
+        return Err(Errors::security(format!(
+            "The list at {url} is of {}, not of {country}",
+            list.country
+        )));
     }
     let anchors = list.anchors(&filter.service_types, &filter.providers);
     let info = ListInfo {

@@ -16,7 +16,9 @@
  */
 
 use url::Url;
-use ymir_oid4vc::verification::{AuthorizationRequest, RequestReference, ResolvedRequest, VerifierProof};
+use ymir_oid4vc::verification::{
+    AuthorizationRequest, RequestReference, ResolvedRequest, VerifierProof,
+};
 
 fn uri(client_id: &str, response_uri: &str) -> String {
     let query =

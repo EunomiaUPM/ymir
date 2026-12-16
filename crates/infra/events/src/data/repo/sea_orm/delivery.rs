@@ -18,17 +18,17 @@
 //! Delivery repository.
 
 use async_trait::async_trait;
-use ymir_data::repo::sea_orm::OwnerScopeExt;
-use ymir_oauth::OwnerScope;
 use chrono::{DateTime, Utc};
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder,
-    QuerySelect,
+    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter,
+    QueryOrder, QuerySelect,
 };
 use ymir_core::errors::{Errors, Outcome};
+use ymir_data::repo::sea_orm::OwnerScopeExt;
+use ymir_oauth::OwnerScope;
 
-use crate::data::repo::traits::EventDeliveryRepoTrait;
 use crate::data::repo::sea_orm::orm::delivery;
+use crate::data::repo::traits::EventDeliveryRepoTrait;
 use crate::entities::DeliveryStatus;
 use crate::entities::EventDeliveryRecord;
 
@@ -61,8 +61,10 @@ impl EventDeliveryRepoTrait for SeaOrmDeliveryRepo {
             return Ok(());
         }
         for chunk in deliveries.chunks(500) {
-            let models: Vec<delivery::ActiveModel> =
-                chunk.iter().map(delivery::ActiveModel::from_domain).collect();
+            let models: Vec<delivery::ActiveModel> = chunk
+                .iter()
+                .map(delivery::ActiveModel::from_domain)
+                .collect();
             delivery::Entity::insert_many(models)
                 .exec_without_returning(&self.db)
                 .await
@@ -200,7 +202,11 @@ impl EventDeliveryRepoTrait for SeaOrmDeliveryRepo {
     ) -> Outcome<Vec<EventDeliveryRecord>> {
         let models = delivery::Entity::find()
             .filter(delivery::Column::EventId.eq(event_id))
-            .filter(scope.condition(delivery::Column::UserId, delivery::Column::UserRole, delivery::Column::Visibility))
+            .filter(scope.condition(
+                delivery::Column::UserId,
+                delivery::Column::UserRole,
+                delivery::Column::Visibility,
+            ))
             .all(&self.db)
             .await
             .map_err(|e| Errors::db("failed to list deliveries").with_source(e))?;

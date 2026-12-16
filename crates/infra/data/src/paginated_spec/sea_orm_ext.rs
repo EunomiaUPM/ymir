@@ -55,7 +55,9 @@ impl<E: EntityTrait> SelectCursorExt<E> for Select<E> {
                 self.filter(keyset_condition(timestamp, id_col, direction, &after))
             }
             Ok(None) => match page.page {
-                Some(index) if index > 1 => self.offset(u64::from(index - 1) * u64::from(page.limit)),
+                Some(index) if index > 1 => {
+                    self.offset(u64::from(index - 1) * u64::from(page.limit))
+                }
                 _ => self,
             },
             Err(_) => self.filter(SimpleExpr::from(Expr::val(false))),

@@ -28,12 +28,18 @@ pub struct SecretPath<T> {
 
 impl<T> SecretPath<T> {
     pub const fn new(path: &'static str) -> Self {
-        Self { path: Cow::Borrowed(path), of: PhantomData }
+        Self {
+            path: Cow::Borrowed(path),
+            of: PhantomData,
+        }
     }
 
     /// A path built at runtime, e.g. one per user.
     pub fn owned(path: String) -> Self {
-        Self { path: Cow::Owned(path), of: PhantomData }
+        Self {
+            path: Cow::Owned(path),
+            of: PhantomData,
+        }
     }
 
     pub fn as_str(&self) -> &str {
@@ -43,7 +49,10 @@ impl<T> SecretPath<T> {
 
 impl<T> Clone for SecretPath<T> {
     fn clone(&self) -> Self {
-        Self { path: self.path.clone(), of: PhantomData }
+        Self {
+            path: self.path.clone(),
+            of: PhantomData,
+        }
     }
 }
 

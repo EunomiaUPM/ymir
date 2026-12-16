@@ -19,23 +19,23 @@
 
 use std::sync::{Arc, LazyLock};
 
+#[cfg(feature = "kafka")]
+use crate::config::KafkaFailureMode;
+use crate::config::{EventNodeIdentity, EventsConfig};
 use async_trait::async_trait;
 use opentelemetry::metrics::Counter;
 use opentelemetry::{KeyValue, global};
 use tracing::warn;
-use ymir_module_loader::BackgroundWorker;
-#[cfg(feature = "kafka")]
-use crate::config::KafkaFailureMode;
-use crate::config::{EventNodeIdentity, EventsConfig};
 use ymir_core::errors::{Errors, Outcome};
+use ymir_module_loader::BackgroundWorker;
 
 use crate::data::repo::traits::EventOutboxRepoTrait;
 use crate::entities::EventEnvelope;
+use crate::services::event_sink::EventSinkTrait;
 use crate::services::event_sink::NoopEventSink;
 use crate::services::event_sink::OtlpEventSink;
 use crate::services::event_sink::RemoteBusSink;
 use crate::services::event_sink::TracingJsonSink;
-use crate::services::event_sink::EventSinkTrait;
 
 #[cfg(feature = "kafka")]
 use crate::services::event_sink::{
@@ -201,7 +201,11 @@ impl EventPipelineBuilder {
         }
         let producer: Arc<dyn KafkaProducerTrait> =
             Arc::new(RdkafkaProducerAdapter::from_config(&config.kafka)?);
-        let sink = KafkaEventSink::with_producer(config.kafka.clone(), producer.clone(), outbox_repo.clone());
+        let sink = KafkaEventSink::with_producer(
+            config.kafka.clone(),
+            producer.clone(),
+            outbox_repo.clone(),
+        );
         composite.add_sink("kafka", Arc::new(sink));
         if relay && let Some(repo) = outbox_repo {
             workers.push(Box::new(KafkaOutboxWorker::with_producer(

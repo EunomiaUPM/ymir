@@ -17,8 +17,8 @@
 
 //! Topic, key and headers of each Kafka message, from the config and the envelope.
 
-use chrono::{DateTime, Utc};
 use crate::config::{KafkaEventsConfig, KafkaKeyStrategy, KafkaTopicStrategy};
+use chrono::{DateTime, Utc};
 use ymir_core::errors::{Errors, Outcome};
 
 use crate::entities::EventEnvelope;
@@ -44,7 +44,11 @@ impl KafkaRouting {
                 format!("{}.{}", config.topic_prefix, slug)
             }
             KafkaTopicStrategy::ByCategory => {
-                format!("{}.{}", config.topic_prefix, envelope.event_type.as_kebab_str())
+                format!(
+                    "{}.{}",
+                    config.topic_prefix,
+                    envelope.event_type.as_kebab_str()
+                )
             }
         }
     }
@@ -87,10 +91,7 @@ impl KafkaRouting {
                 "severity".to_string(),
                 envelope.severity.as_str().to_string(),
             ),
-            (
-                "payload_type".to_string(),
-                envelope.payload_type.clone(),
-            ),
+            ("payload_type".to_string(), envelope.payload_type.clone()),
             (
                 "delivery_class".to_string(),
                 envelope.delivery_class.as_str().to_string(),
@@ -102,8 +103,16 @@ impl KafkaRouting {
             ("service".to_string(), envelope.source.service.clone()),
         ];
 
-        Self::push_opt(&mut headers, "outcome", envelope.outcome.map(|o| o.to_string()));
-        Self::push_opt(&mut headers, "dataspace_id", envelope.source.dataspace_id.clone());
+        Self::push_opt(
+            &mut headers,
+            "outcome",
+            envelope.outcome.map(|o| o.to_string()),
+        );
+        Self::push_opt(
+            &mut headers,
+            "dataspace_id",
+            envelope.source.dataspace_id.clone(),
+        );
         Self::push_opt(
             &mut headers,
             "participant_id",

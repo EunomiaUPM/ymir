@@ -24,7 +24,10 @@ pub struct Migration;
 #[async_trait::async_trait]
 impl MigrationTrait for Migration {
     async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
-        let drop = Table::alter().table(Participants::Table).drop_column(Participants::Token).to_owned();
+        let drop = Table::alter()
+            .table(Participants::Table)
+            .drop_column(Participants::Token)
+            .to_owned();
         manager.alter_table(drop).await
     }
 

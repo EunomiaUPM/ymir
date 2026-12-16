@@ -18,10 +18,10 @@
 //! Registry with one implementation per key.
 
 use super::{Entry, EntryInfo, Origin, Ownership, RegistrationId, RegistryKey};
+use crate::errors::{Errors, Outcome};
 use arc_swap::ArcSwap;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
-use crate::errors::{Errors, Outcome};
 
 /// Immutable view of a [`Registry`] at one moment.
 pub type RegistrySnapshot<K, V> = Arc<HashMap<K, Entry<V>>>;
@@ -51,9 +51,10 @@ impl<K: RegistryKey, V: ?Sized + Send + Sync + 'static> Registry<K, V> {
     pub fn register(&self, key: K, value: Arc<V>, origin: Origin) -> Outcome<RegistrationId> {
         self.write(|map| {
             if map.contains_key(&key) {
-                return Err(Errors::crazy(
-                    format!("{}: {key:?} is already registered", self.point),
-                ));
+                return Err(Errors::crazy(format!(
+                    "{}: {key:?} is already registered",
+                    self.point
+                )));
             }
             let entry = Entry::new(value, origin, 0);
             let id = entry.id;

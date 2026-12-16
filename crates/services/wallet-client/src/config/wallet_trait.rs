@@ -35,7 +35,10 @@ pub trait WalletConfigTrait {
 
     /// The URL of `segments` in the wallet's HTTP API, each one percent-encoded (an id may hold `/`).
     fn wallet_endpoint(&self, segments: &[&str]) -> String {
-        let path: Vec<String> = segments.iter().map(|s| urlencoding::encode(s).into_owned()).collect();
+        let path: Vec<String> = segments
+            .iter()
+            .map(|s| urlencoding::encode(s).into_owned())
+            .collect();
         format!("{}/{}", self.wallet_api_url(), path.join("/"))
     }
 

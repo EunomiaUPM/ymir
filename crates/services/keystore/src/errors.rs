@@ -42,9 +42,20 @@ impl Display for EntryKind {
 /// A keystore entry that is not there, is already there, or changed since it was read.
 #[derive(Debug)]
 pub enum KeystoreError {
-    NotFound { kind: EntryKind, key: String },
-    AlreadyExists { kind: EntryKind, key: String },
-    VersionConflict { kind: EntryKind, key: String, expected: u64, actual: u64 },
+    NotFound {
+        kind: EntryKind,
+        key: String,
+    },
+    AlreadyExists {
+        kind: EntryKind,
+        key: String,
+    },
+    VersionConflict {
+        kind: EntryKind,
+        key: String,
+        expected: u64,
+        actual: u64,
+    },
 }
 
 impl Display for KeystoreError {
@@ -52,7 +63,12 @@ impl Display for KeystoreError {
         match self {
             Self::NotFound { kind, key } => write!(f, "{kind} {key} not found"),
             Self::AlreadyExists { kind, key } => write!(f, "{kind} {key} already exists"),
-            Self::VersionConflict { kind, key, expected, actual } => write!(
+            Self::VersionConflict {
+                kind,
+                key,
+                expected,
+                actual,
+            } => write!(
                 f,
                 "{kind} {key} changed meanwhile: version {actual}, expected {expected}; read it again"
             ),
@@ -95,19 +111,35 @@ pub trait KeystoreErrors {
     /// A [`KeystoreError::AlreadyExists`].
     fn entry_already_exists(kind: EntryKind, key: &Key) -> Errors;
     /// A [`KeystoreError::VersionConflict`]: `expected` is what the caller read, `actual` what is stored.
-    fn entry_version_conflict(kind: EntryKind, key: &Key, expected: Version, actual: Version) -> Errors;
+    fn entry_version_conflict(
+        kind: EntryKind,
+        key: &Key,
+        expected: Version,
+        actual: Version,
+    ) -> Errors;
 }
 
 impl KeystoreErrors for Errors {
     fn entry_not_found(kind: EntryKind, key: &Key) -> Errors {
-        Errors::domain(KeystoreError::NotFound { kind, key: key.to_string() })
+        Errors::domain(KeystoreError::NotFound {
+            kind,
+            key: key.to_string(),
+        })
     }
 
     fn entry_already_exists(kind: EntryKind, key: &Key) -> Errors {
-        Errors::domain(KeystoreError::AlreadyExists { kind, key: key.to_string() })
+        Errors::domain(KeystoreError::AlreadyExists {
+            kind,
+            key: key.to_string(),
+        })
     }
 
-    fn entry_version_conflict(kind: EntryKind, key: &Key, expected: Version, actual: Version) -> Errors {
+    fn entry_version_conflict(
+        kind: EntryKind,
+        key: &Key,
+        expected: Version,
+        actual: Version,
+    ) -> Errors {
         Errors::domain(KeystoreError::VersionConflict {
             kind,
             key: key.to_string(),

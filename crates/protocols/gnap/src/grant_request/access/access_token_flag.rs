@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::impl_str_enum;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
+use ymir_core::impl_str_enum;
 
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
@@ -33,4 +33,3 @@ impl_str_enum!(AccessTokenFlag, ignore_case {
     Durable => "durable",
     Split => "split",
 });
-

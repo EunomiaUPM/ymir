@@ -53,7 +53,12 @@ pub struct IssuerMetadata {
 impl IssuerMetadata {
     /// One `jwt_vc_json` configuration per type and a Nonce Endpoint; it is its own AS. The
     /// endpoints are full URLs, from the routes of whoever serves them.
-    pub fn new(issuer: &str, credential_endpoint: &str, nonce_endpoint: &str, vc_types: &[VcType]) -> Self {
+    pub fn new(
+        issuer: &str,
+        credential_endpoint: &str,
+        nonce_endpoint: &str,
+        vc_types: &[VcType],
+    ) -> Self {
         let mut supported = HashMap::new();
         for vc_type in vc_types {
             for format in VcFormat::supported() {

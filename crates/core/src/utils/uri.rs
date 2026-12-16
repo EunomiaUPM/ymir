@@ -32,14 +32,14 @@ pub fn urn_or_new(optional_urn: Option<Urn>) -> Urn {
 
 /// New `urn:<prefix>:<v4>`.
 pub fn generate_uuid_urn(prefix: &str) -> Urn {
-    Urn::from_str(&format!("urn:{}:{}", prefix, Uuid::new_v4()))
-        .expect("UUID URN is always valid")
+    Urn::from_str(&format!("urn:{}:{}", prefix, Uuid::new_v4())).expect("UUID URN is always valid")
 }
 
 /// Parses a string slice into a `Urn`.
 pub fn parse_urn(s: &str) -> Outcome<Urn> {
-    s.parse::<Urn>()
-        .map_err(|e| Errors::format(BadFormat::Received, format!("invalid URN '{s}'")).with_source(e))
+    s.parse::<Urn>().map_err(|e| {
+        Errors::format(BadFormat::Received, format!("invalid URN '{s}'")).with_source(e)
+    })
 }
 
 /// Parses a string slice into a `Url`.

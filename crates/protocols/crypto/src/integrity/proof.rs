@@ -16,11 +16,11 @@
  */
 
 use super::ProofPurpose;
-use ymir_core::errors::{BadFormat, Errors, Outcome};
 use super::{Canon, HashAlg};
 use crate::dids::Kid;
 use crate::keys::Cryptosuite;
 use serde::{Deserialize, Serialize};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Proof {
@@ -63,10 +63,8 @@ impl Proof {
                 "proofValue must start with 'z' (multibase base58btc)",
             )
         })?;
-        bs58::decode(b58)
-            .into_vec()
-            .map_err(|e| {
-                Errors::format(BadFormat::Received, "proofValue is not valid base58").with_source(e)
-            })
+        bs58::decode(b58).into_vec().map_err(|e| {
+            Errors::format(BadFormat::Received, "proofValue is not valid base58").with_source(e)
+        })
     }
 }

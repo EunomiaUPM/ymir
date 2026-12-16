@@ -45,7 +45,11 @@ impl Sort {
     }
 
     pub fn direction(&self) -> SortDirection {
-        if self.is_ascending() { SortDirection::Asc } else { SortDirection::Desc }
+        if self.is_ascending() {
+            SortDirection::Asc
+        } else {
+            SortDirection::Desc
+        }
     }
 
     /// `created` or `updated`, whichever this order sorts by.

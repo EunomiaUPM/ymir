@@ -35,9 +35,17 @@ pub trait VerifierTrait: Send + Sync + 'static {
     async fn generate_verification_uri(&self, verification_model: &Model) -> Outcome<String>;
 
     /// The signed Request Object a `request_uri` points to, echoing the wallet's `wallet_nonce`.
-    async fn request_object(&self, verification_model: &Model, wallet_nonce: Option<String>) -> Outcome<String>;
+    async fn request_object(
+        &self,
+        verification_model: &Model,
+        wallet_nonce: Option<String>,
+    ) -> Outcome<String>;
 
     /// Verifies every presentation of the `vp_token` and its credentials, and marks the
     /// verification as verified or failed; returns the first presentation.
-    async fn verify_all(&self, verification_model: &mut Model, vp_token: &str) -> Outcome<Verified<Jwt<VpPayload>>>;
+    async fn verify_all(
+        &self,
+        verification_model: &mut Model,
+        vp_token: &str,
+    ) -> Outcome<Verified<Jwt<VpPayload>>>;
 }

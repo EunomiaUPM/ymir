@@ -72,7 +72,10 @@ async fn sends_envelope_headers_and_a_signature_over_the_body() {
     assert_eq!(req.headers["x-event-topic"], "transfers:started");
     assert_eq!(req.headers["x-event-category"], "AuditLifecycle");
     assert_eq!(req.headers["x-event-severity"], "Info");
-    assert_eq!(req.headers["x-event-digest"], event.integrity.payload_digest.as_str());
+    assert_eq!(
+        req.headers["x-event-digest"],
+        event.integrity.payload_digest.as_str()
+    );
     assert_eq!(req.headers["content-type"], "application/json");
     assert_eq!(req.headers["x-tenant"], "tenant-1");
     assert_eq!(
@@ -122,9 +125,11 @@ async fn no_secret_means_no_signature() {
         )
         .await
         .unwrap();
-    assert!(!hook.received()[0]
-        .headers
-        .contains_key("x-hub-signature-256"));
+    assert!(
+        !hook.received()[0]
+            .headers
+            .contains_key("x-hub-signature-256")
+    );
 }
 
 /// A failing status is returned as is, after a single request: retrying is not its job.

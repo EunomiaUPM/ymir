@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 use ymir_core::config::address::{AddressConfigTrait, ApiAddress};
 use ymir_oid4vc::verification::RequestPassing;
 
@@ -27,7 +26,10 @@ pub struct VerifierConfig {
 
 impl VerifierConfig {
     pub fn new(address: ApiAddress, request_passing: RequestPassing) -> Self {
-        Self { address, request_passing }
+        Self {
+            address,
+            request_passing,
+        }
     }
 
     pub fn request_passing(&self) -> RequestPassing {

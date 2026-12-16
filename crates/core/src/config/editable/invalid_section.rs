@@ -53,6 +53,8 @@ pub trait InvalidSectionErrors {
 
 impl InvalidSectionErrors for Errors {
     fn invalid_section(reason: impl Into<String>) -> Errors {
-        Errors::domain(InvalidSectionError { reason: reason.into() })
+        Errors::domain(InvalidSectionError {
+            reason: reason.into(),
+        })
     }
 }

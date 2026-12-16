@@ -22,19 +22,19 @@ use std::time::{Duration, Instant};
 use chrono::Utc;
 use tracing::{info, warn};
 
-use ymir_crypto::capabilities::Verifier;
-use ymir_core::errors::{BadFormat, Errors, Outcome};
-use ymir_core::client::ClientTrait;
-use ymir_crypto::jwt::{Jwt, JwtCheck};
 use super::{
     BITSTRING_STATUS_LIST, BITSTRING_STATUS_LIST_CREDENTIAL, Bitstring, BitstringStatusList,
     BitstringStatusListEntry, StatusPurpose,
 };
-use crate::vcs::{VcClaimsExt, VcDocument, VcPayload};
 use crate::Rejection;
+use crate::vcs::{VcClaimsExt, VcDocument, VcPayload};
+use ymir_core::client::ClientTrait;
 use ymir_core::client::{ResponseExt, http_client};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::utils::ensure_not_expired;
 use ymir_crypto::Verified;
+use ymir_crypto::capabilities::Verifier;
+use ymir_crypto::jwt::{Jwt, JwtCheck};
 
 pub const DEFAULT_STATUS_LIST_TTL_MS: u64 = 300_000;
 const MAX_STATUS_LIST_TTL_MS: u64 = 3_600_000;
@@ -130,7 +130,9 @@ impl VcStatusCheck {
             .await?
             .parse_text()
             .await?;
-        let list = Verifier::verify_enveloped(Jwt::<VcPayload>::parse(raw.trim())?, JwtCheck::did(None)).await?;
+        let list =
+            Verifier::verify_enveloped(Jwt::<VcPayload>::parse(raw.trim())?, JwtCheck::did(None))
+                .await?;
 
         let claims = list.claims();
         let doc = claims.vc_doc();
@@ -143,7 +145,11 @@ impl VcStatusCheck {
                 "Status list is not signed by the VC issuer",
             ));
         }
-        if !doc.r#type.iter().any(|t| t == BITSTRING_STATUS_LIST_CREDENTIAL) {
+        if !doc
+            .r#type
+            .iter()
+            .any(|t| t == BITSTRING_STATUS_LIST_CREDENTIAL)
+        {
             return Err(Errors::security(
                 "Status list is not a BitstringStatusListCredential",
             ));
@@ -151,11 +157,9 @@ impl VcStatusCheck {
 
         let subject: BitstringStatusList = serde_json::from_value(doc.credential_subject.clone())
             .map_err(|e| {
-                Errors::format(
-                    BadFormat::Received,
-                    "Invalid BitstringStatusList subject",
-                ).with_source(e)
-            })?;
+            Errors::format(BadFormat::Received, "Invalid BitstringStatusList subject")
+                .with_source(e)
+        })?;
         if subject.r#type != BITSTRING_STATUS_LIST || subject.status_purpose != purpose {
             return Err(Errors::security(
                 "Status list purpose does not match the VC entry",
@@ -194,7 +198,9 @@ impl VcStatusCheck {
             };
         }
         match issued {
-            Some(issued) if now - issued <= (ttl_ms / 1000) as i64 + CLOCK_SKEW_LEEWAY_SECS => Ok(()),
+            Some(issued) if now - issued <= (ttl_ms / 1000) as i64 + CLOCK_SKEW_LEEWAY_SECS => {
+                Ok(())
+            }
             _ => Err(Errors::security("Status list is stale")),
         }
     }

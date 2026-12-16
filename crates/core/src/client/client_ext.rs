@@ -21,8 +21,8 @@ use reqwest::Method;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
-use crate::errors::Outcome;
 use super::{ClientTrait, HttpBody, ResponseExt};
+use crate::errors::Outcome;
 
 /// Strict shortcuts over [`ClientTrait`]: any non-2xx status becomes a petition error.
 #[async_trait]

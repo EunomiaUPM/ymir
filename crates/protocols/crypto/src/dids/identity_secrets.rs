@@ -15,7 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! Where the agent's own key and certificate are kept in the vault. Its issuer and verifier sign
 //! with the key, the wallet registers it, and the keystore replaces both at runtime.
 

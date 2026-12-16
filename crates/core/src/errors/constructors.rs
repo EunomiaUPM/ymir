@@ -18,7 +18,8 @@
 use http::StatusCode;
 
 use super::{
-    BadFormat, ErrorBase, ErrorInfo, ErrorReason, Errors, HttpContext, MissingAction, PetitionFailure,
+    BadFormat, ErrorBase, ErrorInfo, ErrorReason, Errors, HttpContext, MissingAction,
+    PetitionFailure,
 };
 
 impl Errors {
@@ -70,7 +71,12 @@ impl Errors {
     /// The resource `id` was not found.
     pub fn missing_resource(id: impl Into<String>, reason: impl Into<String>) -> Self {
         Errors::MissingResourceError {
-            base: ErrorBase::new("Missing Resource Error", 3200, StatusCode::NOT_FOUND, reason),
+            base: ErrorBase::new(
+                "Missing Resource Error",
+                3200,
+                StatusCode::NOT_FOUND,
+                reason,
+            ),
             resource_id: id.into(),
         }
     }
@@ -104,28 +110,48 @@ impl Errors {
     /// A signature, token or hash does not check out.
     pub fn security(reason: impl Into<String>) -> Self {
         Errors::SecurityError {
-            base: ErrorBase::new("Security Error", 4400, StatusCode::UNPROCESSABLE_ENTITY, reason),
+            base: ErrorBase::new(
+                "Security Error",
+                4400,
+                StatusCode::UNPROCESSABLE_ENTITY,
+                reason,
+            ),
         }
     }
 
     /// A database failed.
     pub fn db(reason: impl Into<String>) -> Self {
         Errors::DatabaseError {
-            base: ErrorBase::new("Database Error", 5100, StatusCode::INTERNAL_SERVER_ERROR, reason),
+            base: ErrorBase::new(
+                "Database Error",
+                5100,
+                StatusCode::INTERNAL_SERVER_ERROR,
+                reason,
+            ),
         }
     }
 
     /// The feature is not implemented.
     pub fn not_impl(reason: impl Into<String>) -> Self {
         Errors::FeatureNotImplError {
-            base: ErrorBase::new("Feature Not Implemented", 5200, StatusCode::NOT_IMPLEMENTED, reason),
+            base: ErrorBase::new(
+                "Feature Not Implemented",
+                5200,
+                StatusCode::NOT_IMPLEMENTED,
+                reason,
+            ),
         }
     }
 
     /// The file `path` could not be read.
     pub fn read(path: impl Into<String>, reason: impl Into<String>) -> Self {
         Errors::ReadError {
-            base: ErrorBase::new("Read Error", 5510, StatusCode::INTERNAL_SERVER_ERROR, reason),
+            base: ErrorBase::new(
+                "Read Error",
+                5510,
+                StatusCode::INTERNAL_SERVER_ERROR,
+                reason,
+            ),
             path: path.into(),
         }
     }
@@ -133,7 +159,12 @@ impl Errors {
     /// The file `path` could not be written.
     pub fn write(path: impl Into<String>, reason: impl Into<String>) -> Self {
         Errors::WriteError {
-            base: ErrorBase::new("Write Error", 5520, StatusCode::INTERNAL_SERVER_ERROR, reason),
+            base: ErrorBase::new(
+                "Write Error",
+                5520,
+                StatusCode::INTERNAL_SERVER_ERROR,
+                reason,
+            ),
             path: path.into(),
         }
     }
@@ -141,7 +172,12 @@ impl Errors {
     /// A value could not be parsed.
     pub fn parse(reason: impl Into<String>) -> Self {
         Errors::ParseError {
-            base: ErrorBase::new("Parse Error", 5530, StatusCode::INTERNAL_SERVER_ERROR, reason),
+            base: ErrorBase::new(
+                "Parse Error",
+                5530,
+                StatusCode::INTERNAL_SERVER_ERROR,
+                reason,
+            ),
         }
     }
 
@@ -165,8 +201,12 @@ impl Errors {
             .map(|r| format!("{}: {}", r.path, r.message))
             .collect::<Vec<_>>()
             .join("; ");
-        let mut base =
-            ErrorBase::new("Validation failed", 4500, StatusCode::BAD_REQUEST, reason.clone());
+        let mut base = ErrorBase::new(
+            "Validation failed",
+            4500,
+            StatusCode::BAD_REQUEST,
+            reason.clone(),
+        );
         base.info.details = Some(reason);
         base.info.reasons = reasons;
         Errors::ParseError { base }
@@ -189,12 +229,16 @@ impl Errors {
     /// original error.
     pub fn third_party_failed(who: &str, status: StatusCode, said: &str, source: Errors) -> Self {
         let reason = format!("{who} failed ({}): {said}", status.as_u16());
-        Errors::RelayedError { base: third_party_base(reason) }.with_source(source)
+        Errors::RelayedError {
+            base: third_party_base(reason),
+        }
+        .with_source(source)
     }
 
     /// A third party's failure that came already named (code 1600), passed on as it came.
     pub fn third_party_relayed(info: ErrorInfo, source: Errors) -> Self {
-        let mut base = third_party_base(info.details.clone().unwrap_or_else(|| info.message.clone()));
+        let mut base =
+            third_party_base(info.details.clone().unwrap_or_else(|| info.message.clone()));
         base.info.details = info.details;
         base.info.reasons = info.reasons;
         Errors::RelayedError { base }.with_source(source)

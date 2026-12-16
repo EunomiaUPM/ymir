@@ -16,16 +16,16 @@
  */
 
 use super::Did;
+use super::Kid;
 use super::{DidService, VerificationMaterial, VerificationMethod};
 use crate::certs::Certificate;
-use ymir_core::errors::{BadFormat, Errors, Outcome};
 use crate::integrity::ProofPurpose;
-use super::Kid;
 use crate::keys::{PrivateKey, PublicKey};
-use ymir_core::types::OneOrMany;
 #[cfg(feature = "sea-orm")]
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::OneOrMany;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
@@ -103,14 +103,16 @@ impl DidDocument {
 
     /// The leaf certificate (`x5c`) of every verification method that publishes one, with its id.
     pub fn certs(&self) -> impl Iterator<Item = (&str, Outcome<Certificate>)> + '_ {
-        self.verification_method.iter().filter_map(|vm| match &vm.material {
-            VerificationMaterial::JsonWebKey { public_key_jwk }
-            | VerificationMaterial::JsonWebKey2020 { public_key_jwk } => {
-                let x5c = public_key_jwk.get("x5c")?.as_array()?.first()?.as_str()?;
-                Some((vm.id.as_str(), Certificate::try_from_x5c(x5c)))
-            }
-            _ => None,
-        })
+        self.verification_method
+            .iter()
+            .filter_map(|vm| match &vm.material {
+                VerificationMaterial::JsonWebKey { public_key_jwk }
+                | VerificationMaterial::JsonWebKey2020 { public_key_jwk } => {
+                    let x5c = public_key_jwk.get("x5c")?.as_array()?.first()?.as_str()?;
+                    Some((vm.id.as_str(), Certificate::try_from_x5c(x5c)))
+                }
+                _ => None,
+            })
     }
 
     pub fn add_services(&mut self, services: Vec<DidService>) {
@@ -122,7 +124,11 @@ impl DidDocument {
     // onboarding, so they always match.
     pub fn add_cert(&mut self, vm_frag: &str, cert: &Certificate) {
         let vm_id = format!("{}#{}", self.id, vm_frag);
-        let Some(vm) = self.verification_method.iter_mut().find(|vm| vm.id == vm_id) else {
+        let Some(vm) = self
+            .verification_method
+            .iter_mut()
+            .find(|vm| vm.id == vm_id)
+        else {
             return;
         };
         if let VerificationMaterial::JsonWebKey { public_key_jwk }
@@ -195,9 +201,9 @@ impl DidDocument {
             .is_some_and(|ids| ids.iter().any(|id| self.id_matches(id, &target)));
 
         if !authorised {
-            return Err(Errors::forbidden(
-                format!("'{target}' is not authorised for {purpose}"),
-            ));
+            return Err(Errors::forbidden(format!(
+                "'{target}' is not authorised for {purpose}"
+            )));
         }
         Ok(())
     }

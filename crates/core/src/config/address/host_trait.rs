@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 use super::HostConfig;
 
 /// Structural behavior defining extraction rules over a single isolated host envelope.

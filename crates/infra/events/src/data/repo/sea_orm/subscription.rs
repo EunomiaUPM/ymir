@@ -21,26 +21,26 @@ use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
-use ymir_data::repo::sea_orm::OwnerScopeExt;
-use ymir_oauth::{Owner, OwnerScope};
 use chrono::Utc;
-use ymir_data::paginated_spec::{Page, Sort};
-use ymir_core::types::Secret;
 use sea_orm::{
     ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait,
     QueryFilter, QueryTrait,
 };
 use uuid::Uuid;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
+use ymir_core::types::Secret;
+use ymir_data::paginated_spec::{Page, Sort};
+use ymir_data::repo::sea_orm::OwnerScopeExt;
+use ymir_oauth::{Owner, OwnerScope};
 
-use crate::data::repo::traits::EventSubscriptionRepoTrait;
-use crate::data::repo::sea_orm::orm::subscription;
 use crate::data::repo::sea_orm::listing::NaiveKeyset;
-use crate::entities::{CreateSubscriptionDto, UpdateSubscriptionDto};
+use crate::data::repo::sea_orm::orm::subscription;
+use crate::data::repo::traits::EventSubscriptionRepoTrait;
 use crate::entities::SubscriptionFilter;
 use crate::entities::SubscriptionRecord;
 use crate::entities::Topic;
 use crate::entities::TopicPattern;
+use crate::entities::{CreateSubscriptionDto, UpdateSubscriptionDto};
 
 #[derive(Clone)]
 pub struct SeaOrmSubscriptionRepo {
@@ -155,7 +155,11 @@ impl EventSubscriptionRepoTrait for SeaOrmSubscriptionRepo {
     ) -> Outcome<Option<SubscriptionRecord>> {
         let model = subscription::Entity::find()
             .filter(subscription::Column::Id.eq(id))
-            .filter(scope.condition(subscription::Column::UserId, subscription::Column::UserRole, subscription::Column::Visibility))
+            .filter(scope.condition(
+                subscription::Column::UserId,
+                subscription::Column::UserRole,
+                subscription::Column::Visibility,
+            ))
             .one(&self.db)
             .await
             .map_err(|e| Errors::db("failed to query subscription").with_source(e))?;
@@ -175,7 +179,11 @@ impl EventSubscriptionRepoTrait for SeaOrmSubscriptionRepo {
         sort: &Sort,
     ) -> Outcome<(Vec<SubscriptionRecord>, u64)> {
         let query = subscription::Entity::find()
-            .filter(scope.condition(subscription::Column::UserId, subscription::Column::UserRole, subscription::Column::Visibility))
+            .filter(scope.condition(
+                subscription::Column::UserId,
+                subscription::Column::UserRole,
+                subscription::Column::Visibility,
+            ))
             .apply_if(filter.active, |q, a| {
                 q.filter(subscription::Column::Active.eq(a))
             });
@@ -212,7 +220,11 @@ impl EventSubscriptionRepoTrait for SeaOrmSubscriptionRepo {
     ) -> Outcome<SubscriptionRecord> {
         let model = subscription::Entity::find()
             .filter(subscription::Column::Id.eq(id))
-            .filter(scope.condition(subscription::Column::UserId, subscription::Column::UserRole, subscription::Column::Visibility))
+            .filter(scope.condition(
+                subscription::Column::UserId,
+                subscription::Column::UserRole,
+                subscription::Column::Visibility,
+            ))
             .one(&self.db)
             .await
             .map_err(|e| Errors::db("failed to find subscription").with_source(e))?
@@ -261,7 +273,11 @@ impl EventSubscriptionRepoTrait for SeaOrmSubscriptionRepo {
     async fn delete_subscription(&self, scope: &OwnerScope, id: &str) -> Outcome<()> {
         subscription::Entity::delete_many()
             .filter(subscription::Column::Id.eq(id))
-            .filter(scope.condition(subscription::Column::UserId, subscription::Column::UserRole, subscription::Column::Visibility))
+            .filter(scope.condition(
+                subscription::Column::UserId,
+                subscription::Column::UserRole,
+                subscription::Column::Visibility,
+            ))
             .exec(&self.db)
             .await
             .map_err(|e| Errors::db("failed to delete subscription").with_source(e))?;
@@ -278,7 +294,9 @@ impl EventSubscriptionRepoTrait for SeaOrmSubscriptionRepo {
         let records = self.load_active().await?;
         let matching = records
             .into_iter()
-            .filter(|record| record.matches(topic) && OwnerScope::seeing(&record.owner).admits_owner(owner))
+            .filter(|record| {
+                record.matches(topic) && OwnerScope::seeing(&record.owner).admits_owner(owner)
+            })
             .collect();
         Ok(matching)
     }

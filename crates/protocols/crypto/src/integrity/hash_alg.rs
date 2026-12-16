@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::Errors;
 use std::fmt::{self, Display, Formatter};
 use std::str::FromStr;
+use ymir_core::errors::Errors;
 
 use sha2::{Digest, Sha256, Sha384, Sha512};
 
@@ -71,9 +71,9 @@ impl FromStr for HashAlg {
             "sha256" => Ok(HashAlg::Sha256),
             "sha384" => Ok(HashAlg::Sha384),
             "sha512" => Ok(HashAlg::Sha512),
-            other => Err(Errors::not_impl(
-                format!("Unsupported hash algorithm: {other}"),
-            )),
+            other => Err(Errors::not_impl(format!(
+                "Unsupported hash algorithm: {other}"
+            ))),
         }
     }
 }

@@ -36,8 +36,18 @@ impl InteractionSecrets {
     pub fn new(method: &HashMethod, client_nonce: &str, grant_endpoint: &str) -> Outcome<Self> {
         let as_nonce = create_opaque_token();
         let interact_ref = create_opaque_token();
-        let hash = interaction_hash(method, client_nonce, &as_nonce, &interact_ref, grant_endpoint)?;
-        Ok(Self { as_nonce, interact_ref, hash })
+        let hash = interaction_hash(
+            method,
+            client_nonce,
+            &as_nonce,
+            &interact_ref,
+            grant_endpoint,
+        )?;
+        Ok(Self {
+            as_nonce,
+            interact_ref,
+            hash,
+        })
     }
 }
 

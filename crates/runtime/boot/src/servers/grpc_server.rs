@@ -35,9 +35,17 @@ pub(crate) struct GrpcServer {
 
 impl GrpcServer {
     /// `descriptors` feed the reflection service.
-    pub(crate) async fn bind(port: String, routes: Routes, descriptors: Vec<&'static [u8]>) -> Outcome<Self> {
+    pub(crate) async fn bind(
+        port: String,
+        routes: Routes,
+        descriptors: Vec<&'static [u8]>,
+    ) -> Outcome<Self> {
         let listener = super::listen(port, "gRPC").await?;
-        Ok(Self { listener, routes, descriptors })
+        Ok(Self {
+            listener,
+            routes,
+            descriptors,
+        })
     }
 }
 

@@ -71,11 +71,12 @@ pub fn validate_date_range(
     before: Option<DateTime<Utc>>,
 ) -> Outcome<()> {
     if let (Some(a), Some(b)) = (after, before)
-        && a >= b {
-            return Err(Errors::format(
-                BadFormat::Received,
-                "createdAfter must be strictly before createdBefore",
-            ));
-        }
+        && a >= b
+    {
+        return Err(Errors::format(
+            BadFormat::Received,
+            "createdAfter must be strictly before createdBefore",
+        ));
+    }
     Ok(())
 }

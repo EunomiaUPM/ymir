@@ -90,15 +90,9 @@ pub enum Errors {
         resource_id: String,
     },
     /// A file could not be read.
-    ReadError {
-        base: ErrorBase,
-        path: String,
-    },
+    ReadError { base: ErrorBase, path: String },
     /// A file could not be written.
-    WriteError {
-        base: ErrorBase,
-        path: String,
-    },
+    WriteError { base: ErrorBase, path: String },
     /// Something sent or received has the wrong format.
     FormatError { base: ErrorBase },
     /// The caller is not authenticated.

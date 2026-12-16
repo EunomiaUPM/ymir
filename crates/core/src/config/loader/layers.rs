@@ -123,7 +123,11 @@ fn typed(current: &Value, raw: &str) -> Value {
 /// Fails on a variable that did not end up in the config, because it has no such key.
 fn check_used(config: &Value, applied: &[(String, Vec<String>)]) -> Outcome<()> {
     for (name, keys) in applied {
-        if keys.iter().try_fold(config, |node, key| node.get(key)).is_none() {
+        if keys
+            .iter()
+            .try_fold(config, |node, key| node.get(key))
+            .is_none()
+        {
             return Err(Errors::env_var(format!(
                 "{name}: the config has no `{}`",
                 keys.join(".")

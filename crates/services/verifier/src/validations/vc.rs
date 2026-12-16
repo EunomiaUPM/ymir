@@ -45,7 +45,10 @@ pub async fn verify_vc(vc_token: &str, holder_did: &Did) -> Outcome<PresentedVc>
 
 /// Whose the credential is: its subject is the holder or, with `gaiax`, one the holder issued about
 /// itself or a registration number or label linked by a legal person of the holder.
-pub(super) fn validate_vc_binding(jwt: Verified<Jwt<VcPayload>>, holder_did: &Did) -> Outcome<PresentedVc> {
+pub(super) fn validate_vc_binding(
+    jwt: Verified<Jwt<VcPayload>>,
+    holder_did: &Did,
+) -> Outcome<PresentedVc> {
     let subject = jwt
         .claims()
         .vc_doc()
@@ -56,12 +59,17 @@ pub(super) fn validate_vc_binding(jwt: Verified<Jwt<VcPayload>>, holder_did: &Di
         .to_string();
     if subject == holder_did.id() {
         validate_vc_sub(&jwt, holder_did)?;
-        return Ok(PresentedVc { vc: jwt, binding: Binding::Subject });
+        return Ok(PresentedVc {
+            vc: jwt,
+            binding: Binding::Subject,
+        });
     }
     #[cfg(feature = "gaiax")]
     return super::gaiax::bind_to_holder(jwt, subject, holder_did);
     #[cfg(not(feature = "gaiax"))]
-    Err(Errors::security("VC credentialSubject does not match holder"))
+    Err(Errors::security(
+        "VC credentialSubject does not match holder",
+    ))
 }
 
 pub(super) fn validate_vc_issuer(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()> {
@@ -69,9 +77,7 @@ pub(super) fn validate_vc_issuer(jwt: &Verified<Jwt<VcPayload>>) -> Outcome<()> 
     let issuer = jwt.kid()?.did().id();
     check_eq_opt(claims.iss(), issuer, "VCT iss & kid")?;
     if claims.vc_doc().issuer.id() != issuer {
-        return Err(Errors::security(
-            "VCT token issuer & kid does not match",
-        ));
+        return Err(Errors::security("VCT token issuer & kid does not match"));
     }
     Ok(())
 }

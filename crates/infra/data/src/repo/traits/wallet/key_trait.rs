@@ -15,13 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_crypto::entities::key::Model;
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
+use ymir_crypto::entities::key::Model;
 
 /// The wallet's keys; their PEMs live in the vault.
 #[async_trait]
 pub trait KeyRepoTrait: CrudRepoTrait<Model, Model> + Send + Sync + 'static {}
 
 #[cfg(feature = "mock")]
-repo_mock!(KeyRepoTrait<Model, Model> {});
+repo_mock!(KeyRepoTrait < Model, Model > {});

@@ -23,18 +23,18 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use ymir_oauth::OwnerScope;
+use serde_json::json;
+use ymir_core::errors::{AppResult, Errors};
 use ymir_core::types::access::UserInfo;
 use ymir_data::paginated_spec::{Cursor, Paginated};
 use ymir_data::query::QuerySpec;
-use serde_json::json;
-use ymir_core::errors::{AppResult, Errors};
+use ymir_oauth::OwnerScope;
 
+use crate::entities::DeadLetterFilter;
 use crate::entities::DeadLetterRecord;
 use crate::entities::EventDeliveryRecord;
-use crate::entities::DeadLetterFilter;
-use crate::services::event_bus::EventBus;
 use crate::http::DlqRoutes;
+use crate::services::event_bus::EventBus;
 
 /// Query string of the dead letter listing.
 pub type DeadLettersQuery = QuerySpec<DeadLetterFilter>;
@@ -54,7 +54,10 @@ impl DeadLetterRouter {
         Router::new()
             .route(DlqRoutes::ROOT, get(Self::handle_list))
             .route(DlqRoutes::REPLAY_ALL, post(Self::handle_replay_all))
-            .route(DlqRoutes::BY_ID, get(Self::handle_get).delete(Self::handle_delete))
+            .route(
+                DlqRoutes::BY_ID,
+                get(Self::handle_get).delete(Self::handle_delete),
+            )
             .route(DlqRoutes::REPLAY, post(Self::handle_replay))
             .with_state(self.bus)
     }

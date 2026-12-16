@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! Config sections that change at runtime: their rules ([`EditableTrait`]) and the error when one
 //! is broken ([`InvalidSectionError`], 4520).
 

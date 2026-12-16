@@ -154,8 +154,16 @@ impl MigrationTrait for Migration {
                             .primary_key(),
                     )
                     .col(ColumnDef::new(EventDeliveries::UserId).string().not_null())
-                    .col(ColumnDef::new(EventDeliveries::UserRole).string_len(255).not_null())
-                    .col(ColumnDef::new(EventDeliveries::Visibility).string_len(16).not_null())
+                    .col(
+                        ColumnDef::new(EventDeliveries::UserRole)
+                            .string_len(255)
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(EventDeliveries::Visibility)
+                            .string_len(16)
+                            .not_null(),
+                    )
                     .col(ColumnDef::new(EventDeliveries::EventId).string().not_null())
                     .col(
                         ColumnDef::new(EventDeliveries::SubscriptionId)
@@ -221,8 +229,16 @@ impl MigrationTrait for Migration {
                             .primary_key(),
                     )
                     .col(ColumnDef::new(DeadLetterQueue::UserId).string().not_null())
-                    .col(ColumnDef::new(DeadLetterQueue::UserRole).string_len(255).not_null())
-                    .col(ColumnDef::new(DeadLetterQueue::Visibility).string_len(16).not_null())
+                    .col(
+                        ColumnDef::new(DeadLetterQueue::UserRole)
+                            .string_len(255)
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(DeadLetterQueue::Visibility)
+                            .string_len(16)
+                            .not_null(),
+                    )
                     .col(ColumnDef::new(DeadLetterQueue::DeliveryId).string())
                     .col(ColumnDef::new(DeadLetterQueue::EventId).string().not_null())
                     .col(

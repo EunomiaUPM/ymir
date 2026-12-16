@@ -40,7 +40,10 @@ impl VcRequirement {
     pub fn options(&self) -> Vec<Vec<VcType>> {
         match self {
             Self::AnyOf(types) => types.iter().map(|t| vec![t.clone()]).collect(),
-            Self::OneOf { one_of } => one_of.iter().map(|option| option.as_slice().to_vec()).collect(),
+            Self::OneOf { one_of } => one_of
+                .iter()
+                .map(|option| option.as_slice().to_vec())
+                .collect(),
         }
     }
 
@@ -54,7 +57,9 @@ impl VcRequirement {
 
     /// The first option whose types are all in `types`.
     pub fn met_by(&self, types: &[VcType]) -> Option<Vec<VcType>> {
-        self.options().into_iter().find(|option| option.iter().all(|t| types.contains(t)))
+        self.options()
+            .into_iter()
+            .find(|option| option.iter().all(|t| types.contains(t)))
     }
 
     pub fn is_met_by(&self, types: &[VcType]) -> bool {
@@ -74,7 +79,13 @@ impl Display for VcRequirement {
         let options: Vec<String> = self
             .options()
             .iter()
-            .map(|option| option.iter().map(VcType::to_string).collect::<Vec<_>>().join(" + "))
+            .map(|option| {
+                option
+                    .iter()
+                    .map(VcType::to_string)
+                    .collect::<Vec<_>>()
+                    .join(" + ")
+            })
             .collect();
         write!(f, "{}", options.join(" | "))
     }

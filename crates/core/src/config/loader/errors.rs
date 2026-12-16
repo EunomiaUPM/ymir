@@ -62,6 +62,8 @@ pub trait ConfigErrors {
 
 impl ConfigErrors for Errors {
     fn env_var(reason: impl Into<String>) -> Errors {
-        Errors::domain(ConfigError::EnvVar { reason: reason.into() })
+        Errors::domain(ConfigError::EnvVar {
+            reason: reason.into(),
+        })
     }
 }

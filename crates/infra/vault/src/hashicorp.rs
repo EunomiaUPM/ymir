@@ -67,18 +67,22 @@ impl VaultTrait for HashiCorpVault {
 
     async fn write_value(&self, path: &str, secret: Value) -> Outcome<()> {
         let mount = &self.mount;
-        kv2::set(&self.client, mount, path, &secret).await.map_err(|e| {
-            Errors::vault(format!("Error writing to vault at {mount}/{path}")).with_source(e)
-        })?;
+        kv2::set(&self.client, mount, path, &secret)
+            .await
+            .map_err(|e| {
+                Errors::vault(format!("Error writing to vault at {mount}/{path}")).with_source(e)
+            })?;
         Ok(())
     }
 
     /// Removes every version of the secret and its metadata.
     async fn delete_value(&self, path: &str) -> Outcome<()> {
         let mount = &self.mount;
-        kv2::delete_metadata(&self.client, mount, path).await.map_err(|e| {
-            Errors::vault(format!("Error deleting from vault at {mount}/{path}")).with_source(e)
-        })
+        kv2::delete_metadata(&self.client, mount, path)
+            .await
+            .map_err(|e| {
+                Errors::vault(format!("Error deleting from vault at {mount}/{path}")).with_source(e)
+            })
     }
 
     /// Creates the KV v2 mount when it is not there.

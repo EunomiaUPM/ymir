@@ -30,6 +30,10 @@ pub struct Continuation {
 
 impl Continuation {
     pub fn new(uri: impl Into<String>, token: impl Into<String>) -> Self {
-        Self { uri: uri.into(), wait: None, access_token: BoundToken::new(token) }
+        Self {
+            uri: uri.into(),
+            wait: None,
+            access_token: BoundToken::new(token),
+        }
     }
 }

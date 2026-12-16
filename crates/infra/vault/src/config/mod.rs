@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! The `vault` section of an agent's config: which backend keeps the secrets, and the seeds.
 
 mod backend;

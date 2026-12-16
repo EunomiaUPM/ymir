@@ -21,21 +21,20 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
-use ymir_core::types::access::UserInfo;
 use ymir_core::errors::AppResult;
+use ymir_core::types::access::UserInfo;
 
-use crate::entities::{EditParameterCommand, NewParameterCommand};
 use crate::entities::Key;
+use crate::entities::{EditParameterCommand, NewParameterCommand};
+use crate::http::{ParameterRoutes, PrefixQuery};
 use crate::services::parameters::ParameterStoreTrait;
 use crate::services::parameters::{ParameterView, VersionResponse};
 use ymir_core::types::JsonLd;
-use crate::http::{ParameterRoutes, PrefixQuery};
 
 #[derive(Clone)]
 pub struct ParameterRouter {
     service: Arc<dyn ParameterStoreTrait>,
 }
-
 
 impl ParameterRouter {
     pub fn new(service: Arc<dyn ParameterStoreTrait>) -> Self {
@@ -58,7 +57,12 @@ impl ParameterRouter {
         Query(params): Query<PrefixQuery>,
     ) -> AppResult<Json<Vec<JsonLd<ParameterView>>>> {
         let items = state.service.list(&user, &params.filter).await?;
-        Ok(Json(items.into_iter().map(|item| JsonLd(ParameterView::from(item))).collect()))
+        Ok(Json(
+            items
+                .into_iter()
+                .map(|item| JsonLd(ParameterView::from(item)))
+                .collect(),
+        ))
     }
 
     async fn create(
@@ -67,7 +71,10 @@ impl ParameterRouter {
         Json(JsonLd(cmd)): Json<JsonLd<NewParameterCommand<serde_json::Value>>>,
     ) -> AppResult<(StatusCode, Json<JsonLd<ParameterView>>)> {
         let entry = state.service.create(&user, &cmd).await?;
-        Ok((StatusCode::CREATED, Json(JsonLd(ParameterView::from(entry)))))
+        Ok((
+            StatusCode::CREATED,
+            Json(JsonLd(ParameterView::from(entry))),
+        ))
     }
 
     async fn read(

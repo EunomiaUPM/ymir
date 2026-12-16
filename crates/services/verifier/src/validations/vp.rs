@@ -42,10 +42,6 @@ pub fn validate_vp_holder(jwt: &Verified<Jwt<VpPayload>>) -> Outcome<()> {
     let claims = jwt.claims();
     check_eq_opt(claims.sub(), holder, "VPT sub & kid")?;
     check_eq_opt(claims.iss(), holder, "VPT iss & kid")?;
-    check_eq_opt(
-        claims.vp_doc().holder.as_deref(),
-        holder,
-        "VP holder & kid",
-    )?;
+    check_eq_opt(claims.vp_doc().holder.as_deref(), holder, "VP holder & kid")?;
     Ok(())
 }

@@ -19,12 +19,12 @@
 
 use std::time::Duration;
 
+use crate::config::KafkaEventsConfig;
 use async_trait::async_trait;
 use rdkafka::config::ClientConfig;
 use rdkafka::message::{Header, OwnedHeaders};
 use rdkafka::producer::{FutureProducer, FutureRecord};
 use rdkafka::util::Timeout;
-use crate::config::KafkaEventsConfig;
 use ymir_core::errors::{Errors, Outcome, PetitionFailure};
 
 use super::{KafkaMessage, KafkaProducerTrait};
@@ -48,7 +48,10 @@ impl RdkafkaProducerAdapter {
             .set("linger.ms", config.linger_ms.to_string())
             .set("request.timeout.ms", config.request_timeout_ms.to_string())
             .set("message.timeout.ms", config.request_timeout_ms.to_string())
-            .set("security.protocol", config.security_protocol.as_rdkafka_str());
+            .set(
+                "security.protocol",
+                config.security_protocol.as_rdkafka_str(),
+            );
 
         if let Some(mech) = config.sasl_mechanism {
             client.set("sasl.mechanism", mech.as_rdkafka_str());

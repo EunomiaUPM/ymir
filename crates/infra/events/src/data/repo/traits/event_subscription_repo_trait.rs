@@ -18,15 +18,14 @@
 //! Webhook subscription repository.
 
 use async_trait::async_trait;
-use ymir_oauth::{Owner, OwnerScope};
 use ymir_core::errors::Outcome;
+use ymir_oauth::{Owner, OwnerScope};
 
-use crate::entities::{CreateSubscriptionDto, UpdateSubscriptionDto};
 use crate::entities::SubscriptionFilter;
 use crate::entities::SubscriptionRecord;
 use crate::entities::Topic;
+use crate::entities::{CreateSubscriptionDto, UpdateSubscriptionDto};
 use ymir_data::paginated_spec::{Page, Sort};
-
 
 /// Persistence of webhook subscriptions and topic matching.
 #[cfg_attr(feature = "mock", mockall::automock)]

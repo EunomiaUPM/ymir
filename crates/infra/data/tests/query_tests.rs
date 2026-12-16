@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 use ymir_core::errors::Outcome;
 
 use ymir_data::paginated_spec::{Page, Sort};
-use ymir_data::query::{validate_date_range, DateRange, QueryFilter, QuerySpec};
+use ymir_data::query::{DateRange, QueryFilter, QuerySpec, validate_date_range};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 struct DummyFilter {
@@ -80,7 +80,8 @@ fn query_spec_reads_query_strings() {
     assert_eq!(spec2.sort, Sort::CreatedAtAsc);
 
     let qs_unknown_sort = "limit=10&sort=state_asc";
-    let spec3: Result<QuerySpec<DummyFilter, Sort>, _> = serde_urlencoded::from_str(qs_unknown_sort);
+    let spec3: Result<QuerySpec<DummyFilter, Sort>, _> =
+        serde_urlencoded::from_str(qs_unknown_sort);
     assert!(spec3.is_err());
 }
 

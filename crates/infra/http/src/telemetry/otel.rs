@@ -34,17 +34,17 @@ use std::sync::{OnceLock, RwLock};
 
 use opentelemetry::propagation::TextMapCompositePropagator;
 use opentelemetry::trace::TracerProvider as _;
-use opentelemetry::{global, KeyValue};
+use opentelemetry::{KeyValue, global};
 use opentelemetry_otlp::{LogExporter, MetricExporter, SpanExporter};
+use opentelemetry_sdk::Resource;
 use opentelemetry_sdk::logs::SdkLoggerProvider;
 use opentelemetry_sdk::metrics::SdkMeterProvider;
 use opentelemetry_sdk::propagation::{BaggagePropagator, TraceContextPropagator};
 use opentelemetry_sdk::resource::{EnvResourceDetector, TelemetryResourceDetector};
 use opentelemetry_sdk::trace::SdkTracerProvider;
-use opentelemetry_sdk::Resource;
 use tracing_subscriber::filter::LevelFilter;
 use tracing_subscriber::fmt::format::FmtSpan;
-use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt, EnvFilter, Layer};
+use tracing_subscriber::{EnvFilter, Layer, layer::SubscriberExt, util::SubscriberInitExt};
 
 const OTLP_ENDPOINT_ENV: &str = "OTEL_EXPORTER_OTLP_ENDPOINT";
 
@@ -212,11 +212,17 @@ impl Telemetry {
 
     /// The exporter of a signal: `None` when `env` switches it off, or when it cannot be built
     /// (written to stderr, as logging is not set up yet).
-    fn exporter<E, Err: Display>(env: &str, signal: &str, build: impl FnOnce() -> Result<E, Err>) -> Option<E> {
+    fn exporter<E, Err: Display>(
+        env: &str,
+        signal: &str,
+        build: impl FnOnce() -> Result<E, Err>,
+    ) -> Option<E> {
         if !Self::signal_enabled(env) {
             return None;
         }
-        build().map_err(|e| eprintln!("OTLP {signal} exporter disabled: {e}")).ok()
+        build()
+            .map_err(|e| eprintln!("OTLP {signal} exporter disabled: {e}"))
+            .ok()
     }
 
     /// `OTEL_<SIGNAL>_EXPORTER=none` switches that signal off.

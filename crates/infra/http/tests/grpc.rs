@@ -28,11 +28,11 @@ use tonic::Code;
 use ymir_core::errors::{BadFormat, Errors};
 
 use ymir_core::errors::ResourceError;
+use ymir_data::paginated_spec::{Cursor, DEFAULT_PAGE_LIMIT, Paginated, Sort};
 use ymir_http::grpc::{
     IntoStatus, InvalidField, JsonStruct, JsonStructExt, JsonValueExt, ListParams, PageMeta,
     PageParams, ProtoEnum, ProtoField, ProtoFieldList,
 };
-use ymir_data::paginated_spec::{Cursor, DEFAULT_PAGE_LIMIT, Paginated, Sort};
 
 #[derive(Debug, PartialEq)]
 enum Colour {
@@ -111,11 +111,12 @@ fn rfc3339_parses_to_utc() {
 #[test]
 fn json_parses_and_rejects() {
     assert_eq!("{\"a\":1}".json("properties").unwrap()["a"], 1);
-    assert!("{"
-        .json("properties")
-        .unwrap_err()
-        .message()
-        .starts_with("properties: invalid JSON"));
+    assert!(
+        "{".json("properties")
+            .unwrap_err()
+            .message()
+            .starts_with("properties: invalid JSON")
+    );
     assert!("".opt_json("properties").unwrap().is_none());
 }
 
@@ -345,9 +346,7 @@ fn bad_request_format_maps_to_invalid_argument() {
 #[test]
 fn upstream_format_maps_to_unavailable() {
     assert_eq!(
-        Errors::format(BadFormat::Sent, "bad")
-            .into_status()
-            .code(),
+        Errors::format(BadFormat::Sent, "bad").into_status().code(),
         Code::Unavailable
     );
 }
@@ -364,8 +363,5 @@ fn not_implemented_maps_to_unimplemented() {
 /// Internal errors map to Internal.
 #[test]
 fn internal_errors_map_to_internal() {
-    assert_eq!(
-        Errors::crazy("boom").into_status().code(),
-        Code::Internal
-    );
+    assert_eq!(Errors::crazy("boom").into_status().code(), Code::Internal);
 }

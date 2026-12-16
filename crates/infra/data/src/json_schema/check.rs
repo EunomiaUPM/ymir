@@ -16,7 +16,7 @@
  */
 
 use serde::Serialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 use super::JSON_SCHEMA_DIALECT;
@@ -57,10 +57,7 @@ impl JsonSchemaCheck {
     /// Each sample against `schema`, which must be valid itself.
     pub fn samples(schema: &Value, samples: &[Value]) -> Outcome<Vec<SampleReport>> {
         let validator = jsonschema::validator_for(schema).map_err(|e| {
-            Errors::format(
-                BadFormat::Received,
-                format!("invalid JSON Schema: {e}"),
-            )
+            Errors::format(BadFormat::Received, format!("invalid JSON Schema: {e}"))
         })?;
         Ok(samples
             .iter()

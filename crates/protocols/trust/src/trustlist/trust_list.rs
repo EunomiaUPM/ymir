@@ -74,37 +74,66 @@ impl TrustList {
                 }
                 Event::Text(t) => {
                     let text = t.unescape().map_err(|e| {
-                        Errors::format(BadFormat::Received, "Trusted list text not readable").with_source(e)
+                        Errors::format(BadFormat::Received, "Trusted list text not readable")
+                            .with_source(e)
                     })?;
                     let text = text.trim().to_string();
                     let p: Vec<&str> = path.iter().map(String::as_str).collect();
                     match p.as_slice() {
-                        [_, "SchemeInformation", "TSLSequenceNumber"] => list.sequence = text.parse().ok(),
+                        [_, "SchemeInformation", "TSLSequenceNumber"] => {
+                            list.sequence = text.parse().ok()
+                        }
                         [_, "SchemeInformation", "SchemeTerritory"] => list.country = text,
                         [_, "SchemeInformation", "ListIssueDateTime"] => list.issued = Some(text),
-                        [_, "SchemeInformation", "NextUpdate", "dateTime"] => list.next_update = Some(text),
+                        [_, "SchemeInformation", "NextUpdate", "dateTime"] => {
+                            list.next_update = Some(text)
+                        }
                         [.., "OtherTSLPointer", "TSLLocation"] => pointer.url = text,
-                        [.., "OtherTSLPointer", "AdditionalInformation", "OtherInformation", "SchemeTerritory"] => {
-                            pointer.country = text
-                        }
-                        [.., "OtherTSLPointer", "AdditionalInformation", "OtherInformation", "MimeType"] => {
-                            pointer.mime = text
-                        }
-                        [.., "TrustServiceProvider", "TSPInformation", "TSPName", "Name"] if provider.is_empty() => {
-                            provider = text
-                        }
-                        [.., "TSPService", "ServiceInformation", "ServiceTypeIdentifier"] => {
-                            service.service_type = uri_tail(&text, "/Svctype/")
-                        }
-                        [.., "TSPService", "ServiceInformation", "ServiceName", "Name"] if service.name.is_empty() => {
-                            service.name = text
-                        }
+                        [
+                            ..,
+                            "OtherTSLPointer",
+                            "AdditionalInformation",
+                            "OtherInformation",
+                            "SchemeTerritory",
+                        ] => pointer.country = text,
+                        [
+                            ..,
+                            "OtherTSLPointer",
+                            "AdditionalInformation",
+                            "OtherInformation",
+                            "MimeType",
+                        ] => pointer.mime = text,
+                        [
+                            ..,
+                            "TrustServiceProvider",
+                            "TSPInformation",
+                            "TSPName",
+                            "Name",
+                        ] if provider.is_empty() => provider = text,
+                        [
+                            ..,
+                            "TSPService",
+                            "ServiceInformation",
+                            "ServiceTypeIdentifier",
+                        ] => service.service_type = uri_tail(&text, "/Svctype/"),
+                        [
+                            ..,
+                            "TSPService",
+                            "ServiceInformation",
+                            "ServiceName",
+                            "Name",
+                        ] if service.name.is_empty() => service.name = text,
                         [.., "TSPService", "ServiceInformation", "ServiceStatus"] => {
                             service.status = uri_tail(&text, "/Svcstatus/")
                         }
-                        [.., "TSPService", "ServiceInformation", "ServiceDigitalIdentity", "DigitalId", "X509Certificate"] => {
-                            service.certs.push(text.split_whitespace().collect())
-                        }
+                        [
+                            ..,
+                            "TSPService",
+                            "ServiceInformation",
+                            "ServiceDigitalIdentity",
+                            "DigitalId",
+                            "X509Certificate",
+                        ] => service.certs.push(text.split_whitespace().collect()),
                         _ => {}
                     }
                 }
@@ -118,7 +147,9 @@ impl TrustList {
 
     /// The XML pointer of `country`, if this LOTL has one.
     pub fn pointer(&self, country: &str) -> Option<&ListPointer> {
-        self.pointers.iter().find(|p| p.country == country && p.mime.contains("xml"))
+        self.pointers
+            .iter()
+            .find(|p| p.country == country && p.mime.contains("xml"))
     }
 
     /// The certificates of the granted services of these types and providers (a provider matches
@@ -154,11 +185,20 @@ impl TrustList {
 
 /// A base64 DER as PEM, 64 characters a line.
 fn pem(b64: &str) -> String {
-    let body: Vec<&str> = b64.as_bytes().chunks(64).map(|c| std::str::from_utf8(c).unwrap_or("")).collect();
-    format!("-----BEGIN CERTIFICATE-----\n{}\n-----END CERTIFICATE-----\n", body.join("\n"))
+    let body: Vec<&str> = b64
+        .as_bytes()
+        .chunks(64)
+        .map(|c| std::str::from_utf8(c).unwrap_or(""))
+        .collect();
+    format!(
+        "-----BEGIN CERTIFICATE-----\n{}\n-----END CERTIFICATE-----\n",
+        body.join("\n")
+    )
 }
 
 /// What follows `marker` in an ETSI URI (`…/Svctype/CA/QC` → `CA/QC`); the whole text without it.
 fn uri_tail(uri: &str, marker: &str) -> String {
-    uri.split_once(marker).map(|(_, tail)| tail.to_string()).unwrap_or_else(|| uri.to_string())
+    uri.split_once(marker)
+        .map(|(_, tail)| tail.to_string())
+        .unwrap_or_else(|| uri.to_string())
 }

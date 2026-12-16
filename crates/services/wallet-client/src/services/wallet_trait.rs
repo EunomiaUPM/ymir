@@ -20,11 +20,11 @@ use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::Live;
 use ymir_crypto::dids::Identity;
 use ymir_crypto::entities::{did, key};
-use ymir_vc::entities::vc;
 #[cfg(feature = "gaiax")]
 use ymir_gaiax::ComplianceRequest;
 use ymir_oid4vc::issuance::CredentialOffer;
 use ymir_oid4vc::verification::ResolvedRequest;
+use ymir_vc::entities::vc;
 
 use crate::types::{DidSearch, PresentationChoice, PresentationPreview, WalletInfo};
 
@@ -125,7 +125,11 @@ pub trait WalletTrait: Send + Sync + 'static {
 
     /// Presents to the OID4VP request at `uri` the credentials of `choice`, or the wallet's own
     /// without it; returns the verifier's `redirect_uri`, if any.
-    async fn present_oid4vp(&self, uri: &str, choice: Option<PresentationChoice>) -> Outcome<Option<String>>;
+    async fn present_oid4vp(
+        &self,
+        uri: &str,
+        choice: Option<PresentationChoice>,
+    ) -> Outcome<Option<String>>;
 
     /// Tells the verifier of the OID4VP request at `uri` that the wallet will not present.
     async fn refuse_oid4vp(&self, uri: &str) -> Outcome<()>;

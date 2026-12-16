@@ -80,19 +80,13 @@ impl Bitstring {
             )
         })?;
         let compressed = URL_SAFE_NO_PAD.decode(b64).map_err(|e| {
-            Errors::format(
-                BadFormat::Received,
-                "encodedList is not valid base64url",
-            ).with_source(e)
+            Errors::format(BadFormat::Received, "encodedList is not valid base64url").with_source(e)
         })?;
         let mut bytes = Vec::new();
         GzDecoder::new(compressed.as_slice())
             .read_to_end(&mut bytes)
             .map_err(|e| {
-                Errors::format(
-                    BadFormat::Received,
-                    "encodedList is not valid GZIP",
-                ).with_source(e)
+                Errors::format(BadFormat::Received, "encodedList is not valid GZIP").with_source(e)
             })?;
         if bytes.len() * 8 < MIN_STATUS_LIST_BITS {
             return Err(Errors::format(

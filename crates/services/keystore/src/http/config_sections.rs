@@ -36,13 +36,18 @@ pub struct ConfigSectionsRouter {
 
 impl ConfigSectionsRouter {
     pub fn new(sections: ConfigSections) -> Self {
-        Self { sections: Arc::new(sections) }
+        Self {
+            sections: Arc::new(sections),
+        }
     }
 
     pub fn router(self) -> Router {
         Router::new()
             .route("/", get(Self::get_names))
-            .route(LiveRoutes::SECTION, get(Self::get_section).put(Self::put_section))
+            .route(
+                LiveRoutes::SECTION,
+                get(Self::get_section).put(Self::put_section),
+            )
             .with_state(self)
     }
 

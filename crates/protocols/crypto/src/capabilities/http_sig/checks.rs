@@ -21,10 +21,10 @@ use std::time::Duration;
 
 use chrono::Utc;
 
-use ymir_cache::TtlMap;
-use ymir_core::errors::{Errors, Outcome};
 use crate::certs::Certificate;
 use crate::keys::{Alg, KeyMaterial, PublicKey};
+use ymir_cache::TtlMap;
+use ymir_core::errors::{Errors, Outcome};
 
 use super::HttpSigKey;
 
@@ -87,8 +87,7 @@ pub(super) fn check_clock_skew(created: i64) -> Outcome<()> {
 /// Fails if this key already used `nonce` in the last [`NONCE_TTL`]. Kept in this
 /// process's memory: instances behind a balancer do not share it.
 pub(super) fn check_nonce(keyid: &str, nonce: &str) -> Outcome<()> {
-    static SEEN: LazyLock<TtlMap<String, ()>> =
-        LazyLock::new(|| TtlMap::new(NONCE_TTL, MAX_SEEN));
+    static SEEN: LazyLock<TtlMap<String, ()>> = LazyLock::new(|| TtlMap::new(NONCE_TTL, MAX_SEEN));
     if SEEN.insert(format!("{keyid} {nonce}"), ()).is_some() {
         return Err(Errors::security("Signature `nonce` already used"));
     }

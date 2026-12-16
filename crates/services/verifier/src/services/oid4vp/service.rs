@@ -27,8 +27,8 @@ use ymir_crypto::capabilities::{Signer, Verifier};
 use ymir_crypto::dids::{IDENTITY_PRIVATE_KEY, Identity};
 use ymir_crypto::jwt::{Jwt, JwtCheck, JwtClaims, JwtHeaderTrait};
 use ymir_crypto::keys::{PrivateKey, SigningCtx};
-use ymir_oid4vc::entities::received_verification::{Model, Plan};
 use ymir_http::routes::{base, fill};
+use ymir_oid4vc::entities::received_verification::{Model, Plan};
 use ymir_oid4vc::verification::{
     AuthorizationRequest, DECENTRALIZED_IDENTIFIER_PREFIX, DIRECT_POST, DcqlQuery,
     PresentationsByQuery, QueryAnswer, REDIRECT_URI_PREFIX, RequestObjectPayload, RequestPassing,
@@ -66,7 +66,11 @@ impl VerifierService {
         vault: Arc<dyn VaultTrait>,
         identity: Live<Identity>,
     ) -> Self {
-        Self { config, vault, identity }
+        Self {
+            config,
+            vault,
+            identity,
+        }
     }
 }
 
@@ -76,7 +80,10 @@ impl VerifierTrait for VerifierService {
     /// appends: once stored, `audience` is the verification's response URI.
     fn build_vp_plan(&self, grant_id: &str, vcs: &[VcRequirement]) -> Outcome<Plan> {
         if vcs.is_empty() {
-            return Err(Errors::format(BadFormat::Received, "No credential requested"));
+            return Err(Errors::format(
+                BadFormat::Received,
+                "No credential requested",
+            ));
         }
         #[cfg(feature = "gaiax")]
         let vc_type = ymir_gaiax::rules::with_legal_person(vcs);
@@ -95,7 +102,11 @@ impl VerifierTrait for VerifierService {
         match self.config.request_passing() {
             RequestPassing::ByReference => RequestReference {
                 client_id,
-                request_uri: format!("{}{}", self.verifier_url(), fill(VerifierRoutes::REQUEST, &model.state)),
+                request_uri: format!(
+                    "{}{}",
+                    self.verifier_url(),
+                    fill(VerifierRoutes::REQUEST, &model.state)
+                ),
                 post: true,
             }
             .to_uri(),
@@ -144,11 +155,21 @@ impl VerifierTrait for VerifierService {
 
         // The agent always signs with its identity key; the key ref only names it in the wallet.
         let key = PrivateKey::try_from(self.vault.read(&IDENTITY_PRIVATE_KEY).await?)?;
-        let sig_ctx = SigningCtx::new(identity.did().clone(), key, identity.key_ref().fragment().to_string());
-        Ok(Signer::sign_enveloped(&sig_ctx, &claims)?.as_str().to_string())
+        let sig_ctx = SigningCtx::new(
+            identity.did().clone(),
+            key,
+            identity.key_ref().fragment().to_string(),
+        );
+        Ok(Signer::sign_enveloped(&sig_ctx, &claims)?
+            .as_str()
+            .to_string())
     }
 
-    async fn verify_all(&self, model: &mut Model, vp_token: &str) -> Outcome<Verified<Jwt<VpPayload>>> {
+    async fn verify_all(
+        &self,
+        model: &mut Model,
+        vp_token: &str,
+    ) -> Outcome<Verified<Jwt<VpPayload>>> {
         let result = self.verify_vp_token(model, vp_token).await;
         model.ended_at = Some(Utc::now());
         model.status = match &result {
@@ -162,7 +183,11 @@ impl VerifierTrait for VerifierService {
 impl VerifierService {
     /// `<host><api path>/verifier`.
     fn verifier_url(&self) -> String {
-        format!("{}{}", self.config.base_url(Transport::Http), VerifierRoutes::PREFIX)
+        format!(
+            "{}{}",
+            self.config.base_url(Transport::Http),
+            VerifierRoutes::PREFIX
+        )
     }
 
     /// The Client Identifier of the request for `model`, prefix included: the Verifier's DID
@@ -170,14 +195,22 @@ impl VerifierService {
     /// presentation (B.1.3.1.2).
     fn client_id(&self, model: &Model) -> String {
         match self.config.request_passing() {
-            RequestPassing::ByReference => format!("{}{}", DECENTRALIZED_IDENTIFIER_PREFIX, self.identity.get().did().id()),
+            RequestPassing::ByReference => format!(
+                "{}{}",
+                DECENTRALIZED_IDENTIFIER_PREFIX,
+                self.identity.get().did().id()
+            ),
             RequestPassing::ByValue => format!("{}{}", REDIRECT_URI_PREFIX, model.audience),
         }
     }
 
     /// The whole `vp_token`: every query it has to answer, each presentation and its credentials
     /// verified, all from the same holder. Returns the first presentation.
-    async fn verify_vp_token(&self, model: &mut Model, vp_token: &str) -> Outcome<Verified<Jwt<VpPayload>>> {
+    async fn verify_vp_token(
+        &self,
+        model: &mut Model,
+        vp_token: &str,
+    ) -> Outcome<Verified<Jwt<VpPayload>>> {
         model.vpt = Some(vp_token.to_string());
         let client_id = self.client_id(model);
         let query = dcql_query(model);
@@ -230,7 +263,8 @@ impl VerifierService {
             model.vcs.push(vc);
         }
         if !answers {
-            return Err(Rejection::CredentialMissing.error(format!("credential query '{}'", answer.query.id)));
+            return Err(Rejection::CredentialMissing
+                .error(format!("credential query '{}'", answer.query.id)));
         }
         Ok(vp)
     }
@@ -248,7 +282,9 @@ fn check_same_holder(
 ) -> Outcome<()> {
     if let Some(first) = first {
         if first.kid()?.did().id() != vp.kid()?.did().id() {
-            return Err(Errors::security("presentations come from different holders"));
+            return Err(Errors::security(
+                "presentations come from different holders",
+            ));
         }
     }
     Ok(())

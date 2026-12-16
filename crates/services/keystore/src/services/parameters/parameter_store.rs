@@ -22,17 +22,17 @@ use std::sync::Arc;
 use ymir_events::ResourceAction;
 
 use crate::entities::KeystoreAuditPayload;
-use ymir_events::{EventContext, EventSinkTrait, NoopEventSink, TypedEventSink};
 use ymir_core::errors::{Errors, Outcome};
-use ymir_data::query::QueryFilter;
 use ymir_core::types::access::{UserInfo, Visibility};
+use ymir_data::query::QueryFilter;
+use ymir_events::{EventContext, EventSinkTrait, NoopEventSink, TypedEventSink};
 
 use crate::data::repo::traits::ParameterRepoTrait;
-use crate::entities::{EditParameterCommand, NewParameterCommand};
 use crate::entities::Entry;
-use crate::entities::PrefixFilter;
 use crate::entities::Key;
+use crate::entities::PrefixFilter;
 use crate::entities::Version;
+use crate::entities::{EditParameterCommand, NewParameterCommand};
 use crate::errors::{EntryKind, KeystoreErrors};
 use crate::services::parameters::ParameterStoreTrait;
 
@@ -112,10 +112,7 @@ impl ParameterStoreTrait for ParameterStore {
         cmd: &EditParameterCommand<serde_json::Value>,
         actor: &str,
     ) -> Outcome<Version> {
-        let entry = self
-            .repo
-            .put_parameter(user.id(), key, cmd, actor)
-            .await?;
+        let entry = self.repo.put_parameter(user.id(), key, cmd, actor).await?;
         self.emit_audit(user, ResourceAction::Updated, &entry.metadata.key)
             .await;
         Ok(entry.metadata.version)
@@ -128,9 +125,7 @@ impl ParameterStoreTrait for ParameterStore {
         fields(user = %user.id(), key = %key)
     )]
     async fn delete(&self, user: &UserInfo, key: &Key) -> Outcome<()> {
-        self.repo
-            .delete_parameter(user.id(), key)
-            .await?;
+        self.repo.delete_parameter(user.id(), key).await?;
         self.emit_audit(user, ResourceAction::Deleted, key).await;
         Ok(())
     }
@@ -148,16 +143,10 @@ impl ParameterStoreTrait for ParameterStore {
     }
 
     #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id()))]
-    async fn batch(
-        &self,
-        user: &UserInfo,
-        keys: &[Key],
-    ) -> Outcome<Vec<Entry<serde_json::Value>>> {
+    async fn batch(&self, user: &UserInfo, keys: &[Key]) -> Outcome<Vec<Entry<serde_json::Value>>> {
         if keys.is_empty() {
             return Ok(vec![]);
         }
-        self.repo
-            .get_batch_parameters(user.id(), keys)
-            .await
+        self.repo.get_batch_parameters(user.id(), keys).await
     }
 }

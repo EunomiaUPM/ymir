@@ -41,9 +41,17 @@ pub(crate) struct HttpServer {
 }
 
 impl HttpServer {
-    pub(crate) async fn bind(port: String, router: Router, tls: Option<RustlsConfig>) -> Outcome<Self> {
+    pub(crate) async fn bind(
+        port: String,
+        router: Router,
+        tls: Option<RustlsConfig>,
+    ) -> Outcome<Self> {
         let listener = super::listen(port, "HTTP").await?;
-        Ok(Self { listener, router, tls })
+        Ok(Self {
+            listener,
+            router,
+            tls,
+        })
     }
 
     /// Address actually bound, useful when the port was `0`.
@@ -59,9 +67,12 @@ impl HttpServer {
         let cert = vault.read(&TLS_CERT).await?;
         let key = vault.read(&TLS_KEY).await?;
         let _ = rustls::crypto::ring::default_provider().install_default();
-        RustlsConfig::from_pem(cert.text().as_bytes().to_vec(), key.text().as_bytes().to_vec())
-            .await
-            .map_err(|e| Errors::crazy("Error parsing TLS certificate").with_source(e))
+        RustlsConfig::from_pem(
+            cert.text().as_bytes().to_vec(),
+            key.text().as_bytes().to_vec(),
+        )
+        .await
+        .map_err(|e| Errors::crazy("Error parsing TLS certificate").with_source(e))
     }
 
     /// A handle that drains the server, for at most [`DRAIN`], once `token` is cancelled.

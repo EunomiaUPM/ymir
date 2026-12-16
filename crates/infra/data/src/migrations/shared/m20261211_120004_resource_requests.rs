@@ -33,6 +33,8 @@ impl MigrationTrait for Migration {
 }
 
 async fn rename(manager: &SchemaManager<'_>, from: &str, to: &str) -> Result<(), DbErr> {
-    let stmt = Table::rename().table(Alias::new(from), Alias::new(to)).to_owned();
+    let stmt = Table::rename()
+        .table(Alias::new(from), Alias::new(to))
+        .to_owned();
     manager.rename_table(stmt).await
 }

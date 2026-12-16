@@ -23,8 +23,8 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use ymir_core::errors::Outcome;
 
-use crate::entities::{EventEnvelope, EventSource};
 use crate::entities::{EventContext, EventPayloadTrait};
+use crate::entities::{EventEnvelope, EventSource};
 
 /// Destination receiving canonical v2 [`EventEnvelope`] records.
 #[cfg_attr(feature = "mock", mockall::automock)]
@@ -52,10 +52,7 @@ pub trait TypedEventSink: EventSinkTrait {
     }
 
     /// Materializes a slice of `(ctx, payload)` pairs and emits them in one batch.
-    async fn emit_batch<P: EventPayloadTrait>(
-        &self,
-        items: &[(&EventContext, &P)],
-    ) -> Outcome<()> {
+    async fn emit_batch<P: EventPayloadTrait>(&self, items: &[(&EventContext, &P)]) -> Outcome<()> {
         if items.is_empty() {
             return Ok(());
         }

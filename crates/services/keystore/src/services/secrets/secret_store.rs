@@ -23,19 +23,19 @@ use std::time::Duration;
 use ymir_events::ResourceAction;
 
 use crate::entities::KeystoreAuditPayload;
-use ymir_events::{EventContext, EventSinkTrait, NoopEventSink, TypedEventSink};
 use ymir_cache::TtlMap;
 use ymir_core::errors::{Errors, Outcome};
-use ymir_data::query::QueryFilter;
 use ymir_core::types::access::{UserInfo, Visibility};
+use ymir_data::query::QueryFilter;
+use ymir_events::{EventContext, EventSinkTrait, NoopEventSink, TypedEventSink};
 
 use crate::data::repo::traits::SecretRepoTrait;
-use crate::entities::{EditSecretCommand, NewSecretCommand};
-use crate::entities::{Metadata, SecretEntry};
-use crate::entities::PrefixFilter;
 use crate::entities::Key;
+use crate::entities::PrefixFilter;
 use crate::entities::SecretValue;
 use crate::entities::Version;
+use crate::entities::{EditSecretCommand, NewSecretCommand};
+use crate::entities::{Metadata, SecretEntry};
 use crate::errors::{EntryKind, KeystoreErrors};
 use crate::services::secrets::SecretStoreTrait;
 
@@ -85,7 +85,8 @@ impl SecretStoreTrait for SecretStore {
     #[tracing::instrument(level = "info", skip_all, err, fields(user = %user.id()))]
     async fn create(&self, user: &UserInfo, cmd: &NewSecretCommand) -> Outcome<SecretEntry> {
         let entry = self.repo.create_secret(user.id(), cmd).await?;
-        self.l1.insert(l1_key(user.id(), &entry.metadata.key), entry.clone());
+        self.l1
+            .insert(l1_key(user.id(), &entry.metadata.key), entry.clone());
         self.emit_audit(user, ResourceAction::Created, &entry.metadata.key)
             .await;
         Ok(entry)
@@ -106,7 +107,8 @@ impl SecretStoreTrait for SecretStore {
             .get_secret_by_key(user.id(), key)
             .await?
             .ok_or_else(|| Errors::entry_not_found(EntryKind::Secret, key))?;
-        self.l1.insert(l1_key(user.id(), &entry.metadata.key), entry.clone());
+        self.l1
+            .insert(l1_key(user.id(), &entry.metadata.key), entry.clone());
         Ok(entry)
     }
 
@@ -122,11 +124,9 @@ impl SecretStoreTrait for SecretStore {
         key: &Key,
         cmd: &EditSecretCommand,
     ) -> Outcome<Version> {
-        let entry = self
-            .repo
-            .put_secret(user.id(), key, cmd)
-            .await?;
-        self.l1.insert(l1_key(user.id(), &entry.metadata.key), entry.clone());
+        let entry = self.repo.put_secret(user.id(), key, cmd).await?;
+        self.l1
+            .insert(l1_key(user.id(), &entry.metadata.key), entry.clone());
         self.emit_audit(user, ResourceAction::Updated, &entry.metadata.key)
             .await;
         Ok(entry.metadata.version)
@@ -158,9 +158,7 @@ impl SecretStoreTrait for SecretStore {
         if keys.is_empty() {
             return Ok(vec![]);
         }
-        self.repo
-            .get_batch_secrets(user.id(), keys)
-            .await
+        self.repo.get_batch_secrets(user.id(), keys).await
     }
 
     #[tracing::instrument(
@@ -170,11 +168,7 @@ impl SecretStoreTrait for SecretStore {
         fields(user = %user.id(), key = %key)
     )]
     async fn upsert(&self, user: &UserInfo, key: &Key, value: SecretValue) -> Outcome<()> {
-        match self
-            .repo
-            .get_secret_by_key(user.id(), key)
-            .await?
-        {
+        match self.repo.get_secret_by_key(user.id(), key).await? {
             None => {
                 let cmd = NewSecretCommand {
                     key: key.clone(),

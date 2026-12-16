@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 use serde::{Deserialize, Serialize};
 
 use super::{AddressConfigTrait, HostSetConfig};
@@ -39,7 +38,10 @@ impl Default for ApiAddress {
 
 impl ApiAddress {
     pub fn new(hosts: HostSetConfig, version: impl Into<String>) -> Self {
-        Self { hosts, version: version.into() }
+        Self {
+            hosts,
+            version: version.into(),
+        }
     }
 }
 

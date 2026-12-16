@@ -55,7 +55,8 @@ impl Certificate {
             Errors::format(
                 BadFormat::Received,
                 "Unable to decode certificate (expected base64)",
-            ).with_source(e)
+            )
+            .with_source(e)
         })?;
         Self::try_from_der(&der)
     }
@@ -101,21 +102,29 @@ impl Certificate {
 
     /// Subject as RFC 4514 text, e.g. `CN=…, O=…, C=ES`.
     pub fn subject(&self) -> String {
-        self.x509().map(|c| c.subject().to_string()).unwrap_or_default()
+        self.x509()
+            .map(|c| c.subject().to_string())
+            .unwrap_or_default()
     }
 
     pub fn issuer(&self) -> String {
-        self.x509().map(|c| c.issuer().to_string()).unwrap_or_default()
+        self.x509()
+            .map(|c| c.issuer().to_string())
+            .unwrap_or_default()
     }
 
     /// Start of its validity, Unix time; 0 if unreadable.
     pub fn not_before(&self) -> i64 {
-        self.x509().map(|c| c.validity().not_before.timestamp()).unwrap_or(0)
+        self.x509()
+            .map(|c| c.validity().not_before.timestamp())
+            .unwrap_or(0)
     }
 
     /// End of its validity, Unix time; 0 if unreadable.
     pub fn not_after(&self) -> i64 {
-        self.x509().map(|c| c.validity().not_after.timestamp()).unwrap_or(0)
+        self.x509()
+            .map(|c| c.validity().not_after.timestamp())
+            .unwrap_or(0)
     }
 
     /// Whether subject and issuer are the same (no CA behind it). Compares names, not signatures.
@@ -146,7 +155,10 @@ impl Certificate {
         };
         for ext in cert.iter_extensions() {
             if let ParsedExtension::CertificatePolicies(policies) = ext.parsed_extension() {
-                profile.policies = policies.iter().map(|p| p.policy_id.to_id_string()).collect();
+                profile.policies = policies
+                    .iter()
+                    .map(|p| p.policy_id.to_id_string())
+                    .collect();
             }
             if ext.oid.to_id_string() == oid::QC_STATEMENTS {
                 read_qc_statements(ext.value, &mut profile);
@@ -206,7 +218,10 @@ impl Certificate {
     /// Refuses `key` unless this certificate holds its public half.
     pub fn check_key(&self, key: &PrivateKey) -> Outcome<()> {
         if key.public_key().jwk_thumbprint()? != self.public_key()?.jwk_thumbprint()? {
-            return Err(Errors::format(BadFormat::Received, "The certificate is not of this private key"));
+            return Err(Errors::format(
+                BadFormat::Received,
+                "The certificate is not of this private key",
+            ));
         }
         Ok(())
     }

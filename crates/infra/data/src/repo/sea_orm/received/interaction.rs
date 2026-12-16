@@ -18,11 +18,11 @@
 use async_trait::async_trait;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder};
 
-use ymir_gnap::entities::received_interaction as interaction;
-use ymir_gnap::entities::received_interaction::Model;
-use ymir_core::errors::Outcome;
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::received::RecvInteractionRepoTrait;
+use ymir_core::errors::Outcome;
+use ymir_gnap::entities::received_interaction as interaction;
+use ymir_gnap::entities::received_interaction::Model;
 
 #[async_trait]
 impl RecvInteractionRepoTrait for SeaOrmRepo<interaction::Entity> {
@@ -30,7 +30,8 @@ impl RecvInteractionRepoTrait for SeaOrmRepo<interaction::Entity> {
         let query = interaction::Entity::find()
             .filter(interaction::Column::ContinuationId.eq(continuation_id))
             .order_by_desc(interaction::Column::CreatedAt);
-        self.find_one(query, "continuation_id", continuation_id).await
+        self.find_one(query, "continuation_id", continuation_id)
+            .await
     }
 
     async fn get_latest_by_grant(&self, grant_id: &str) -> Outcome<interaction::Model> {

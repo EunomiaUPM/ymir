@@ -18,7 +18,9 @@
 //! The audit event of a keystore change, without the secret material.
 
 use serde::{Deserialize, Serialize};
-use ymir_events::{EntityRef, EventCategory, EventPayloadTrait, EventSeverity, ResourceAction, Topic};
+use ymir_events::{
+    EntityRef, EventCategory, EventPayloadTrait, EventSeverity, ResourceAction, Topic,
+};
 
 /// Start of the topics of the parameter audits (`keystore_parameters:<action>`).
 pub(crate) const PARAMETER_TOPICS: &str = "keystore_parameters:";
@@ -43,8 +45,12 @@ impl EventPayloadTrait for KeystoreAuditPayload {
     const CRATE_NAME: &'static str = "keystore";
 
     fn topic(&self) -> Topic {
-        Topic::new(format!("keystore_{}s:{}", self.entry_kind, self.action.as_str()))
-            .unwrap_or_else(|_| Topic::new(Self::TOPIC).expect("valid static keystore topic"))
+        Topic::new(format!(
+            "keystore_{}s:{}",
+            self.entry_kind,
+            self.action.as_str()
+        ))
+        .unwrap_or_else(|_| Topic::new(Self::TOPIC).expect("valid static keystore topic"))
     }
 
     fn severity(&self) -> EventSeverity {

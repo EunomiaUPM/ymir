@@ -69,9 +69,10 @@ impl Serialize for DidConfig {
     {
         let (tag, mut value) = match self {
             DidConfig::Jwk => ("Jwk", Value::Object(Map::new())),
-            DidConfig::Web { web_config } => {
-                ("Web", serde_json::to_value(web_config).map_err(S::Error::custom)?)
-            }
+            DidConfig::Web { web_config } => (
+                "Web",
+                serde_json::to_value(web_config).map_err(S::Error::custom)?,
+            ),
             DidConfig::Other(other) => (other.as_str(), Value::Object(Map::new())),
         };
         value["type"] = Value::from(tag);

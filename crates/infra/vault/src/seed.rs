@@ -55,7 +55,12 @@ pub struct SeedFile {
 
 impl SeedFile {
     fn new(file: &str, path: &str, format: Format) -> Self {
-        Self { file: file.to_string(), path: path.to_string(), format, required: true }
+        Self {
+            file: file.to_string(),
+            path: path.to_string(),
+            format,
+            required: true,
+        }
     }
 
     /// A JSON file, kept as it is.

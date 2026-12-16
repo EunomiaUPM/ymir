@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 use super::{ApiAddress, HostSetConfig, HostSetConfigTrait, Transport};
 
 /// Configs that carry the `address` block.

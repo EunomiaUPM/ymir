@@ -45,12 +45,21 @@ impl VaultSecretRepo {
 
     /// Where the value of a user's secret lives in the vault. `Key` has no `.` or `..` segments.
     fn path(user_id: &str, key: &Key) -> SecretPath<HashMap<String, Value>> {
-        SecretPath::owned(format!("{}/{}", user_id, key.as_str().trim_start_matches('/')))
+        SecretPath::owned(format!(
+            "{}/{}",
+            user_id,
+            key.as_str().trim_start_matches('/')
+        ))
     }
 
     async fn read_value(&self, metadata: &Metadata) -> Outcome<SecretValue> {
-        let map = self.vault.read(&Self::path(&metadata.user_id, &metadata.key)).await?;
-        Ok(SecretValue::new(map.get("value").cloned().unwrap_or(Value::Null)))
+        let map = self
+            .vault
+            .read(&Self::path(&metadata.user_id, &metadata.key))
+            .await?;
+        Ok(SecretValue::new(
+            map.get("value").cloned().unwrap_or(Value::Null),
+        ))
     }
 
     async fn write_value(&self, user_id: &str, key: &Key, value: &SecretValue) -> Outcome<()> {
@@ -93,13 +102,19 @@ impl SecretRepoTrait for VaultSecretRepo {
     /// The row first, so an existing key fails before its value is touched.
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn create_secret(&self, user_id: &str, cmd: &NewSecretCommand) -> Outcome<SecretEntry> {
-        let metadata = self.metadata.create(user_id, &cmd.key, cmd.description.clone()).await?;
+        let metadata = self
+            .metadata
+            .create(user_id, &cmd.key, cmd.description.clone())
+            .await?;
         if let Err(e) = self.write_value(user_id, &cmd.key, &cmd.value).await {
             // Without its value the row would be a secret that cannot be read.
             let _ = self.metadata.delete(user_id, &cmd.key).await;
             return Err(e);
         }
-        Ok(Entry { metadata, value: cmd.value.clone() })
+        Ok(Entry {
+            metadata,
+            value: cmd.value.clone(),
+        })
     }
 
     /// The row first: a stale version fails before the value is touched.
@@ -115,13 +130,18 @@ impl SecretRepoTrait for VaultSecretRepo {
             .update(user_id, key, cmd.expected_version, cmd.description.clone())
             .await?;
         self.write_value(user_id, key, &cmd.value).await?;
-        Ok(Entry { metadata, value: cmd.value.clone() })
+        Ok(Entry {
+            metadata,
+            value: cmd.value.clone(),
+        })
     }
 
     /// The row, then the value in the vault.
     #[tracing::instrument(level = "debug", skip_all, err)]
     async fn delete_secret(&self, user_id: &str, key: &Key) -> Outcome<()> {
         self.metadata.delete(user_id, key).await?;
-        self.vault.delete_value(Self::path(user_id, key).as_str()).await
+        self.vault
+            .delete_value(Self::path(user_id, key).as_str())
+            .await
     }
 }

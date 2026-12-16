@@ -15,9 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::Outcome;
 use super::{Crv, Kty, PrivateKey, PublicKey};
 use serde::{Deserialize, Serialize};
+use ymir_core::errors::Outcome;
 
 /// A key as the vault stores it: its PKCS#8 PEM, with its type and curve.
 #[derive(Deserialize, Serialize, Clone, Debug)]

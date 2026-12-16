@@ -23,8 +23,8 @@ use sea_orm::{
     QuerySelect, Select,
 };
 
-use ymir_core::errors::{Errors, Outcome};
 use crate::{Keyset, ListPage, Listed, SortDirection};
+use ymir_core::errors::{Errors, Outcome};
 
 /// Runs a filtered listing as one page in the database, never in memory.
 pub struct KeysetPager;
@@ -50,7 +50,12 @@ impl KeysetPager {
             .map_err(|e| Errors::db("Unable to count listing").with_source(e))?;
 
         let select = match &page.after {
-            Some(after) => select.filter(keyset_condition(timestamp.clone(), id, page.direction, after)),
+            Some(after) => select.filter(keyset_condition(
+                timestamp.clone(),
+                id,
+                page.direction,
+                after,
+            )),
             None => select,
         };
         let order = Order::from(page.direction);

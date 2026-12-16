@@ -17,8 +17,8 @@
 
 //! Which node and crate emitted an event.
 
-use serde::{Deserialize, Serialize};
 use crate::config::NodeIdentitySnapshot;
+use serde::{Deserialize, Serialize};
 
 /// Origin node metadata stamped onto every canonical envelope.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

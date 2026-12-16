@@ -51,7 +51,8 @@ impl ResponseExt for Response {
             "unknown",
             PetitionFailure::HttpStatus(status),
             message,
-        ).with_http_code(status))
+        )
+        .with_http_code(status))
     }
 
     async fn parse_json<T: DeserializeOwned>(self) -> Outcome<T> {
@@ -65,7 +66,9 @@ impl ResponseExt for Response {
                 "unknown",
                 PetitionFailure::BodyDeserialization,
                 format!("Error deserializing body: {preview}"),
-            ).with_http_code(status).with_source(e)
+            )
+            .with_http_code(status)
+            .with_source(e)
         })
     }
 
@@ -78,7 +81,9 @@ impl ResponseExt for Response {
                 "unknown",
                 PetitionFailure::BodyRead,
                 "Failed to read body",
-            ).with_http_code(status).with_source(e)
+            )
+            .with_http_code(status)
+            .with_source(e)
         })
     }
 }

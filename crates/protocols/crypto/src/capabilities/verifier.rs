@@ -15,12 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::errors::{Errors, Outcome};
+use crate::Verified;
 use crate::integrity::{Canon, HasProofPurpose, Proof, ProofPurpose, Proofed};
 use crate::jwt::{HasJwtType, Jwt, JwtCheck};
 use crate::keys::{Alg, Cryptosuite};
 use serde::Serialize;
-use crate::Verified;
+use ymir_core::errors::{Errors, Outcome};
 
 /// Verifies documents: their embedded Data Integrity proofs or their JWT.
 pub struct Verifier;
@@ -43,7 +43,9 @@ impl Verifier {
         proof: &Proof,
         proof_purpose: ProofPurpose,
     ) -> Outcome<()> {
-        if proof.data.r#type != "DataIntegrityProof" || proof.data.cryptosuite != Cryptosuite::EddsaJcs2022 {
+        if proof.data.r#type != "DataIntegrityProof"
+            || proof.data.cryptosuite != Cryptosuite::EddsaJcs2022
+        {
             return Err(Errors::security("unexpected proof type or cryptosuite"));
         }
 
@@ -54,12 +56,10 @@ impl Verifier {
         }
 
         if proof.data.proof_purpose != proof_purpose {
-            return Err(Errors::security(
-                format!(
-                    "Unexpected proofPurpose: got {}, expected {}",
-                    proof.data.proof_purpose, proof_purpose
-                ),
-            ));
+            return Err(Errors::security(format!(
+                "Unexpected proofPurpose: got {}, expected {}",
+                proof.data.proof_purpose, proof_purpose
+            )));
         }
 
         let alg = Alg::from_cryptosuite(&proof.data.cryptosuite);

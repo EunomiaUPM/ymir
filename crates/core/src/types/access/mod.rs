@@ -26,7 +26,7 @@ mod visibility;
 
 pub use roles::RolePath;
 pub use traits::{RoleTrait, UserTrait};
-pub use user_info::{UserInfo, SYSTEM_USER_ID};
+pub use user_info::{SYSTEM_USER_ID, UserInfo};
 pub use visibility::Visibility;
 
 /// Default header where the proxy in front forwards the signed-in user's token; each validator

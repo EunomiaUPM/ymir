@@ -28,8 +28,10 @@ use crate::entities::{EditParameterCommand, Entry, Key, NewParameterCommand, Pre
 pub trait ParameterRepoTrait: Send + Sync {
     async fn get_all_parameters(&self, filter: &PrefixFilter) -> Outcome<Vec<Entry<Value>>>;
     async fn count_parameters(&self, filter: &PrefixFilter) -> Outcome<u64>;
-    async fn get_batch_parameters(&self, user_id: &str, keys: &[Key]) -> Outcome<Vec<Entry<Value>>>;
-    async fn get_parameter_by_key(&self, user_id: &str, key: &Key) -> Outcome<Option<Entry<Value>>>;
+    async fn get_batch_parameters(&self, user_id: &str, keys: &[Key])
+    -> Outcome<Vec<Entry<Value>>>;
+    async fn get_parameter_by_key(&self, user_id: &str, key: &Key)
+    -> Outcome<Option<Entry<Value>>>;
     /// `KeystoreError::AlreadyExists` when the key is taken.
     async fn create_parameter(
         &self,

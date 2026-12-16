@@ -31,10 +31,16 @@ pub struct ClientKey {
 
 impl ClientKey {
     pub fn from_jwk(proof: KeyProof, jwk: Value) -> Self {
-        Self { proof, material: KeyMaterial::PublicKey(jwk) }
+        Self {
+            proof,
+            material: KeyMaterial::PublicKey(jwk),
+        }
     }
 
     pub fn from_cert(proof: KeyProof, cert: String) -> Self {
-        Self { proof, material: KeyMaterial::Cert(cert) }
+        Self {
+            proof,
+            material: KeyMaterial::Cert(cert),
+        }
     }
 }

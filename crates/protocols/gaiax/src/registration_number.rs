@@ -47,7 +47,10 @@ pub struct LeiCode {
     #[serde(rename = "leiCode")]
     pub lei_code: String,
     /// The country subdivision (state, region) where it is registered.
-    #[serde(rename = "gx:subdivisionCountryCode", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "gx:subdivisionCountryCode",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub subdivision_country_code: Option<String>,
     /// The country where it is registered (ISO 3166).
     #[serde(rename = "gx:countryCode")]
@@ -79,7 +82,10 @@ pub struct CountryCompanyNumber {
     #[serde(rename = "gx:countryCompanyNumber")]
     pub country_company_number: String,
     /// The numbering scheme, unique within the country.
-    #[serde(rename = "gx:companyNumberQualifier", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "gx:companyNumberQualifier",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub company_number_qualifier: Option<String>,
     #[serde(rename = "gx:countryCode")]
     pub country_code: String,
@@ -108,13 +114,26 @@ pub struct Euid {
 
 /// The subject of a registration number credential of `vc_type`, with its number read from `cert`.
 /// EORI and EUID are not in certificates.
-pub fn subject_from_certificate(vc_type: &VcType, subject_id: &str, cert: &Certificate) -> Outcome<Value> {
+pub fn subject_from_certificate(
+    vc_type: &VcType,
+    subject_id: &str,
+    cert: &Certificate,
+) -> Outcome<Value> {
     let CertNumber { code, country } = registration_number(cert, vc_type)?;
     let id = subject_id.to_string();
     let subject = if *vc_type == gx::VAT_ID {
-        serde_json::to_value(VatId { id, vat_id: code, country_code: Some(country) })?
+        serde_json::to_value(VatId {
+            id,
+            vat_id: code,
+            country_code: Some(country),
+        })?
     } else if *vc_type == gx::LEI_CODE {
-        serde_json::to_value(LeiCode { id, lei_code: code, subdivision_country_code: None, country_code: country })?
+        serde_json::to_value(LeiCode {
+            id,
+            lei_code: code,
+            subdivision_country_code: None,
+            country_code: country,
+        })?
     } else if *vc_type == gx::TAX_ID {
         serde_json::to_value(TaxId { id, tax_id: code })?
     } else if *vc_type == gx::LOCAL_REGISTRATION_NUMBER {
@@ -127,7 +146,9 @@ pub fn subject_from_certificate(vc_type: &VcType, subject_id: &str, cert: &Certi
             country_code: country,
         })?
     } else {
-        return Err(Errors::not_impl(format!("{vc_type} cannot be built from a certificate")));
+        return Err(Errors::not_impl(format!(
+            "{vc_type} cannot be built from a certificate"
+        )));
     };
     Ok(subject)
 }

@@ -60,7 +60,11 @@ pub struct AuthorizationError {
 impl Display for AuthorizationError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match &self.description {
-            Some(description) => write!(f, "wallet refused to present ({}): {description}", self.code),
+            Some(description) => write!(
+                f,
+                "wallet refused to present ({}): {description}",
+                self.code
+            ),
             None => write!(f, "wallet refused to present ({})", self.code),
         }
     }

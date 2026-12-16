@@ -30,11 +30,8 @@ pub trait ParseHeaderExt {
 
 impl ParseHeaderExt for str {
     fn parse_header(&self) -> Outcome<HeaderValue> {
-        self.parse().map_err(|e| {
-            Errors::parse(
-                format!("Invalid header value: '{}'", self),
-            ).with_source(e)
-        })
+        self.parse()
+            .map_err(|e| Errors::parse(format!("Invalid header value: '{}'", self)).with_source(e))
     }
 }
 

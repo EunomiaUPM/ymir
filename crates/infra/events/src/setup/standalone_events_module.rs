@@ -58,7 +58,10 @@ impl AgentModuleTrait for StandaloneEventsModule {
     }
 
     fn workers(&self) -> Vec<Box<dyn BackgroundWorker>> {
-        let mut workers = self.workers.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut workers = self
+            .workers
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         mem::take(&mut *workers)
     }
 }

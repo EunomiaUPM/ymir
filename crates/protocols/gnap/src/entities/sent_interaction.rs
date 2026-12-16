@@ -15,20 +15,24 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use crate::grant_request::interact::{
+    FinishCallback, FinishMethod, HashMethod, InteractRequest, InteractStart,
+};
 use chrono::{DateTime, Utc};
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 use serde_json::Value;
+use uuid::Uuid;
 use ymir_core::utils::create_opaque_token;
-use crate::grant_request::interact::{
-    FinishCallback, FinishMethod, HashMethod, InteractRequest, InteractStart,
-};
 
 /// The interaction of a grant this participant asked for, as client.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(DeriveEntityModel), sea_orm(table_name = "sent_interactions"))]
+#[cfg_attr(
+    feature = "sea-orm",
+    derive(DeriveEntityModel),
+    sea_orm(table_name = "sent_interactions")
+)]
 pub struct Model {
     #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,

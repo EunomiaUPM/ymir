@@ -24,10 +24,10 @@ use sea_orm::{
 
 use ymir_core::errors::Outcome;
 
-use crate::entities::NewParameterCommand;
 use crate::entities::Entry;
 use crate::entities::Key;
 use crate::entities::Metadata;
+use crate::entities::NewParameterCommand;
 use crate::entities::Version;
 
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]

@@ -19,10 +19,10 @@
 
 #[cfg(feature = "entities")]
 pub mod entities;
+mod rejection;
 pub mod status;
 pub mod types;
 pub mod vcs;
 pub mod vps;
-mod rejection;
 
 pub use rejection::Rejection;

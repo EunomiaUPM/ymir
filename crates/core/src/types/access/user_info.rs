@@ -87,10 +87,7 @@ impl UserInfo {
     pub fn from_token(token: &str) -> Outcome<Self> {
         let parts: Vec<&str> = token.split('.').collect();
         let [_, payload, _] = parts[..] else {
-            return Err(Errors::format(
-                BadFormat::Received,
-                "token is not a JWT",
-            ));
+            return Err(Errors::format(BadFormat::Received, "token is not a JWT"));
         };
         let claims: UserClaims = serde_json::from_slice(&decode_url_safe_no_pad(payload)?)
             .map_err(|e| {

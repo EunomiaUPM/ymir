@@ -32,9 +32,9 @@ mod shutdown;
 
 pub use bootstrap_service_trait::BootstrapServiceTrait;
 pub use cli::AgentCli;
-pub use secrets::{TLS_CERT, TLS_KEY, default_seeds};
 #[cfg(feature = "sea-orm")]
 pub use migrations::SetupMigrator;
+pub use secrets::{TLS_CERT, TLS_KEY, default_seeds};
 
 #[cfg(test)]
 mod tests;

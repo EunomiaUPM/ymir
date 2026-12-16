@@ -38,7 +38,8 @@ where
         Errors::read(
             path_ref.display().to_string(),
             format!("Unable to read file: {}", path_ref.display()),
-        ).with_source(e)
+        )
+        .with_source(e)
     })
 }
 
@@ -53,7 +54,8 @@ where
         Errors::write(
             path_ref.display().to_string(),
             format!("Unable to write file: {}", path_ref.display()),
-        ).with_source(e)
+        )
+        .with_source(e)
     })
 }
 

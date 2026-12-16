@@ -15,7 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-
 //! The `oauth` section of an agent's config; its trait builds the token validator it describes.
 
 mod oauth;
