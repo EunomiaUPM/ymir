@@ -26,7 +26,7 @@ use ymir_crypto::jwt::{Jwt, JwtHeaderTrait};
 use ymir_gaiax::label::CompliantCredential;
 use ymir_gaiax::rules::{LINKED_TYPES, SELF_ISSUED_TYPES};
 use ymir_gaiax::vc_types as gx;
-use ymir_vc::vcs::VcPayload;
+use ymir_vc::vcs::{VcClaimsExt, VcPayload};
 
 use super::vc::check_eq_opt;
 use super::{Binding, PresentedVc};

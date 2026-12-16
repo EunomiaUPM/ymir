@@ -25,7 +25,7 @@ use ymir_crypto::dids::Did;
 use ymir_crypto::jwt::{Jwt, JwtCheck, JwtHeaderTrait};
 use ymir_vc::Rejection;
 use ymir_vc::status::VcStatusCheck;
-use ymir_vc::vcs::VcPayload;
+use ymir_vc::vcs::{VcClaimsExt, VcPayload};
 
 use super::{Binding, PresentedVc};
 

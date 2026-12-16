@@ -37,7 +37,7 @@ use ymir_oid4vc::verification::{
 use ymir_vault::VaultTrait;
 use ymir_vc::Rejection;
 use ymir_vc::types::VcRequirement;
-use ymir_vc::vps::VpPayload;
+use ymir_vc::vps::{VpClaimsExt, VpPayload};
 
 use super::VerifierConfig;
 use crate::VerifierTrait;

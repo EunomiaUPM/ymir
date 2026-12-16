@@ -20,7 +20,7 @@ use std::str::FromStr;
 use ymir_crypto::Verified;
 use ymir_crypto::jwt::Jwt;
 use ymir_vc::types::VcType;
-use ymir_vc::vcs::VcPayload;
+use ymir_vc::vcs::{VcClaimsExt, VcPayload};
 
 /// How a credential is tied to whoever presents it.
 pub enum Binding {

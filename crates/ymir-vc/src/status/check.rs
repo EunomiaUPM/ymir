@@ -30,7 +30,7 @@ use super::{
     BITSTRING_STATUS_LIST, BITSTRING_STATUS_LIST_CREDENTIAL, Bitstring, BitstringStatusList,
     BitstringStatusListEntry, StatusPurpose,
 };
-use crate::vcs::{VcDocument, VcPayload};
+use crate::vcs::{VcClaimsExt, VcDocument, VcPayload};
 use crate::Rejection;
 use ymir_core::client::{ResponseExt, http_client};
 use ymir_core::utils::ensure_not_expired;

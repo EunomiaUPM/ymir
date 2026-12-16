@@ -190,31 +190,3 @@ impl<T: HasJwtType> HasJwtType for JwtClaims<T> {
         T::accepts_typ(typ)
     }
 }
-
-/// A JWT body that carries a VC document (ymir-vc's `VcPayload`), so its claims expose it.
-pub trait VcBody {
-    type Doc;
-    fn doc(&self) -> &Self::Doc;
-    fn doc_mut(&mut self) -> &mut Self::Doc;
-}
-
-/// A JWT body that carries a VP document (ymir-vc's `VpPayload`).
-pub trait VpBody {
-    type Doc;
-    fn doc(&self) -> &Self::Doc;
-}
-
-impl<T: VcBody> JwtClaims<T> {
-    pub fn vc_doc(&self) -> &T::Doc {
-        self.body().doc()
-    }
-    pub fn vc_doc_mut(&mut self) -> &mut T::Doc {
-        self.body_mut().doc_mut()
-    }
-}
-
-impl<T: VpBody> JwtClaims<T> {
-    pub fn vp_doc(&self) -> &T::Doc {
-        self.body().doc()
-    }
-}

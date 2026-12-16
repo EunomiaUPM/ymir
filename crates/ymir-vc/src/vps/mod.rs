@@ -24,4 +24,4 @@ mod jwt;
 pub use document::{
     ENVELOPED_VC_TYPE, EnvelopedCredential, PresentedCredential, VC_JWT_DATA_URL_PREFIXES, VpDocument,
 };
-pub use jwt::{VpJwtClaimsBuilder, VpPayload, VpPayloadV1};
+pub use jwt::{VpClaimsExt, VpJwtClaimsBuilder, VpPayload, VpPayloadV1};

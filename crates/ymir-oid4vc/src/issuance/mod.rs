@@ -29,7 +29,7 @@ mod validated_credential_request;
 
 pub use build_ctx::BuildCtx;
 pub use credential::{
-    CredentialProofs, CredentialRequest, CredentialResponse, IssuedCredentialItem, VcBody,
+    CredentialProofs, CredentialRequest, CredentialResponse, IssuedCredentialItem,
 };
 pub use did_possession::DidPossession;
 pub use offer::{

@@ -25,7 +25,7 @@ mod key;
 mod token;
 
 pub use check::{JwksSource, JwtCheck, KeyTrust};
-pub use claims::{JwtClaims, VcBody, VpBody};
+pub use claims::JwtClaims;
 pub use header::{JwtHeader, JwtHeaderTrait};
 pub use jwt_type::{HasJwtType, JwtType};
 pub use key::JwtKey;

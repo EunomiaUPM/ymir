@@ -11,7 +11,7 @@ ymir-crypto's; the protocols that carry them are ymir-oid4vc's.
 
 | Feature | Enables | Default |
 |---|---|---|
-| `sea-orm` | Column impls for what is stored as it is (`VcType`, `VcTypeConfig`, `VcFormat`, `VcRequirement`) | no |
+| `sea-orm` | Column impls for what is stored as it is (`VcType`, `VcTypeConfig`, `VcFormat`, `VcRequirement`, `EncodedVc`) | no |
 | `client` | `status::VcStatusCheck`: fetching and checking the status lists a VC points to | no |
 
 ## Contents
@@ -19,14 +19,14 @@ ymir-crypto's; the protocols that carry them are ymir-oid4vc's.
 | Module | What it holds |
 |---|---|
 | `types` | `VcType` (open, compared without case), `VcTypeConfig`, `VcFormat`, `VcRequirement`, `W3cDataModelVersion`, and `dataspace`: the types our data space defines |
-| `vcs` | `VcDocument` and `VcDocumentBuilder`; `VcPayload` and `VcJwtClaimsBuilder`, the VC as a JWT |
-| `vps` | `VpDocument`, `PresentedCredential`; `VpPayload` and `VpJwtClaimsBuilder`, the VP as a JWT |
+| `vcs` | `VcDocument` and `VcDocumentBuilder`; `VcPayload` and `VcJwtClaimsBuilder`, the VC as a JWT, and `VcClaimsExt` (`vc_doc()` on its claims); `EncodedVc`, the credential as it travels and is kept (a JWT or a JSON-LD object) |
+| `vps` | `VpDocument`, `PresentedCredential`; `VpPayload` and `VpJwtClaimsBuilder`, the VP as a JWT, and `VpClaimsExt` (`vp_doc()` on its claims) |
 | `status` | `Bitstring`, the status list entries and lists, and `VcStatusCheck` (`client`) |
 
 `Rejection` (at the root): why a presentation was rejected, as far as the holder may be told.
 
 **Entry points:** `VcDocumentBuilder` → `VcJwtClaimsBuilder` → `Signer::sign_enveloped` to issue;
-`Verifier::verify_enveloped::<VcPayload>` then `claims().vc_doc()` to read one. A data model
+`Verifier::verify_enveloped::<VcPayload>` then `claims().vc_doc()` (with `VcClaimsExt`) to read one. A data model
 version decides the JWT form (`vc` claim in 1.1, the document itself in 2.0).
 
 ## Adding a credential type

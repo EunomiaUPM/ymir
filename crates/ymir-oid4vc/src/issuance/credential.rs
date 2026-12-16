@@ -15,10 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#[cfg(feature = "sea-orm")]
-use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
 use ymir_vc::types::VcTypeConfig;
+use ymir_vc::vcs::EncodedVc;
 
 /// Credential Request (OpenID4VCI 1.0 §8.2): by configuration id or by identifier, never both.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -62,7 +61,7 @@ pub struct CredentialResponse {
 
 impl CredentialResponse {
     /// The credentials, issued now.
-    pub fn synchronous(credentials: Vec<VcBody>) -> Self {
+    pub fn synchronous(credentials: Vec<EncodedVc>) -> Self {
         Self {
             credentials: Some(
                 credentials
@@ -90,20 +89,5 @@ impl CredentialResponse {
 /// One entry of `credentials`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IssuedCredentialItem {
-    pub credential: VcBody,
-}
-
-/// An issued credential: a bare string for JWT formats, a JSON object for `ldp_vc`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
-#[serde(untagged)]
-pub enum VcBody {
-    Jwt(String),
-    JsonLd(serde_json::Value),
-}
-
-impl VcBody {
-    pub fn jwt(signed: impl Into<String>) -> Self {
-        Self::Jwt(signed.into())
-    }
+    pub credential: EncodedVc,
 }

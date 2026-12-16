@@ -15,10 +15,13 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Verifiable credentials: the W3C document, its builder, and its JWT form.
+//! Verifiable credentials: the W3C document, its builder, its JWT form and [`EncodedVc`], the
+//! credential as it travels.
 
 mod doc;
+mod encoded_vc;
 mod jwt;
 
 pub use doc::{IssuerObject, VcDocument, VcDocumentBuilder, VcEvidence, VcIssuer, VcRefreshService, VcSchema};
-pub use jwt::{VcJwtClaimsBuilder, VcPayload, VcPayloadV1};
+pub use encoded_vc::EncodedVc;
+pub use jwt::{VcClaimsExt, VcJwtClaimsBuilder, VcPayload, VcPayloadV1};

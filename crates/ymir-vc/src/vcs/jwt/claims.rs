@@ -18,7 +18,7 @@
 use serde::{Deserialize, Serialize};
 
 use ymir_crypto::integrity::{HasProofPurpose, ProofPurpose};
-use ymir_crypto::jwt::{HasJwtType, JwtType, VcBody};
+use ymir_crypto::jwt::{HasJwtType, JwtType};
 use crate::types::W3cDataModelVersion;
 use crate::vcs::VcDocument;
 
@@ -43,19 +43,16 @@ impl VcPayload {
             VcPayload::V2(_) => W3cDataModelVersion::V2,
         }
     }
-}
 
-impl VcBody for VcPayload {
-    type Doc = VcDocument;
-
-    fn doc(&self) -> &VcDocument {
+    /// The credential, wherever its version puts it.
+    pub fn doc(&self) -> &VcDocument {
         match self {
             VcPayload::V1(v1) => &v1.vc,
             VcPayload::V2(doc) => doc,
         }
     }
 
-    fn doc_mut(&mut self) -> &mut VcDocument {
+    pub fn doc_mut(&mut self) -> &mut VcDocument {
         match self {
             VcPayload::V1(v1) => &mut v1.vc,
             VcPayload::V2(doc) => doc,

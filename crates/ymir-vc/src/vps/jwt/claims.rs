@@ -18,7 +18,7 @@
 use serde::{Deserialize, Serialize};
 
 use ymir_crypto::integrity::{HasProofPurpose, ProofPurpose};
-use ymir_crypto::jwt::{HasJwtType, JwtType, VpBody};
+use ymir_crypto::jwt::{HasJwtType, JwtType};
 use crate::types::W3cDataModelVersion;
 use crate::vps::VpDocument;
 
@@ -43,12 +43,9 @@ impl VpPayload {
             VpPayload::V2(_) => W3cDataModelVersion::V2,
         }
     }
-}
 
-impl VpBody for VpPayload {
-    type Doc = VpDocument;
-
-    fn doc(&self) -> &VpDocument {
+    /// The presentation, wherever its version puts it.
+    pub fn doc(&self) -> &VpDocument {
         match self {
             VpPayload::V1(v1) => &v1.vp,
             VpPayload::V2(doc) => doc,

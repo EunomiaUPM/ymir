@@ -19,7 +19,7 @@ use ymir_core::errors::{Errors, Outcome};
 use ymir_crypto::Verified;
 use ymir_crypto::jwt::{Jwt, JwtHeaderTrait};
 use ymir_data::entities::received::verification::Model;
-use ymir_vc::vps::VpPayload;
+use ymir_vc::vps::{VpClaimsExt, VpPayload};
 
 use super::vc::check_eq_opt;
 

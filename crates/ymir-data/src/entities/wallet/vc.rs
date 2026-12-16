@@ -20,8 +20,8 @@ use chrono::{DateTime, Utc};
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use ymir_oid4vc::issuance::VcBody;
 use ymir_vc::types::{VcFormat, VcType};
+use ymir_vc::vcs::EncodedVc;
 
 /// A credential the wallet holds.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -29,7 +29,7 @@ use ymir_vc::types::{VcFormat, VcType};
 pub struct Model {
     #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
     pub id: String,
-    pub vc_body: VcBody,
+    pub vc_body: EncodedVc,
     pub vc_type: VcType,
     pub vc_format: VcFormat,
     pub holder_did: String,
@@ -42,7 +42,7 @@ pub struct Model {
 /// What a client sends to store a credential.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Plan {
-    pub vc_body: VcBody,
+    pub vc_body: EncodedVc,
 }
 
 #[cfg(feature = "sea-orm")]

@@ -11,7 +11,7 @@ verifying and running the flows is done by the issuer, the verifier and the wall
 
 | Feature | Enables | Default |
 |---|---|---|
-| `sea-orm` | Column impls for the types stored as they are (`BuildCtx`, `VcBody`, `VerificationStatus`) | no |
+| `sea-orm` | Column impls for the types stored as they are (`BuildCtx`, `VerificationStatus`) | no |
 
 ## Contents
 

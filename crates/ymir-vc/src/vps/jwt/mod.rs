@@ -19,6 +19,8 @@
 
 mod builder;
 mod claims;
+mod vp_claims_ext;
 
 pub use builder::VpJwtClaimsBuilder;
 pub use claims::{VpPayload, VpPayloadV1};
+pub use vp_claims_ext::VpClaimsExt;
