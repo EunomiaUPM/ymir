@@ -6,7 +6,8 @@ license.workspace = true
 
 [dependencies]
 # The crates it uses, not the ymir facade (directive 3 of the split).
-ymir-core = { workspace = true, features = ["client"] }
+ymir-core = { workspace = true }
+ymir-client = { workspace = true }
 ymir-http = { workspace = true }
 ymir-data = { workspace = true, features = ["api"] }
 ymir-oauth = { workspace = true }

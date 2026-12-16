@@ -20,7 +20,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{Value, json};
 
-use ymir_core::client::http_client;
+use ymir_client::http_client;
 
 /// Health probes for load balancers and orchestrators, plus the state of the outbound circuits.
 pub struct HealthRouter;

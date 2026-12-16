@@ -3,7 +3,7 @@
 Caches. `TtlMap` is a map in process memory whose entries expire, with a maximum size; with
 `entity`, caches of one entity type in memory, Redis or nowhere, chosen by config.
 
-**Depends on:** ymir-core · **Used by:** ymir-crypto, -trust, -issuer, -keystore (`TtlMap`); ds-agent
+**Depends on:** ymir-core · **Used by:** ymir-client (`ssrf`), -crypto, -trust, -issuer, -keystore (`TtlMap`); ds-agent
 (entity caches)
 
 ## Features

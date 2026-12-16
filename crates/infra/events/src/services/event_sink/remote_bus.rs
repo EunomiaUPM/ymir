@@ -24,8 +24,8 @@ use crate::config::RemoteBusEventsConfig;
 use async_trait::async_trait;
 use axum::http::header::AUTHORIZATION;
 use axum::http::{HeaderMap, HeaderValue};
-use ymir_core::client::HttpBody;
-use ymir_core::client::{ClientExt, ClientService};
+use ymir_client::HttpBody;
+use ymir_client::{ClientExt, ClientService};
 use ymir_core::errors::{Errors, Outcome};
 
 use crate::entities::EventEnvelope;

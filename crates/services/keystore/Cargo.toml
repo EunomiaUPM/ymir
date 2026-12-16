@@ -11,7 +11,7 @@ mock = ["dep:mockall"]
 
 [dependencies]
 ymir-cache = { workspace = true }
-ymir-core = { workspace = true, features = ["axum", "client", "sea-orm"] }
+ymir-core = { workspace = true, features = ["axum", "sea-orm"] }
 ymir-data = { workspace = true, features = ["api", "sea-orm"] }
 ymir-vault = { workspace = true }
 ymir-oauth = { workspace = true }

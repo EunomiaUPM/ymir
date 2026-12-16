@@ -17,7 +17,7 @@
 
 use std::fmt::{Display, Formatter};
 
-use crate::errors::{DomainError, ErrorClass};
+use ymir_core::errors::{DomainError, ErrorClass};
 
 /// A target that fails the anti-SSRF checks or cannot be resolved.
 #[derive(Clone, Debug, PartialEq, Eq)]

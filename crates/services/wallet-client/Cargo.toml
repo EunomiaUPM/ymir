@@ -14,7 +14,8 @@ gaiax = ["dep:ymir-gaiax"]
 mock = ["dep:mockall"]
 
 [dependencies]
-ymir-core = { workspace = true, features = ["client"] }
+ymir-core = { workspace = true }
+ymir-client = { workspace = true }
 ymir-crypto = { workspace = true, features = ["entities"] }
 ymir-vc = { workspace = true, features = ["entities"] }
 ymir-oid4vc = { workspace = true }

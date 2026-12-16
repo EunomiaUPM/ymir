@@ -21,8 +21,7 @@ use std::time::{Duration, Instant};
 use super::BreakerState;
 use super::metrics::METRICS;
 use super::resilience::{Backoff, BreakerConfig, HostGuard, HostGuards};
-use crate::client::{ClientTrait, HttpBody, StreamBody, TraceContext};
-use crate::errors::{ErrorInfo, Errors, Outcome, PetitionFailure};
+use crate::{ClientTrait, HttpBody, StreamBody, TraceContext};
 use async_trait::async_trait;
 use http::HeaderMap;
 use opentelemetry::KeyValue;
@@ -30,6 +29,7 @@ use reqwest::{Client, Method, RequestBuilder, Response, StatusCode, Url};
 use tokio::sync::Semaphore;
 use tracing::field::Empty;
 use tracing::{Instrument, debug};
+use ymir_core::errors::{ErrorInfo, Errors, Outcome, PetitionFailure};
 
 /// Tuning knobs of a [`ClientService`]; build one with [`ClientService::builder`].
 #[derive(Clone, Debug)]

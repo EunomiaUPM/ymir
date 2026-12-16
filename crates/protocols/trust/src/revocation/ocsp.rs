@@ -23,7 +23,7 @@ use sha1::{Digest, Sha1};
 use x509_parser::asn1_rs::BitString;
 use x509_parser::prelude::*;
 use x509_parser::verify::verify_signature;
-use ymir_core::client::{ClientTrait, HttpBody, http_client};
+use ymir_client::{ClientTrait, HttpBody, http_client};
 use ymir_core::errors::{Errors, Outcome};
 use ymir_crypto::certs::Certificate;
 

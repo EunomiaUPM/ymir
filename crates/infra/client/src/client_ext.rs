@@ -21,8 +21,8 @@ use reqwest::Method;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
-use super::{ClientTrait, HttpBody, ResponseExt};
-use crate::errors::Outcome;
+use crate::{ClientTrait, HttpBody, ResponseExt};
+use ymir_core::errors::Outcome;
 
 /// Strict shortcuts over [`ClientTrait`]: any non-2xx status becomes a petition error.
 #[async_trait]

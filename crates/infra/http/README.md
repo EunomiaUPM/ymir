@@ -3,7 +3,7 @@
 HTTP plumbing shared by the ymir servers: the health and OpenAPI routers, request extractors, the
 404 fallback, server tracing and telemetry, and, with `grpc`, the helpers every gRPC adapter repeats.
 
-**Depends on:** ymir-core, ymir-data (`grpc` only) · **Used by:** ymir-boot, -events,
+**Depends on:** ymir-core, ymir-client, ymir-data (`grpc` only) · **Used by:** ymir-boot, -events,
 -module-loader, -verifier, -wallet-client; heimdall, ds-agent
 
 ## Features

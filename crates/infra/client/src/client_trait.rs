@@ -21,8 +21,8 @@ use async_trait::async_trait;
 use http::HeaderMap;
 use reqwest::{Method, Response};
 
-use super::{HttpBody, StreamBody};
-use crate::errors::Outcome;
+use crate::{HttpBody, StreamBody};
+use ymir_core::errors::Outcome;
 
 /// Abstract Asynchronous HTTP Client interface.
 ///

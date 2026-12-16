@@ -28,8 +28,8 @@ use super::{
 };
 use crate::Rejection;
 use crate::vcs::{VcClaimsExt, VcDocument, VcPayload};
-use ymir_core::client::ClientTrait;
-use ymir_core::client::{ResponseExt, http_client};
+use ymir_client::ClientTrait;
+use ymir_client::{ResponseExt, http_client};
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::utils::ensure_not_expired;
 use ymir_crypto::Verified;

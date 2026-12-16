@@ -27,8 +27,8 @@ use serde::de::DeserializeOwned;
 use url::{Host, Url};
 
 use super::{DnsSafetyError, SsrfSafeDnsResolver};
-use crate::client::{ClientTrait, HttpBody, Method, Response, StreamBody, TraceContext};
-use crate::errors::{BadFormat, Errors, Outcome, PetitionFailure};
+use crate::{ClientTrait, HttpBody, Method, Response, StreamBody, TraceContext};
+use ymir_core::errors::{BadFormat, Errors, Outcome, PetitionFailure};
 
 const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const DEFAULT_REQUEST_TIMEOUT: Duration = Duration::from_secs(15);

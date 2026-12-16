@@ -5,7 +5,7 @@ trusted lists (ETSI TS 119 612) anchors come from. Pure logic plus the downloads
 database, bus or workers. ymir-keystore keeps the anchors and refreshes the lists; heimdall checks
 the certificates participants present.
 
-**Depends on:** ymir-core, ymir-crypto, ymir-cache · **Used by:** ymir-keystore, heimdall
+**Depends on:** ymir-core, ymir-client, ymir-crypto, ymir-cache · **Used by:** ymir-keystore, heimdall
 
 ## Contents
 

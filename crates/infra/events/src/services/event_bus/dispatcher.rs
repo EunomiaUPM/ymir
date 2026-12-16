@@ -26,8 +26,8 @@ use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
 use hmac::{Hmac, Mac};
 use sha2::Sha256;
 use tracing::Instrument;
-use ymir_core::client::{ClientService, ClientTrait};
-use ymir_core::client::{Method, StreamBody};
+use ymir_client::{ClientService, ClientTrait};
+use ymir_client::{Method, StreamBody};
 use ymir_http::telemetry::TraceParent;
 
 use crate::entities::EventEnvelope;

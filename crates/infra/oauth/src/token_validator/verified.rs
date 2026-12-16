@@ -23,8 +23,8 @@ use serde_json::Value;
 use tokio::sync::RwLock;
 
 use super::OauthTokenValidatorTrait;
-use ymir_core::client::ClientExt;
-use ymir_core::client::http_client;
+use ymir_client::ClientExt;
+use ymir_client::http_client;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_core::types::access::UserInfo;
 use ymir_core::utils::decode_url_safe_no_pad;

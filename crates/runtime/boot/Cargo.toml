@@ -34,3 +34,6 @@ axum-server = { workspace = true }
 rustls = { workspace = true }
 tonic = { workspace = true, optional = true }
 tonic-reflection = { workspace = true, optional = true }
+
+[dev-dependencies]
+ymir-client = { workspace = true }

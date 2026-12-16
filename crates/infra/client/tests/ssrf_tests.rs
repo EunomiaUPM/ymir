@@ -25,8 +25,8 @@ use std::time::Duration;
 use axum::Router;
 use axum::routing::get;
 use tokio::net::TcpListener;
-use ymir_core::client::{ClientTrait, HttpBody, Method};
-use ymir_core::client::{DnsSafetyError, HostDnsLookup, SsrfSafeClient, SsrfSafeDnsResolver};
+use ymir_client::{ClientTrait, HttpBody, Method};
+use ymir_client::{DnsSafetyError, HostDnsLookup, SsrfSafeClient, SsrfSafeDnsResolver};
 use ymir_core::errors::Errors;
 
 struct SequenceLookup {

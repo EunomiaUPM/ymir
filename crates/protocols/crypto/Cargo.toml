@@ -11,11 +11,13 @@ mock = []
 sea-orm = ["dep:sea-orm", "ymir-core/sea-orm"]
 # The wallet's records of DIDs and keys (with `sea-orm`, their tables).
 entities = []
-client = ["ymir-core/client"]
+# Resolving `did:web` over HTTP.
+client = ["dep:ymir-client"]
 
 [dependencies]
 ymir-cache = { workspace = true }
 ymir-core = { workspace = true }
+ymir-client = { workspace = true, optional = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }

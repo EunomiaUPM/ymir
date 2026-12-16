@@ -5490,6 +5490,7 @@ dependencies = [
  "tonic",
  "tonic-reflection",
  "tracing",
+ "ymir-client",
  "ymir-core",
  "ymir-crypto",
  "ymir-data",
@@ -5512,32 +5513,49 @@ dependencies = [
 ]
 
 [[package]]
-name = "ymir-core"
+name = "ymir-client"
 version = "0.11.0"
 dependencies = [
- "arc-swap",
  "async-trait",
  "axum",
- "base64",
  "bytes",
- "chrono",
  "futures-util",
  "http",
- "json_to_table",
  "opentelemetry",
  "opentelemetry_sdk",
  "rand 0.8.5",
  "reqwest 0.13.3",
- "sea-orm",
  "serde",
  "serde_json",
- "serde_norway",
  "serde_urlencoded",
- "sha2",
  "tokio",
  "tracing",
  "tracing-opentelemetry",
  "tracing-subscriber",
+ "url",
+ "ymir-cache",
+ "ymir-core",
+]
+
+[[package]]
+name = "ymir-core"
+version = "0.11.0"
+dependencies = [
+ "arc-swap",
+ "axum",
+ "base64",
+ "bytes",
+ "chrono",
+ "http",
+ "json_to_table",
+ "rand 0.8.5",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "sha2",
+ "tokio",
+ "tracing",
  "url",
  "urn",
  "uuid",
@@ -5564,6 +5582,7 @@ dependencies = [
  "sha2",
  "x509-parser",
  "ymir-cache",
+ "ymir-client",
  "ymir-core",
 ]
 
@@ -5626,6 +5645,7 @@ dependencies = [
  "url",
  "urn",
  "uuid",
+ "ymir-client",
  "ymir-core",
  "ymir-data",
  "ymir-http",
@@ -5680,6 +5700,7 @@ dependencies = [
  "tracing-subscriber",
  "urn",
  "uuid",
+ "ymir-client",
  "ymir-core",
  "ymir-data",
 ]
@@ -5766,6 +5787,7 @@ dependencies = [
  "tonic",
  "tower",
  "tracing",
+ "ymir-client",
  "ymir-core",
  "ymir-crypto",
 ]
@@ -5800,6 +5822,7 @@ dependencies = [
  "tracing",
  "x509-parser",
  "ymir-cache",
+ "ymir-client",
  "ymir-core",
  "ymir-crypto",
 ]
@@ -5828,6 +5851,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tracing",
+ "ymir-client",
  "ymir-core",
  "ymir-crypto",
 ]
@@ -5863,6 +5887,7 @@ dependencies = [
  "tracing",
  "urlencoding",
  "uuid",
+ "ymir-client",
  "ymir-core",
  "ymir-crypto",
  "ymir-gaiax",

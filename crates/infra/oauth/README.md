@@ -4,7 +4,7 @@ Who the caller is and what it may touch: the token validators, the HTTP middlewa
 caller's `UserInfo` in the request, record ownership over the role tree and, with `grpc`, the same
 for gRPC calls. The `built_in` provider (an OAuth server of our own) is not operational.
 
-**Depends on:** ymir-core, ymir-crypto · **Used by:**
+**Depends on:** ymir-core, ymir-client, ymir-crypto · **Used by:**
 ymir-module-loader, -events, -keystore; heimdall, ds-agent
 
 ## Features

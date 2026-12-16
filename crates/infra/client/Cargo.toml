@@ -1,0 +1,38 @@
+[package]
+name = "ymir-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# `SsrfSafeClient`: outbound client limited to public IPs (DNS pinning, safe redirects, bounded reads).
+ssrf = ["dep:ymir-cache", "dep:bytes", "dep:futures-util", "dep:url"]
+
+[dependencies]
+ymir-core = { workspace = true }
+ymir-cache = { workspace = true, optional = true }
+async-trait = { workspace = true }
+http = { workspace = true }
+opentelemetry = { workspace = true }
+rand = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_urlencoded = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-opentelemetry = { workspace = true }
+bytes = { workspace = true, optional = true }
+futures-util = { workspace = true, optional = true }
+url = { workspace = true, optional = true }
+
+[dev-dependencies]
+axum = { workspace = true }
+opentelemetry_sdk = { workspace = true, features = ["testing"] }
+tracing-subscriber = { workspace = true }
+
+# It needs the anti-SSRF client (`cargo test -p ymir-client --all-features`).
+[[test]]
+name = "ssrf_tests"
+required-features = ["ssrf"]

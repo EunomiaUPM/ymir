@@ -3,7 +3,7 @@
 Keys, X.509 certificates, DIDs, JWTs and W3C Data Integrity proofs, and the `Signer`/`Verifier`
 that put them together. Everything that signs or checks a signature in ymir goes through it.
 
-**Depends on:** ymir-core · **Used by:** ymir-data, -gaiax, -gnap, -issuer, -keystore, -oauth,
+**Depends on:** ymir-core, ymir-client (`client`) · **Used by:** ymir-data, -gaiax, -gnap, -issuer, -keystore, -oauth,
 -oid4vc, -trust, -vault, -vc, -verifier, -wallet-client; heimdall, ds-agent (auth), fafnir
 
 ## Features

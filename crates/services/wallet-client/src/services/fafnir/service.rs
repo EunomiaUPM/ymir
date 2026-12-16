@@ -21,7 +21,7 @@ use async_trait::async_trait;
 use reqwest::{Response, StatusCode};
 use serde::de::DeserializeOwned;
 use tracing::{info, warn};
-use ymir_core::client::{ClientTrait, HttpBody, ResponseExt, http_client, protocol_client};
+use ymir_client::{ClientTrait, HttpBody, ResponseExt, http_client, protocol_client};
 use ymir_core::errors::{BadFormat, ErrorInfo, Errors, Outcome};
 use ymir_core::types::Live;
 use ymir_core::utils::json_headers;

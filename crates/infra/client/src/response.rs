@@ -21,7 +21,7 @@ use async_trait::async_trait;
 use reqwest::Response;
 use serde::de::DeserializeOwned;
 
-use crate::errors::{Errors, Outcome, PetitionFailure};
+use ymir_core::errors::{Errors, Outcome, PetitionFailure};
 
 /// Reading a [`Response`] as a result: status check and body.
 #[async_trait]

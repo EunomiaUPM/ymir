@@ -27,6 +27,7 @@ ymir-trust = { path = "crates/protocols/trust" }
 ymir-data = { path = "crates/infra/data" }
 ymir-vault = { path = "crates/infra/vault" }
 ymir-cache = { path = "crates/infra/cache" }
+ymir-client = { path = "crates/infra/client" }
 ymir-http = { path = "crates/infra/http" }
 ymir-oauth = { path = "crates/infra/oauth" }
 ymir-events = { path = "crates/infra/events" }

@@ -6,7 +6,8 @@ license.workspace = true
 
 [dependencies]
 ymir-cache = { workspace = true }
-ymir-core = { workspace = true, features = ["client"] }
+ymir-core = { workspace = true }
+ymir-client = { workspace = true }
 ymir-crypto = { workspace = true }
 async-trait = { workspace = true }
 tracing = { workspace = true }

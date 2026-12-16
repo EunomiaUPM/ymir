@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use ymir_core::client::{ClientTrait, http_client};
+use ymir_client::{ClientTrait, http_client};
 use ymir_core::errors::{Errors, Outcome};
 
 /// The body at `url` (a CRL, a trusted list), refused unless it answers 2xx.

@@ -12,7 +12,8 @@ mock = ["dep:mockall"]
 grpc = ["dep:tonic"]
 
 [dependencies]
-ymir-core = { workspace = true, features = ["axum", "client"] }
+ymir-core = { workspace = true, features = ["axum"] }
+ymir-client = { workspace = true }
 ymir-crypto = { workspace = true, features = ["client"] }
 async-trait = { workspace = true }
 axum = { workspace = true }

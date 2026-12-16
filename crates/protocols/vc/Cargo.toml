@@ -9,10 +9,12 @@ default = []
 sea-orm = ["dep:sea-orm", "ymir-core/sea-orm", "ymir-crypto/sea-orm"]
 # The wallet's records of credentials (with `sea-orm`, their table).
 entities = []
-client = ["ymir-core/client", "ymir-crypto/client"]
+# Fetching status lists over HTTP (and `did:web` in ymir-crypto).
+client = ["dep:ymir-client", "ymir-crypto/client"]
 
 [dependencies]
 ymir-core = { workspace = true }
+ymir-client = { workspace = true, optional = true }
 ymir-crypto = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

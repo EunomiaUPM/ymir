@@ -22,7 +22,7 @@ use std::time::Duration;
 use axum::Router;
 use axum::routing::get;
 use tokio_util::sync::CancellationToken;
-use ymir_core::client::{ClientTrait, http_client};
+use ymir_client::{ClientTrait, http_client};
 use ymir_module_loader::WorkerSet;
 
 use crate::servers::HttpServer;

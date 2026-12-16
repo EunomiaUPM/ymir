@@ -4,7 +4,7 @@ Client side of the agent's wallet (fafnir): `WalletTrait`, the port the agents u
 identity, DIDs, keys, credentials and the OID4VCI/OID4VP flows, and `FafnirService`, its
 implementation over a fafnir wallet's API. Also the wallet module and, with `axum`, its router.
 
-**Depends on:** ymir-core, -crypto and -vc (with `entities`), -vault, -oid4vc (-http with `axum`, -gaiax with
+**Depends on:** ymir-core, -client, -crypto and -vc (with `entities`), -vault, -oid4vc (-http with `axum`, -gaiax with
 `gaiax`)
 · **Used by:** heimdall, ds-agent, fafnir (types)
 

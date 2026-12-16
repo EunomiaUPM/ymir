@@ -22,7 +22,7 @@ use std::collections::HashMap;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::errors::{Errors, Outcome};
+use ymir_core::errors::{Errors, Outcome};
 
 pub use http::Method;
 

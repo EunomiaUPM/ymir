@@ -15,6 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+//! The shared outbound HTTP client: [`ClientTrait`] and its extensions, [`ClientService`] (retries,
+//! circuit breakers, metrics) with its pools, and with `ssrf` the anti-SSRF [`SsrfSafeClient`].
+
 mod body;
 mod client_ext;
 mod client_trait;

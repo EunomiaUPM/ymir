@@ -20,9 +20,9 @@ use serde_json::Value;
 use std::fmt::{Display, Formatter};
 use std::str::FromStr;
 #[cfg(feature = "client")]
-use ymir_core::client::ClientTrait;
+use ymir_client::ClientTrait;
 #[cfg(feature = "client")]
-use ymir_core::client::{ResponseExt, http_client};
+use ymir_client::{ResponseExt, http_client};
 #[cfg(feature = "client")]
 use ymir_core::errors::PetitionFailure;
 use ymir_core::errors::{BadFormat, Errors, Outcome};
@@ -90,7 +90,7 @@ impl Did {
             Did::Web(w) => Self::resolve_web(w).await,
             #[cfg(not(feature = "client"))]
             Did::Web(w) => Err(Errors::not_impl(format!(
-                "resolving {} needs the `client` feature of ymir-core",
+                "resolving {} needs the `client` feature of ymir-crypto",
                 w.id()
             ))),
         }

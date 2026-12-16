@@ -15,17 +15,17 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
-use std::sync::{Arc, RwLock};
-use std::time::{Duration, Instant};
+use std::sync::Arc;
+use std::time::Duration;
 
 use reqwest::dns::{Addrs, Name, Resolve, Resolving};
 use reqwest::redirect::Policy as RedirectPolicy;
 use url::{Host, Url};
+use ymir_cache::TtlMap;
 
 use super::{DnsSafetyError, HostDnsLookup, SystemDnsLookup};
-use crate::errors::{BadFormat, Errors, Outcome};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 
 /// Default TTL of the validated DNS answers pinned by [`SsrfSafeDnsResolver`].
 pub const DNS_CACHE_TTL: Duration = Duration::from_secs(30);
@@ -38,17 +38,11 @@ enum CachedDnsOutcome {
     ResolutionFailed,
 }
 
-struct CachedDnsEntry {
-    checked_at: Instant,
-    outcome: CachedDnsOutcome,
-}
-
 /// `reqwest` resolver that only lets public IPs through and pins them for `ttl` against DNS rebinding.
 #[derive(Clone)]
 pub struct SsrfSafeDnsResolver {
     lookup: Arc<dyn HostDnsLookup>,
-    cache: Arc<RwLock<HashMap<String, CachedDnsEntry>>>,
-    ttl: Duration,
+    cache: Arc<TtlMap<String, CachedDnsOutcome>>,
 }
 
 impl SsrfSafeDnsResolver {
@@ -61,8 +55,7 @@ impl SsrfSafeDnsResolver {
     pub fn with_lookup(lookup: Arc<dyn HostDnsLookup>, ttl: Duration) -> Self {
         Self {
             lookup,
-            cache: Arc::new(RwLock::new(HashMap::new())),
-            ttl,
+            cache: Arc::new(TtlMap::new(ttl, MAX_DNS_CACHE_ENTRIES)),
         }
     }
 
@@ -115,7 +108,7 @@ impl SsrfSafeDnsResolver {
             ));
         }
 
-        if let Some(cached) = self.get_cached(&lower) {
+        if let Some(cached) = self.cache.get(&lower) {
             return Self::outcome_to_result(cached);
         }
 
@@ -145,7 +138,7 @@ impl SsrfSafeDnsResolver {
             Err(_) => CachedDnsOutcome::ResolutionFailed,
         };
 
-        self.put_cached(lower, outcome.clone());
+        self.cache.insert(lower, outcome.clone());
         Self::outcome_to_result(outcome)
     }
 
@@ -272,30 +265,6 @@ impl SsrfSafeDnsResolver {
             CachedDnsOutcome::Allowed(addrs) => Ok(addrs),
             CachedDnsOutcome::ForbiddenPrivate => Err(DnsSafetyError::ForbiddenPrivateIp),
             CachedDnsOutcome::ResolutionFailed => Err(DnsSafetyError::ResolutionFailed),
-        }
-    }
-
-    fn get_cached(&self, domain: &str) -> Option<CachedDnsOutcome> {
-        let guard = self.cache.read().ok()?;
-        let entry = guard.get(domain)?;
-        (entry.checked_at.elapsed() < self.ttl).then(|| entry.outcome.clone())
-    }
-
-    fn put_cached(&self, domain: String, outcome: CachedDnsOutcome) {
-        if let Ok(mut guard) = self.cache.write() {
-            if guard.len() >= MAX_DNS_CACHE_ENTRIES {
-                guard.retain(|_, v| v.checked_at.elapsed() < self.ttl);
-                if guard.len() >= MAX_DNS_CACHE_ENTRIES {
-                    guard.clear();
-                }
-            }
-            guard.insert(
-                domain,
-                CachedDnsEntry {
-                    checked_at: Instant::now(),
-                    outcome,
-                },
-            );
         }
     }
 }

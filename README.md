@@ -22,19 +22,20 @@ One crate per concern; a consumer depends on the ones it uses (`ymir_vc::VcType`
 ones it knows as `const`s (`ymir_gaiax::vc_types::VAT_ID`, `ymir_vc::vc_specs::dataspace::PARTICIPANT`).
 
 The crates live under `crates/`: `core` on its own, `protocols/` (standards: crypto, VCs, OID4VC,
-GNAP, Gaia-X, trust lists), `infra/` (storage, secrets, cache, HTTP, users, events), `runtime/`
+GNAP, Gaia-X, trust lists), `infra/` (storage, secrets, cache, HTTP, outbound client, users, events), `runtime/`
 (module loading and boot) and `services/` (issuer, verifier, wallet client, keystore). Folder names
 drop the `ymir-` prefix; package names keep it.
 
 | Concern                                                  | Crate                |
 |----------------------------------------------------------|----------------------|
-| Errors, ids, macros, base utils, the shared HTTP client  | `ymir-core`          |
+| Errors, ids, macros, base utils                          | `ymir-core`          |
 | Keys, DIDs, JWTs, proofs, `Signer`/`Verifier`            | `ymir-crypto`        |
 | Verifiable credentials and presentations, status lists   | `ymir-vc`            |
 | OID4VCI and OID4VP messages                              | `ymir-oid4vc`        |
 | GNAP messages                                            | `ymir-gnap`          |
 | Gaia-X credentials and verification rules                | `ymir-gaiax`         |
 | HTTP helpers, tracing, telemetry, gRPC (`grpc`)          | `ymir-http`          |
+| Outbound HTTP client, anti-SSRF client (`ssrf`)          | `ymir-client`        |
 | Repositories, migrations, queries, pagination, `db`      | `ymir-data`          |
 | Secrets vault                                            | `ymir-vault`         |
 | Users, ownership, token validation                       | `ymir-oauth`         |
@@ -225,6 +226,7 @@ ymir-trust         = { path = "../ymir/crates/protocols/trust" }
 ymir-data          = { path = "../ymir/crates/infra/data" }
 ymir-vault         = { path = "../ymir/crates/infra/vault" }
 ymir-cache         = { path = "../ymir/crates/infra/cache" }
+ymir-client        = { path = "../ymir/crates/infra/client" }
 ymir-http          = { path = "../ymir/crates/infra/http" }
 ymir-oauth         = { path = "../ymir/crates/infra/oauth" }
 ymir-events        = { path = "../ymir/crates/infra/events" }

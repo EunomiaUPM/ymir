@@ -4,7 +4,7 @@ Events of a dataspace agent: one envelope for every event, typed payloads, a loc
 them and delivers them to webhooks, and a pipeline of sinks (local bus, OpenTelemetry logs, stdout,
 a remote bus, Kafka) that every module emits to.
 
-**Depends on:** ymir-core, -http, -data, -oauth, -module-loader · **Used by:**
+**Depends on:** ymir-core, -client, -http, -data, -oauth, -module-loader · **Used by:**
 ymir-keystore, heimdall, ds-agent
 
 ## Features
