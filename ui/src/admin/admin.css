@@ -290,6 +290,14 @@ html:has(.admin-workspace) {
   scrollbar-gutter: stable;
   overflow-y: scroll;
 }
+/* The root already reserves the scrollbar. Radix's scroll lock adds the
+   same width to the body a second time for dialogs, menus and selects. */
+@supports (scrollbar-gutter: stable) {
+  html:has(.admin-workspace) > body[data-scroll-locked] {
+    margin-right: 0 !important;
+    --removed-body-scroll-bar-size: 0px !important;
+  }
+}
 .admin-workspace {
   --edge: clamp(12px, 1.5625vw, 24px);
   --space: 12px;

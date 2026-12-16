@@ -303,7 +303,7 @@ declare const HEIMDALL_BUBBLE_COLORS: BubbleColors;
 declare const BubbleBackground: React.ForwardRefExoticComponent<Omit<BubbleBackgroundProps, "ref"> & React.RefAttributes<HTMLDivElement>>;
 
 declare const buttonVariants: (props?: ({
-    variant?: "link" | "default" | "secondary" | "outline" | "destructive" | "success" | "outline_destructive" | "ghost" | "icon_destructive" | null | undefined;
+    variant?: "link" | "default" | "secondary" | "outline" | "destructive" | "success" | "ghost" | "outline_destructive" | "icon_destructive" | null | undefined;
     size?: "default" | "xs" | "sm" | "lg" | "icon" | "icon_sm" | null | undefined;
     policy?: "default" | "permission" | "obligation" | "prohibition" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
@@ -321,7 +321,7 @@ declare const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAtt
  * Visual variants for Card container component.
  */
 declare const cardVariants: (props?: ({
-    variant?: "default" | "outline" | "interactive" | "ghost" | "glass" | "metric" | "subtle" | null | undefined;
+    variant?: "default" | "outline" | "interactive" | "glass" | "metric" | "subtle" | "ghost" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface CardProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {
 }
