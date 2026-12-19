@@ -31,7 +31,7 @@ use serde_json::Value;
     sea_orm(table_name = "vcs")
 )]
 pub struct Model {
-    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key, auto_increment = false))]
     pub id: String,
     pub vc_body: EncodedVc,
     pub vc_type: VcType,

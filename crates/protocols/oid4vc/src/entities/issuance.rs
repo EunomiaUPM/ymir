@@ -32,7 +32,7 @@ use ymir_vc::types::VcTypeConfig;
     sea_orm(table_name = "issuances")
 )]
 pub struct Model {
-    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key, auto_increment = false))]
     pub id: String,
     pub role: RolePath,
     pub subject_name: String,

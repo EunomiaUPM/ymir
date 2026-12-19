@@ -29,7 +29,7 @@ use serde::{Deserialize, Serialize};
     sea_orm(table_name = "keys")
 )]
 pub struct Model {
-    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key, auto_increment = false))]
     pub id: String,
     pub alias: String,
     pub kty: Kty,

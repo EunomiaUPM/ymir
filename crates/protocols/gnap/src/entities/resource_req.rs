@@ -29,7 +29,7 @@ use serde::{Deserialize, Serialize};
     sea_orm(table_name = "resource_requests")
 )]
 pub struct Model {
-    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key))]
+    #[cfg_attr(feature = "sea-orm", sea_orm(primary_key, auto_increment = false))]
     pub id: String,
     #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
     pub access: Vec<ResourceAccess>,
