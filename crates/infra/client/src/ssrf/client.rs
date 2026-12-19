@@ -33,6 +33,8 @@ use ymir_core::errors::{BadFormat, Errors, Outcome, PetitionFailure};
 const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const DEFAULT_REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 const DEFAULT_MAX_REDIRECTS: usize = 5;
+/// What is kept of the body of a 5xx, for the error.
+const MAX_ERROR_BODY_BYTES: usize = 8 * 1024;
 
 static GLOBAL_SSRF_CLIENT: OnceLock<SsrfSafeClient> = OnceLock::new();
 
@@ -85,7 +87,9 @@ impl SsrfSafeClient {
             .timeout(timeout)
             .danger_accept_invalid_certs(accept_invalid_certs);
         if !allow_private_egress {
+            // A proxy would resolve the host again, past the pinned IPs.
             builder = builder
+                .no_proxy()
                 .dns_resolver(resolver.clone())
                 .redirect(SsrfSafeDnsResolver::redirect_policy(DEFAULT_MAX_REDIRECTS));
         }
@@ -249,7 +253,7 @@ impl ClientTrait for SsrfSafeClient {
         })?;
         if response.status().is_server_error() {
             let status = response.status();
-            let text = response.text().await.unwrap_or_default();
+            let text = error_text(response).await;
             return Err(Errors::petition(
                 url,
                 method.as_str(),
@@ -291,4 +295,17 @@ impl ClientTrait for SsrfSafeClient {
             .with_source(e)
         })
     }
+}
+
+/// The start of an error response's body, up to [`MAX_ERROR_BODY_BYTES`].
+async fn error_text(response: Response) -> String {
+    let mut buf = BytesMut::new();
+    let mut stream = response.bytes_stream();
+    while buf.len() < MAX_ERROR_BODY_BYTES
+        && let Some(Ok(chunk)) = stream.next().await
+    {
+        let room = MAX_ERROR_BODY_BYTES - buf.len();
+        buf.extend_from_slice(&chunk[..chunk.len().min(room)]);
+    }
+    String::from_utf8_lossy(&buf).into_owned()
 }

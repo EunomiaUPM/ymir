@@ -35,6 +35,7 @@ in `BootstrapServiceTrait::seeds`, by default ymir-boot's `default_seeds(config)
 | `secrets/db.json` | `DB_CREDENTIALS` (ymir-data; with `sea-orm`, only for `engine: postgres`): `user`, `password` | yes |
 | `secrets/{private_key,public_key,cert}.pem` | `IDENTITY_*` (ymir-crypto) | yes |
 | `config/tls-fullchain.pem`, `config/tls-key.pem` | `TLS_CERT`, `TLS_KEY` (ymir-boot; HTTPS without a proxy) | no |
+| `secrets/service_token.txt` | `SERVICE_TOKEN` (ymir-oauth; the services of one deployment call each other as `system`, root, with it; 32+ characters or the boot fails) | no |
 
 Every file is read before anything is written. A missing file falls back to its `.example`, with a
 warning.

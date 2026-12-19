@@ -103,7 +103,8 @@ impl RetryWorker {
         }
         let count = due.len();
         debug!(count, "Found due deliveries for retry processing");
-        REDELIVERIES.add(count as u64, &[]);
+        let redelivered = due.iter().filter(|delivery| delivery.attempts > 0).count();
+        REDELIVERIES.add(redelivered as u64, &[]);
         stream::iter(due)
             .for_each_concurrent(CONCURRENCY, |delivery| self.retry(delivery))
             .await;

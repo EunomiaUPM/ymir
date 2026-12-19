@@ -4,7 +4,7 @@ What every agent binary shares: the command line, the start-up sequence, the HTT
 and graceful shutdown. An agent's `main` is one call; the agent only fills in
 `BootstrapServiceTrait`.
 
-**Depends on:** ymir-core (with `loader`), ymir-http, ymir-vault, ymir-crypto, ymir-data (with `sea-orm`),
+**Depends on:** ymir-core (with `loader`), ymir-http, ymir-vault, ymir-crypto, ymir-data (with `sea-orm`), ymir-oauth,
 ymir-module-loader · **Used by:** heimdall, ds-agent (every binary)
 
 ## Features
@@ -44,7 +44,8 @@ listens on `0.0.0.0`; TLS comes from the vault (`TLS_CERT`, `TLS_KEY`) in produc
 
 **`setup`:** seeds the vault (`seed_missing`, or `seed_all` with `--overwrite-secrets`) and, with `sea-orm`,
 applies the migrations (`--reset` rolls everything back first, destroying data). Secrets are only written
-here, never at `start`.
+here, never at `start`. `default_seeds` also takes the optional `secrets/service_token.txt`, the token with
+which the services of one deployment call each other as root (`SERVICE_TOKEN`, ymir-oauth).
 
 ## Tests
 

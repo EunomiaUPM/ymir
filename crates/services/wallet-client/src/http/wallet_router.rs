@@ -204,7 +204,7 @@ impl WalletRouter {
     }
 
     async fn get_wallet_did(State(holder): State<Arc<dyn WalletModuleTrait>>) -> AppResult<String> {
-        Ok(holder.get_wallet_did().await?)
+        holder.get_wallet_did().await
     }
 
     async fn get_did_doc(
