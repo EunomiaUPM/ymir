@@ -4,7 +4,7 @@ What every agent binary shares: the command line, the start-up sequence, the HTT
 and graceful shutdown. An agent's `main` is one call; the agent only fills in
 `BootstrapServiceTrait`.
 
-**Depends on:** ymir-core (with `loader`), ymir-http, ymir-vault, ymir-crypto, ymir-data (with `sea-orm`), ymir-oauth,
+**Depends on:** ymir-core (with `loader`), ymir-client, ymir-http, ymir-vault, ymir-crypto, ymir-data (with `sea-orm`), ymir-oauth,
 ymir-module-loader · **Used by:** heimdall, ds-agent (every binary)
 
 ## Features
@@ -19,7 +19,7 @@ ymir-module-loader · **Used by:** heimdall, ds-agent (every binary)
 
 | Item | What it is |
 |---|---|
-| `BootstrapServiceTrait` | What an agent fills in: `type Config` (loaded with `ConfigLoader`; it carries each crate's section: `address` of core, `connection` and what `RootConfigTrait` asks, `vault`), `migrations()` (`sea-orm`; static, in foreign-key order), `compose()` (its modules), `seeds()` (vault files; by default `default_seeds(config)`, also at the root with `TLS_CERT`/`TLS_KEY`), `seeders()`, `banner()` |
+| `BootstrapServiceTrait` | What an agent fills in: `type Config` (loaded with `ConfigLoader`; it carries each crate's section: `address` of core, `connection` and what `RootConfigTrait` asks, `vault`, and `host_aliases`, none unless the config has them), `migrations()` (`sea-orm`; static, in foreign-key order), `compose()` (its modules), `seeds()` (vault files; by default `default_seeds(config)`, also at the root with `TLS_CERT`/`TLS_KEY`), `seeders()`, `banner()` |
 | `AgentCli` | The command line: `start [-e config.yaml] [--overwrite-config]`, `setup [-e config.yaml] [--reset] [--overwrite-secrets]` (`--reset` with `sea-orm`); without `-e`, the config is the defaults and the environment |
 | `SetupMigrator` | (`sea-orm`) The sea-orm migrator over the agent's migrations, for tests that build a database |
 
@@ -30,7 +30,7 @@ async fn main() -> Outcome<()> {
 }
 ```
 
-**`start`:** loads the config (and logs it) → picks the vault → `RootContext` (with
+**`start`:** loads the config (and logs it) → gives its host aliases to the HTTP client → picks the vault → `RootContext` (with
 `overwrite_config`: the agent's editable config sections take the file's values, else the saved
 ones) → runs the agent's
 `BeforeServe` seeders → `compose` → the modules' `BeforeServe` seeders → spawns the HTTP server

@@ -16,7 +16,9 @@
  */
 
 mod config;
+mod routes;
 mod service;
 
 pub use config::FafnirConfig;
+pub use routes::FafnirRoutes;
 pub use service::FafnirService;

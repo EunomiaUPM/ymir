@@ -21,7 +21,7 @@ use async_trait::async_trait;
 use reqwest::{Response, StatusCode};
 use serde::de::DeserializeOwned;
 use tracing::{info, warn};
-use ymir_client::{ClientTrait, HttpBody, ResponseExt, http_client, protocol_client};
+use ymir_client::{ClientTrait, HttpBody, ResponseExt, http_client, protocol_client, refusal_text};
 use ymir_core::errors::{BadFormat, ErrorInfo, Errors, Outcome};
 use ymir_core::types::Live;
 use ymir_core::utils::json_headers;
@@ -35,7 +35,7 @@ use ymir_oid4vc::verification::{ResolvedRequest, UNTRUSTED_REQUEST};
 use ymir_vault::VaultTrait;
 use ymir_vc::entities::vc;
 
-use super::FafnirConfig;
+use super::{FafnirConfig, FafnirRoutes};
 use crate::config::{DidConfig, DidConfigTrait, WalletConfigTrait};
 use crate::types::{
     DidSearch, Oid4vcUri, PresentRequest, PresentationChoice, PresentationPreview, WalletInfo,
@@ -78,7 +78,7 @@ impl FafnirService {
 
     /// The wallet's default DID; none when it has none yet (it answers 404).
     async fn default_did(config: &FafnirConfig) -> Outcome<Option<did::Model>> {
-        let url = config.wallet_endpoint(&["dids", "default"]);
+        let url = config.wallet_endpoint(FafnirRoutes::DID_DEFAULT, &[]);
         let res = http_client().get(&url, Some(json_headers())).await?;
         if res.status() == StatusCode::NOT_FOUND {
             return Ok(None);
@@ -108,8 +108,13 @@ impl FafnirService {
             alias: "base".to_string(),
             pem: key_data.pem().to_string(),
         };
-        let key_model: key::Model =
-            Self::post(config, &["keys", "new"], HttpBody::json(&key_plan)?).await?;
+        let key_model: key::Model = Self::post(
+            config,
+            FafnirRoutes::KEY_NEW,
+            &[],
+            HttpBody::json(&key_plan)?,
+        )
+        .await?;
 
         let builder = match config.did_config() {
             DidConfig::Jwk => DidBuilder::new_jwk(key_data.pem()),
@@ -129,7 +134,13 @@ impl FafnirService {
             service: (!services.is_empty()).then(|| services.to_vec()),
             cert,
         };
-        Self::post(config, &["dids", "new"], HttpBody::json(&did_plan)?).await
+        Self::post(
+            config,
+            FafnirRoutes::DID_NEW,
+            &[],
+            HttpBody::json(&did_plan)?,
+        )
+        .await
     }
 }
 
@@ -170,70 +181,101 @@ impl WalletTrait for FafnirService {
 
     async fn retrieve_did(&self, search: DidSearch) -> Outcome<did::Model> {
         let id = self.resolve_to_id(&search).await?;
-        Self::fetch(&self.config, &["dids", &id]).await
+        Self::fetch(&self.config, FafnirRoutes::DID_BY_ID, &[&id]).await
     }
 
     async fn retrieve_default_did(&self) -> Outcome<did::Model> {
-        Self::fetch(&self.config, &["dids", "default"]).await
+        Self::fetch(&self.config, FafnirRoutes::DID_DEFAULT, &[]).await
     }
 
     async fn retrieve_all_dids(&self) -> Outcome<Vec<did::Model>> {
-        Self::fetch(&self.config, &["dids", "all"]).await
+        Self::fetch(&self.config, FafnirRoutes::DIDS, &[]).await
     }
 
     async fn retrieve_key(&self, id: &str) -> Outcome<key::Model> {
-        Self::fetch(&self.config, &["keys", id]).await
+        Self::fetch(&self.config, FafnirRoutes::KEY_BY_ID, &[id]).await
     }
 
     async fn retrieve_all_keys(&self) -> Outcome<Vec<key::Model>> {
-        Self::fetch(&self.config, &["keys", "all"]).await
+        Self::fetch(&self.config, FafnirRoutes::KEYS, &[]).await
     }
 
     async fn retrieve_vc(&self, id: &str) -> Outcome<vc::Model> {
-        Self::fetch(&self.config, &["vcs", id]).await
+        Self::fetch(&self.config, FafnirRoutes::VC_BY_ID, &[id]).await
     }
 
     async fn retrieve_all_vcs(&self) -> Outcome<Vec<vc::Model>> {
-        Self::fetch(&self.config, &["vcs", "all"]).await
+        Self::fetch(&self.config, FafnirRoutes::VCS, &[]).await
     }
 
     // ===== WRITE =================================================================================
 
     async fn register_key(&self, plan: key::Plan) -> Outcome<key::Model> {
-        Self::post(&self.config, &["keys", "new"], HttpBody::json(&plan)?).await
+        Self::post(
+            &self.config,
+            FafnirRoutes::KEY_NEW,
+            &[],
+            HttpBody::json(&plan)?,
+        )
+        .await
     }
 
     async fn register_did(&self, mut plan: did::Plan) -> Outcome<did::Model> {
         if plan.service.is_none() && !self.services.is_empty() {
             plan.service = Some(self.services.clone());
         }
-        let model = Self::post(&self.config, &["dids", "new"], HttpBody::json(&plan)?).await?;
+        let model = Self::post(
+            &self.config,
+            FafnirRoutes::DID_NEW,
+            &[],
+            HttpBody::json(&plan)?,
+        )
+        .await?;
         self.maybe_update_identity(&model).await?;
         Ok(model)
     }
 
     async fn store_vc(&self, plan: vc::Plan) -> Outcome<vc::Model> {
-        Self::post(&self.config, &["vcs", "store"], HttpBody::json(&plan)?).await
+        Self::post(
+            &self.config,
+            FafnirRoutes::VC_STORE,
+            &[],
+            HttpBody::json(&plan)?,
+        )
+        .await
     }
 
     async fn set_default_did(&self, search: DidSearch) -> Outcome<did::Model> {
         let id = self.resolve_to_id(&search).await?;
-        let model = Self::post(&self.config, &["dids", "default", &id], HttpBody::None).await?;
+        let model = Self::post(
+            &self.config,
+            FafnirRoutes::DID_SET_DEFAULT,
+            &[&id],
+            HttpBody::None,
+        )
+        .await?;
         self.maybe_update_identity(&model).await?;
         Ok(model)
     }
 
     async fn add_key_to_did(&self, search: DidSearch, key_id: String) -> Outcome<did::Model> {
         let id = self.resolve_to_id(&search).await?;
-        let model =
-            Self::post(&self.config, &["dids", &id, "key", &key_id], HttpBody::None).await?;
+        let model = Self::post(
+            &self.config,
+            FafnirRoutes::DID_KEY,
+            &[&id, &key_id],
+            HttpBody::None,
+        )
+        .await?;
         self.maybe_update_identity(&model).await?;
         Ok(model)
     }
 
     async fn remove_key_from_did(&self, search: DidSearch, key_id: String) -> Outcome<did::Model> {
         let id = self.resolve_to_id(&search).await?;
-        let url = self.config.wallet_endpoint(&["dids", &id, "key", &key_id]);
+        let url = self
+            .config
+            .wallet_endpoint(FafnirRoutes::DID_KEY, &[&id, &key_id]);
         let res = http_client()
             .delete(&url, Some(json_headers()), HttpBody::None)
             .await?;
@@ -246,7 +288,8 @@ impl WalletTrait for FafnirService {
         let id = self.resolve_to_id(&search).await?;
         let model = Self::post(
             &self.config,
-            &["dids", &id, "key", "default", &key_id],
+            FafnirRoutes::DID_DEFAULT_KEY,
+            &[&id, &key_id],
             HttpBody::None,
         )
         .await?;
@@ -257,36 +300,40 @@ impl WalletTrait for FafnirService {
     // ===== DELETE ================================================================================
 
     async fn delete_key(&self, id: &str) -> Outcome<()> {
-        self.delete(&["keys", id]).await
+        self.delete(FafnirRoutes::KEY_BY_ID, &[id]).await
     }
 
     async fn delete_did(&self, search: DidSearch) -> Outcome<()> {
         let id = self.resolve_to_id(&search).await?;
-        let target: did::Model = Self::fetch(&self.config, &["dids", &id]).await?;
+        let target: did::Model = Self::fetch(&self.config, FafnirRoutes::DID_BY_ID, &[&id]).await?;
         if self.identity.get().did().id() == target.did {
             return Err(Errors::format(
                 BadFormat::Received,
                 "Refusing to delete the active identity's DID. Switch the default first.",
             ));
         }
-        self.delete(&["dids", &id]).await
+        self.delete(FafnirRoutes::DID_BY_ID, &[&id]).await
     }
 
     async fn delete_vc(&self, id: &str) -> Outcome<()> {
-        self.delete(&["vcs", id]).await
+        self.delete(FafnirRoutes::VC_BY_ID, &[id]).await
     }
 
     // ===== OID4VCI ===============================================================================
 
     async fn resolve_oid4vci(&self, uri: &str) -> Outcome<CredentialOffer> {
         info!(uri, "Wallet reads an OID4VCI offer");
-        let url = self.config.wallet_endpoint(&["vci", "resolve_offer"]);
+        let url = self
+            .config
+            .wallet_endpoint(FafnirRoutes::VCI_RESOLVE_OFFER, &[]);
         let res = Self::post_uri(&url, uri).await?;
         Self::parse_or_fail(res, &url, "POST").await
     }
 
     async fn accept_oid4vci(&self, offer: &CredentialOffer) -> Outcome<()> {
-        let url = self.config.wallet_endpoint(&["vci", "accept_offer"]);
+        let url = self
+            .config
+            .wallet_endpoint(FafnirRoutes::VCI_ACCEPT_OFFER, &[]);
         let res = protocol_client()
             .post(&url, Some(json_headers()), HttpBody::json(offer)?)
             .await?;
@@ -296,21 +343,25 @@ impl WalletTrait for FafnirService {
     // ===== OID4VP ================================================================================
 
     async fn resolve_oid4vp(&self, uri: &str) -> Outcome<ResolvedRequest> {
-        let url = self.config.wallet_endpoint(&["vp", "resolve_request"]);
+        let url = self
+            .config
+            .wallet_endpoint(FafnirRoutes::VP_RESOLVE_REQUEST, &[]);
         let res = Self::post_uri(&url, uri).await?;
         if res.status().is_success() {
             return res.parse_json().await;
         }
         let status = res.status();
-        let info: Option<ErrorInfo> = serde_json::from_str(&res.parse_text().await?).ok();
+        let body = res.parse_text().await?;
+        let info: Option<ErrorInfo> = serde_json::from_str(&body).ok();
         if info.is_some_and(|i| i.reasons.iter().any(|r| r.code == UNTRUSTED_REQUEST)) {
             return Err(Errors::security("The OID4VP request is not authentic"));
         }
-        Err(Errors::wallet(&url, "POST", "unexpected http status").with_http_code(status))
+        let reason = refusal_text(&body).unwrap_or_else(|| "unexpected http status".to_string());
+        Err(Errors::wallet(&url, "POST", reason).with_http_code(status))
     }
 
     async fn preview_oid4vp(&self, uri: &str) -> Outcome<PresentationPreview> {
-        let url = self.config.wallet_endpoint(&["vp", "preview"]);
+        let url = self.config.wallet_endpoint(FafnirRoutes::VP_PREVIEW, &[]);
         let res = Self::post_uri(&url, uri).await?;
         Self::parse_or_fail(res, &url, "POST").await
     }
@@ -321,7 +372,7 @@ impl WalletTrait for FafnirService {
         choice: Option<PresentationChoice>,
     ) -> Outcome<Option<String>> {
         info!(uri, "Wallet answers an OID4VP request");
-        let url = self.config.wallet_endpoint(&["vp", "present"]);
+        let url = self.config.wallet_endpoint(FafnirRoutes::VP_PRESENT, &[]);
         let body = HttpBody::json(&PresentRequest {
             uri: uri.to_string(),
             choice,
@@ -333,7 +384,7 @@ impl WalletTrait for FafnirService {
     }
 
     async fn refuse_oid4vp(&self, uri: &str) -> Outcome<()> {
-        let url = self.config.wallet_endpoint(&["vp", "refuse"]);
+        let url = self.config.wallet_endpoint(FafnirRoutes::VP_REFUSE, &[]);
         let res = Self::post_uri(&url, uri).await?;
         Self::check_or_fail(res, &url, "POST").await
     }
@@ -343,7 +394,9 @@ impl WalletTrait for FafnirService {
     #[cfg(feature = "gaiax")]
     async fn request_compliance(&self, request: &ComplianceRequest) -> Outcome<vc::Model> {
         info!(url = %request.url, "Wallet asks for a compliance credential");
-        let url = self.config.wallet_endpoint(&["compliance", "request"]);
+        let url = self
+            .config
+            .wallet_endpoint(FafnirRoutes::COMPLIANCE_REQUEST, &[]);
         let res = protocol_client()
             .post(&url, Some(json_headers()), HttpBody::json(request)?)
             .await?;
@@ -352,24 +405,29 @@ impl WalletTrait for FafnirService {
 }
 
 impl FafnirService {
-    async fn fetch<T: DeserializeOwned>(config: &FafnirConfig, segments: &[&str]) -> Outcome<T> {
-        let url = config.wallet_endpoint(segments);
+    async fn fetch<T: DeserializeOwned>(
+        config: &FafnirConfig,
+        route: &str,
+        params: &[&str],
+    ) -> Outcome<T> {
+        let url = config.wallet_endpoint(route, params);
         let res = http_client().get(&url, Some(json_headers())).await?;
         Self::parse_or_fail(res, &url, "GET").await
     }
 
     async fn post<T: DeserializeOwned>(
         config: &FafnirConfig,
-        segments: &[&str],
+        route: &str,
+        params: &[&str],
         body: HttpBody,
     ) -> Outcome<T> {
-        let url = config.wallet_endpoint(segments);
+        let url = config.wallet_endpoint(route, params);
         let res = http_client().post(&url, Some(json_headers()), body).await?;
         Self::parse_or_fail(res, &url, "POST").await
     }
 
-    async fn delete(&self, segments: &[&str]) -> Outcome<()> {
-        let url = self.config.wallet_endpoint(segments);
+    async fn delete(&self, route: &str, params: &[&str]) -> Outcome<()> {
+        let url = self.config.wallet_endpoint(route, params);
         let res = http_client()
             .delete(&url, Some(json_headers()), HttpBody::None)
             .await?;
@@ -413,13 +471,12 @@ impl FafnirService {
         Ok(())
     }
 
-    /// The error of a non-2xx answer, with the wallet's `details` when it sent them.
+    /// The error of a non-2xx answer, with the wallet's reason when it gave one.
     async fn wallet_error(res: Response, url: &str, method: &str) -> Errors {
         let status = res.status();
-        let body = res.parse_text().await.unwrap_or_default();
-        let reason = serde_json::from_str::<ErrorInfo>(&body)
-            .ok()
-            .and_then(|info| info.details)
+        let reason = res
+            .refusal()
+            .await
             .unwrap_or_else(|| "unexpected http status".to_string());
         Errors::wallet(url, method, reason).with_http_code(status)
     }

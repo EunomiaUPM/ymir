@@ -23,6 +23,8 @@ use serde::de::DeserializeOwned;
 
 use ymir_core::errors::{Errors, Outcome, PetitionFailure};
 
+use crate::refusal_text;
+
 /// Reading a [`Response`] as a result: status check and body.
 #[async_trait]
 pub trait ResponseExt: Sized {
@@ -32,6 +34,8 @@ pub trait ResponseExt: Sized {
     async fn parse_json<T: DeserializeOwned>(self) -> Outcome<T>;
     /// Reads the body as text.
     async fn parse_text(self) -> Outcome<String>;
+    /// Why the service refused the request ([`refusal_text`] of its body), if it says.
+    async fn refusal(self) -> Option<String>;
 }
 
 /// Longest slice of an unparseable body echoed back in the error.
@@ -85,5 +89,9 @@ impl ResponseExt for Response {
             .with_http_code(status)
             .with_source(e)
         })
+    }
+
+    async fn refusal(self) -> Option<String> {
+        refusal_text(&self.text().await.unwrap_or_default())
     }
 }

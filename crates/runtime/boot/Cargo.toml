@@ -15,6 +15,7 @@ redis = ["ymir-module-loader/redis"]
 
 [dependencies]
 ymir-core = { workspace = true, features = ["loader"] }
+ymir-client = { workspace = true }
 ymir-http = { workspace = true }
 ymir-vault = { workspace = true }
 ymir-crypto = { workspace = true }
@@ -34,6 +35,3 @@ axum-server = { workspace = true }
 rustls = { workspace = true }
 tonic = { workspace = true, optional = true }
 tonic-reflection = { workspace = true, optional = true }
-
-[dev-dependencies]
-ymir-client = { workspace = true }

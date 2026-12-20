@@ -21,9 +21,9 @@ implementation over a fafnir wallet's API. Also the wallet module and, with `axu
 | Module | What it holds |
 |---|---|
 | (root) | `WalletModuleTrait` (what the agent's API does with its wallet), `HasWallet`, `WalletError` / `Errors::wallet(...)` (2100) |
-| `config` | `WalletConfig` (which wallet, and its `ApiAddress`: `wallet_api_url()` is `<host>/api/<version>`, `wallet_endpoint(segments)` a path in it), `DidConfig` (`did:jwk` or `did:web`) and their traits |
+| `config` | `WalletConfig` (which wallet, and its `ApiAddress`: `wallet_api_url()` is `<host>/api/<version>`, `wallet_endpoint(route, params)` the URL of a route in it), `DidConfig` (`did:jwk` or `did:web`) and their traits |
 | `http` | `WalletRoutes`, the paths of the wallet API (always, for whoever calls them), and with `axum` `WalletRouter`, which serves them |
-| `services` | `WalletTrait` (also at the root) and, in `services::fafnir`, `FafnirService` and `FafnirConfig`: at boot it takes the wallet's default DID as the identity, or registers the vault's key and certificate when the wallet has none; ids are percent-encoded in the URLs |
+| `services` | `WalletTrait` (also at the root) and, in `services::fafnir`, `FafnirService`, `FafnirConfig` and `FafnirRoutes`, the paths of fafnir's own API, which fafnir serves from here: at boot it takes the wallet's default DID as the identity, or registers the vault's key and certificate when the wallet has none; ids are percent-encoded in the URLs |
 | `types` | `WalletInfo`, `DidSearch`, `Oid4vcUri`, `PresentationChoice`, `PresentRequest`, `PresentationPreview`, `HeldCredential` |
 
 **Entry points:** `FafnirService::new(config, vault, services)` gives the `Arc<dyn WalletTrait>`

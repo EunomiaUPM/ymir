@@ -21,6 +21,8 @@
 mod body;
 mod client_ext;
 mod client_trait;
+pub mod config;
+mod refusal;
 mod response;
 mod service;
 #[cfg(feature = "ssrf")]
@@ -30,6 +32,7 @@ mod trace_context;
 pub use body::{HttpBody, Method, Response, StreamBody};
 pub use client_ext::ClientExt;
 pub use client_trait::ClientTrait;
+pub use refusal::refusal_text;
 pub use response::ResponseExt;
 pub use service::{
     BreakerState, ClientConfig, ClientService, http_client, protocol_client, stream_client,

@@ -18,6 +18,7 @@
 #[cfg(feature = "sea-orm")]
 use sea_orm_migration::MigrationTrait;
 use serde::Serialize;
+use ymir_client::config::HostAliasesConfigTrait;
 use ymir_core::errors::Outcome;
 
 use ymir_core::config::address::AddressConfigTrait;
@@ -37,6 +38,7 @@ pub trait BootstrapServiceTrait: Send + Sync + 'static {
         + RootConfigTrait
         + AddressConfigTrait
         + VaultConfigTrait
+        + HostAliasesConfigTrait
         + Serialize
         + Clone
         + Send

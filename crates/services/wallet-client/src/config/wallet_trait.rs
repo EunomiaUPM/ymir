@@ -15,6 +15,8 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+use std::borrow::Cow;
+
 use ymir_core::config::address::{AddressConfigTrait, Transport};
 
 use super::{WalletConfig, WalletInstance};
@@ -33,13 +35,18 @@ pub trait WalletConfigTrait {
         self.wallet_config().api.base_url(Transport::Http)
     }
 
-    /// The URL of `segments` in the wallet's HTTP API, each one percent-encoded (an id may hold `/`).
-    fn wallet_endpoint(&self, segments: &[&str]) -> String {
-        let path: Vec<String> = segments
-            .iter()
-            .map(|s| urlencoding::encode(s).into_owned())
+    /// The URL of `route` in the wallet's HTTP API, with `params` in its `{…}` segments, in order
+    /// and percent-encoded (an id may hold `/`).
+    fn wallet_endpoint(&self, route: &str, params: &[&str]) -> String {
+        let mut params = params.iter();
+        let path: Vec<Cow<str>> = route
+            .split('/')
+            .map(|segment| {
+                let param = segment.starts_with('{').then(|| params.next()).flatten();
+                param.map_or_else(|| segment.into(), |value| urlencoding::encode(value))
+            })
             .collect();
-        format!("{}/{}", self.wallet_api_url(), path.join("/"))
+        format!("{}{}", self.wallet_api_url(), path.join("/"))
     }
 
     /// Which wallet the agent talks to.

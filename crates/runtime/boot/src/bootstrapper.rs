@@ -20,6 +20,7 @@
 use std::time::Duration;
 
 use tokio_util::sync::CancellationToken;
+use ymir_client::config::HostAliasesConfigTrait;
 use ymir_core::config::address::{AddressConfigTrait, HostSetConfigTrait, Transport};
 use ymir_core::config::loader::{ConfigLoader, show_table};
 use ymir_core::errors::{Errors, Outcome};
@@ -46,6 +47,7 @@ const SHUTDOWN_GRACE: Duration = Duration::from_secs(15);
 /// Serves the agent `S` until SIGINT/SIGTERM, or fails when a worker stops on its own.
 pub(crate) async fn start<S: BootstrapServiceTrait>(args: &StartArgs) -> Outcome<()> {
     let config = load::<S>(args.env.env_file.as_deref())?;
+    config.apply_host_aliases()?;
     let vault = config.open_vault(config.is_prod())?;
     let mut root = RootContext::connect(&config, vault).await?;
     root.overwrite_config = args.overwrite_config;

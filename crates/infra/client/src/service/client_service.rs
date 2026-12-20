@@ -21,7 +21,8 @@ use std::time::{Duration, Instant};
 use super::BreakerState;
 use super::metrics::METRICS;
 use super::resilience::{Backoff, BreakerConfig, HostGuard, HostGuards};
-use crate::{ClientTrait, HttpBody, StreamBody, TraceContext};
+use crate::config::HostAliases;
+use crate::{ClientTrait, HttpBody, StreamBody, TraceContext, refusal_text};
 use async_trait::async_trait;
 use http::HeaderMap;
 use opentelemetry::KeyValue;
@@ -45,6 +46,7 @@ pub struct ClientConfig {
     accept_invalid_certs: bool,
     pool_idle_timeout: Option<Duration>,
     tcp_keepalive: Option<Duration>,
+    host_aliases: HostAliases,
 }
 
 impl Default for ClientConfig {
@@ -64,6 +66,7 @@ impl Default for ClientConfig {
             accept_invalid_certs: false,
             pool_idle_timeout: Some(Duration::from_secs(90)),
             tcp_keepalive: Some(Duration::from_secs(60)),
+            host_aliases: HostAliases::default(),
         }
     }
 }
@@ -135,6 +138,12 @@ impl ClientConfig {
         self
     }
 
+    /// Hosts to call by another name.
+    pub fn host_aliases(mut self, aliases: HostAliases) -> Self {
+        self.host_aliases = aliases;
+        self
+    }
+
     pub fn build(self) -> ClientService {
         let mut builder = Client::builder()
             .pool_max_idle_per_host(self.concurrency)
@@ -161,6 +170,7 @@ impl ClientConfig {
             max_retries: self.max_retries,
             backoff: self.backoff,
             deadline: self.deadline,
+            host_aliases: self.host_aliases,
         }
     }
 }
@@ -218,6 +228,7 @@ pub struct ClientService {
     max_retries: u32,
     backoff: Backoff,
     deadline: Option<Duration>,
+    host_aliases: HostAliases,
 }
 
 impl Default for ClientService {
@@ -429,7 +440,7 @@ impl ClientService {
 
     /// A 5xx of the callee, as a third party's failure (code 1600): passed on as it came if the
     /// callee was already passing one on; otherwise named after the callee's host, with the status
-    /// and what it said (its `details` if it answered in our format, else the start of its body).
+    /// and what it said ([`refusal_text`], else the start of its body).
     fn relay_server_error(error: Errors) -> Errors {
         let Errors::PetitionError {
             failure: PetitionFailure::HttpStatus(status),
@@ -455,12 +466,10 @@ impl ClientService {
         let info: Option<ErrorInfo> = serde_json::from_str(error.reason()).ok();
         match info {
             Some(info) if info.is_third_party_failure() => Errors::third_party_relayed(info, error),
-            Some(info) => {
-                let said = info.details.unwrap_or(info.message);
-                Errors::third_party_failed(&who, status, &said, error)
-            }
-            None => {
-                let said: String = error.reason().trim().chars().take(BODY_PREVIEW).collect();
+            _ => {
+                let body = error.reason();
+                let said = refusal_text(body)
+                    .unwrap_or_else(|| body.trim().chars().take(BODY_PREVIEW).collect());
                 Errors::third_party_failed(&who, status, &said, error)
             }
         }
@@ -629,7 +638,8 @@ impl ClientTrait for ClientService {
         headers: Option<HeaderMap>,
         body: HttpBody,
     ) -> Outcome<Response> {
-        self.dispatch(method, url, headers, body).await
+        let url = self.host_aliases.resolve(url);
+        self.dispatch(method, &url, headers, body).await
     }
 
     /// Sent once, without retries or breaker (the body cannot be replayed), but traced.
@@ -641,6 +651,7 @@ impl ClientTrait for ClientService {
         body: StreamBody,
         timeout: Option<Duration>,
     ) -> Outcome<Response> {
+        let url = &*self.host_aliases.resolve(url);
         let target = ParsedTarget::parse(url);
         let span = Self::client_span(&method, target.as_ref());
         async {
