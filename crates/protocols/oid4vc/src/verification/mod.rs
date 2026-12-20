@@ -23,6 +23,7 @@ mod client_metadata;
 mod dcql;
 mod direct_post;
 mod presentations_by_query;
+mod presented_vcs;
 mod request_object;
 mod request_passing;
 mod resolved_request;
@@ -36,6 +37,7 @@ pub use client_metadata::client_metadata;
 pub use dcql::{CredentialQuery, CredentialQueryMeta, CredentialSetQuery, DcqlQuery};
 pub use direct_post::{DirectPostPayload, DirectPostResponse};
 pub use presentations_by_query::{PresentationsByQuery, QueryAnswer};
+pub use presented_vcs::PresentedVcs;
 pub use request_object::{
     REQUEST_OBJECT_MEDIA_TYPE, RequestObjectPayload, RequestUriPost, SELF_ISSUED_AUDIENCE,
 };

@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use crate::verification::VerificationStatus;
+use crate::verification::{PresentedVcs, VerificationStatus};
 use chrono::{DateTime, Utc};
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
@@ -45,7 +45,8 @@ pub struct Model {
     /// Set when the wallet presents.
     pub vpt: Option<String>,
     /// Set when the wallet presents.
-    pub vcs: Vec<String>,
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
+    pub vcs: PresentedVcs,
     pub status: VerificationStatus,
     pub created_at: DateTime<Utc>,
     /// Set when the wallet answers.
@@ -72,7 +73,7 @@ impl From<Plan> for Model {
             vc_type: plan.vc_type,
             holder: None,
             vpt: None,
-            vcs: Vec::new(),
+            vcs: PresentedVcs::default(),
             status: VerificationStatus::Pending,
             created_at: Utc::now(),
             ended_at: None,

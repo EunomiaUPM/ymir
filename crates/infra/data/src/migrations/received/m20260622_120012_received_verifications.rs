@@ -62,7 +62,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(ReceivedVerifications::Vpt).string())
                     .col(
                         ColumnDef::new(ReceivedVerifications::Vcs)
-                            .array(ColumnType::String(StringLen::None))
+                            .json_binary()
                             .not_null(),
                     )
                     .col(

@@ -57,5 +57,4 @@ migration functions for the consumer's own migrator.
 ## Tests
 
 `cargo test -p ymir-data --all-features` — no services needed; the unit of work and the default DID
-run on SQLite in memory. The sea-orm code targets Postgres: on SQLite every table migrates but
-`received_verifications`, whose `vcs` is a list.
+run on SQLite in memory. The tables migrate on Postgres and on SQLite.
