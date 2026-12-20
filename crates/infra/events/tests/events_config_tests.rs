@@ -43,13 +43,13 @@ address:
   http:
     protocol: "http"
     host: "localhost"
-    port: "8080"
-    internal_port: "8080"
+    port: 8080
+    internal_port: 8080
   version: "v1"
 db:
   db_type: Postgres
   url: "localhost"
-  port: "5432"
+  port: 5432
 connection:
   is_prod: false
   has_proxy: false

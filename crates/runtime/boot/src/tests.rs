@@ -31,9 +31,7 @@ use crate::servers::HttpServer;
 #[tokio::test]
 async fn http_server_serves_until_cancelled() {
     let router = Router::new().route("/ping", get(|| async { "pong" }));
-    let server = HttpServer::bind("0".to_string(), router, None)
-        .await
-        .unwrap();
+    let server = HttpServer::bind(0, router, None).await.unwrap();
     let addr = server.local_addr().unwrap();
     let token = CancellationToken::new();
     let mut workers = WorkerSet::new(token.clone());

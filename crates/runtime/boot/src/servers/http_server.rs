@@ -42,7 +42,7 @@ pub(crate) struct HttpServer {
 
 impl HttpServer {
     pub(crate) async fn bind(
-        port: String,
+        port: u16,
         router: Router,
         tls: Option<RustlsConfig>,
     ) -> Outcome<Self> {

@@ -36,7 +36,7 @@ pub(crate) struct GrpcServer {
 impl GrpcServer {
     /// `descriptors` feed the reflection service.
     pub(crate) async fn bind(
-        port: String,
+        port: u16,
         routes: Routes,
         descriptors: Vec<&'static [u8]>,
     ) -> Outcome<Self> {

@@ -121,7 +121,7 @@ impl FafnirService {
             DidConfig::Web { web_config } => DidBuilder::new_web(
                 &web_config.domain,
                 web_config.path.as_deref(),
-                web_config.port.as_deref(),
+                web_config.port,
             ),
             DidConfig::Other(did) => {
                 return Err(Errors::not_impl(format!("did type {did} not supported")));

@@ -52,12 +52,12 @@ pub trait HostSetConfigTrait {
     }
 
     /// Recovers the external canonical secure gateway TLS port bindings.
-    fn port(&self, transport: Transport) -> String {
+    fn port(&self, transport: Transport) -> u16 {
         self.host(transport).port()
     }
 
     /// Recovers the internal secure private microservice network layer ports.
-    fn internal_port(&self, transport: Transport) -> String {
+    fn internal_port(&self, transport: Transport) -> u16 {
         self.host(transport).internal_port()
     }
 

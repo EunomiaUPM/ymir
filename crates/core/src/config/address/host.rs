@@ -28,18 +28,18 @@ pub struct HostConfig {
     /// Host name or IP, without protocol or port (`localhost`, `agent.example.org`).
     pub host: String,
     /// Network ingress point exposed to multi-tenant ecosystems.
-    pub port: Option<String>,
+    pub port: Option<u16>,
     /// Private cluster deployment container transport mapping boundary.
-    pub internal_port: Option<String>,
+    pub internal_port: Option<u16>,
 }
 
 impl HostConfig {
     /// `http://localhost:<port>`.
-    pub fn local(port: &str) -> Self {
+    pub fn local(port: u16) -> Self {
         Self {
             protocol: "http".to_string(),
             host: "localhost".to_string(),
-            port: Some(port.to_string()),
+            port: Some(port),
             internal_port: None,
         }
     }
@@ -47,7 +47,7 @@ impl HostConfig {
 
 impl Default for HostConfig {
     fn default() -> Self {
-        Self::local("8080")
+        Self::local(8080)
     }
 }
 

@@ -91,7 +91,7 @@ pub struct DidWebConfig {
     /// Optional structured deployment directory sub-path matrix.
     pub path: Option<String>,
     /// Custom network port exposure parameter if overriding default TLS hooks.
-    pub port: Option<String>,
+    pub port: Option<u16>,
 }
 
 impl Default for DidWebConfig {

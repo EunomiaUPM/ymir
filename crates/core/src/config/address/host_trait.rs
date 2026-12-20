@@ -28,7 +28,7 @@ pub trait HostConfigTrait {
 
     /// Resolves the complete outward facing web service address layout.
     fn url(&self) -> String {
-        match self.host().port.as_ref() {
+        match self.host().port {
             Some(port) => format!("{}://{}:{}", self.host().protocol, self.host().host, port),
             None => format!("{}://{}", self.host().protocol, self.host().host),
         }
@@ -46,25 +46,19 @@ pub trait HostConfigTrait {
 
     /// Strips standard protocol headers, isolating network address names.
     fn authority(&self) -> String {
-        match self.host().port.as_ref() {
+        match self.host().port {
             Some(port) => format!("{}:{}", self.host().host, port),
             None => self.host().host.clone(),
         }
     }
 
     /// Returns designated external ports falling back to the standard `443` secure TLS baseline.
-    fn port(&self) -> String {
-        self.host()
-            .port
-            .clone()
-            .unwrap_or_else(|| "443".to_string())
+    fn port(&self) -> u16 {
+        self.host().port.unwrap_or(443)
     }
 
     /// Returns inner container ports, defaulting to standard TLS port boundaries when unmapped.
-    fn internal_port(&self) -> String {
-        self.host()
-            .internal_port
-            .clone()
-            .unwrap_or_else(|| self.port())
+    fn internal_port(&self) -> u16 {
+        self.host().internal_port.unwrap_or_else(|| self.port())
     }
 }

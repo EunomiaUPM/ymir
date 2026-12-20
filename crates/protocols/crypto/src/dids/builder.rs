@@ -31,11 +31,11 @@ impl DidBuilder {
     pub fn new_jwk(pem: impl Into<String>) -> DidBuilder {
         DidBuilder::Jwk(JwkDidConfig { pem: pem.into() })
     }
-    pub fn new_web(domain: &str, path: Option<&str>, port: Option<&str>) -> DidBuilder {
+    pub fn new_web(domain: &str, path: Option<&str>, port: Option<u16>) -> DidBuilder {
         DidBuilder::Web(WebDidConfig {
             domain: domain.to_string(),
             path: path.map(|s| s.to_string()),
-            port: port.map(|s| s.to_string()),
+            port: port.map(|port| port.to_string()),
         })
     }
     pub fn build(&self) -> Outcome<Did> {

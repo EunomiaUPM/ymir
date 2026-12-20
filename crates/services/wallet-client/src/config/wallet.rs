@@ -45,7 +45,7 @@ impl Default for WalletConfig {
             wallet: WalletInstance::Fafnir,
             api: ApiAddress::new(
                 HostSetConfig {
-                    http: HostConfig::local("7001"),
+                    http: HostConfig::local(7001),
                     grpc: None,
                 },
                 "v1",

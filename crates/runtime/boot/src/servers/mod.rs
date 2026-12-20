@@ -30,7 +30,7 @@ use tokio::net::TcpListener;
 use ymir_core::errors::{Errors, Outcome};
 
 /// Binds `0.0.0.0:<port>`, logging under `service`.
-async fn listen(port: String, service: &str) -> Outcome<TcpListener> {
+async fn listen(port: u16, service: &str) -> Outcome<TcpListener> {
     let addr = format!("0.0.0.0:{port}");
     let listener = TcpListener::bind(&addr)
         .await
