@@ -24,7 +24,7 @@ use ymir_core::errors::Outcome;
 
 #[cfg(feature = "redis")]
 use super::RedisCache;
-use super::{EntityCacheTrait, MemoryCache, NoopCache};
+use super::{CacheSecrets, EntityCacheTrait, MemoryCache, NoopCache};
 #[cfg(not(feature = "redis"))]
 use {super::CacheErrors, ymir_core::errors::Errors};
 
@@ -50,8 +50,10 @@ pub struct CacheConfig {
     pub ttl_secs: u64,
     /// Most entities kept in memory per cache.
     pub max_entries: usize,
-    /// With `redis`: `redis://user:password@host:port`.
-    pub url: String,
+    /// With `redis`: its server; the user and password are in the vault
+    /// ([`CACHE_CREDENTIALS`](super::CACHE_CREDENTIALS)).
+    pub host: String,
+    pub port: u16,
 }
 
 impl Default for CacheConfig {
@@ -60,18 +62,34 @@ impl Default for CacheConfig {
             backend: CacheBackend::Memory,
             ttl_secs: 86_400,
             max_entries: 10_000,
-            url: "redis://localhost:6379".to_string(),
+            host: "localhost".to_string(),
+            port: 6379,
         }
     }
 }
 
 impl CacheConfig {
+    /// The Redis URL, with `secrets` percent-encoded if there are any.
+    pub fn redis_url(&self, secrets: Option<&CacheSecrets>) -> String {
+        match secrets {
+            Some(secrets) => format!(
+                "redis://{}:{}@{}:{}",
+                urlencoding::encode(&secrets.user),
+                urlencoding::encode(&secrets.password),
+                self.host,
+                self.port,
+            ),
+            None => format!("redis://{}:{}", self.host, self.port),
+        }
+    }
+
     /// The cache of one entity type: `namespace` scopes its keys (`ds_agent_dataplane`),
-    /// `entity` names them (`transfers`).
+    /// `entity` names them (`transfers`); `secrets`, those of Redis.
     pub async fn build<D>(
         &self,
         namespace: &str,
         entity: &str,
+        secrets: Option<&CacheSecrets>,
     ) -> Outcome<Arc<dyn EntityCacheTrait<D>>>
     where
         D: Serialize + DeserializeOwned + Clone + Send + Sync + 'static,
@@ -80,7 +98,9 @@ impl CacheConfig {
         Ok(match self.backend {
             CacheBackend::None => Arc::new(NoopCache::new()),
             CacheBackend::Memory => Arc::new(MemoryCache::new(ttl, self.max_entries)),
-            CacheBackend::Redis => Self::redis(&self.url, namespace, entity, ttl).await?,
+            CacheBackend::Redis => {
+                Self::redis(&self.redis_url(secrets), namespace, entity, ttl).await?
+            }
         })
     }
 

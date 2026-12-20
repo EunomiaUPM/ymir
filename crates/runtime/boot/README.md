@@ -13,7 +13,7 @@ ymir-module-loader · **Used by:** heimdall, ds-agent (every binary)
 |---|---|---|
 | `sea-orm` | The agent has a database: `migrations()`, `SetupMigrator`, `setup` migrating (`--reset`), and `RootContext::db` | no |
 | `grpc` | The gRPC server, with reflection | no |
-| `redis` | `RedisCacheFlush` of ymir-module-loader | no |
+| `redis` | `RedisCacheFlush` of ymir-module-loader, and the Redis credentials in the seeds | no |
 
 ## Contents
 
@@ -45,7 +45,8 @@ listens on `0.0.0.0`; TLS comes from the vault (`TLS_CERT`, `TLS_KEY`) in produc
 **`setup`:** seeds the vault (`seed_missing`, or `seed_all` with `--overwrite-secrets`) and, with `sea-orm`,
 applies the migrations (`--reset` rolls everything back first, destroying data). Secrets are only written
 here, never at `start`. `default_seeds` also takes the optional `secrets/service_token.txt`, the token with
-which the services of one deployment call each other as root (`SERVICE_TOKEN`, ymir-oauth).
+which the services of one deployment call each other as root (`SERVICE_TOKEN`, ymir-oauth), and with
+`redis` the optional `secrets/cache.json`, the user and password of Redis (`CACHE_CREDENTIALS`, ymir-cache).
 
 ## Tests
 

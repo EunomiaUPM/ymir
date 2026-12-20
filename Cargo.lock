@@ -5490,6 +5490,7 @@ dependencies = [
  "tonic",
  "tonic-reflection",
  "tracing",
+ "ymir-cache",
  "ymir-client",
  "ymir-core",
  "ymir-crypto",
@@ -5508,6 +5509,7 @@ dependencies = [
  "redis",
  "serde",
  "serde_json",
+ "urlencoding",
  "urn",
  "ymir-core",
 ]
@@ -5765,6 +5767,7 @@ dependencies = [
  "tokio-util",
  "tonic",
  "tracing",
+ "ymir-cache",
  "ymir-core",
  "ymir-data",
  "ymir-http",

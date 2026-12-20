@@ -11,13 +11,14 @@ grpc = ["dep:tonic", "dep:tonic-reflection", "ymir-module-loader/grpc"]
 # The agent has a database: its migrations, `setup` migrating, and the pool in `RootContext`.
 sea-orm = ["dep:sea-orm", "dep:sea-orm-migration", "dep:ymir-data", "ymir-module-loader/sea-orm"]
 # The boot-time flush of the Redis cache.
-redis = ["ymir-module-loader/redis"]
+redis = ["dep:ymir-cache", "ymir-cache/entity", "ymir-module-loader/redis"]
 
 [dependencies]
 ymir-core = { workspace = true, features = ["loader"] }
 ymir-client = { workspace = true }
 ymir-http = { workspace = true }
 ymir-vault = { workspace = true }
+ymir-cache = { workspace = true, optional = true }
 ymir-crypto = { workspace = true }
 ymir-data = { workspace = true, features = ["sea-orm"], optional = true }
 ymir-module-loader = { workspace = true }

@@ -21,6 +21,8 @@ use std::sync::Arc;
 
 #[cfg(feature = "sea-orm")]
 use sea_orm::DatabaseConnection;
+#[cfg(feature = "redis")]
+use ymir_cache::entity::{CACHE_CREDENTIALS, CacheSecrets};
 use ymir_core::errors::Outcome;
 use ymir_core::types::TextSecret;
 #[cfg(feature = "sea-orm")]
@@ -72,6 +74,18 @@ impl RootContext {
         vault: &dyn VaultTrait,
     ) -> Outcome<DatabaseConnection> {
         connect_pool(config.db().url(vault).await?).await
+    }
+
+    /// The Redis credentials in the vault; `None`, and Redis without authentication, when there are none.
+    #[cfg(feature = "redis")]
+    pub async fn cache_secrets(&self) -> Option<CacheSecrets> {
+        match self.vault.read(&CACHE_CREDENTIALS).await {
+            Ok(secrets) => Some(secrets),
+            Err(e) => {
+                tracing::info!(reason = %e, "No Redis credentials in the vault, without authentication");
+                None
+            }
+        }
     }
 }
 

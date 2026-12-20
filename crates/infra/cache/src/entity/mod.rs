@@ -29,6 +29,7 @@ mod memory;
 mod noop;
 #[cfg(feature = "redis")]
 mod redis;
+mod secrets;
 
 pub use config::{CacheBackend, CacheConfig};
 pub use errors::{CacheError, CacheErrors};
@@ -36,6 +37,7 @@ pub use memory::MemoryCache;
 pub use noop::NoopCache;
 #[cfg(feature = "redis")]
 pub use redis::RedisCache;
+pub use secrets::{CACHE_CREDENTIALS, CacheSecrets};
 
 use async_trait::async_trait;
 use urn::Urn;

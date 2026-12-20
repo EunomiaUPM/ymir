@@ -11,13 +11,14 @@ grpc = ["dep:tonic", "ymir-http/grpc", "ymir-oauth/grpc"]
 # The process has a database: `RootContext::db` and the modules' migrations.
 sea-orm = ["dep:sea-orm", "dep:sea-orm-migration", "dep:ymir-data"]
 # Boot-time flush of the Redis caches.
-redis = ["dep:redis"]
+redis = ["dep:redis", "dep:ymir-cache", "ymir-cache/entity"]
 
 [dependencies]
 ymir-core = { workspace = true }
 ymir-http = { workspace = true }
 ymir-oauth = { workspace = true }
 ymir-vault = { workspace = true }
+ymir-cache = { workspace = true, optional = true }
 ymir-data = { workspace = true, features = ["sea-orm"], optional = true }
 sea-orm = { workspace = true, optional = true }
 async-trait = { workspace = true }

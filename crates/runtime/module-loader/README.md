@@ -13,7 +13,7 @@ holds what all of them share.
 |---|---|---|
 | `sea-orm` | The process has a database: `RootContext::db` and `RootContext::open_database` (the pool; for Postgres, with the credentials in the vault) and the `migrations()` of modules, groups and `AgentComposer` | no |
 | `grpc` | The `grpc` and `grpc_descriptors` hooks and `AgentComposer::grpc_routes` | no |
-| `redis` | `RedisCacheFlush`, a seeder that empties Redis at boot | no |
+| `redis` | `RedisCacheFlush`, a seeder that empties Redis at boot, and `RootContext::cache_secrets` | no |
 
 ## Contents
 
