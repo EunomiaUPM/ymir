@@ -41,11 +41,7 @@ impl MigrationTrait for Migration {
                             .primary_key(),
                     )
                     .col(ColumnDef::new(Subscriptions::UserId).string().not_null())
-                    .col(
-                        ColumnDef::new(Subscriptions::UserRole)
-                            .string_len(255)
-                            .not_null(),
-                    )
+                    .col(ColumnDef::new(Subscriptions::UserRole).string().not_null())
                     .col(
                         ColumnDef::new(Subscriptions::Visibility)
                             .string_len(16)
@@ -77,6 +73,12 @@ impl MigrationTrait for Migration {
                     )
                     .col(ColumnDef::new(Subscriptions::UpdatedAt).date_time())
                     .col(ColumnDef::new(Subscriptions::ExpirationTime).date_time())
+                    .col(
+                        ColumnDef::new(Subscriptions::DeliveryFormat)
+                            .string_len(32)
+                            .not_null()
+                            .default("envelope"),
+                    )
                     .to_owned(),
             )
             .await
@@ -105,4 +107,5 @@ pub enum Subscriptions {
     CreatedAt,
     UpdatedAt,
     ExpirationTime,
+    DeliveryFormat,
 }

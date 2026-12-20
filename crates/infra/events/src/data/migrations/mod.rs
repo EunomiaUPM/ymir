@@ -15,22 +15,26 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! Event bus migrations.
+//! Event bus migrations, one per table.
 
 use sea_orm_migration::prelude::*;
 
 pub mod m20241123_0000001_subscriptions;
-pub mod m20260601_0000003_event_bus;
-pub mod m20261113_0000004_event_envelope_v2;
-pub mod m20261113_0000005_widen_event_string_columns;
+pub mod m20260601_0000002_events;
+pub mod m20260601_0000003_event_deliveries;
+pub mod m20260601_0000004_dead_letter_queue;
+pub mod m20261113_0000005_event_read_states;
+pub mod m20261113_0000006_event_outbox;
 
 /// Event bus tables, in creation order.
 pub fn get_events_migrations() -> Vec<Box<dyn MigrationTrait>> {
     vec![
         Box::new(m20241123_0000001_subscriptions::Migration),
-        Box::new(m20260601_0000003_event_bus::Migration),
-        Box::new(m20261113_0000004_event_envelope_v2::Migration),
-        Box::new(m20261113_0000005_widen_event_string_columns::Migration),
+        Box::new(m20260601_0000002_events::Migration),
+        Box::new(m20260601_0000003_event_deliveries::Migration),
+        Box::new(m20260601_0000004_dead_letter_queue::Migration),
+        Box::new(m20261113_0000005_event_read_states::Migration),
+        Box::new(m20261113_0000006_event_outbox::Migration),
     ]
 }
 

@@ -26,40 +26,33 @@ impl MigrationTrait for Migration {
         manager
             .create_table(
                 Table::create()
-                    .table(Participants::Table)
+                    .table(Issuances::Table)
                     .col(
-                        ColumnDef::new(Participants::ParticipantId)
+                        ColumnDef::new(Issuances::Id)
                             .string()
                             .not_null()
                             .primary_key(),
                     )
+                    .col(ColumnDef::new(Issuances::Role).string().not_null())
+                    .col(ColumnDef::new(Issuances::SubjectName).string().not_null())
+                    .col(ColumnDef::new(Issuances::PreAuthCode).string().not_null())
                     .col(
-                        ColumnDef::new(Participants::ParticipantNick)
-                            .string()
-                            .not_null(),
-                    )
-                    .col(
-                        ColumnDef::new(Participants::ParticipantType)
-                            .string_len(32)
-                            .not_null(),
-                    )
-                    .col(ColumnDef::new(Participants::BaseUrl).string().not_null())
-                    .col(ColumnDef::new(Participants::Token).string())
-                    .col(
-                        ColumnDef::new(Participants::SavedAt)
-                            .timestamp_with_time_zone()
-                            .not_null(),
-                    )
-                    .col(
-                        ColumnDef::new(Participants::LastInteraction)
-                            .timestamp_with_time_zone()
-                            .not_null(),
-                    )
-                    .col(
-                        ColumnDef::new(Participants::ExtraFields)
+                        ColumnDef::new(Issuances::VcTypeConfig)
                             .json_binary()
                             .not_null(),
                     )
+                    .col(ColumnDef::new(Issuances::Token).string().not_null())
+                    .col(
+                        ColumnDef::new(Issuances::TokenExpiration)
+                            .big_integer()
+                            .not_null(),
+                    )
+                    .col(ColumnDef::new(Issuances::TokenIssuedAt).timestamp_with_time_zone())
+                    .col(ColumnDef::new(Issuances::Aud).string().not_null())
+                    .col(ColumnDef::new(Issuances::IssuerDid).string().not_null())
+                    .col(ColumnDef::new(Issuances::CredentialId).string().not_null())
+                    .col(ColumnDef::new(Issuances::Credential).string())
+                    .col(ColumnDef::new(Issuances::BuildCtx).json_binary().not_null())
                     .to_owned(),
             )
             .await
@@ -67,21 +60,26 @@ impl MigrationTrait for Migration {
 
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
-            .drop_table(Table::drop().table(Participants::Table).to_owned())
+            .drop_table(Table::drop().table(Issuances::Table).to_owned())
             .await
     }
 }
 
 #[derive(Iden)]
-pub enum Participants {
-    #[iden = "participants"]
+pub enum Issuances {
+    #[iden = "issuances"]
     Table,
-    ParticipantId,
-    ParticipantNick,
-    ParticipantType,
-    BaseUrl,
+    Id,
+    Role,
+    SubjectName,
+    PreAuthCode,
+    VcTypeConfig,
     Token,
-    SavedAt,
-    LastInteraction,
-    ExtraFields,
+    TokenExpiration,
+    TokenIssuedAt,
+    Aud,
+    IssuerDid,
+    CredentialId,
+    Credential,
+    BuildCtx,
 }

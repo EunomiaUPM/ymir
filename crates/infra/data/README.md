@@ -52,9 +52,10 @@ migration functions for the consumer's own migrator.
 3. In `repo/sea_orm/<area>/`: `impl XRepoTrait for SeaOrmRepo<x::Entity>`; the CRUD comes for free.
    A listed table adds its list filter (in `repo/traits/<area>/`) and `impl PagedRepoTrait for
    SeaOrmRepo<x::Entity>`.
-4. In `migrations/<area>/`: its migrations, added to the area's function.
+4. In `migrations/<area>/`: its migration, one per table, added to the area's function.
 
 ## Tests
 
 `cargo test -p ymir-data --all-features` — no services needed; the unit of work and the default DID
-run on SQLite in memory. The sea-orm code targets Postgres: some old migrations do not run on SQLite.
+run on SQLite in memory. The sea-orm code targets Postgres: on SQLite every table migrates but
+`received_verifications`, whose `vcs` is a list.

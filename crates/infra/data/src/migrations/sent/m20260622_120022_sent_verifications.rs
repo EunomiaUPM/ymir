@@ -33,6 +33,11 @@ impl MigrationTrait for Migration {
                             .not_null()
                             .primary_key(),
                     )
+                    .col(
+                        ColumnDef::new(SentVerifications::GrantId)
+                            .string()
+                            .not_null(),
+                    )
                     .col(ColumnDef::new(SentVerifications::Uri).string().not_null())
                     .col(
                         ColumnDef::new(SentVerifications::Scheme)
@@ -54,9 +59,13 @@ impl MigrationTrait for Migration {
                             .string()
                             .not_null(),
                     )
-                    .col(ColumnDef::new(SentVerifications::PdUri).string().not_null())
                     .col(
-                        ColumnDef::new(SentVerifications::ClientIdScheme)
+                        ColumnDef::new(SentVerifications::RequestUri)
+                            .string()
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(SentVerifications::ClientIdPrefix)
                             .string()
                             .not_null(),
                     )
@@ -71,12 +80,23 @@ impl MigrationTrait for Migration {
                             .string_len(32)
                             .not_null(),
                     )
+                    // Why it failed, as the wallet reported it.
+                    .col(ColumnDef::new(SentVerifications::Reason).string())
                     .col(
                         ColumnDef::new(SentVerifications::CreatedAt)
                             .timestamp_with_time_zone()
                             .not_null(),
                     )
                     .col(ColumnDef::new(SentVerifications::EndedAt).timestamp_with_time_zone())
+                    .to_owned(),
+            )
+            .await?;
+        manager
+            .create_index(
+                Index::create()
+                    .name("idx_sent_verifications_grant_id")
+                    .table(SentVerifications::Table)
+                    .col(SentVerifications::GrantId)
                     .to_owned(),
             )
             .await
@@ -94,16 +114,18 @@ pub enum SentVerifications {
     #[iden = "sent_verifications"]
     Table,
     Id,
+    GrantId,
     Uri,
     Scheme,
     ResponseType,
     ClientId,
     ResponseMode,
-    PdUri,
-    ClientIdScheme,
+    RequestUri,
+    ClientIdPrefix,
     Nonce,
     ResponseUri,
     Status,
+    Reason,
     CreatedAt,
     EndedAt,
 }

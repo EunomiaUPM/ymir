@@ -17,6 +17,7 @@
 
 use sea_orm_migration::prelude::*;
 
+/// The secrets without their values, which are always kept in the vault.
 pub struct Migration;
 
 impl MigrationName for Migration {
@@ -40,11 +41,6 @@ impl MigrationTrait for Migration {
                             .name("pk_keystore_secrets")
                             .col(KeystoreSecrets::UserId)
                             .col(KeystoreSecrets::Key),
-                    )
-                    .col(
-                        ColumnDef::new(KeystoreSecrets::Value)
-                            .json_binary()
-                            .not_null(),
                     )
                     .col(
                         ColumnDef::new(KeystoreSecrets::Version)
@@ -93,7 +89,6 @@ pub enum KeystoreSecrets {
     Table,
     UserId,
     Key,
-    Value,
     Version,
     Description,
     CreatedAt,

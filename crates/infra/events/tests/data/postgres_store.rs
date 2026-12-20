@@ -232,38 +232,3 @@ async fn postgres_handles_long_did_jwk_identifiers_and_queries() {
 
     db.execute_unprepared("SELECT 1").await.unwrap();
 }
-
-#[tokio::test]
-#[ignore = "requires Postgres via YMIR_TEST_DATABASE_URL"]
-async fn postgres_widen_migration_upgrades_existing_varchar_255_schema() {
-    let db = connect_isolated_schema("ymir_test_widen").await;
-    let migrations = get_events_migrations();
-    PgTestMigrator::up(&db, Some((migrations.len() - 1) as u32))
-        .await
-        .unwrap();
-
-    db.execute_unprepared(
-        r#"ALTER TABLE "events" ALTER COLUMN "participant_id" TYPE varchar(255), ALTER COLUMN "actor_id" TYPE varchar(255)"#,
-    )
-    .await
-    .unwrap();
-    db.execute_unprepared(
-        r#"ALTER TABLE "event_outbox" ALTER COLUMN "partition_key" TYPE varchar(255)"#,
-    )
-    .await
-    .unwrap();
-
-    PgTestMigrator::up(&db, None).await.unwrap();
-
-    let long_did = format!("did:jwk:{}", "B".repeat(520));
-    let user = UserInfo::system();
-    let ctx = EventContext::for_user_with_visibility(&user, Visibility::Private);
-    let env =
-        long_did_keystore_envelope(&ctx, None, long_did, "node-1".to_string(), "/upgrade/test");
-
-    SeaOrmDataFactory::new(db)
-        .event_repository()
-        .insert_event(&env)
-        .await
-        .unwrap();
-}

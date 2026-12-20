@@ -26,71 +26,66 @@ impl MigrationTrait for Migration {
         manager
             .create_table(
                 Table::create()
-                    .table(RecvInteractions::Table)
+                    .table(SentInteractions::Table)
                     .col(
-                        ColumnDef::new(RecvInteractions::Id)
+                        ColumnDef::new(SentInteractions::Id)
                             .string()
                             .not_null()
                             .primary_key(),
                     )
                     .col(
-                        ColumnDef::new(RecvInteractions::Start)
+                        ColumnDef::new(SentInteractions::GrantId)
+                            .string()
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(SentInteractions::Start)
                             .json_binary()
                             .not_null(),
                     )
                     .col(
-                        ColumnDef::new(RecvInteractions::Method)
+                        ColumnDef::new(SentInteractions::Method)
                             .string_len(32)
                             .not_null(),
                     )
                     .col(
-                        ColumnDef::new(RecvInteractions::CallbackUri)
+                        ColumnDef::new(SentInteractions::CallbackUri)
                             .string()
                             .not_null(),
                     )
                     .col(
-                        ColumnDef::new(RecvInteractions::KeySource)
-                            .json_binary()
-                            .not_null(),
-                    )
-                    .col(
-                        ColumnDef::new(RecvInteractions::ClientNonce)
+                        ColumnDef::new(SentInteractions::ClientNonce)
                             .string()
                             .not_null(),
                     )
                     .col(
-                        ColumnDef::new(RecvInteractions::HashMethod)
+                        ColumnDef::new(SentInteractions::HashMethod)
                             .string_len(32)
                             .not_null(),
                     )
-                    .col(ColumnDef::new(RecvInteractions::Hints).string())
+                    .col(ColumnDef::new(SentInteractions::Hints).json_binary())
+                    .col(ColumnDef::new(SentInteractions::ContinuationEndpoint).string())
+                    .col(ColumnDef::new(SentInteractions::ContinuationToken).string())
+                    .col(ColumnDef::new(SentInteractions::ContinuationWait).big_integer())
+                    .col(ColumnDef::new(SentInteractions::AsNonce).string())
+                    .col(ColumnDef::new(SentInteractions::OidcVpUri).string())
+                    .col(ColumnDef::new(SentInteractions::InteractRef).string())
+                    .col(ColumnDef::new(SentInteractions::Hash).string())
                     .col(
-                        ColumnDef::new(RecvInteractions::ContinuationEndpoint)
-                            .string()
-                            .not_null(),
+                        ColumnDef::new(SentInteractions::CreatedAt)
+                            .timestamp_with_time_zone()
+                            .not_null()
+                            .default(Expr::current_timestamp()),
                     )
-                    .col(
-                        ColumnDef::new(RecvInteractions::ContinuationId)
-                            .string()
-                            .not_null(),
-                    )
-                    .col(
-                        ColumnDef::new(RecvInteractions::ContinuationToken)
-                            .string()
-                            .not_null(),
-                    )
-                    .col(ColumnDef::new(RecvInteractions::ContinuationWait).big_integer())
-                    .col(
-                        ColumnDef::new(RecvInteractions::AsNonce)
-                            .string()
-                            .not_null(),
-                    )
-                    .col(
-                        ColumnDef::new(RecvInteractions::InteractRef)
-                            .string()
-                            .not_null(),
-                    )
-                    .col(ColumnDef::new(RecvInteractions::Hash).string().not_null())
+                    .to_owned(),
+            )
+            .await?;
+        manager
+            .create_index(
+                Index::create()
+                    .name("idx_sent_interactions_grant_id")
+                    .table(SentInteractions::Table)
+                    .col(SentInteractions::GrantId)
                     .to_owned(),
             )
             .await
@@ -98,28 +93,29 @@ impl MigrationTrait for Migration {
 
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
-            .drop_table(Table::drop().table(RecvInteractions::Table).to_owned())
+            .drop_table(Table::drop().table(SentInteractions::Table).to_owned())
             .await
     }
 }
 
 #[derive(Iden)]
-pub enum RecvInteractions {
-    #[iden = "recv_interactions"]
+pub enum SentInteractions {
+    #[iden = "sent_interactions"]
     Table,
     Id,
+    GrantId,
     Start,
     Method,
     CallbackUri,
-    KeySource,
     ClientNonce,
     HashMethod,
     Hints,
     ContinuationEndpoint,
-    ContinuationId,
     ContinuationToken,
     ContinuationWait,
     AsNonce,
+    OidcVpUri,
     InteractRef,
     Hash,
+    CreatedAt,
 }

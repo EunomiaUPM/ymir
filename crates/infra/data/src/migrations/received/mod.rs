@@ -17,21 +17,15 @@
 
 use sea_orm_migration::MigrationTrait;
 
-mod m20260622_120010_grant;
-mod m20260622_120011_interaction;
-mod m20260622_120012_verification;
-mod m20261027_120013_grant_rounds;
-mod m20261027_120014_grant_rejected;
-mod m20261211_120015_received_names;
+mod m20260622_120010_received_grants;
+mod m20260622_120011_received_interactions;
+mod m20260622_120012_received_verifications;
 
 /// Every migration of the received side, in order.
 pub fn migrations() -> Vec<Box<dyn MigrationTrait>> {
     vec![
-        Box::new(m20260622_120010_grant::Migration),
-        Box::new(m20260622_120011_interaction::Migration),
-        Box::new(m20260622_120012_verification::Migration),
-        Box::new(m20261027_120013_grant_rounds::Migration),
-        Box::new(m20261027_120014_grant_rejected::Migration),
-        Box::new(m20261211_120015_received_names::Migration),
+        Box::new(m20260622_120010_received_grants::Migration),
+        Box::new(m20260622_120011_received_interactions::Migration),
+        Box::new(m20260622_120012_received_verifications::Migration),
     ]
 }

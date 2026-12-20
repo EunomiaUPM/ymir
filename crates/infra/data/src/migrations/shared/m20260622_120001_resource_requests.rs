@@ -15,42 +15,52 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! The secret values leave the database: they are always kept in the vault.
-
 use sea_orm_migration::prelude::*;
 
-use super::m20260519_000002_secrets::KeystoreSecrets;
-
+#[derive(DeriveMigrationName)]
 pub struct Migration;
-
-impl MigrationName for Migration {
-    fn name(&self) -> &str {
-        "m20261214_000003_keystore_secrets_without_value"
-    }
-}
 
 #[async_trait::async_trait]
 impl MigrationTrait for Migration {
     async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
-            .alter_table(
-                Table::alter()
-                    .table(KeystoreSecrets::Table)
-                    .drop_column(KeystoreSecrets::Value)
+            .create_table(
+                Table::create()
+                    .table(ResourceRequests::Table)
+                    .col(
+                        ColumnDef::new(ResourceRequests::Id)
+                            .string()
+                            .not_null()
+                            .primary_key(),
+                    )
+                    .col(
+                        ColumnDef::new(ResourceRequests::Access)
+                            .json_binary()
+                            .not_null()
+                            .default("[]"),
+                    )
+                    .col(ColumnDef::new(ResourceRequests::Granted).json_binary())
+                    .col(ColumnDef::new(ResourceRequests::Label).string())
+                    .col(ColumnDef::new(ResourceRequests::Flags).json_binary())
                     .to_owned(),
             )
             .await
     }
 
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
-        // The values are not brought back: they stay in the vault.
         manager
-            .alter_table(
-                Table::alter()
-                    .table(KeystoreSecrets::Table)
-                    .add_column(ColumnDef::new(KeystoreSecrets::Value).json_binary().null())
-                    .to_owned(),
-            )
+            .drop_table(Table::drop().table(ResourceRequests::Table).to_owned())
             .await
     }
+}
+
+#[derive(Iden)]
+pub enum ResourceRequests {
+    #[iden = "resource_requests"]
+    Table,
+    Id,
+    Access,
+    Granted,
+    Label,
+    Flags,
 }

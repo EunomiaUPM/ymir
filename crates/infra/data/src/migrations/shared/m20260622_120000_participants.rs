@@ -26,46 +26,39 @@ impl MigrationTrait for Migration {
         manager
             .create_table(
                 Table::create()
-                    .table(SentInteractions::Table)
+                    .table(Participants::Table)
                     .col(
-                        ColumnDef::new(SentInteractions::Id)
+                        ColumnDef::new(Participants::ParticipantId)
                             .string()
                             .not_null()
                             .primary_key(),
                     )
                     .col(
-                        ColumnDef::new(SentInteractions::Start)
+                        ColumnDef::new(Participants::ParticipantNick)
+                            .string()
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(Participants::ParticipantType)
+                            .string_len(32)
+                            .not_null(),
+                    )
+                    .col(ColumnDef::new(Participants::BaseUrl).string().not_null())
+                    .col(
+                        ColumnDef::new(Participants::SavedAt)
+                            .timestamp_with_time_zone()
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(Participants::LastInteraction)
+                            .timestamp_with_time_zone()
+                            .not_null(),
+                    )
+                    .col(
+                        ColumnDef::new(Participants::ExtraFields)
                             .json_binary()
                             .not_null(),
                     )
-                    .col(
-                        ColumnDef::new(SentInteractions::Method)
-                            .string_len(32)
-                            .not_null(),
-                    )
-                    .col(
-                        ColumnDef::new(SentInteractions::CallbackUri)
-                            .string()
-                            .not_null(),
-                    )
-                    .col(
-                        ColumnDef::new(SentInteractions::ClientNonce)
-                            .string()
-                            .not_null(),
-                    )
-                    .col(
-                        ColumnDef::new(SentInteractions::HashMethod)
-                            .string_len(32)
-                            .not_null(),
-                    )
-                    .col(ColumnDef::new(SentInteractions::Hints).string())
-                    .col(ColumnDef::new(SentInteractions::ContinuationEndpoint).string())
-                    .col(ColumnDef::new(SentInteractions::ContinuationToken).string())
-                    .col(ColumnDef::new(SentInteractions::ContinuationWait).big_integer())
-                    .col(ColumnDef::new(SentInteractions::AsNonce).string())
-                    .col(ColumnDef::new(SentInteractions::OidcVpUri).string())
-                    .col(ColumnDef::new(SentInteractions::InteractRef).string())
-                    .col(ColumnDef::new(SentInteractions::Hash).string())
                     .to_owned(),
             )
             .await
@@ -73,27 +66,20 @@ impl MigrationTrait for Migration {
 
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
-            .drop_table(Table::drop().table(SentInteractions::Table).to_owned())
+            .drop_table(Table::drop().table(Participants::Table).to_owned())
             .await
     }
 }
 
 #[derive(Iden)]
-pub enum SentInteractions {
-    #[iden = "sent_interactions"]
+pub enum Participants {
+    #[iden = "participants"]
     Table,
-    Id,
-    Start,
-    Method,
-    CallbackUri,
-    ClientNonce,
-    HashMethod,
-    Hints,
-    ContinuationEndpoint,
-    ContinuationToken,
-    ContinuationWait,
-    AsNonce,
-    OidcVpUri,
-    InteractRef,
-    Hash,
+    ParticipantId,
+    ParticipantNick,
+    ParticipantType,
+    BaseUrl,
+    SavedAt,
+    LastInteraction,
+    ExtraFields,
 }

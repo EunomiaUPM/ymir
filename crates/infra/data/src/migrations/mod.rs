@@ -15,10 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! The sea-orm migrations, by area; each consumer runs the areas and shared tables it uses.
-
-#[cfg(any(feature = "received", feature = "sent"))]
-mod json_column;
+//! The sea-orm migrations, by area and one per table; each consumer runs the areas and shared tables it uses.
 
 #[cfg(feature = "received")]
 pub mod received;
@@ -28,6 +25,3 @@ pub mod sent;
 pub mod shared;
 #[cfg(feature = "wallet")]
 pub mod wallet;
-
-#[cfg(any(feature = "received", feature = "sent"))]
-pub(crate) use json_column::{json_to_text, text_to_json};

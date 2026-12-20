@@ -26,43 +26,50 @@ impl MigrationTrait for Migration {
         manager
             .create_table(
                 Table::create()
-                    .table(RecvVerification::Table)
+                    .table(ReceivedGrants::Table)
                     .col(
-                        ColumnDef::new(RecvVerification::Id)
+                        ColumnDef::new(ReceivedGrants::Id)
                             .string()
                             .not_null()
                             .primary_key(),
                     )
-                    .col(ColumnDef::new(RecvVerification::State).string().not_null())
-                    .col(ColumnDef::new(RecvVerification::Nonce).string().not_null())
+                    .col(ColumnDef::new(ReceivedGrants::Role).string().not_null())
                     .col(
-                        ColumnDef::new(RecvVerification::VcType)
-                            .json_binary()
+                        ColumnDef::new(ReceivedGrants::Visibility)
+                            .string_len(16)
                             .not_null(),
                     )
                     .col(
-                        ColumnDef::new(RecvVerification::Audience)
+                        ColumnDef::new(ReceivedGrants::ParticipantNick)
                             .string()
                             .not_null(),
                     )
-                    .col(ColumnDef::new(RecvVerification::Holder).string())
-                    .col(ColumnDef::new(RecvVerification::Vpt).string())
+                    .col(ColumnDef::new(ReceivedGrants::ParticipantId).string())
+                    .col(ColumnDef::new(ReceivedGrants::Kind).string().not_null())
                     .col(
-                        ColumnDef::new(RecvVerification::Vcs)
-                            .array(ColumnType::String(StringLen::None))
-                            .not_null(),
+                        ColumnDef::new(ReceivedGrants::FinalTokenHash)
+                            .string()
+                            .unique_key(),
                     )
+                    .col(ColumnDef::new(ReceivedGrants::FinalExpiresAt).timestamp_with_time_zone())
                     .col(
-                        ColumnDef::new(RecvVerification::Status)
-                            .string_len(32)
-                            .not_null(),
+                        ColumnDef::new(ReceivedGrants::ManagingId)
+                            .string()
+                            .unique_key(),
                     )
+                    .col(ColumnDef::new(ReceivedGrants::ManagingTokenHash).string())
                     .col(
-                        ColumnDef::new(RecvVerification::CreatedAt)
+                        ColumnDef::new(ReceivedGrants::ManagingExpiresAt)
+                            .timestamp_with_time_zone(),
+                    )
+                    .col(ColumnDef::new(ReceivedGrants::VcTypeConfig).json_binary())
+                    .col(ColumnDef::new(ReceivedGrants::Status).string().not_null())
+                    .col(
+                        ColumnDef::new(ReceivedGrants::CreatedAt)
                             .timestamp_with_time_zone()
                             .not_null(),
                     )
-                    .col(ColumnDef::new(RecvVerification::EndedAt).timestamp_with_time_zone())
+                    .col(ColumnDef::new(ReceivedGrants::EndedAt).timestamp_with_time_zone())
                     .to_owned(),
             )
             .await
@@ -70,23 +77,27 @@ impl MigrationTrait for Migration {
 
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
-            .drop_table(Table::drop().table(RecvVerification::Table).to_owned())
+            .drop_table(Table::drop().table(ReceivedGrants::Table).to_owned())
             .await
     }
 }
 
 #[derive(Iden)]
-pub enum RecvVerification {
-    #[iden = "recv_verification"]
+pub enum ReceivedGrants {
+    #[iden = "received_grants"]
     Table,
     Id,
-    State,
-    Nonce,
-    VcType,
-    Audience,
-    Holder,
-    Vpt,
-    Vcs,
+    Role,
+    Visibility,
+    ParticipantNick,
+    ParticipantId,
+    Kind,
+    FinalTokenHash,
+    FinalExpiresAt,
+    ManagingId,
+    ManagingTokenHash,
+    ManagingExpiresAt,
+    VcTypeConfig,
     Status,
     CreatedAt,
     EndedAt,
