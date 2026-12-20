@@ -51,6 +51,21 @@ impl SeaOrmEventRepo {
         Self { db: db.into() }
     }
 
+    /// Takes SQLite's write lock with an update of no rows. A transaction that reads first and writes
+    /// later fails with "database is locked", without waiting, if another one is writing.
+    async fn wait_for_write_lock(&self) -> Outcome<()> {
+        event::Entity::update_many()
+            .col_expr(
+                event::Column::DispatchedAt,
+                Expr::value(Option::<String>::None),
+            )
+            .filter(Expr::val(1).eq(0))
+            .exec(&self.db)
+            .await
+            .map_err(|e| Errors::db("failed to lock the pending events").with_source(e))?;
+        Ok(())
+    }
+
     fn resolve_reader(scope: &OwnerScope, reader_id: Option<String>) -> String {
         if let Some(explicit) = reader_id
             .map(|s| s.trim().to_string())
@@ -439,8 +454,12 @@ impl EventStoreRepoTrait for SeaOrmEventRepo {
             .order_by_asc(event::Column::CreatedAt)
             .order_by_asc(event::Column::Id)
             .limit(limit);
-        if self.db.get_database_backend() == DatabaseBackend::Postgres {
-            query = query.lock_with_behavior(LockType::Update, LockBehavior::SkipLocked);
+        match self.db.get_database_backend() {
+            DatabaseBackend::Postgres => {
+                query = query.lock_with_behavior(LockType::Update, LockBehavior::SkipLocked);
+            }
+            DatabaseBackend::Sqlite => self.wait_for_write_lock().await?,
+            DatabaseBackend::MySql => {}
         }
         let models = query
             .all(&self.db)
