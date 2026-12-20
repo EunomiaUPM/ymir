@@ -53,7 +53,8 @@ impl OauthHttpMiddleware {
             .ok_or_else(|| Errors::unauthorized("missing or malformed Authorization header"))
     }
 
-    fn token(req: &Request, user_header: &str) -> Option<String> {
+    /// The user's token: the validator's `user_header`, else the bearer of `Authorization`.
+    pub fn token(req: &Request, user_header: &str) -> Option<String> {
         req.headers()
             .get(user_header)
             .and_then(|v| v.to_str().ok())
