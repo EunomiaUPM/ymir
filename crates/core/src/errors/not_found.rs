@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! `NotFoundExt` and `ResourceError`: how a missing row becomes a 404.
+//! `NotFoundExt` and `ResourceError`: how a missing row becomes a 404. `OrNoneExt`: the way back.
 
 use super::{Errors, Outcome};
 
@@ -27,6 +27,21 @@ pub trait NotFoundExt<T> {
 impl<T> NotFoundExt<T> for Option<T> {
     fn or_not_found(self, id: impl std::fmt::Display, entity_name: &str) -> Outcome<T> {
         self.ok_or_else(|| ResourceError::not_found(id, entity_name))
+    }
+}
+
+/// Turns a missing resource error into `None`; any other error stays one.
+pub trait OrNoneExt<T> {
+    fn or_none(self) -> Outcome<Option<T>>;
+}
+
+impl<T> OrNoneExt<T> for Outcome<T> {
+    fn or_none(self) -> Outcome<Option<T>> {
+        match self {
+            Ok(value) => Ok(Some(value)),
+            Err(Errors::MissingResourceError { .. }) => Ok(None),
+            Err(e) => Err(e),
+        }
     }
 }
 
