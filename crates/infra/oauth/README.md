@@ -21,6 +21,7 @@ ymir-module-loader, -events, -keystore; heimdall, ds-agent
 | `token_validator` | `OauthTokenValidatorTrait` and its providers: `FixedUserValidator` (`static`), `ProxiedTokenValidator` (`keycloak`, decodes what oauth2-proxy verified), `VerifiedTokenValidator` (`keycloak` with `strict`: signature against the realm's JWKS, issuer, expiry, audience), and `ServiceTokenValidator`, which lets in the deployment's service token (`SERVICE_TOKEN` in the vault, 32+ characters) as the system user and hands any other token to the validator it wraps |
 | `config` | `OauthConfig` (the `oauth` block: built-in, Keycloak or a static user), `KeycloakConfig`, and `OauthConfigTrait` (with `token_validator`, the validator that block describes) |
 | `middleware` | `OauthHttpMiddleware::run` (route layer) and `bearer` |
+| `session` | `SessionRouter` (`GET /me`: who is signed in, for the consoles) and its `SessionRoutes` |
 | `ownership` | `Owner`, `OwnerScope` (who may read or act on what; its `WHERE` is `OwnerScopeExt` in ymir-data), `OwnershipTrait`, `acting_as`, `impl_owned!` |
 | `grpc` | `GrpcAuth` |
 

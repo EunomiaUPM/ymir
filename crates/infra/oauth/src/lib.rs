@@ -16,16 +16,19 @@
  */
 
 //! Who the caller is and what it may touch: the token validators, the HTTP middleware that puts
-//! the caller's `UserInfo` in the request, record ownership and, with `grpc`, [`GrpcAuth`].
+//! the caller's `UserInfo` in the request, the consoles' session, record ownership and,
+//! with `grpc`, [`GrpcAuth`].
 
 pub mod config;
 #[cfg(feature = "grpc")]
 mod grpc;
 mod middleware;
 mod ownership;
+mod session;
 pub mod token_validator;
 
 #[cfg(feature = "grpc")]
 pub use grpc::GrpcAuth;
 pub use middleware::OauthHttpMiddleware;
 pub use ownership::{OwnedTrait, Owner, OwnerScope, OwnershipTrait, acting_as};
+pub use session::{SessionRouter, SessionRoutes};
