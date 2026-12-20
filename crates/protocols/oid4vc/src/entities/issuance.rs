@@ -16,6 +16,7 @@
  */
 
 use crate::issuance::BuildCtx;
+use chrono::{DateTime, Duration, Utc};
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -42,12 +43,22 @@ pub struct Model {
     pub token: String,
     /// Lifetime of `token`, in seconds.
     pub token_expiration: i64,
+    /// Set when `token` is given for `pre_auth_code`, which is spent from then on.
+    pub token_issued_at: Option<DateTime<Utc>>,
     pub aud: String,
     pub issuer_did: String,
     pub credential_id: String,
     /// Set when the credential is issued.
     pub credential: Option<String>,
     pub build_ctx: BuildCtx,
+}
+
+impl Model {
+    /// Whether the lifetime of `token` is over at `now`; never, if nobody noted when it was given.
+    pub fn token_expired(&self, now: DateTime<Utc>) -> bool {
+        self.token_issued_at
+            .is_some_and(|at| now >= at + Duration::seconds(self.token_expiration))
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -71,6 +82,7 @@ impl From<Plan> for Model {
             vc_type_config: plan.vc_type_config,
             token: create_opaque_token(),
             token_expiration: 600,
+            token_issued_at: None,
             aud: plan.aud,
             issuer_did: plan.issuer_did,
             credential_id: format!("urn:uuid:{}", Uuid::new_v4()),

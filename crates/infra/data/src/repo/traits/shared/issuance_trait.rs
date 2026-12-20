@@ -17,6 +17,7 @@
 
 use crate::repo::traits::CrudRepoTrait;
 use async_trait::async_trait;
+use chrono::{DateTime, Utc};
 use ymir_core::errors::Outcome;
 use ymir_oid4vc::entities::issuance::{Model, Plan};
 
@@ -28,6 +29,10 @@ pub trait IssuanceRepoTrait: CrudRepoTrait<Model, Plan> + Send + Sync + 'static 
 
     /// The issuance of the access `token`, at the Credential Endpoint.
     async fn get_by_token(&self, token: &str) -> Outcome<Model>;
+
+    /// Spends the code of the issuance `id`, whose token counts from `now`; `false` if it was
+    /// already spent. Of two at once, only one spends it.
+    async fn spend_code(&self, id: &str, now: DateTime<Utc>) -> Outcome<bool>;
 }
 
 #[cfg(feature = "mock")]
@@ -36,5 +41,6 @@ repo_mock!(
     Plan > {
         async fn get_by_pre_auth_code(&self, code: &str) -> Outcome<Model>;
         async fn get_by_token(&self, token: &str) -> Outcome<Model>;
+        async fn spend_code(&self, id: &str, now: DateTime<Utc>) -> Outcome<bool>;
     }
 );

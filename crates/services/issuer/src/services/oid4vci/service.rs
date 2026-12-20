@@ -19,6 +19,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
+use chrono::Utc;
 use tracing::{info, warn};
 use urlencoding;
 
@@ -182,8 +183,8 @@ impl IssuerTrait for IssuerService {
         AuthServerMetadata::new(&host, &token)
     }
 
-    // TODO: the pre-authorized code is not single use (OpenID4VCI 1.0 §4.1.1); acceptable only
-    // once the proof of possession is bound to the GNAP client key (see validate_cred_req).
+    // The code is single use (OpenID4VCI 1.0 §4.1.1): whoever calls this spends it first
+    // (`IssuanceRepoTrait::spend_code`).
     fn get_token(&self, model: &issuance::Model) -> TokenResponse {
         info!("Giving token");
         TokenResponse::new(&model.token, model.token_expiration as u32)
@@ -204,6 +205,9 @@ impl IssuerTrait for IssuerService {
 
         if issuance.token != token {
             return Err(Errors::forbidden("token does not match"));
+        }
+        if issuance.token_expired(Utc::now()) {
+            return Err(Errors::forbidden("token has expired"));
         }
         let vc_config = requested_config(issuance, &cred_req)?;
 

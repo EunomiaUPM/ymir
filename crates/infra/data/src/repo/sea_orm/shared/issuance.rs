@@ -18,8 +18,9 @@
 use crate::repo::sea_orm::SeaOrmRepo;
 use crate::repo::traits::shared::IssuanceRepoTrait;
 use async_trait::async_trait;
-use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
-use ymir_core::errors::Outcome;
+use chrono::{DateTime, Utc};
+use sea_orm::{ActiveValue, ColumnTrait, EntityTrait, QueryFilter};
+use ymir_core::errors::{Errors, Outcome};
 use ymir_oid4vc::entities::issuance;
 use ymir_oid4vc::entities::issuance::Model;
 
@@ -34,5 +35,19 @@ impl IssuanceRepoTrait for SeaOrmRepo<issuance::Entity> {
         let query = issuance::Entity::find().filter(issuance::Column::Token.eq(token));
 
         self.find_one(query, "token", token).await
+    }
+    async fn spend_code(&self, id: &str, now: DateTime<Utc>) -> Outcome<bool> {
+        let changes = issuance::ActiveModel {
+            token_issued_at: ActiveValue::Set(Some(now)),
+            ..Default::default()
+        };
+        let result = issuance::Entity::update_many()
+            .set(changes)
+            .filter(issuance::Column::Id.eq(id))
+            .filter(issuance::Column::TokenIssuedAt.is_null())
+            .exec(self.db())
+            .await
+            .map_err(|e| Errors::db("Unable to spend the pre-authorized code").with_source(e))?;
+        Ok(result.rows_affected == 1)
     }
 }
