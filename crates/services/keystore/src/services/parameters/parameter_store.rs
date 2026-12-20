@@ -66,9 +66,7 @@ impl ParameterStore {
             key_type: None,
             value_redacted: true,
         };
-        if let Err(err) = TypedEventSink::emit(&*self.events, &ctx, &payload).await {
-            tracing::warn!(error = %err, key = %key, "Failed to emit keystore parameter audit event");
-        }
+        self.events.emit_or_warn(&ctx, &payload).await;
     }
 }
 

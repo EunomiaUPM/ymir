@@ -436,6 +436,19 @@ async fn kafka_outbox_worker_handles_delivery_reschedule_and_dead_letter() {
 }
 
 #[tokio::test]
+async fn emit_or_warn_keeps_the_failure_from_the_caller() {
+    let mut sink = MockEventSinkTrait::new();
+    sink.expect_emit_envelope()
+        .times(2)
+        .returning(|_| Err(Errors::crazy("bus down")));
+    let ctx = EventContext::for_owner(test_owner());
+    let payload = sample_denied_grant("grant-1", "denied");
+
+    assert!(sink.emit(&ctx, &payload).await.is_err());
+    sink.emit_or_warn(&ctx, &payload).await;
+}
+
+#[tokio::test]
 async fn composite_sink_isolates_non_critical_failures_and_propagates_critical_error() {
     let mut local = MockEventSinkTrait::new();
     local

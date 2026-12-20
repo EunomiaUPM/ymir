@@ -59,6 +59,13 @@ pub trait TypedEventSink: EventSinkTrait {
         self.emit_envelope(envelope).await
     }
 
+    /// [`Self::emit`] for callers that must not fail with it: a failure is only logged.
+    async fn emit_or_warn<P: EventPayloadTrait>(&self, ctx: &EventContext, payload: &P) {
+        if let Err(e) = self.emit(ctx, payload).await {
+            tracing::warn!("Failed to emit event {}: {e}", payload.topic());
+        }
+    }
+
     /// Materializes a slice of `(ctx, payload)` pairs and emits them in one batch.
     async fn emit_batch<P: EventPayloadTrait>(&self, items: &[(&EventContext, &P)]) -> Outcome<()> {
         if items.is_empty() {
