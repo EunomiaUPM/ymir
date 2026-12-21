@@ -14,11 +14,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+#[cfg(feature = "api")]
+mod grant_filter;
 mod grant_list_filter;
 mod grant_trait;
 mod interaction_trait;
 mod verification_trait;
 
+#[cfg(feature = "api")]
+pub use grant_filter::RecvGrantFilter;
 pub use grant_list_filter::RecvGrantListFilter;
 #[cfg(feature = "mock")]
 pub use grant_trait::MockRecvGrantRepoTrait;

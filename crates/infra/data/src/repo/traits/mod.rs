@@ -21,6 +21,8 @@
 mod repo_mock;
 
 mod crud_repo_trait;
+#[cfg(all(feature = "api", any(feature = "received", feature = "sent")))]
+mod grant_status_query;
 mod paged_repo_trait;
 #[cfg(feature = "received")]
 pub mod received;

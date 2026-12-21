@@ -15,7 +15,7 @@ ymir-vc (`wallet`), ymir-oauth (`oauth`), ymir-vault (`sea-orm`) · **Used by:**
 |---|---|---|
 | `sea-orm` | `repo::sea_orm`, the migrations of the areas on, the `db` config section (`config`) and, with `api`, `SelectCursorExt` | no |
 | `received`, `sent`, `shared`, `wallet` | The tables of that area: their repository traits and list filters and, with `sea-orm`, their repositories and migrations. Each turns on the `entities` of the crates its records live in (`received`/`sent`: gnap and oid4vc; `shared`: core, gnap and oid4vc; `wallet`: crypto and vc) | no |
-| `api` | The list contract of the HTTP endpoints: `paginated_spec`, `query` and `BatchRequests` | no |
+| `api` | The list contract of the HTTP endpoints: `paginated_spec`, `query`, `BatchRequests` and, with an area, its query filters (`ParticipantFilter`, `RecvGrantFilter`, `SentGrantFilter`) | no |
 | `json-schema` | `json_schema` | no |
 | `oauth` | The ymir-oauth types; with `sea-orm`, `repo::sea_orm::OwnerScopeExt`: an `OwnerScope` as a `WHERE` condition over a table's owner columns. Alone it adds nothing | no |
 | `mock` | mockall doubles of the repository traits | no |
@@ -29,7 +29,7 @@ repositories and the listings remain.
 | Module | What it holds |
 |---|---|
 | `config` | (`sea-orm`) `DatabaseConfig`, the `db` block by engine: `engine: postgres` (`PostgresConfig`: `host`, `port`, `name`) or `engine: sqlite` (`SqliteConfig`: a file `path`, or `:memory:`), each with its `url()` through `EngineConfigTrait` (its `Credentials`: `DbSecrets` for Postgres, `()` for SQLite), and `DatabaseConfig::url(vault)`, which reads the credentials only for Postgres; `DbSecrets` (Postgres `user` and `password`, kept in the vault at `DB_CREDENTIALS`) and `DatabaseConfigTrait`. `RootContext` reads them to open the pool |
-| `repo::traits` | By area: one repository trait per table, with no engine (`CrudRepoTrait` plus the table's own queries, and `PagedRepoTrait` for the listed tables), and the filters of the listed ones (`RecvGrantListFilter`, `SentGrantListFilter`, `ParticipantListFilter`) |
+| `repo::traits` | By area: one repository trait per table, with no engine (`CrudRepoTrait` plus the table's own queries, and `PagedRepoTrait` for the listed tables), and the filters of the listed ones (`RecvGrantListFilter`, `SentGrantListFilter`, `ParticipantListFilter`); with `api`, the query filter of each (`RecvGrantFilter`…), what a list endpoint reads from the query string, and its `list_filter` to the repository's |
 | `repo::sea_orm` | `SeaOrmRepo<E>`: the CRUD written once for every table (and `find_one`, usable for tables of other crates), and each table's queries in `impl XRepoTrait for SeaOrmRepo<x::Entity>`; `KeysetPager`, `Like` (`contains`, `starts_with`, `below`, escaped), with `oauth`, `OwnerScopeExt`; and `UnitOfWork`: the writes of one use case in one transaction (`Executor`, the pool or that transaction, for the repositories), opened by a `UnitOfWorkFactoryTrait` (`SeaOrm…`, `Joined…`, `Autocommit…`) and run with `ScopedContextTrait::atomically` |
 | `migrations` | By area: `received::migrations()`, `sent::migrations()`, `wallet::migrations()`, and in `shared` one function per table |
 | `paginated_spec` | `Page`, `Sort`, `Cursor`, `Paginated`: what a list endpoint takes and returns |

@@ -15,11 +15,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#[cfg(feature = "api")]
+mod grant_filter;
 mod grant_list_filter;
 mod grant_trait;
 mod interaction_trait;
 mod verification_trait;
 
+#[cfg(feature = "api")]
+pub use grant_filter::SentGrantFilter;
 pub use grant_list_filter::SentGrantListFilter;
 #[cfg(feature = "mock")]
 pub use grant_trait::MockSentGrantRepoTrait;

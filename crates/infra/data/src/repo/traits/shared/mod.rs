@@ -16,6 +16,8 @@
  */
 
 mod issuance_trait;
+#[cfg(feature = "api")]
+mod participant_filter;
 mod participant_list_filter;
 mod participant_relation_trait;
 mod participant_trait;
@@ -24,6 +26,8 @@ mod resource_req_trait;
 pub use issuance_trait::IssuanceRepoTrait;
 #[cfg(feature = "mock")]
 pub use issuance_trait::MockIssuanceRepoTrait;
+#[cfg(feature = "api")]
+pub use participant_filter::ParticipantFilter;
 pub use participant_list_filter::ParticipantListFilter;
 #[cfg(feature = "mock")]
 pub use participant_relation_trait::MockParticipantRelationRepoTrait;
