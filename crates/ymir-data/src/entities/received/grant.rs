@@ -21,7 +21,7 @@ use sea_orm::ActiveValue;
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 use ymir_core::types::oauth::RolePath;
-use ymir_core::types::participants::Visibility;
+use ymir_core::types::participants::{ParticipantType, Visibility};
 use ymir_gnap::GrantStatus;
 use ymir_gnap::grant_request::GrantKind;
 use ymir_vc::VcTypeConfig;
@@ -35,6 +35,9 @@ pub struct Model {
     /// Who sees the grant beyond the roles that handle it.
     pub visibility: Visibility,
     pub participant_nick: String, // REQUEST
+    /// What the peer claims to be (`client.display.participant_type`); an agent if it claims
+    /// nothing. The peer is registered with it once the grant is approved.
+    pub participant_type: ParticipantType, // REQUEST
     /// Peer that obtained access; set once the grant is approved.
     pub participant_id: Option<String>, // COMPLETION
     pub kind: GrantKind,
@@ -63,6 +66,7 @@ pub struct Plan {
     pub role: RolePath,
     pub visibility: Visibility,
     pub participant_nick: String,
+    pub participant_type: ParticipantType,
     pub vc_type_config: Option<Vec<VcTypeConfig>>,
     pub kind: GrantKind,
 }
@@ -74,6 +78,7 @@ impl IntoOverwriteActive<ActiveModel> for Plan {
             role: ActiveValue::Set(self.role),
             visibility: ActiveValue::Set(self.visibility),
             participant_nick: ActiveValue::Set(self.participant_nick),
+            participant_type: ActiveValue::Set(self.participant_type),
             participant_id: ActiveValue::Set(None),
             kind: ActiveValue::Set(self.kind),
             final_token_hash: ActiveValue::Set(None),
@@ -96,6 +101,7 @@ impl IntoOverwriteActive<ActiveModel> for Model {
             role: ActiveValue::Set(self.role),
             visibility: ActiveValue::Set(self.visibility),
             participant_nick: ActiveValue::Set(self.participant_nick),
+            participant_type: ActiveValue::Set(self.participant_type),
             participant_id: ActiveValue::Set(self.participant_id),
             kind: ActiveValue::Set(self.kind),
             final_token_hash: ActiveValue::Set(self.final_token_hash),
