@@ -73,3 +73,7 @@ Secret values answer as `*****`; only in-process readers get them.
 
 `cargo test -p ymir-keystore --all-features` — no services needed (the `services` and `adapters`
 tests need `mock`).
+
+`adapters` covers the routers (parameters, system scope, identity, config sections) and the
+`KeystoreListener`, with parameters in memory and a vault in a temporary folder. The identity test
+uses the example certificates of ds-agent (`tests/support/certs/`, test material only).

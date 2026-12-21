@@ -19,4 +19,6 @@
 #![allow(dead_code)]
 
 pub mod fixtures;
+pub mod memory_params;
+pub mod role_by_token;
 pub mod scopes;

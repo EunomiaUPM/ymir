@@ -34,6 +34,7 @@ tokio-util = { workspace = true }
 
 [dev-dependencies]
 tower = { workspace = true, features = ["util"] }
+ymir-events = { workspace = true, features = ["mock"] }
 
 [[test]]
 name = "services"
