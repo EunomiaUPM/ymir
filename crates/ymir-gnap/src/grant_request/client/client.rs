@@ -17,6 +17,7 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ymir_core::types::participants::ParticipantType;
 
 use super::ClientKey;
 
@@ -27,4 +28,19 @@ pub struct Client {
     pub class_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub display: Option<Value>,
+}
+
+impl Client {
+    /// The participant type the client claims in `display`, as in
+    /// `"display": {"participant_type": "Catalog"}`. Only `Catalog` can be claimed: no claim, an
+    /// unknown type or any other one (the authority) leaves the client an `Agent`.
+    pub fn claimed_participant_type(&self) -> ParticipantType {
+        self.display
+            .as_ref()
+            .and_then(|display| display.get("participant_type"))
+            .and_then(Value::as_str)
+            .and_then(|claim| claim.parse::<ParticipantType>().ok())
+            .filter(|claimed| matches!(claimed, ParticipantType::Catalog))
+            .unwrap_or(ParticipantType::Agent)
+    }
 }
