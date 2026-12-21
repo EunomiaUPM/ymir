@@ -19,6 +19,7 @@
 use sea_orm::FromJsonQueryResult;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ymir_core::types::participants::ParticipantType;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "sea-orm", derive(FromJsonQueryResult))]
@@ -28,6 +29,10 @@ pub struct BuildCtx {
     pub cert: Option<String>,
     pub vcs: Vec<String>,
     pub claims: Value,
+    /// What the holder said it is when it asked (e.g. `Catalog`); the issuer registers it as that.
+    /// Absent in issuances stored before it existed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub participant_type: Option<ParticipantType>,
 }
 
 impl BuildCtx {
@@ -38,6 +43,7 @@ impl BuildCtx {
             cert,
             vcs: Vec::new(),
             claims: Value::Null,
+            participant_type: None,
         }
     }
 
@@ -51,6 +57,10 @@ impl BuildCtx {
     }
     pub fn vcs(mut self, vcs: Vec<String>) -> Self {
         self.vcs = vcs;
+        self
+    }
+    pub fn participant_type(mut self, participant_type: ParticipantType) -> Self {
+        self.participant_type = Some(participant_type);
         self
     }
     pub fn push_vc(mut self, vc: impl Into<String>) -> Self {
