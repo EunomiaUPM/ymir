@@ -16,18 +16,24 @@
  */
 
 mod continuation;
+mod credential_answer;
 mod credential_response;
 mod error_code;
 mod error_response;
 pub mod interact;
 mod response;
+mod rotation_answer;
 mod subject;
+mod token_answer;
 
 pub use continuation::Continuation;
+pub use credential_answer::CredentialAnswer;
 pub use credential_response::CredentialResponse;
 pub use error_code::ErrorCode;
 pub use error_response::{ErrorResponse, ErrorValue};
 pub use response::{
     ApprovedResponse, GrantResponse, GrantResponseKind, PendingResponse, ProcessingResponse,
 };
+pub use rotation_answer::RotationAnswer;
 pub use subject::SubjectResponse;
+pub use token_answer::TokenAnswer;

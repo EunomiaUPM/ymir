@@ -18,6 +18,7 @@
 use crate::grant_request::interact::{
     FinishCallback, FinishMethod, HashMethod, InteractRequest, InteractStart,
 };
+use crate::grant_response::{Continuation, PendingResponse};
 use chrono::{DateTime, Utc};
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
@@ -110,6 +111,21 @@ impl Model {
             finish: Some(finish),
             hints: self.hints.clone(),
         }
+    }
+
+    /// Keeps where and with which token to continue the grant.
+    pub fn apply_continuation(&mut self, continuation: &Continuation) {
+        self.continuation_token = Some(continuation.access_token.value.clone());
+        self.continuation_endpoint = Some(continuation.uri.clone());
+        self.continuation_wait = continuation.wait.map(|secs| secs as i64);
+    }
+
+    /// Keeps what a pending answer asks of the client: the AS nonce, the OID4VP request and how
+    /// to continue.
+    pub fn apply_pending(&mut self, pending: &PendingResponse) {
+        self.as_nonce = pending.interact.finish.clone();
+        self.oidc_vp_uri = pending.interact.oid4vp.clone();
+        self.apply_continuation(&pending.r#continue);
     }
 }
 

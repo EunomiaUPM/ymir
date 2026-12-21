@@ -19,11 +19,11 @@ signatures) and running the flows is done by whoever uses it.
 | Module | What it holds |
 |---|---|
 | `grant_request` | `GrantRequest` (§2) and its parts: `access` (what is asked, GNAP4DS types and `AccessNeed`), `client` (key and proof), `interact` (start and finish), the credential request |
-| `grant_response` | `GrantResponse` (§3): approved, pending, processing or error; `Continuation`, `interact`, and `ErrorCode` (§3.6) with its class |
+| `grant_response` | `GrantResponse` (§3): approved, pending, processing or error; `Continuation`, `interact`, and `ErrorCode` (§3.6) with its class. As client, what to do with it: `token_answer` (`TokenAnswer`), `credential_answer` (`CredentialAnswer`) and `rotation_answer` (`RotationAnswer`, §6.1), refusal included; an answer that breaks GNAP4DS is an error |
 | `access_token` | `AccessToken`, `BoundToken` and `TokenManagement` |
 | `continuation` | What the client sends to continue (`ContinueRequest`, §5.1) or modify (`ModifyRequest`, §5.3) a grant |
 | `finish` | How the interaction ends: the callback body (§4.2) and `InteractionFinishResponse` |
-| `entities` | (`entities`) `received_grant`, `received_interaction` (as AS), `sent_grant`, `sent_interaction` (as client) and `resource_req`, with the row-to-message translations (`pending_response`, `interact_request`, `access_token`…). Their repositories and migrations are in ymir-data. |
+| `entities` | (`entities`) `received_grant`, `received_interaction` (as AS), `sent_grant`, `sent_interaction` (as client) and `resource_req`, with the row-to-message translations (`pending_response`, `interact_request`, `access_token`…) and back, as client (`apply_pending`, `apply_continuation`, `apply_token`). Their repositories and migrations are in ymir-data. |
 | `errors` | `GnapError`, a rejection with its GNAP code, and the GNAP code for any `Errors` |
 
 `GrantStatus` (at the root): the state of a stored grant.

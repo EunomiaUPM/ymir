@@ -17,7 +17,10 @@
 
 use serde::{Deserialize, Serialize};
 
+use ymir_core::errors::Errors;
+
 use super::{Continuation, ErrorCode};
+use crate::errors::GnapErrors;
 
 /// RFC 9635 §3.6.
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -40,6 +43,16 @@ impl ErrorResponse {
             error: ErrorValue::Code(code),
             r#continue: None,
         }
+    }
+
+    /// This refusal as an error with its code; the reason is its description, else the code.
+    pub fn refusal(&self) -> Errors {
+        let code = self.error.code().clone();
+        let reason = match self.error.description() {
+            Some(description) => format!("The AS refused the grant ({code}): {description}"),
+            None => format!("The AS refused the grant ({code})"),
+        };
+        Errors::gnap(code, reason)
     }
 
     pub fn with_description(self, description: impl Into<String>) -> Self {

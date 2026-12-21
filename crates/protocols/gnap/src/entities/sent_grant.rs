@@ -16,8 +16,9 @@
  */
 
 use crate::GrantStatus;
+use crate::access_token::AccessToken;
 use crate::grant_request::GrantKind;
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Duration, Utc};
 #[cfg(feature = "sea-orm")]
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -88,6 +89,27 @@ impl Model {
             self.username = None;
         }
         self
+    }
+
+    /// Keeps the final token the AS issued and, if it lets the client manage it, how; their
+    /// expiries count from now.
+    pub fn apply_token(&mut self, token: AccessToken) {
+        let now = Utc::now();
+        let expiry = |secs: Option<u64>| secs.map(|secs| now + Duration::seconds(secs as i64));
+        self.final_token = Some(token.value);
+        self.final_expires_at = expiry(token.expires_in);
+        match token.manage {
+            Some(manage) => {
+                self.managing_uri = Some(manage.uri);
+                self.managing_token = Some(manage.access_token.value);
+                self.managing_expires_at = expiry(manage.access_token.expires_in);
+            }
+            None => {
+                self.managing_uri = None;
+                self.managing_token = None;
+                self.managing_expires_at = None;
+            }
+        }
     }
 }
 

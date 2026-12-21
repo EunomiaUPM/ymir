@@ -19,6 +19,7 @@ use super::interact::InteractResponse;
 use super::{Continuation, CredentialResponse, ErrorResponse, SubjectResponse};
 use crate::access_token::{AccessToken, TokenManagement};
 use serde::{Deserialize, Serialize};
+use ymir_core::errors::{BadFormat, Errors, Outcome};
 use ymir_vc::types::VcTypeConfig;
 
 /// RFC 9635 §3. Untagged: tried in order; `Error` first, as an error may also carry `continue`.
@@ -49,6 +50,18 @@ pub struct PendingResponse {
     pub interact: InteractResponse,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub instance_id: Option<String>,
+}
+
+impl PendingResponse {
+    /// The OID4VP request to present; GNAP4DS interaction always has one.
+    pub fn oid4vp(&self) -> Outcome<String> {
+        self.interact.oid4vp.clone().ok_or_else(|| {
+            Errors::format(
+                BadFormat::Received,
+                "The AS did not send the expected interaction (oid4vp)",
+            )
+        })
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
