@@ -22,10 +22,10 @@ use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use crate::repo::sea_orm::Like;
 use crate::repo::sea_orm::{SeaOrmRepo, overwrite};
 use crate::repo::traits::shared::ParticipantRelationRepoTrait;
-use ymir_core::entities::participant_relation;
-use ymir_core::entities::participant_relation::{ANONYMOUS_USER_ID, Model};
 use ymir_core::errors::{Errors, Outcome};
 use ymir_core::types::access::{RoleTrait, UserInfo, UserTrait, Visibility};
+use ymir_dataspace::entities::participant_relation;
+use ymir_dataspace::entities::participant_relation::{ANONYMOUS_USER_ID, Model};
 
 #[async_trait]
 impl ParticipantRelationRepoTrait for SeaOrmRepo<participant_relation::Entity> {

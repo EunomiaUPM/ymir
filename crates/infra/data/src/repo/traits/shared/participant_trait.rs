@@ -19,9 +19,9 @@ use super::ParticipantListFilter;
 use crate::repo::traits::{CrudRepoTrait, PagedRepoTrait};
 use async_trait::async_trait;
 use chrono::Utc;
-use ymir_core::entities::participant::{Model, Plan};
 use ymir_core::errors::Outcome;
 use ymir_core::types::access::UserInfo;
+use ymir_dataspace::entities::participant::{Model, Plan};
 
 /// Peers known to the whole organisation, one row per `participant_id`. The CRUD and
 /// [`get_batch`](Self::get_batch) read them all, for system flows; anything for a user goes

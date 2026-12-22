@@ -16,8 +16,8 @@
  */
 
 use chrono::{DateTime, Utc};
-use ymir_core::types::ParticipantType;
 use ymir_core::types::access::UserInfo;
+use ymir_dataspace::ParticipantType;
 
 /// Participant filter; `ParticipantType::All` matches every type.
 ///

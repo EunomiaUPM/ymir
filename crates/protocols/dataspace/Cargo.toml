@@ -1,0 +1,20 @@
+[package]
+name = "ymir-dataspace"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# sea-orm derives of the participant type and, with `entities`, the tables of the records.
+sea-orm = ["dep:sea-orm", "ymir-core/sea-orm"]
+# The records of the participants an agent knows and of who sees them.
+entities = ["dep:chrono"]
+
+[dependencies]
+ymir-core = { workspace = true }
+ymir-vc = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true, optional = true }
+sea-orm = { workspace = true, optional = true }

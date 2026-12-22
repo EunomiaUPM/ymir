@@ -17,7 +17,10 @@
 
 use ymir_oid4vc::verification::{CredentialQuery, DcqlQuery};
 use ymir_vc::types::VcType;
-use ymir_vc::types::dataspace::PARTICIPANT;
+
+/// The membership credential of our data space (ymir-dataspace), named here so the test does not
+/// depend on that crate.
+const PARTICIPANT: VcType = VcType::from_static("DataSpaceParticipant");
 
 /// The query for a type is a single required `jwt_vc_json` credential with that type.
 #[test]

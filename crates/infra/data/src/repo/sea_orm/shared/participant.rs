@@ -24,11 +24,11 @@ use crate::{ListPage, ListSort, Listed};
 use async_trait::async_trait;
 use sea_orm::sea_query::{Condition, Expr, Func, OnConflict, Query};
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
-use ymir_core::entities::{participant, participant_relation};
 use ymir_core::errors::{Errors, Outcome};
-use ymir_core::types::ParticipantType;
 use ymir_core::types::access::UserInfo;
 use ymir_core::types::access::Visibility;
+use ymir_dataspace::ParticipantType;
+use ymir_dataspace::entities::{participant, participant_relation};
 use ymir_gnap::entities::received_grant as recv_grant;
 
 impl SeaOrmRepo<participant::Entity> {

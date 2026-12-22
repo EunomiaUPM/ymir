@@ -25,7 +25,9 @@ use serde::{Deserialize, Serialize};
 use ymir_core::types::access::{RolePath, UserInfo, UserTrait, Visibility};
 use ymir_vc::types::VcTypeConfig;
 
-use ymir_core::entities::participant_relation::ANONYMOUS_USER_ID;
+/// `user_id` kept on an `Anonymous` grant in place of the real one. The same value as
+/// `ANONYMOUS_USER_ID` of the participant relations (ymir-dataspace): keep them equal.
+pub const ANONYMOUS_USER_ID: &str = "anonymous";
 
 /// A grant this participant asked a peer for, as client.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

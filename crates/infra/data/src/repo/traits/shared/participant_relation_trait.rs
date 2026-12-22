@@ -16,9 +16,9 @@
  */
 
 use async_trait::async_trait;
-use ymir_core::entities::participant_relation::Model;
 use ymir_core::errors::Outcome;
 use ymir_core::types::access::UserInfo;
+use ymir_dataspace::entities::participant_relation::Model;
 
 /// Which user added which participant, under which role and with what visibility. Keyed by
 /// `(user_id, participant_id)`, so it has no `CrudRepoTrait` (single-key ids) nor `Plan`.

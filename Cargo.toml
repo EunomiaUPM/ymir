@@ -23,6 +23,7 @@ ymir-vc = { path = "crates/protocols/vc" }
 ymir-oid4vc = { path = "crates/protocols/oid4vc" }
 ymir-gnap = { path = "crates/protocols/gnap" }
 ymir-gaiax = { path = "crates/protocols/gaiax" }
+ymir-dataspace = { path = "crates/protocols/dataspace" }
 ymir-trust = { path = "crates/protocols/trust" }
 ymir-data = { path = "crates/infra/data" }
 ymir-vault = { path = "crates/infra/vault" }

@@ -34,6 +34,7 @@ drop the `ymir-` prefix; package names keep it.
 | OID4VCI and OID4VP messages                              | `ymir-oid4vc`        |
 | GNAP messages                                            | `ymir-gnap`          |
 | Gaia-X credentials and verification rules                | `ymir-gaiax`         |
+| Our data space: credential and participant types, records| `ymir-dataspace`     |
 | HTTP helpers, tracing, telemetry, gRPC (`grpc`)          | `ymir-http`          |
 | Outbound HTTP client, anti-SSRF client (`ssrf`)          | `ymir-client`        |
 | Repositories, migrations, queries, pagination, `db`      | `ymir-data`          |

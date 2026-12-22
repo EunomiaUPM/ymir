@@ -16,7 +16,7 @@
  */
 
 //! A credential type: open, compared without case. Each crate declares the ones it knows as
-//! `const`s (Gaia-X in ymir-gaiax, ours in [`crate::types::dataspace`]).
+//! `const`s (Gaia-X in ymir-gaiax, our data space's in ymir-dataspace).
 
 use std::borrow::Cow;
 use std::convert::Infallible;

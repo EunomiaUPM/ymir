@@ -19,7 +19,7 @@
 
 use std::str::FromStr;
 
-use ymir_core::types::ParticipantType;
+use ymir_dataspace::ParticipantType;
 
 #[test]
 fn catalog_round_trips_through_text_and_json() {

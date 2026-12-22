@@ -15,11 +15,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! What kind of credential: its type, format, configuration id, data model version, and the
-//! types our data space defines.
+//! What kind of credential: its type, format, configuration id and data model version.
 
 mod data_model;
-pub mod dataspace;
 mod format;
 mod requirement;
 mod type_config;

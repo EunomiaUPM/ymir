@@ -15,14 +15,18 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use serde::{Deserialize, Serialize};
+//! The credential types our data space defines, and their subjects.
 
-use super::VcType;
+use serde::{Deserialize, Serialize};
+use ymir_vc::types::VcType;
 
 /// `DataSpaceParticipant`: membership of the data space, issued by its authority.
 pub const PARTICIPANT: VcType = VcType::from_static("DataSpaceParticipant");
 /// `DataSpacePremium`.
 pub const PREMIUM: VcType = VcType::from_static("DataSpacePremium");
+/// `DataSpaceCatalog`: a catalog of the data space (e.g. a Federated Catalog), granted by its
+/// authority; whoever holds it is registered as a `Catalog`.
+pub const CATALOG: VcType = VcType::from_static("DataSpaceCatalog");
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct DataSpaceParticipant {

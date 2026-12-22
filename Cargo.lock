@@ -5609,10 +5609,23 @@ dependencies = [
  "uuid",
  "ymir-core",
  "ymir-crypto",
+ "ymir-dataspace",
  "ymir-gnap",
  "ymir-oauth",
  "ymir-oid4vc",
  "ymir-vault",
+ "ymir-vc",
+]
+
+[[package]]
+name = "ymir-dataspace"
+version = "0.11.0"
+dependencies = [
+ "chrono",
+ "sea-orm",
+ "serde",
+ "serde_json",
+ "ymir-core",
  "ymir-vc",
 ]
 
