@@ -181,11 +181,11 @@ impl Errors {
         }
     }
 
-    /// A connector template is not valid; the reason also goes in `details`.
+    /// Something does not pass validation; the reason also goes in `details`.
     pub fn validation(reason: impl Into<String>) -> Self {
         let reason = reason.into();
         let mut base = ErrorBase::new(
-            "Error validating connector template",
+            "Validation failed",
             4500,
             StatusCode::BAD_REQUEST,
             reason.clone(),
