@@ -60,7 +60,8 @@ pub struct Telemetry {
 
 impl Telemetry {
     /// Installs the global subscriber. Must run inside the Tokio runtime (OTLP uses tonic).
-    pub fn init(service_name: &str) -> Self {
+    /// `version` is the agent's, sent as `service.version`.
+    pub fn init(service_name: &str, version: &'static str) -> Self {
         Self::set_service_name(Some(service_name.to_string()));
         let filter = EnvFilter::builder()
             .with_default_directive(LevelFilter::INFO.into())
@@ -86,7 +87,7 @@ impl Telemetry {
         };
 
         let telemetry = match std::env::var(OTLP_ENDPOINT_ENV) {
-            Ok(_) => Self::otlp(service_name),
+            Ok(_) => Self::otlp(service_name, version),
             Err(_) => Self {
                 tracer: None,
                 meter: None,
@@ -161,12 +162,12 @@ impl Telemetry {
     }
 
     /// Builds trace, metric and log providers; an exporter failure only disables that signal.
-    fn otlp(service_name: &str) -> Self {
+    fn otlp(service_name: &str, version: &'static str) -> Self {
         global::set_text_map_propagator(TextMapCompositePropagator::new(vec![
             Box::new(TraceContextPropagator::new()),
             Box::new(BaggagePropagator::new()),
         ]));
-        let resource = Self::resource(service_name);
+        let resource = Self::resource(service_name, version);
         Self {
             tracer: Self::tracer(&resource),
             meter: Self::meter(&resource),
@@ -231,12 +232,12 @@ impl Telemetry {
     }
 
     /// `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` override these defaults.
-    fn resource(service_name: &str) -> Resource {
+    fn resource(service_name: &str, version: &'static str) -> Resource {
         let name = std::env::var("OTEL_SERVICE_NAME").unwrap_or_else(|_| service_name.to_string());
         Resource::builder_empty()
             .with_service_name(name)
             .with_attributes([
-                KeyValue::new("service.version", env!("CARGO_PKG_VERSION")),
+                KeyValue::new("service.version", version),
                 KeyValue::new("service.instance.id", uuid::Uuid::new_v4().to_string()),
             ])
             .with_detectors(&[

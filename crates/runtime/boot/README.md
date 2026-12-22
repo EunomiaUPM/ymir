@@ -26,7 +26,7 @@ ymir-module-loader · **Used by:** heimdall, ds-agent (every binary)
 ```rust,ignore
 #[tokio::main]
 async fn main() -> Outcome<()> {
-    AgentCli::<HeimdallBoot>::run(SERVICE_NAME, SERVICE_BIG_NAME).await
+    AgentCli::<HeimdallBoot>::run(SERVICE_NAME, SERVICE_BIG_NAME, env!("CARGO_PKG_VERSION")).await
 }
 ```
 

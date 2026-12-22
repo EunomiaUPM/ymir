@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! What every agent binary shares: its `main` is `AgentCli::<Boot>::run(name, big_name)`, where
+//! What every agent binary shares: its `main` is `AgentCli::<Boot>::run(name, big_name, version)`, where
 //! `Boot` implements [`BootstrapServiceTrait`] (config, migrations, the modules it composes, vault
 //! seeds, boot tasks). `start` serves until SIGINT or SIGTERM; `setup` seeds the vault and, with
 //! `sea-orm`, migrates.
