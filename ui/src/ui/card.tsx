@@ -5,17 +5,17 @@ import { cn } from "../lib/utils";
 /**
  * Visual variants for Card container component.
  */
-const cardVariants = cva("rounded-xl text-card-foreground transition-all duration-200", {
+// A card is a figure on the page or on a section's well; variants only change the fill.
+const cardVariants = cva("rounded-lg text-card-foreground", {
   variants: {
     variant: {
-      default: "border border-ink/10 bg-card/60 backdrop-blur-sm shadow-sm",
+      default: "border border-line bg-surface-1 shadow-sm",
       interactive:
-        "border border-ink/10 bg-card/60 backdrop-blur-sm shadow-sm hover:border-ink/20 hover:bg-card/90 hover:shadow-md cursor-pointer",
-      glass: "border border-ink/15 bg-background-600/40 backdrop-blur-md shadow-lg",
-      metric:
-        "border border-ink/10 bg-gradient-to-br from-card/80 to-background-800/80 shadow-sm relative overflow-hidden",
-      outline: "border border-ink/15 bg-transparent",
-      subtle: "border border-ink/5 bg-background-200/10",
+        "border border-line bg-surface-1 shadow-sm transition-colors hover:border-line-strong cursor-pointer",
+      glass: "border border-line bg-surface-1 shadow-sm",
+      metric: "border border-line bg-surface-1 shadow-sm",
+      outline: "border border-line bg-transparent",
+      subtle: "border border-line bg-surface-2",
       ghost: "border-transparent bg-transparent",
     },
   },
@@ -48,7 +48,7 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
     <div
       ref={ref}
       data-slot="card-header"
-      className={cn("flex flex-col space-y-1.5 p-5", className)}
+      className={cn("flex flex-col gap-1 p-4", className)}
       {...props}
     />
   ),
@@ -61,7 +61,7 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTML
       ref={ref}
       data-slot="card-title"
       className={cn(
-        "font-semibold text-foreground leading-tight tracking-tight text-base sm:text-lg",
+        "text-sm font-semibold text-text",
         className,
       )}
       {...props}
@@ -77,7 +77,7 @@ const CardDescription = React.forwardRef<
   <p
     ref={ref}
     data-slot="card-description"
-    className={cn("text-xs sm:text-sm text-muted-foreground leading-relaxed", className)}
+    className={cn("text-xs text-muted-foreground", className)}
     {...props}
   />
 ));
@@ -85,7 +85,7 @@ CardDescription.displayName = "CardDescription";
 
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} data-slot="card-content" className={cn("p-5 pt-0", className)} {...props} />
+    <div ref={ref} data-slot="card-content" className={cn("p-4 pt-0", className)} {...props} />
   ),
 );
 CardContent.displayName = "CardContent";
@@ -95,7 +95,7 @@ const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
     <div
       ref={ref}
       data-slot="card-footer"
-      className={cn("flex items-center p-5 pt-0 border-t border-ink/5 mt-auto", className)}
+      className={cn("mt-auto flex items-center border-t border-line px-4 py-3", className)}
       {...props}
     />
   ),

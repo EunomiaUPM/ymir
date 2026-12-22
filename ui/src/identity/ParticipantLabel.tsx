@@ -33,7 +33,7 @@ export function ParticipantLabel({
   compact = false,
 }: ParticipantLabelProps) {
   const resolveParticipant = useParticipantResolver();
-  if (!id) return <span className="text-ink/35">—</span>;
+  if (!id) return <span className="text-muted-foreground">—</span>;
 
   const resolved = resolveParticipant(id);
   const nick = explicitNick ?? resolved?.nick;
@@ -42,11 +42,11 @@ export function ParticipantLabel({
   return (
     <span className={cn("inline-flex min-w-0 flex-col", className)}>
       <span className="inline-flex items-center gap-1.5">
-        <span className={cn("truncate font-medium", !nick && "text-ink/60")}>
+        <span className={cn("truncate font-medium", !nick && "text-foreground-300")}>
           {nick ?? "Unknown participant"}
         </span>
         {self && (
-          <span className="rounded bg-brand-sky/15 px-1.5 py-px text-[0.6875rem] font-semibold text-brand-sky">
+          <span className="rounded bg-brand-sky/15 px-1.5 py-px text-2xs font-semibold text-brand-sky">
             You
           </span>
         )}

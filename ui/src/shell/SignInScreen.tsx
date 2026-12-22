@@ -29,7 +29,7 @@ export function SignInScreen({
   return (
     <div className="min-h-screen flex">
       {/* Left panel — Eunomia branding with interactive Bubble Background */}
-      <div className="dark hidden lg:flex w-1/2 relative border-r border-ink/10 overflow-hidden bg-background">
+      <div className="dark hidden lg:flex w-1/2 relative border-r border-line overflow-hidden bg-background">
         <BubbleBackground
           className={cn(
             "flex flex-col items-center justify-center px-12 gap-8 text-center",
@@ -38,10 +38,10 @@ export function SignInScreen({
           colors={bubbleColors}
           interactive={true}
         >
-          <div className="relative z-10 flex flex-col items-center gap-6 p-8 rounded-2xl bg-sunken/40 backdrop-blur-xl border border-ink/15 shadow-2xl max-w-md">
+          <div className="relative z-10 flex flex-col items-center gap-6 p-8 rounded-2xl bg-surface-2 backdrop-blur-xl border border-line shadow-2xl max-w-md">
             <img src={logoSrc} alt="Eunomia" className="w-64 drop-shadow-md" />
             <div className="space-y-2">
-              <p className="text-sm font-medium text-foreground/90 leading-relaxed">{tagline}</p>
+              <p className="text-sm font-medium text-text leading-relaxed">{tagline}</p>
               <p className="text-xs text-brand-sky/80 font-mono">{pillars}</p>
             </div>
           </div>

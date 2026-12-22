@@ -30,16 +30,16 @@ export function FieldGrid({
   const visible = fields.filter((f) => !f.hidden);
   return (
     // Each cell draws its right and bottom border; the frame clips the outer ones.
-    <div className={cn("overflow-hidden rounded-lg border border-ink/10", className)}>
+    <div className={cn("overflow-hidden rounded-lg border border-line bg-surface-1 shadow-sm", className)}>
       <dl className={cn("-mb-px -mr-px grid grid-cols-1", COLS[Math.min(columns, visible.length)])}>
         {visible.map((f) => (
           <div
             key={f.label}
-            className={cn("min-w-0 border-b border-r border-ink/10 px-4 py-3", SPAN[f.span ?? 1])}
+            className={cn("min-w-0 border-b border-r border-line px-4 py-3", SPAN[f.span ?? 1])}
           >
-            <dt className="mb-1 text-xs font-medium text-ink/50">{f.label}</dt>
-            <dd className="min-w-0 text-sm text-ink/90">
-              {f.value ?? <span className="text-ink/35">—</span>}
+            <dt className="mb-1 text-2xs text-muted-foreground">{f.label}</dt>
+            <dd className="min-w-0 text-xs text-text">
+              {f.value ?? <span className="text-muted-foreground">—</span>}
             </dd>
           </div>
         ))}

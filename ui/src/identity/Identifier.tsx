@@ -13,7 +13,7 @@ export interface IdentifierProps {
 /** A long URN/DID shown short in monospace, full on hover, with a copy button. */
 export function Identifier({ value, className, tail = 8, copyable = true }: IdentifierProps) {
   const [copied, setCopied] = useState(false);
-  if (!value) return <span className="text-ink/35">—</span>;
+  if (!value) return <span className="text-muted-foreground">—</span>;
 
   const copy = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -28,7 +28,7 @@ export function Identifier({ value, className, tail = 8, copyable = true }: Iden
       className={cn("group/id inline-flex min-w-0 items-center gap-1", className)}
       title={value}
     >
-      <span className="truncate font-mono text-xs text-ink/75">
+      <span className="truncate font-mono text-xs text-foreground-300">
         {Identifier.short(value, tail)}
       </span>
       {copyable && (
@@ -36,7 +36,7 @@ export function Identifier({ value, className, tail = 8, copyable = true }: Iden
           type="button"
           onClick={copy}
           aria-label="Copy identifier"
-          className="shrink-0 rounded p-0.5 text-ink/35 opacity-0 transition-opacity hover:text-ink group-hover/id:opacity-100 focus-visible:opacity-100"
+          className="shrink-0 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-text group-hover/id:opacity-100 focus-visible:opacity-100"
         >
           {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
         </button>

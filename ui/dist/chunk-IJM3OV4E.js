@@ -110,7 +110,7 @@ import { Check, Copy } from "lucide-react";
 import { jsx, jsxs } from "react/jsx-runtime";
 function Identifier({ value, className, tail = 8, copyable = true }) {
   const [copied, setCopied] = useState(false);
-  if (!value) return /* @__PURE__ */ jsx("span", { className: "text-ink/35", children: "\u2014" });
+  if (!value) return /* @__PURE__ */ jsx("span", { className: "text-muted-foreground", children: "\u2014" });
   const copy = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -124,14 +124,14 @@ function Identifier({ value, className, tail = 8, copyable = true }) {
       className: cn("group/id inline-flex min-w-0 items-center gap-1", className),
       title: value,
       children: [
-        /* @__PURE__ */ jsx("span", { className: "truncate font-mono text-xs text-ink/75", children: Identifier.short(value, tail) }),
+        /* @__PURE__ */ jsx("span", { className: "truncate font-mono text-xs text-foreground-300", children: Identifier.short(value, tail) }),
         copyable && /* @__PURE__ */ jsx(
           "button",
           {
             type: "button",
             onClick: copy,
             "aria-label": "Copy identifier",
-            className: "shrink-0 rounded p-0.5 text-ink/35 opacity-0 transition-opacity hover:text-ink group-hover/id:opacity-100 focus-visible:opacity-100",
+            className: "shrink-0 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-text group-hover/id:opacity-100 focus-visible:opacity-100",
             children: copied ? /* @__PURE__ */ jsx(Check, { className: "h-3 w-3" }) : /* @__PURE__ */ jsx(Copy, { className: "h-3 w-3" })
           }
         )
@@ -152,6 +152,61 @@ Identifier.short = (value, tail = 8) => {
   return value.length > 40 ? `${value.slice(0, 36)}\u2026` : value;
 };
 
+// src/ui/disclosure.tsx
+import { useEffect, useState as useState2 } from "react";
+import { ChevronRight } from "lucide-react";
+import { jsx as jsx2 } from "react/jsx-runtime";
+function DisclosureArrow({ open }) {
+  return /* @__PURE__ */ jsx2(ChevronRight, { className: "ymir-arrow", "aria-hidden": "true", "data-open": open });
+}
+function DisclosurePanel({
+  open,
+  id,
+  unmountOnClose = false,
+  children
+}) {
+  const [visited, setVisited] = useState2(open);
+  useEffect(() => {
+    if (open) setVisited(true);
+    else if (visited && unmountOnClose) {
+      const timeout = window.setTimeout(() => setVisited(false), 180);
+      return () => window.clearTimeout(timeout);
+    }
+  }, [open, visited, unmountOnClose]);
+  return /* @__PURE__ */ jsx2(
+    "div",
+    {
+      id,
+      className: "ymir-panel",
+      "data-open": open,
+      "aria-hidden": !open,
+      ...open ? {} : { inert: "" },
+      children: /* @__PURE__ */ jsx2("div", { children: (visited || open) && children })
+    }
+  );
+}
+function useSectionExpansion(keys) {
+  const [expanded, setExpanded] = useState2(() => /* @__PURE__ */ new Set());
+  const allOpen = (current) => keys.length > 0 && keys.every((key) => current.has(key));
+  function update(targets, open) {
+    setExpanded((current) => {
+      const next = new Set(current);
+      const show = open ?? !allOpen(current);
+      for (const key of targets) {
+        if (show) next.add(key);
+        else next.delete(key);
+      }
+      return next;
+    });
+  }
+  return {
+    allExpanded: allOpen(expanded),
+    toggleAll: () => update(keys),
+    isExpanded: (key) => expanded.has(key),
+    setSection: (key, open) => update([key], open)
+  };
+}
+
 export {
   cn,
   generateRandomString,
@@ -163,6 +218,9 @@ export {
   decodePathId,
   pathIdParams,
   grantBadgeState,
-  Identifier
+  Identifier,
+  DisclosureArrow,
+  DisclosurePanel,
+  useSectionExpansion
 };
-//# sourceMappingURL=chunk-LDYPVTBN.js.map
+//# sourceMappingURL=chunk-IJM3OV4E.js.map

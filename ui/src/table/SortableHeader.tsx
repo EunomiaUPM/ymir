@@ -30,7 +30,7 @@ export function SortableHeader<K extends string>({
       onClick={() => onSort(sortKey)}
       className={cn(
         "inline-flex items-center cursor-pointer select-none transition-colors font-semibold",
-        active ? "text-brand-sky hover:text-brand-sky/90" : "text-foreground/70 hover:text-ink",
+        active ? "text-brand-sky hover:text-brand-sky/90" : "text-foreground/70 hover:text-text",
         className,
       )}
     >

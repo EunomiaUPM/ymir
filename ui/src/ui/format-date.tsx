@@ -14,7 +14,7 @@ interface FormatDateProps {
 }
 
 export const FormatDate = ({ date, format = DATE_TIME_FORMAT }: FormatDateProps) => {
-  if (!date) return <span className="text-ink/35">—</span>;
+  if (!date) return <span className="text-muted-foreground">—</span>;
   return <time dateTime={dayjs(date).toISOString()} title={dayjs(date).format("YYYY-MM-DD HH:mm:ss")}>{dayjs(date).format(format)}</time>;
 };
 

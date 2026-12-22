@@ -50,7 +50,7 @@ export function JsonViewer({ value, className, maxHeightClass = "max-h-[60vh]" }
         <span className="flex items-center gap-1.5">
           <span
             className={cn(
-              "font-mono text-[11px] font-semibold",
+              "font-mono text-2xs font-semibold",
               dark ? "text-[#cbcb41]" : "text-[#a16207]",
             )}
           >

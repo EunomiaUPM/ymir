@@ -96,7 +96,7 @@ export default function WizardDialog({
       }
     >
       <div
-        className={`relative mx-4 bg-background-300 border border-secondary-800 text-ink p-3 pt-1.5 rounded-md shadow-lg pointer-events-auto transition-opacity transition-transform duration-200 ${measured ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"}`}
+        className={`relative mx-4 bg-background-300 border border-secondary-800 text-text p-3 pt-1.5 rounded-md shadow-lg pointer-events-auto transition-opacity transition-transform duration-200 ${measured ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"}`}
       >
         <div className="flex items-start gap-3">
           <div className="flex-1 text-sm leading-snug">
@@ -119,7 +119,7 @@ export default function WizardDialog({
                             type="button"
                             aria-label="Close"
                             onClick={onClose}
-                            className="inline-flex items-center justify-center p-1 rounded hover:bg-ink/10 transition-colors"
+                            className="inline-flex items-center justify-center p-1 rounded hover:bg-surface-2 transition-colors"
                         >
                             <X className="h-4 w-4" />
                         </button>

@@ -23,7 +23,7 @@ export function FeatureCard({
 }: FeatureCardProps) {
   const Link = useLink();
   const className =
-    "group flex h-full flex-col rounded-xl border border-ink/10 bg-ink/[0.02] p-5 transition-colors hover:border-brand-sky/40 hover:bg-ink/[0.04]";
+    "group flex h-full flex-col rounded-xl border border-line bg-surface-2 p-5 transition-colors hover:border-brand-sky/40 hover:bg-surface-2";
 
   const content = (
     <>
@@ -31,11 +31,11 @@ export function FeatureCard({
         <Icon className="h-[18px] w-[18px]" />
       </span>
       <h3 className="text-base font-semibold tracking-tight">{title}</h3>
-      <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink/60">{description}</p>
+      <p className="mt-1.5 flex-1 text-sm leading-relaxed text-foreground-300">{description}</p>
       {tags && (
         <div className="mt-4 flex flex-wrap gap-1.5">
           {tags.map((t) => (
-            <span key={t} className="rounded-md bg-ink/[0.06] px-2 py-0.5 text-xs text-ink/70">
+            <span key={t} className="rounded-md bg-surface-2 px-2 py-0.5 text-xs text-foreground-300">
               {t}
             </span>
           ))}

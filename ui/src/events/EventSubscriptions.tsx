@@ -97,21 +97,21 @@ const CreateSubscriptionDialog = ({
               placeholder={`e.g. ${defaultPattern}`}
             />
             <div className="flex flex-wrap items-center gap-1.5 mt-1">
-              <span className="text-[11px] text-muted-foreground">Presets:</span>
+              <span className="text-2xs text-muted-foreground">Presets:</span>
               {topicPresets.map((p) => (
                 <Button
                   key={p.pattern}
                   type="button"
                   variant={topicPattern === p.pattern ? "default" : "outline"}
                   size="xs"
-                  className="text-[11px] h-5 px-2 font-mono"
+                  className="text-2xs h-5 px-2 font-mono"
                   onClick={() => setTopicPattern(p.pattern)}
                 >
                   {p.label}
                 </Button>
               ))}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-2xs text-muted-foreground mt-0.5">
               Supports <code className="font-mono">:</code> and <code className="font-mono">.</code> delimiters with <code className="font-mono">*</code> (single segment) and <code className="font-mono">**</code> (multi-segment) wildcards.
             </p>
           </div>

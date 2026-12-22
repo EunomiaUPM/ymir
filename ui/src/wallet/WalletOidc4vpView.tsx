@@ -41,11 +41,11 @@ export function WalletOidc4vpView() {
     <PageSection title="Present credentials (OID4VP)">
       <form
         onSubmit={handleProcess}
-        className="max-w-2xl space-y-4 rounded-lg border border-ink/10 p-5"
+        className="max-w-2xl space-y-4 rounded-lg border border-line p-5"
       >
         <div className="flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-ink/40" />
-          <p className="text-sm text-ink/70">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+          <p className="text-sm text-foreground-300">
             Paste the OID4VP request URI a verifier gave you to present credentials from this
             wallet.
           </p>

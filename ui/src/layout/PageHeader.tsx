@@ -33,7 +33,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "pt-4 mb-5 pb-4 border-b border-ink/10 sticky top-12 z-30 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 transition-colors",
+        "sticky top-12 z-30 mb-6 border-b border-line bg-surface-0 pb-4 pt-5",
         className,
       )}
       {...props}
@@ -41,18 +41,18 @@ export function PageHeader({
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1">
           {eyebrow && (
-            <div className="mb-1 text-xs font-medium uppercase tracking-wide text-ink/50">
+            <div className="mb-1 text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground [&_a]:text-muted-foreground [&_a:hover]:text-text">
               {eyebrow}
             </div>
           )}
           <Heading
             level="h1"
-            className="flex flex-wrap gap-2 items-center font-display text-2xl mb-0 text-ink/90"
+            className="mb-0 flex flex-wrap items-center gap-2 text-xl font-semibold text-text"
           >
             <span className="min-w-0 break-words">{title}</span>
             {badge}
           </Heading>
-          {description && <p className="mt-1 text-sm text-ink/60">{description}</p>}
+          {description && <p className="mt-1 max-w-3xl text-xs text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>

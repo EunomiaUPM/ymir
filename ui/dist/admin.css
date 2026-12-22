@@ -1,0 +1,589 @@
+/* @eunomia/ui's TabsList and RouteTabs combine overflow-x-auto with -mb-px tab
+   triggers; per CSS overflow rules that promotes overflow-y to auto and paints a
+   spurious vertical scrollbar for the 1px trigger overhang. */
+[role="tablist"] {
+  overflow-y: hidden;
+}
+
+/* Admin layout. Keep library themes and dialog density. */
+.admin-workspace > div > header:has(h1) {
+  padding-block: 7px;
+  margin-bottom: 10.5px;
+  border-bottom: 0;
+}
+.admin-workspace > div > header:has(h1) + * {
+  margin-top: 0;
+}
+.admin-workspace .agent-summary dl > div {
+  padding-block: 7px;
+  min-width: 0;
+}
+.admin-workspace .record-list {
+  min-width: 0;
+}
+.admin-workspace .record-list :is(td, th) {
+  padding-inline: 12.25px;
+}
+.admin-workspace .record-list td:not([colspan]) {
+  height: 36.75px;
+  padding-block: 5.25px;
+  vertical-align: middle;
+}
+.admin-workspace .record-list th {
+  height: 28px;
+  padding-block: 3.5px;
+  letter-spacing: 0.045em;
+}
+.admin-workspace .record-list time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.admin-workspace button[aria-label="Copy identifier"] {
+  opacity: 0.65;
+}
+.admin-workspace
+  button[aria-label="Copy identifier"]:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.admin-workspace .record-list button[aria-label="Copy identifier"],
+.admin-workspace .record-list .process-copy {
+  min-width: 24px;
+  min-height: 24px;
+}
+.admin-workspace .record-list button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+/* Put the protocol hint alongside the title when there is room. */
+@media (min-width: 1152px) {
+  .admin-workspace header.contract-heading > div > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 14px;
+  }
+  .admin-workspace header.contract-heading > div > div:first-child p {
+    margin-top: 0;
+  }
+}
+
+/* Compact scale relative to the browser default. */
+.admin-workspace {
+  --admin-caption: 0.6875rem;
+  --admin-body: 0.75rem;
+  --admin-section: 0.8125rem;
+  --admin-title: 1.125rem;
+  font-size: var(--admin-body);
+  line-height: 1.33334;
+}
+
+/* Library size utilities follow the compact scale inside pages; dialogs keep theirs. */
+.admin-workspace :is(.text-3xs, .text-2xs, .text-xs) {
+  font-size: var(--admin-caption);
+  line-height: 1rem;
+}
+.admin-workspace :is(.text-sm, .text-base) {
+  font-size: var(--admin-body);
+  line-height: 1rem;
+}
+.admin-workspace .text-lg {
+  font-size: var(--admin-section);
+  line-height: 1.125rem;
+}
+.admin-workspace :is(.text-xl, .text-2xl) {
+  font-size: var(--admin-title);
+  line-height: 1.5rem;
+}
+.admin-workspace header h1 {
+  font-size: var(--admin-title);
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+.admin-workspace :is(h2, h3, h4, h5, h6) {
+  font-size: var(--admin-section);
+  line-height: 1.125rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.admin-workspace
+  :is(p, td, button, input, select, textarea, [role="tab"], dd, label) {
+  font-size: var(--admin-body);
+  line-height: 1rem;
+}
+.admin-workspace
+  :is(th, dt, code, .font-mono, .text-2xs:where(span, div), td > span.w-fit) {
+  font-size: var(--admin-caption);
+  line-height: 1rem;
+}
+.admin-workspace th {
+  font-weight: 500;
+  letter-spacing: 0.035em;
+}
+.admin-workspace
+  :is(button, input, select, textarea, a, [role="tab"]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+[data-sidebar="menu-button"] {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+}
+[data-sidebar="group"] {
+  padding-block: 2px;
+}
+[data-sidebar="group-label"] {
+  font-size: 0.6875rem;
+  height: 22px;
+}
+[data-sidebar="content"] {
+  gap: 4px;
+}
+.admin-workspace .record-list > div.flex-col {
+  gap: 6px;
+}
+.admin-workspace
+  .record-list
+  > div.flex-col
+  > div:has(> div [role="combobox"]):first-child {
+  padding-block: 0;
+}
+.admin-workspace :is(.record-list, .agent-summary) time {
+  font-size: var(--admin-caption);
+}
+.admin-workspace .record-list td:not([colspan]) {
+  padding-block: 4px;
+}
+.admin-workspace .record-list td:has(.process-copy) {
+  overflow: visible;
+}
+.admin-workspace .record-list td:has(.process-copy) > span {
+  vertical-align: middle;
+}
+
+[data-sidebar="menu"] {
+  gap: 0;
+}
+[data-sidebar="menu-button"] {
+  min-height: 26px;
+  height: auto;
+  padding-block: 4px;
+}
+.admin-workspace .font-mono:is(input, textarea) {
+  font-size: var(--admin-body);
+}
+.admin-workspace section:has(> h6) {
+  margin-block: 0;
+}
+.admin-workspace .record-list td {
+  overflow-wrap: anywhere;
+}
+.admin-workspace .record-list table.table-fixed {
+  min-width: 952px;
+}
+.admin-workspace .record-list td time {
+  white-space: nowrap;
+}
+.admin-workspace .contract-heading + .record-list td:last-child > span {
+  height: auto;
+  flex-wrap: wrap;
+}
+
+/* Keep horizontal scrolling inside the table instead of widening the shell. */
+main:has(> .admin-workspace) {
+  min-width: 0;
+}
+.admin-workspace .record-list table.transfer-list {
+  min-width: 1022px;
+}
+.admin-workspace .record-list table.transfer-list :is(td, th) {
+  padding-inline: 7px;
+}
+.admin-workspace .record-list table.table-fixed td:last-child > span > div,
+.admin-workspace
+  .record-list
+  table.table-fixed
+  td:last-child
+  > span
+  > div
+  > div {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+.admin-workspace .record-list table.table-fixed td:last-child > span {
+  max-width: 100%;
+  vertical-align: middle;
+}
+.admin-workspace .record-list .process-copy {
+  opacity: 1;
+}
+
+/* Treat navigation and lists as one workspace, without changing editor controls. */
+.admin-workspace .catalog-results td:not([colspan]) {
+  height: 36.75px;
+  padding-block: 4px;
+}
+.admin-workspace .catalog-results > div.flex-col > div:first-child:empty {
+  display: none;
+}
+.admin-workspace .record-list tbody tr:has(a, button):focus-within {
+  background: rgb(var(--c-surface-2));
+}
+.admin-workspace .record-list tbody td:first-child a {
+  color: inherit;
+}
+.admin-workspace .record-list tbody td:first-child a svg {
+  color: rgb(var(--c-brand-sky));
+}
+.admin-workspace .record-list tbody td:first-child a:hover {
+  color: rgb(var(--c-brand-sky));
+}
+.admin-workspace > div > header button,
+.admin-workspace > div > header a.inline-flex {
+  min-height: 28px;
+}
+.admin-workspace .record-list :is(td, th):last-child button {
+  min-height: 24px;
+}
+.admin-workspace .record-list table.transfer-list td:first-child > span {
+  max-width: 100%;
+}
+
+/* The dataset view provides its own toolbar above DataTable. */
+.admin-workspace .catalog-results {
+  padding-top: 0;
+}
+.admin-workspace
+  .catalog-results
+  > .flex-col
+  > div:first-child:has(> div:only-child:empty) {
+  display: none;
+}
+.admin-workspace > div:has(.catalog-results) {
+  padding-bottom: 7px;
+}
+.admin-workspace > div:has(.catalog-results) > header:has(h1) {
+  margin-bottom: 3.5px;
+  padding-bottom: 3.5px;
+}
+.admin-workspace > div:has(.catalog-results) > header + div dl > div {
+  padding-block: 7px;
+}
+.admin-workspace > div:has(.catalog-results) > div:has(> .catalog-results) {
+  margin-top: 7px;
+}
+.admin-workspace
+  .catalog-results
+  > div:first-child:has(input)
+  > div:first-child {
+  max-width: 336px;
+}
+.admin-workspace .catalog-results > .flex-col:has(table) {
+  margin-top: 7px;
+}
+
+/* One content edge across the shell, warning, headings and route panels. */
+html:has(.admin-workspace) {
+  scrollbar-gutter: stable;
+  overflow-y: scroll;
+}
+/* The root already reserves the scrollbar. Radix's scroll lock adds the
+   same width to the body a second time for dialogs, menus and selects. */
+@supports (scrollbar-gutter: stable) {
+  html:has(.admin-workspace) > body[data-scroll-locked] {
+    margin-right: 0 !important;
+    --removed-body-scroll-bar-size: 0px !important;
+  }
+}
+.admin-workspace {
+  --edge: clamp(12px, 1.5625vw, 24px);
+  --space: 12px;
+  --control: 28px;
+  --radius: 6px;
+  padding: 8px var(--edge) 12px;
+  gap: 8px;
+}
+.admin-workspace > .space-y-4:has(> header) {
+  padding: 0;
+  min-width: 0;
+}
+.admin-workspace > div > header:has(h1) {
+  padding-block: 4px;
+  margin-bottom: 0;
+}
+.admin-workspace > div > header:has(h1) > div:first-child {
+  /* Reserve the same row for a title alone, a count or a 32px toolbar. */
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+}
+.admin-workspace > div > header:has(h1) > div:first-child > div {
+  max-width: 100%;
+}
+.admin-workspace > div > header:has(h1) > div:first-child > div:first-child {
+  min-width: min(100%, 196px);
+}
+.admin-workspace > .space-y-4 > header:has(h1) + :not([hidden]) {
+  margin-top: 8px;
+}
+.admin-workspace > .space-y-4 > header:has(h1) + nav:not([hidden]) {
+  margin-block: 0;
+}
+.admin-workspace > .space-y-4 > nav:not([hidden]) + :not([hidden]) {
+  margin-top: var(--space);
+}
+.admin-workspace :is([role="tablist"], nav.overflow-x-auto) {
+  gap: 20px;
+  min-width: 0;
+}
+.admin-workspace :is([role="tablist"], nav.overflow-x-auto) > :is(a, button) {
+  min-height: 32px;
+  padding-block: 6px;
+}
+.admin-workspace .rounded-xl.bg-surface-well.p-4:has(> .min-h-6) {
+  padding: 0;
+  margin-bottom: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.admin-workspace .bg-surface-well > .min-h-6:first-child {
+  margin-bottom: 8px;
+}
+.admin-workspace .bg-surface-well > .min-h-6:first-child:empty,
+.admin-workspace
+  .flex-col:has(> div > table)
+  > div:first-child:has(> div:only-child:empty) {
+  display: none;
+}
+.admin-workspace .bg-surface-well > .min-h-6:first-child h6 {
+  color: rgb(var(--c-text));
+}
+.admin-workspace :is(.space-y-12, .space-y-8):has(> .bg-surface-well) > * + * {
+  margin-top: 20px;
+}
+.admin-workspace .flex-col:has(> div > table) {
+  gap: 8px;
+  min-width: 0;
+}
+.admin-workspace .flex-col:has(> div > table) > .flex.px-1 {
+  padding: 0;
+  gap: 8px;
+}
+.admin-workspace .flex-col:has(> div > table) > .flex.px-1:first-child > div {
+  gap: 8px;
+  min-width: 0;
+}
+.admin-workspace .flex-col:has(> div > table) > .flex.px-1:first-child button,
+.admin-workspace .bg-surface-well > .min-h-6 :is(button, a.inline-flex) {
+  min-height: var(--control);
+}
+.admin-workspace
+  :is(
+    .overflow-auto:has(> table),
+    .overflow-hidden:has(> dl),
+    .rounded-lg.border,
+    .rounded-xl.border
+  ) {
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+.admin-workspace table :is(th, td) {
+  padding-inline: 12px;
+}
+.admin-workspace table th {
+  height: 28px;
+  padding-block: 4px;
+}
+.admin-workspace table tbody.transition-opacity.opacity-50 {
+  opacity: 1;
+}
+.admin-workspace .agent-summary + .record-list {
+  margin-top: var(--space);
+}
+.admin-workspace .catalog-results > .grid {
+  gap: var(--space);
+}
+.admin-workspace .catalog-results > .flex:has(input) {
+  gap: 8px;
+}
+.admin-workspace .catalog-results > .flex:has(input) > div:last-child {
+  height: var(--control);
+}
+.admin-workspace :is(dt, dd) {
+  overflow-wrap: anywhere;
+}
+.admin-workspace :is(a, button, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid rgb(var(--c-brand-sky));
+  outline-offset: -2px;
+}
+.navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+}
+.navigation-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #6560ed, #408aff 70%, #57d5ff);
+  transform-origin: left;
+  animation: admin-route-progress 9s cubic-bezier(0.08, 0.72, 0.14, 1) forwards;
+}
+.navigation-progress[data-phase="complete"] span {
+  animation: none;
+  transform: scaleX(1);
+  transition: transform 130ms ease-out;
+}
+.navigation-progress[data-phase="complete"] {
+  opacity: 0;
+  transition: opacity 130ms 130ms;
+}
+@keyframes admin-route-progress {
+  from {
+    transform: scaleX(0.06);
+  }
+  to {
+    transform: scaleX(0.93);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navigation-progress span {
+    animation: none;
+    transition: none;
+  }
+}
+/* Avoid a briefly pulsing placeholder when a query completes within a frame or two. */
+.admin-workspace [aria-busy="true"] > .animate-pulse {
+  animation: none;
+  opacity: 0.65;
+}
+.admin-workspace .record-list > .flex-col:has(> div > table) {
+  gap: 8px;
+}
+.admin-workspace .record-list table :is(th, td) {
+  padding-inline: 12px;
+}
+.admin-workspace
+  .bg-surface-well:has(> .min-h-6)
+  > .flex-col
+  > div:has(> table) {
+  margin-top: 0;
+}
+@media (min-width: 768px) {
+  .admin-workspace
+    > div
+    > header:has(h1)
+    > div:first-child
+    > div:first-child:has(> h1:only-child) {
+    display: flex;
+    align-items: center;
+    min-height: var(--control);
+  }
+}
+/* Match the four columns of the identity strip on wide screens. */
+@media (min-width: 1100px) {
+  .admin-workspace table.participant-list {
+    table-layout: fixed;
+  }
+  .admin-workspace table.participant-list th {
+    width: 25%;
+  }
+  .admin-workspace table.participant-list td > span {
+    max-width: 100%;
+  }
+  .admin-workspace .agent-summary dl > div {
+    padding-inline: 12px;
+  }
+}
+.admin-workspace .record-list table.transfer-list :is(th, td):first-child {
+  padding-left: 12px;
+}
+.admin-workspace .record-list table.transfer-list :is(th, td):last-child {
+  padding-right: 12px;
+}
+.admin-workspace .record-list table.transfer-list td:first-child .truncate {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  line-height: 0.875rem;
+}
+.admin-workspace
+  .flex-col
+  > div.overflow-auto
+  > table:not(.table-fixed)
+  td:not([colspan]) {
+  padding-block: 4px;
+  height: 36.75px;
+}
+.admin-workspace .record-list table.agreement-list td:not([colspan]) {
+  padding-block: 3px;
+}
+.admin-workspace .record-list table.agreement-list td:first-child .truncate {
+  line-height: 1rem;
+}
+
+/* The host can render the console at any base path. Keep viewport rules local to it. */
+.admin-workspace > .space-y-4:has(> header) > .grid > * {
+  min-width: 0;
+}
+.admin-workspace
+  .record-list
+  > .flex-col
+  > div:first-child:not(.overflow-auto) {
+  flex-wrap: wrap;
+}
+.admin-workspace .record-list :is(input, button[role="combobox"]) {
+  min-width: 0;
+}
+.admin-workspace .record-list td code {
+  overflow-wrap: anywhere;
+}
+.admin-workspace .record-list th {
+  white-space: nowrap;
+}
+.admin-workspace > div > header:has(h1) + .grid {
+  margin-top: 8px;
+}
+.admin-workspace .record-list > .flex-col > div.overflow-auto {
+  max-width: 100%;
+}
+
+/* A stable hit area even for summaries using display:flex (no native marker). */
+.admin-workspace details > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.admin-workspace details > summary::-webkit-details-marker { display: none; }
+.admin-workspace details > summary::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline: 3px 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+.admin-workspace details[open] > summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .admin-workspace details > summary::before { transition: transform 160ms ease-out; }
+  @supports (interpolate-size: allow-keywords) {
+    .admin-workspace details::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow: clip;
+      transition: height 160ms ease-out, content-visibility 160ms allow-discrete;
+    }
+    .admin-workspace details[open]::details-content { height: auto; }
+  }
+}

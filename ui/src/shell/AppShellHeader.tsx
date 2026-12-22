@@ -283,10 +283,10 @@ export function AppShellHeader({
   };
 
   return (
-    <div className="bg-background/80 backdrop-blur-md w-full border-b border-ink/10 z-40 h-12 px-4 flex justify-between items-center gap-4 sticky top-0 transition-colors">
+    <div className="bg-surface-0 w-full border-b border-line z-40 h-12 px-4 flex justify-between items-center gap-4 sticky top-0">
       <div className="flex items-center gap-2.5 overflow-hidden min-w-0">
         <SidebarTrigger className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground" />
-        <Separator orientation="vertical" className="h-4 shrink-0 bg-ink/10" />
+        <Separator orientation="vertical" className="h-4 shrink-0 bg-line" />
         <Breadcrumb className="overflow-hidden">
           <BreadcrumbList className="flex-nowrap text-xs">{renderBreadcrumbs()}</BreadcrumbList>
         </Breadcrumb>
@@ -301,11 +301,11 @@ export function AppShellHeader({
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="flex items-center gap-2 pl-2 pr-2.5 py-1 rounded-full bg-ink/5 border border-ink/10 hover:border-ink/20 hover:bg-ink/10 text-foreground transition-all group"
+              className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-md bg-surface-1 border border-line hover:border-line-strong text-foreground transition-colors group"
             >
-              <div className="relative flex items-center justify-center h-6 w-6 rounded-full bg-primary-700 text-white font-bold text-xs shadow-sm">
+              <div className="relative flex items-center justify-center h-6 w-6 rounded-sm bg-primary-700 text-white font-semibold text-2xs">
                 {displayName.slice(0, 2).toUpperCase()}
-                <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-400 border border-background" />
+                <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-success-500 border border-surface-1" />
               </div>
               <div className="hidden sm:flex flex-col text-left">
                 <span className="text-xs font-medium text-foreground leading-none">
@@ -319,9 +319,9 @@ export function AppShellHeader({
           <PopoverContent
             align="end"
             sideOffset={8}
-            className="w-80 p-0 z-[100] bg-background-800/95 backdrop-blur-xl border border-ink/15 shadow-2xl rounded-xl overflow-hidden"
+            className="w-80 p-0 z-[100] bg-surface-1 border border-line shadow-xl overflow-hidden"
           >
-            <div className="p-3.5 bg-gradient-to-r from-primary-950/60 to-background-800 border-b border-ink/10 flex items-start gap-3">
+            <div className="p-3.5 bg-surface-1 border-b border-line flex items-start gap-3">
               <div className="relative flex items-center justify-center h-10 w-10 rounded-xl bg-primary-700 text-white font-bold text-sm shadow-md shrink-0">
                 {displayName.slice(0, 2).toUpperCase()}
                 <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 border-2 border-background-800" />
@@ -347,17 +347,17 @@ export function AppShellHeader({
             </div>
 
             {user && (
-              <div className="p-3.5 flex flex-col gap-2.5 text-xs border-b border-ink/10">
+              <div className="p-3.5 flex flex-col gap-2.5 text-xs border-b border-line">
                 <div className="flex flex-col gap-1">
                   <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                     User id
                   </span>
-                  <div className="flex items-center justify-between gap-2 p-1.5 rounded bg-sunken/40 border border-ink/5 font-mono text-xs text-brand-sky">
+                  <div className="flex items-center justify-between gap-2 p-1.5 rounded bg-surface-2 border border-line font-mono text-xs text-brand-sky">
                     <span className="truncate">{user.userId}</span>
                     <button
                       type="button"
                       onClick={handleCopySub}
-                      className="text-muted-foreground hover:text-ink transition-colors shrink-0 p-0.5"
+                      className="text-muted-foreground hover:text-text transition-colors shrink-0 p-0.5"
                       title="Copy user id"
                     >
                       {copied ? (
@@ -373,7 +373,7 @@ export function AppShellHeader({
                   <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                     Role
                   </span>
-                  <span className="px-1.5 py-0.5 rounded bg-ink/5 border border-ink/10 text-xs font-mono text-muted-foreground w-fit">
+                  <span className="px-1.5 py-0.5 rounded bg-surface-2 border border-line text-xs font-mono text-muted-foreground w-fit">
                     {user.role}
                   </span>
                 </div>
@@ -381,13 +381,13 @@ export function AppShellHeader({
             )}
 
             {quickLinksSlot && (
-              <div className="p-2 bg-ink/[0.02] border-b border-ink/10 flex flex-col gap-0.5">
+              <div className="p-2 bg-surface-2 border-b border-line flex flex-col gap-0.5">
                 {quickLinksSlot}
               </div>
             )}
 
             {onSignOut && (
-              <div className="p-2 bg-sunken/20">
+              <div className="p-2 bg-surface-2">
                 <button
                   type="button"
                   onClick={() => onSignOut()}

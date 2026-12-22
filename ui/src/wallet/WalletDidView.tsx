@@ -1,8 +1,8 @@
+import { DisclosureArrow, DisclosurePanel } from "../ui/disclosure";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Check,
-  ChevronRight,
   Copy,
   FileJson,
   Key,
@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { customInstance } from "../lib/http";
-import { cn } from "../lib/utils";
 import { PageSection } from "../layout/PageSection";
 import { DataTable } from "../table/DataTable";
 import { Skeleton } from "../ui/skeleton";
@@ -99,7 +98,7 @@ export function WalletDidView() {
     <div className="space-y-8 pb-20">
       <PageSection title="DIDs" action={<NewDidDialog onCreated={invalidate} />}>
         {dids.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground border border-dashed border-ink/10 rounded-2xl bg-ink/2">
+          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground border border-dashed border-line rounded-2xl bg-ink/2">
             <Key className="h-12 w-12 opacity-10 mb-4" />
             <p className="text-sm font-medium">No DIDs registered yet.</p>
           </div>
@@ -132,6 +131,7 @@ const DidPanel = ({
   isSettingDefault: boolean;
   onChanged: () => Promise<void>;
 }) => {
+  const panelId = React.useId();
   const [isOpen, setIsOpen] = useState(false);
   const [newKeyId, setNewKeyId] = useState("");
   const [copied, setCopied] = useState(false);
@@ -196,28 +196,22 @@ const DidPanel = ({
   };
 
   return (
-    <div className="group border border-ink/10 rounded-xl overflow-hidden bg-ink/[0.02] transition-all hover:bg-ink/[0.04]">
+    <div className="group border border-line rounded-xl overflow-hidden bg-surface-2 transition-all hover:bg-surface-2">
       <div className="w-full flex items-center justify-between p-4 gap-3">
         <button
           type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-3 flex-1 min-w-0 text-left"
+          aria-expanded={isOpen} aria-controls={panelId}
+          onClick={() => setIsOpen(current => !current)}
+          className="flex min-h-8 items-center gap-3 flex-1 min-w-0 text-left"
         >
-          <div
-            className={cn(
-              "transition-transform duration-200 shrink-0",
-              isOpen ? "rotate-90 text-primary" : "text-muted-foreground",
-            )}
-          >
-            <ChevronRight className="h-5 w-5" />
-          </div>
+          <DisclosureArrow open={isOpen} />
           <span className="text-sm font-semibold">{did.alias}</span>
           {did.default && <Badge variant="default">PRIMARY</Badge>}
           <Badge variant="info" className="font-mono text-xs">
             {did.type}
           </Badge>
           <span
-            className="text-xs text-muted-foreground/60 font-mono truncate max-w-[320px]"
+            className="text-xs text-muted-foreground font-mono truncate max-w-[320px]"
             title={did.did}
           >
             {did.did}
@@ -251,7 +245,7 @@ const DidPanel = ({
         </div>
       </div>
 
-      {isOpen && (
+      <DisclosurePanel id={panelId} open={isOpen}>
         <div className="p-4 pt-0 space-y-6">
           <div>
             <div className="flex items-center gap-2 mb-3">
@@ -288,7 +282,7 @@ const DidPanel = ({
                     k.internal === did.default_key?.internal ? (
                       <Badge variant="success">Default</Badge>
                     ) : (
-                      <span className="text-xs text-muted-foreground/50">—</span>
+                      <span className="text-xs text-muted-foreground">—</span>
                     ),
                 },
                 {
@@ -352,8 +346,8 @@ const DidPanel = ({
           </div>
 
           <div>
-            <div className="bg-sunken/40 rounded-xl border border-ink/5 overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-2 border-b border-ink/5 bg-ink/[0.02]">
+            <div className="bg-surface-2 rounded-xl border border-line overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-2 border-b border-line bg-surface-2">
                 <span className="text-xs font-bold uppercase tracking-widest text-primary/60 flex items-center gap-2">
                   <FileJson className="h-3 w-3" />
                   DID Document
@@ -372,14 +366,14 @@ const DidPanel = ({
                 </button>
               </div>
               <div className="p-4 overflow-x-auto">
-                <pre className="font-mono text-xs text-muted-foreground/90 whitespace-pre-wrap break-all leading-relaxed">
+                <pre className="font-mono text-xs text-foreground-300 whitespace-pre-wrap break-all leading-relaxed">
                   {formattedDoc}
                 </pre>
               </div>
             </div>
           </div>
         </div>
-      )}
+      </DisclosurePanel>
     </div>
   );
 };
@@ -409,7 +403,7 @@ const KeyPicker = ({
 
   return (
     <div className="mt-4 space-y-2">
-      <Label className="text-xs uppercase tracking-widest text-muted-foreground/70">
+      <Label className="text-xs uppercase tracking-widest text-muted-foreground">
         Attach existing key
       </Label>
       <div className="flex items-center gap-2">
@@ -636,11 +630,11 @@ const NewDidDialog = ({ onCreated }: { onCreated: () => Promise<void> }) => {
                 No keys available. Create one from the Keys tab.
               </p>
             ) : (
-              <div className="space-y-1 max-h-40 overflow-y-auto border border-ink/10 rounded-lg p-2">
+              <div className="space-y-1 max-h-40 overflow-y-auto border border-line rounded-lg p-2">
                 {allKeys.map((k) => (
                   <label
                     key={k.id}
-                    className="flex items-center gap-2 p-1 text-xs cursor-pointer hover:bg-ink/5 rounded"
+                    className="flex items-center gap-2 p-1 text-xs cursor-pointer hover:bg-surface-2 rounded"
                   >
                     {kind === "jwk" ? (
                       <input
@@ -681,7 +675,7 @@ const NewDidDialog = ({ onCreated }: { onCreated: () => Promise<void> }) => {
                 {services.map((svc, idx) => (
                   <div
                     key={idx}
-                    className="border border-ink/10 rounded-lg p-3 space-y-2 bg-ink/[0.02]"
+                    className="border border-line rounded-lg p-3 space-y-2 bg-surface-2"
                   >
                     <div className="flex items-center gap-2">
                       <div className="flex-1 space-y-1">

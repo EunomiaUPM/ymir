@@ -66,7 +66,7 @@ export function ConfirmDialog({
           </DialogTitle>
           {description && <DialogDescription className="text-sm">{description}</DialogDescription>}
         </DialogHeader>
-        {children && <div className="text-sm text-ink/75">{children}</div>}
+        {children && <div className="text-sm text-foreground-300">{children}</div>}
         {error && (
           <p className="rounded-md border border-danger-700/40 bg-danger-50 px-3 py-2 text-xs text-danger-700 dark:bg-danger-950/40 dark:text-danger-300">
             {error}

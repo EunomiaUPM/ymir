@@ -98,12 +98,12 @@ const levelToElement: Record<HeadingLevel, keyof IntrinsicElements> = {
  * Size and style classes for each heading level.
  */
 const sizeClasses: Record<HeadingLevel, string> = {
-  h1: "text-2xl mb-4 font-semibold font-title tracking-tight",
-  h2: "text-xl mb-3 font-semibold tracking-tight",
-  h3: "text-lg mb-3 font-medium tracking-tight",
-  h4: "text-base mb-2 font-medium font-display tracking-normal text-ink/90",
-  h5: "text-sm text-ink/80 mb-2 font-medium tracking-wide",
-  h6: "text-xs font-semibold mb-1 uppercase tracking-wider text-muted-foreground",
+  h1: "text-xl mb-4 font-semibold",
+  h2: "text-lg mb-3 font-semibold",
+  h3: "text-sm mb-2 font-semibold",
+  h4: "text-sm mb-2 font-semibold",
+  h5: "text-xs mb-2 font-semibold",
+  h6: "text-2xs font-semibold mb-1 uppercase tracking-[0.08em] text-muted-foreground",
   table: "text-xs font-semibold uppercase tracking-wider",
   "title-sm": "text-sm font-medium mb-1 leading-snug",
   subtitle: "text-base mb-2 font-normal text-muted-foreground max-w-[65ch]",
@@ -124,7 +124,7 @@ const sizeClasses: Record<HeadingLevel, string> = {
  */
 const Heading: FC<HeadingProps> = ({ level = "h1", children, ref, className = "" }) => {
   const Component = levelToElement[level] || "h1";
-  const baseClasses = "text-foreground-100 text-balance";
+  const baseClasses = "text-text text-balance";
 
   return (
     <Component className={cn(baseClasses, sizeClasses[level], className)}>{children}</Component>
