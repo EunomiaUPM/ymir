@@ -33,6 +33,10 @@ pub enum ParticipantType {
     Agent,
     #[cfg_attr(feature = "sea-orm", sea_orm(string_value = "Authority"))]
     Authority,
+    /// A catalog of the data space (e.g. a Federated Catalog): it reads the agents' catalogs and
+    /// publishes none of its own.
+    #[cfg_attr(feature = "sea-orm", sea_orm(string_value = "Catalog"))]
+    Catalog,
     #[cfg_attr(feature = "sea-orm", sea_orm(string_value = "All"))]
     All,
 }
@@ -45,6 +49,9 @@ impl Display for ParticipantType {
             }
             ParticipantType::Authority => {
                 write!(f, "Authority")
+            }
+            ParticipantType::Catalog => {
+                write!(f, "Catalog")
             }
             ParticipantType::All => {
                 write!(f, "All")
@@ -60,6 +67,7 @@ impl FromStr for ParticipantType {
         match s.to_lowercase().as_str() {
             "agent" | "agents" => Ok(ParticipantType::Agent),
             "authority" | "authorities" => Ok(ParticipantType::Authority),
+            "catalog" | "catalogs" => Ok(ParticipantType::Catalog),
             "all" => Ok(ParticipantType::All),
             other => Err(Errors::format(
                 BadFormat::Received,

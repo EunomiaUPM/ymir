@@ -44,6 +44,11 @@ impl MigrationTrait for Migration {
                             .string()
                             .not_null(),
                     )
+                    .col(
+                        ColumnDef::new(ReceivedGrants::ExtraFields)
+                            .json_binary()
+                            .not_null(),
+                    )
                     .col(ColumnDef::new(ReceivedGrants::ParticipantId).string())
                     .col(ColumnDef::new(ReceivedGrants::Kind).string().not_null())
                     .col(
@@ -90,6 +95,7 @@ pub enum ReceivedGrants {
     Role,
     Visibility,
     ParticipantNick,
+    ExtraFields,
     ParticipantId,
     Kind,
     FinalTokenHash,

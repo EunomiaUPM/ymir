@@ -38,6 +38,9 @@ pub struct Model {
     /// Who sees the grant beyond the roles that handle it.
     pub visibility: Visibility,
     pub participant_nick: String,
+    /// What the client said of itself besides its name: `class_id`, `uri`, `logo_uri`.
+    #[cfg_attr(feature = "sea-orm", sea_orm(column_type = "JsonBinary"))]
+    pub extra_fields: serde_json::Value,
     /// Set when the grant is approved: the peer that got access.
     pub participant_id: Option<String>,
     pub kind: GrantKind,
@@ -73,6 +76,7 @@ pub struct Plan {
     pub role: RolePath,
     pub visibility: Visibility,
     pub participant_nick: String,
+    pub extra_fields: Option<serde_json::Value>,
     pub vc_type_config: Option<Vec<VcTypeConfig>>,
     pub kind: GrantKind,
 }
@@ -84,6 +88,7 @@ impl From<Plan> for Model {
             role: plan.role,
             visibility: plan.visibility,
             participant_nick: plan.participant_nick,
+            extra_fields: plan.extra_fields.unwrap_or_else(|| serde_json::json!({})),
             participant_id: None,
             kind: plan.kind,
             final_token_hash: None,

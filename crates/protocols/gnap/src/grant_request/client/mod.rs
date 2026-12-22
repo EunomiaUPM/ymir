@@ -16,9 +16,11 @@
  */
 
 mod client_key;
+mod display;
 mod instance;
 mod key_proof;
 
 pub use client_key::ClientKey;
+pub use display::ClientDisplay;
 pub use instance::Client;
 pub use key_proof::KeyProof;
