@@ -27,7 +27,7 @@ use serde::de::DeserializeOwned;
 use url::{Host, Url};
 
 use super::{DnsSafetyError, SsrfSafeDnsResolver};
-use crate::{ClientTrait, HttpBody, Method, Response, StreamBody, TraceContext};
+use crate::{ClientTrait, HttpBody, Method, Response, StreamBody, TraceContext, host_aliases};
 use ymir_core::errors::{BadFormat, Errors, Outcome, PetitionFailure};
 
 const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -38,7 +38,8 @@ const MAX_ERROR_BODY_BYTES: usize = 8 * 1024;
 
 static GLOBAL_SSRF_CLIENT: OnceLock<SsrfSafeClient> = OnceLock::new();
 
-/// [`ClientTrait`] whose DNS answers are checked and pinned by an [`SsrfSafeDnsResolver`].
+/// [`ClientTrait`] whose DNS answers are checked and pinned by an [`SsrfSafeDnsResolver`]. The host
+/// aliases go first, so the checks are on where it really connects.
 #[derive(Clone)]
 pub struct SsrfSafeClient {
     client: Client,
@@ -102,8 +103,9 @@ impl SsrfSafeClient {
         }
     }
 
-    /// Checks `url` against this client's scheme and private-egress rules.
+    /// Checks `url`, with its host alias, against this client's scheme and private-egress rules.
     pub async fn validate_url(&self, url: &str) -> Result<Url, DnsSafetyError> {
+        let url = &*host_aliases().resolve(url);
         let parsed = Url::parse(url).map_err(|_| DnsSafetyError::ForbiddenHost("invalid URL"))?;
         if !matches!(parsed.scheme(), "http" | "https") {
             return Err(DnsSafetyError::ForbiddenHost(
@@ -222,6 +224,7 @@ impl ClientTrait for SsrfSafeClient {
         headers: Option<HeaderMap>,
         body: HttpBody,
     ) -> Outcome<Response> {
+        let url = &*host_aliases().resolve(url);
         self.ensure_target(url).await?;
         let mut headers = headers.unwrap_or_default();
         TraceContext::inject(&mut headers);
@@ -273,6 +276,7 @@ impl ClientTrait for SsrfSafeClient {
         body: StreamBody,
         timeout: Option<Duration>,
     ) -> Outcome<Response> {
+        let url = &*host_aliases().resolve(url);
         self.ensure_target(url).await?;
         let mut headers = headers.unwrap_or_default();
         TraceContext::inject(&mut headers);

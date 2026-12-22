@@ -25,5 +25,5 @@ mod resilience;
 
 pub use client_service::{ClientConfig, ClientService};
 pub(crate) use pools::set_host_aliases;
-pub use pools::{http_client, protocol_client, stream_client};
+pub use pools::{host_aliases, http_client, protocol_client, stream_client};
 pub use resilience::BreakerState;

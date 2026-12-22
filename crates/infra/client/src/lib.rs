@@ -35,7 +35,8 @@ pub use client_trait::ClientTrait;
 pub use refusal::refusal_text;
 pub use response::ResponseExt;
 pub use service::{
-    BreakerState, ClientConfig, ClientService, http_client, protocol_client, stream_client,
+    BreakerState, ClientConfig, ClientService, host_aliases, http_client, protocol_client,
+    stream_client,
 };
 #[cfg(feature = "ssrf")]
 pub use ssrf::{

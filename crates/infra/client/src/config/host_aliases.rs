@@ -35,7 +35,7 @@ impl HostAliases {
     }
 
     /// `url` with the alias of its host, if it has one; the rest stays as written.
-    pub(crate) fn resolve<'a>(&self, url: &'a str) -> Cow<'a, str> {
+    pub fn resolve<'a>(&self, url: &'a str) -> Cow<'a, str> {
         if self.0.is_empty() {
             return Cow::Borrowed(url);
         }
