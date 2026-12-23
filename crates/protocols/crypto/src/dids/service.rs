@@ -44,6 +44,9 @@ impl DidService {
 pub enum DidServiceType {
     AuthorizationServer,
     CredentialIssuer,
+    /// The participants of a data space, as its authority publishes them.
+    ParticipantList,
+    /// A catalog of the datasets of other participants.
     FederatedCatalog,
     BitstringStatusList,
     Other(String),
@@ -52,6 +55,7 @@ pub enum DidServiceType {
 impl_str_enum!(DidServiceType {
     AuthorizationServer => "AuthorizationServer",
     CredentialIssuer => "CredentialIssuer",
+    ParticipantList => "ParticipantList",
     FederatedCatalog => "FederatedCatalog",
     BitstringStatusList => "BitstringStatusList",
 });

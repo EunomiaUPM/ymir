@@ -15,12 +15,14 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//! What our data space defines over ymir: its credential types, the kinds of participant and, with
-//! `entities`, the records of the participants an agent knows and of who sees them.
+//! What our data space defines over ymir: its credential types, the kinds of participant, the list its
+//! authority publishes of them and, with `entities`, the records of the participants an agent knows and of who sees them.
 
 #[cfg(feature = "entities")]
 pub mod entities;
+mod participant_list;
 mod participant_type;
 pub mod vc_types;
 
+pub use participant_list::{DspEndpoint, ListedParticipant, PARTICIPANT_LIST_PATH};
 pub use participant_type::ParticipantType;
