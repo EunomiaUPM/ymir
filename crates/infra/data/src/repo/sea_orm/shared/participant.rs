@@ -147,6 +147,7 @@ impl ParticipantRepoTrait for SeaOrmRepo<participant::Entity> {
                         participant::Column::BaseUrl,
                         participant::Column::LastInteraction,
                         participant::Column::ParticipantNick,
+                        participant::Column::ParticipantType,
                     ])
                     .to_owned(),
             )

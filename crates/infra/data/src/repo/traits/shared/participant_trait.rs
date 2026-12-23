@@ -41,7 +41,7 @@ pub trait ParticipantRepoTrait:
     async fn get_visible(&self, user: &UserInfo, id: &str) -> Outcome<Model>;
     /// The participants found among `ids` that `user` sees.
     async fn get_visible_batch(&self, user: &UserInfo, ids: &[String]) -> Outcome<Vec<Model>>;
-    /// Inserts the participant, or refreshes its nick, base URL and last interaction.
+    /// Inserts the participant, or refreshes its nick, type, base URL and last interaction.
     async fn force_update(&self, plan: Plan) -> Outcome<Model>;
     /// Inserts the participant unless it exists; an existing one, shared by all, stays as it is.
     async fn create_if_absent(&self, plan: Plan) -> Outcome<Model>;
