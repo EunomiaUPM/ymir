@@ -18,6 +18,7 @@
 //! Turning the bearer token of a request into the user behind it.
 
 mod fixed;
+mod no_users;
 mod proxied;
 mod service;
 mod service_secret;
@@ -25,6 +26,7 @@ mod token_validator_trait;
 mod verified;
 
 pub use fixed::FixedUserValidator;
+pub use no_users::NoUsersValidator;
 pub use proxied::ProxiedTokenValidator;
 pub use service::ServiceTokenValidator;
 pub use service_secret::SERVICE_TOKEN;

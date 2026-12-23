@@ -166,15 +166,30 @@ fn oauth_config_reads_each_provider() {
     };
     assert_eq!(options.user_header, "X-Forwarded-Access-Token");
     assert!(options.strict);
-    assert!(strict.token_validator(false).is_ok());
+    assert!(strict.token_validator(false, None).is_ok());
 
     let no_issuer: OauthConfig =
         serde_json::from_value(serde_json::json!({ "provider": "keycloak", "strict": true }))
             .unwrap();
-    assert!(no_issuer.token_validator(false).is_err());
+    assert!(no_issuer.token_validator(false, None).is_err());
     let built_in: OauthConfig =
         serde_json::from_value(serde_json::json!({ "provider": "built_in" })).unwrap();
     assert!(matches!(built_in, OauthConfig::BuiltIn));
+}
+
+/// With `service` only the service token gets in, and without one it does not start.
+#[tokio::test]
+async fn the_service_provider_has_no_users() {
+    let service: OauthConfig =
+        serde_json::from_value(serde_json::json!({ "provider": "service" })).unwrap();
+    assert!(service.token_validator(true, None).is_err());
+    assert!(service.token_validator(true, Some("  ")).is_err());
+
+    let validator = service.token_validator(true, Some(SERVICE_SECRET)).unwrap();
+    let system = validator.validate_token(Some(SERVICE_SECRET)).await;
+    assert!(system.unwrap().is_root());
+    assert!(validator.validate_token(Some("another")).await.is_err());
+    assert!(validator.validate_token(None).await.is_err());
 }
 
 const SERVICE_SECRET: &str = "0123456789abcdef0123456789abcdef";

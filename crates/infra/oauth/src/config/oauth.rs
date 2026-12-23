@@ -30,6 +30,8 @@ pub enum OauthConfig {
     BuiltIn,
     /// Keycloak behind an authenticating proxy, which forwards the user's token.
     Keycloak(KeycloakConfig),
+    /// No users: only the service token gets in, for a service that other services call.
+    Service,
     /// Every request acts as this user. Local development only.
     Static(UserInfo),
 }

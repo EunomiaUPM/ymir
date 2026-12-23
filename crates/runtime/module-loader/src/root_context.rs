@@ -29,7 +29,7 @@ use ymir_core::types::TextSecret;
 use ymir_data::config::DatabaseConfigTrait;
 #[cfg(feature = "sea-orm")]
 use ymir_data::repo::sea_orm::connect_pool;
-use ymir_oauth::token_validator::{OauthTokenValidatorTrait, SERVICE_TOKEN, ServiceTokenValidator};
+use ymir_oauth::token_validator::{OauthTokenValidatorTrait, SERVICE_TOKEN};
 use ymir_vault::VaultTrait;
 
 use crate::config::RootConfigTrait;
@@ -54,8 +54,8 @@ impl RootContext {
         #[cfg(feature = "sea-orm")]
         let db = Self::open_database(config, &*vault).await?;
         let service_token = service_token(&*vault).await;
-        let validator = ServiceTokenValidator::wrap(
-            config.token_validator(config.is_prod())?,
+        let validator = config.token_validator(
+            config.is_prod(),
             service_token.as_ref().map(TextSecret::text),
         )?;
         Ok(Self {

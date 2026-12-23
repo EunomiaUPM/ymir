@@ -22,34 +22,49 @@ use ymir_core::errors::{Errors, Outcome};
 
 use super::OauthConfig;
 use crate::token_validator::{
-    FixedUserValidator, OauthTokenValidatorTrait, ProxiedTokenValidator, VerifiedTokenValidator,
+    FixedUserValidator, NoUsersValidator, OauthTokenValidatorTrait, ProxiedTokenValidator,
+    ServiceTokenValidator, VerifiedTokenValidator,
 };
 
 /// Configuration that says how users are authenticated.
 pub trait OauthConfigTrait {
     fn oauth(&self) -> &OauthConfig;
 
-    /// The token validator this block describes. Fails with `strict` and no issuer, and with
-    /// `built_in`, not operational; `static` in production only warns (anyone gets in as its fixed
-    /// user). The boot builds it once.
-    fn token_validator(&self, is_prod: bool) -> Outcome<Arc<dyn OauthTokenValidatorTrait>> {
-        match self.oauth() {
-            OauthConfig::BuiltIn => Err(Errors::security(
-                "the built_in OAuth provider is not operational yet; use keycloak or static",
-            )),
+    /// Who gets in: the bearer of `service_token`, if there is one, and the users of the provider.
+    /// Fails with `built_in`, not operational; with `strict` and no issuer; and with `service` and
+    /// no token, since nobody would get in. `static` in production only warns (anyone gets in as
+    /// its fixed user). The boot builds it once.
+    fn token_validator(
+        &self,
+        is_prod: bool,
+        service_token: Option<&str>,
+    ) -> Outcome<Arc<dyn OauthTokenValidatorTrait>> {
+        let service_token = service_token.filter(|token| !token.trim().is_empty());
+        let users: Arc<dyn OauthTokenValidatorTrait> = match self.oauth() {
+            OauthConfig::BuiltIn => {
+                return Err(Errors::security(
+                    "the built_in OAuth provider is not operational yet; use keycloak or static",
+                ));
+            }
             OauthConfig::Keycloak(keycloak) if keycloak.strict => {
                 let issuer = keycloak.issuer.clone().ok_or_else(|| {
                     Errors::security("oauth: strict keycloak needs the issuer of the realm")
                 })?;
-                Ok(Arc::new(VerifiedTokenValidator::new(
+                Arc::new(VerifiedTokenValidator::new(
                     &keycloak.user_header,
                     issuer,
                     keycloak.audience.clone(),
-                )))
+                ))
             }
             OauthConfig::Keycloak(keycloak) => {
-                Ok(Arc::new(ProxiedTokenValidator::new(&keycloak.user_header)))
+                Arc::new(ProxiedTokenValidator::new(&keycloak.user_header))
             }
+            OauthConfig::Service if service_token.is_none() => {
+                return Err(Errors::security(
+                    "oauth: the service provider needs a service token in the vault",
+                ));
+            }
+            OauthConfig::Service => Arc::new(NoUsersValidator),
             OauthConfig::Static(user) => {
                 if is_prod {
                     warn!(
@@ -57,9 +72,10 @@ pub trait OauthConfigTrait {
                         user.id()
                     );
                 }
-                Ok(Arc::new(FixedUserValidator::new(user.clone())))
+                Arc::new(FixedUserValidator::new(user.clone()))
             }
-        }
+        };
+        ServiceTokenValidator::wrap(users, service_token)
     }
 }
 
