@@ -30,7 +30,9 @@ use sea_orm_migration::{MigrationTrait, MigratorTrait};
 use tokio::sync::Notify;
 use ymir_core::types::access::Visibility;
 use ymir_data::paginated_spec::{Page, Sort};
-use ymir_data::repo::sea_orm::{SeaOrmUnitOfWorkFactory, UnitOfWork, UnitOfWorkFactoryTrait};
+use ymir_data::repo::sea_orm::{
+    SeaOrmUnitOfWorkFactory, UnitOfWork, UnitOfWorkFactoryTrait, connect_pool,
+};
 use ymir_events::data::DataFactoryTrait;
 use ymir_events::data::migrations::get_events_migrations;
 use ymir_events::data::repo::sea_orm::SeaOrmDataFactory;
@@ -414,4 +416,89 @@ async fn events_stored_in_a_unit_of_work_wait_for_its_commit_and_are_dispatched_
         policy,
     );
     assert_eq!(retry_worker.process_batch().await.unwrap(), 1);
+}
+
+/// In a file, as an agent has it: while some write, the worker that dispatches waits for its turn
+/// instead of failing with "database is locked".
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn events_are_dispatched_while_others_are_written() {
+    const WRITERS: usize = 4;
+    const EVENTS: usize = 25;
+
+    let file = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("concurrent_events.db");
+    let _ = std::fs::remove_file(&file);
+    let url = format!("sqlite://{}?mode=rwc", file.display());
+    // The pool of the agents: `Database::connect` alone gives SQLite a single connection.
+    let db = connect_pool(url).await.unwrap();
+    TestMigrator::up(&db, None).await.unwrap();
+
+    let factory: Arc<dyn DataFactoryTrait> = Arc::new(SeaOrmDataFactory::new(db.clone()));
+    let units: Arc<dyn UnitOfWorkFactoryTrait> = Arc::new(SeaOrmUnitOfWorkFactory::new(db.clone()));
+    let wake = Arc::new(Notify::new());
+    let bus = Arc::new(
+        EventBus::new(
+            factory.event_repository(),
+            factory.subscription_repository(),
+            factory.delivery_repository(),
+            factory.dlq_repository(),
+            RetryPolicy::default(),
+            WRITERS * EVENTS,
+        )
+        .with_outbox(factory.clone(), wake.clone()),
+    );
+    let worker = PendingEventsWorker::new(
+        factory,
+        units,
+        bus.broadcast_sender(),
+        wake,
+        Arc::new(Notify::new()),
+    );
+
+    let mut writers = tokio::task::JoinSet::new();
+    for writer in 0..WRITERS {
+        let (bus, db) = (bus.clone(), db.clone());
+        writers.spawn(async move {
+            for n in 0..EVENTS {
+                let uow = UnitOfWork::begin(&db).await.unwrap();
+                let transfer = format!("tr-{writer}-{n}");
+                let ctx = EventContext::for_owner(shared_owner()).with_transfer_id(&transfer);
+                let sink = bus.within(&uow).expect("transactional sink");
+                sink.emit(&ctx, &access_to(&transfer)).await.unwrap();
+                drop(sink);
+                uow.commit().await.unwrap();
+            }
+        });
+    }
+
+    let mut dispatched = 0;
+    while !writers.is_empty() {
+        dispatched += worker.process_batch().await.unwrap();
+        while let Some(written) = writers.try_join_next() {
+            written.unwrap();
+        }
+    }
+    loop {
+        match worker.process_batch().await.unwrap() {
+            0 => break,
+            more => dispatched += more,
+        }
+    }
+    assert_eq!(dispatched, WRITERS * EVENTS);
+}
+
+fn access_to(transfer: &str) -> DataAccessPayload {
+    DataAccessPayload {
+        allowed: true,
+        transfer_id: transfer.to_string(),
+        agreement_id: None,
+        dataset_id: None,
+        channel: "http_proxy".to_string(),
+        method: None,
+        path: None,
+        status_code: Some(200),
+        bytes_transferred: None,
+        duration_ms: None,
+        peer_id: None,
+        denial_reason: None,
+    }
 }

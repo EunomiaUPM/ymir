@@ -32,7 +32,11 @@ axum = { workspace = true }
 opentelemetry_sdk = { workspace = true, features = ["testing"] }
 tracing-subscriber = { workspace = true }
 
-# It needs the anti-SSRF client (`cargo test -p ymir-client --all-features`).
+# They need the anti-SSRF client (`cargo test -p ymir-client --all-features`).
 [[test]]
 name = "ssrf_tests"
+required-features = ["ssrf"]
+
+[[test]]
+name = "ssrf_aliases_tests"
 required-features = ["ssrf"]

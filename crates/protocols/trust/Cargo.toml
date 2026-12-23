@@ -18,3 +18,7 @@ quick-xml = { workspace = true }
 x509-parser = { workspace = true, features = ["verify"] }
 sha1 = { workspace = true }
 http = { workspace = true }
+
+[dev-dependencies]
+axum = { workspace = true }
+tokio = { workspace = true }

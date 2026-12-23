@@ -5582,6 +5582,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "tokio",
  "x509-parser",
  "ymir-cache",
  "ymir-client",
@@ -5672,8 +5673,10 @@ dependencies = [
 name = "ymir-gaiax"
 version = "0.11.0"
 dependencies = [
+ "base64",
  "serde",
  "serde_json",
+ "sha2",
  "ymir-core",
  "ymir-crypto",
  "ymir-vc",
@@ -5728,6 +5731,7 @@ dependencies = [
  "chrono",
  "mockall",
  "serde_json",
+ "tokio",
  "tracing",
  "urlencoding",
  "ymir-cache",
@@ -5830,12 +5834,14 @@ name = "ymir-trust"
 version = "0.11.0"
 dependencies = [
  "async-trait",
+ "axum",
  "chrono",
  "http",
  "quick-xml",
  "serde",
  "serde_json",
  "sha1",
+ "tokio",
  "tracing",
  "x509-parser",
  "ymir-cache",
@@ -5878,10 +5884,12 @@ name = "ymir-verifier"
 version = "0.11.0"
 dependencies = [
  "async-trait",
+ "axum",
  "chrono",
  "mockall",
  "serde",
  "serde_json",
+ "tokio",
  "ymir-core",
  "ymir-crypto",
  "ymir-gaiax",

@@ -24,3 +24,12 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }
 mockall = { workspace = true, optional = true }
+
+[dev-dependencies]
+axum = { workspace = true }
+tokio = { workspace = true }
+
+# It needs the Gaia-X links (`cargo test -p ymir-verifier --all-features`).
+[[test]]
+name = "gaiax_bindings"
+required-features = ["gaiax"]

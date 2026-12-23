@@ -61,3 +61,15 @@ async fn reasons_are_serialized_only_when_present() {
     let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
     assert!(json.get("reasons").is_none());
 }
+
+/// The message is the same whatever was being validated; the reason goes in the details.
+#[test]
+fn validation_says_what_was_wrong_in_its_details() {
+    let err = Errors::validation("the port is not a number");
+    assert_eq!(err.info().message, "Validation failed");
+    assert_eq!(err.info().status_code, axum::http::StatusCode::BAD_REQUEST);
+    assert_eq!(
+        err.info().details.as_deref(),
+        Some("the port is not a number")
+    );
+}
